@@ -1,0 +1,70 @@
+name: Pera Wallet Android App Automate
+
+on:
+  push:
+    branches:
+      - master
+      - develop
+  pull_request:
+    branches:
+      - master
+      - develop
+  workflow_dispatch:
+
+jobs:
+  run_appium_tests:
+    strategy:
+      matrix:
+        platform: [ios]
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install robotframework
+          pip install robotframework-appiumlibrary
+          pip install pyzbar pillow
+          pip install robotframework-csvlibrary
+          pip install opencv-python
+          pip install python-dotenv
+
+          sudo apt-get update && sudo apt-get install -y libzbar0
+
+          echo "PYTHONPATH=$PYTHONPATH:${{ github.workspace }}/Resources/utils_and_variables" >> $GITHUB_ENV
+          echo "PYTHONPATH=$PYTHONPATH:${{ github.workspace }}/Resources" >> $GITHUB_ENV
+      
+      - name: Decrypt environment
+        env:
+          ENV_PASSWORD: ${{ secrets.ENV_PASSWORD }}
+        run: |
+          ./decrypt_env.sh
+          grep -q "MNEMONIC_" .env || exit 1  # Verify decryption
+
+      - name: Run Robot Framework Tests on ${{ matrix.platform }}
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+
+        run: |
+          echo "GITHUB_WORKSPACE: ${{ github.workspace }}"
+          echo "Attempting to run tests from: ${{ github.workspace }}/Tests/${{ matrix.platform }}/"
+
+          browserstack-sdk robot --exclude mnemonic --outputdir output --exclude ExcludeFromCI ${{ github.workspace }}/Tests/${{ matrix.platform }}/
+
+      - name: Upload Test Reports (${{ matrix.platform }})
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: robot-framework-reports-${{ matrix.platform }}-${{ github.run_id }}
+          path: output/
+          retention-days: 7
