@@ -41,7 +41,17 @@ pipeline {
                         usernameVariable: 'BS_USERNAME',
                         passwordVariable: 'BS_ACCESS_KEY'
                     )]) {
-                        // Create capabilities file with direct echo commands to avoid interpolation
+                        // Create a temporary config file with credentials
+                        sh """
+                        cat > browserstack.config <<EOL
+[browserstack]
+username = ${env.BS_USERNAME}
+access_key = ${env.BS_ACCESS_KEY}
+EOL
+                        chmod 600 browserstack.config
+                        """
+
+                        // Create capabilities file
                         sh """
                         cat > capabilities.json <<EOL
 {
@@ -51,8 +61,6 @@ pipeline {
     "app": "${env.BROWSERSTACK_APP_ID_ANDROID}",
     "automationName": "UiAutomator2",
     "autoGrantPermissions": true,
-    "browserstack.user": "$BS_USERNAME",
-    "browserstack.key": "$BS_ACCESS_KEY",
     "bstack:options": {
         "projectName": "${env.PROJECT_NAME}",
         "buildName": "${env.BUILD_NAME}",
@@ -70,6 +78,7 @@ EOL
                         sh """
                         echo "Starting test execution with BrowserStack..."
                         export PATH=\$PATH:${env.PYTHON_PATH}
+                        export BROWSERSTACK_CONFIG_FILE=\$(pwd)/browserstack.config
 
                         mkdir -p test-results
                         set +e
@@ -112,11 +121,11 @@ EOL
                     archiveArtifacts artifacts: "test-results/**/*"
                 } else {
                     echo "WARNING: No test results found at test-results/output.xml"
-                    archiveArtifacts artifacts: '**/*.log,**/*.html,capabilities.json', allowEmptyArchive: true
+                    archiveArtifacts artifacts: '**/*.log,**/*.html,capabilities.json,browserstack.config', allowEmptyArchive: true
                 }
 
                 // Cleanup
-                sh 'rm -f capabilities.json || true'
+                sh 'rm -f capabilities.json browserstack.config || true'
             }
         }
     }
