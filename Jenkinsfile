@@ -3,13 +3,11 @@ pipeline {
 
     environment {
         // BrowserStack Configuration
-        BROWSERSTACK_URL = "https://hub-cloud.browserstack.com/wd/hub"
-        BROWSERSTACK_UPLOAD_URL = "https://api-cloud.browserstack.com/app-automate/upload"
         BROWSERSTACK_APP_ID_ANDROID = "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
         PROJECT_NAME = "Pera Algo Wallet Android"
-        BUILD_NAME = "Automation Test CI Build #${BUILD_NUMBER}"
-        TEST_SESSION_NAME_PREFIX = "Automated Pera Wallet Android Test"
-        PATH = "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Users/anshoo/Library/Python/3.9/bin"
+        BUILD_NAME = "Automation Build ${BUILD_NUMBER}"
+        TEST_SESSION_NAME = "Android Tests ${BUILD_ID}"
+        PYTHON_PATH = "/Users/anshoo/Library/Python/3.9/bin" // Adjust if needed
     }
 
     stages {
@@ -30,16 +28,16 @@ pipeline {
         stage('Setup Environment') {
             steps {
                 script {
-                    sh '''
+                    sh """
                     echo "Installing dependencies..."
-                    pip3 install --user -r requirements.txt
-                    pip3 install --user --upgrade browserstack-sdk
+                    python3 -m pip install --user -r requirements.txt
+                    python3 -m pip install --user --upgrade browserstack-sdk
 
                     echo "Verifying installation..."
-                    export PATH=$PATH:/Users/anshoo/Library/Python/3.9/bin
+                    export PATH=\$PATH:${env.PYTHON_PATH}
                     which browserstack-sdk || { echo "BrowserStack SDK installation failed!"; exit 1; }
-                    browserstack-sdk --version
-                    '''
+                    browserstack-sdk --version || { echo "BrowserStack SDK verification failed!"; exit 1; }
+                    """
                 }
             }
         }
@@ -52,42 +50,60 @@ pipeline {
                         usernameVariable: 'BS_USERNAME',
                         passwordVariable: 'BS_ACCESS_KEY'
                     )]) {
-                        // Prepare Android capabilities
-                        def ANDROID_CAPABILITIES = [
+                        // Prepare capabilities with proper credential structure
+                        def capabilities = [
                             "platformName": "android",
                             "deviceName": "Samsung Galaxy S24 Ultra",
                             "platformVersion": "14.0",
                             "app": env.BROWSERSTACK_APP_ID_ANDROID,
                             "automationName": "UiAutomator2",
                             "autoGrantPermissions": true,
+
+                            // Critical: BrowserStack credentials must be at root level
+                            "browserstack.user": "${env.BS_USERNAME}",
+                            "browserstack.key": "${env.BS_ACCESS_KEY}",
+
                             "bstack:options": [
-                                "userName": env.BS_USERNAME,
-                                "accessKey": env.BS_ACCESS_KEY,
                                 "projectName": env.PROJECT_NAME,
                                 "buildName": env.BUILD_NAME,
-                                "sessionName": "${env.TEST_SESSION_NAME_PREFIX} (${env.BUILD_ID})",
+                                "sessionName": env.TEST_SESSION_NAME,
                                 "debug": true,
-                                "networkLogs": true
+                                "networkLogs": true,
+                                "appiumLogs": true
                             ]
                         ]
 
-                        // Write capabilities to file
-                        writeJSON file: 'capabilities.json', json: ANDROID_CAPABILITIES
+                        // Write capabilities to file with proper permissions
+                        writeJSON file: 'capabilities.json', json: capabilities
+                        sh 'chmod 644 capabilities.json'
 
-                        // Execute tests with full path to browserstack-sdk
-                        sh '''
+                        // Execute tests with proper error handling
+                        sh """
                         echo "Starting test execution with BrowserStack..."
-                        echo "Username: ${BS_USERNAME}"
+                        echo "Using BrowserStack username: ${env.BS_USERNAME}"
 
                         mkdir -p test-results
-                        /Users/anshoo/Library/Python/3.9/bin/browserstack-sdk robot \
-                            --variablefile capabilities.json \
-                            --outputdir test-results \
-                            --exclude mnemonic \
-                            --exclude ExcludeFromCI \
-                            --loglevel DEBUG \
-                            Tests/ || echo "Tests completed with exit code $?"
-                        '''
+                        export PATH=\$PATH:${env.PYTHON_PATH}
+
+                        set +e
+                        browserstack-sdk robot \\
+                            --variablefile capabilities.json \\
+                            --outputdir test-results \\
+                            --exclude mnemonic \\
+                            --exclude ExcludeFromCI \\
+                            --loglevel TRACE \\
+                            Tests/
+                        TEST_EXIT_CODE=\$?
+                        set -e
+
+                        echo "Test execution completed with exit code \$TEST_EXIT_CODE"
+
+                        # Fail the build if tests failed
+                        if [ \$TEST_EXIT_CODE -ne 0 ]; then
+                            echo "Tests failed with exit code \$TEST_EXIT_CODE"
+                            exit \$TEST_EXIT_CODE
+                        fi
+                        """
                     }
                 }
             }
@@ -97,21 +113,20 @@ pipeline {
     post {
         always {
             script {
-                // Verify and publish test results
+                // Archive all test artifacts
                 def testResultsDir = 'test-results'
-                def outputFile = "${testResultsDir}/output.xml"
 
                 sh """
-                echo "Test artifacts:"
-                ls -la ${testResultsDir} || echo "No test results directory"
+                echo "Collecting test artifacts..."
+                ls -la ${testResultsDir} || echo "No test results directory found"
                 """
 
-                if (fileExists(outputFile)) {
-                    echo "Publishing test results"
-                    robot outputPath: outputFile
-                    archiveArtifacts artifacts: "${testResultsDir}/**/*", fingerprint: true
+                // Publish Robot Framework results if they exist
+                if (fileExists("${testResultsDir}/output.xml")) {
+                    robot outputPath: "${testResultsDir}/output.xml"
+                    archiveArtifacts artifacts: "${testResultsDir}/**/*"
                 } else {
-                    echo "WARNING: No test results found"
+                    echo "WARNING: No test results found at ${testResultsDir}/output.xml"
                     archiveArtifacts artifacts: '**/*.log,**/*.html,capabilities.json', allowEmptyArchive: true
                 }
 
