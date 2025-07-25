@@ -10,15 +10,6 @@ PROJECT_NAME = "Pera Algo Wallet Android"
 BUILD_NAME = f"Automation Test CI Build #{os.getenv('GITHUB_RUN_NUMBER', 'Local')}"
 TEST_SESSION_NAME_PREFIX = "Automated Pera Wallet Android Test"
 
-IOS_CAPABILITIES = {
-    "platformName": "iOS",
-    "deviceName": "iPhone 14 Pro",
-    "platformVersion": "16",
-    "app": BROWSERSTACK_APP_ID_IOS,
-    "automationName": "XCUITest",
-    "autoGrantPermissions": True
-}
-
 ANDROID_CAPABILITIES = {
     "platformName": "android",
     "deviceName": "Samsung Galaxy S24 Ultra",
@@ -30,9 +21,7 @@ ANDROID_CAPABILITIES = {
 
 # This function must be at the global level for Robot Framework to see it
 def get_platform_capabilities(platform_name):
-    if platform_name.lower() == 'ios':
-        return IOS_CAPABILITIES
-    elif platform_name.lower() == 'android':
+    if platform_name.lower() == 'android':
         return ANDROID_CAPABILITIES
     else:
-        raise ValueError(f"Unsupported platform: {platform_name}. Choose 'ios' or 'android'.")
+        raise ValueError(f"Unsupported platform: {platform_name}. Choose 'android'.")
