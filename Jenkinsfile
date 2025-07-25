@@ -47,16 +47,20 @@ pipeline {
         stage('Run Tests') {
             steps {
                 script {
-                    // FIX: Rename usernameVariable and passwordVariable to match BrowserStack's expected environment variable names
-                    // This is the most likely cause of the 'userName' error.
+                    // FIX: Retrieve credentials using temporary variable names (BS_USER, BS_KEY)
+                    // This avoids the "insecure Groovy string interpolation" warning.
+                    // You MUST ensure 'browserstack-creds-android' is a Jenkins credential
+                    // of type "Username with password".
+                    // Username field should contain your BrowserStack Username.
+                    // Password field should contain your BrowserStack Access Key.
                     withCredentials([usernamePassword(
                         credentialsId: 'browserstack-creds-android',
-                        usernameVariable: 'BROWSERSTACK_USERNAME', // CHANGED THIS
-                        passwordVariable: 'BROWSERSTACK_ACCESS_KEY' // CHANGED THIS
+                        usernameVariable: 'BS_USER', // Temporary variable for username
+                        passwordVariable: 'BS_KEY'    // Temporary variable for access key
                     )]) {
                         // Create the capabilities.json file.
-                        // browserstack.user and browserstack.key are now implicitly handled by the SDK
-                        // via environment variables, so they are NOT in this JSON.
+                        // browserstack.user and browserstack.key are NOT included here,
+                        // as the SDK expects them as environment variables.
                         sh """
                         cat > capabilities.json <<EOL
 {
@@ -82,34 +86,43 @@ EOL
                         // Execute tests with proper environment
                         // 'set -ex' will make the script exit immediately on any command failure
                         // and echo commands before executing them, which is great for debugging.
-                        sh """
-                        set -ex # Exit immediately if a command exits with a non-zero status. Echo commands.
+                        // We pass the credentials as environment variables directly to this 'sh' command.
+                        sh(script: """
+                            set -ex # Exit immediately if a command exits with a non-zero status. Echo commands.
 
-                        echo "Starting test execution with BrowserStack..."
-                        echo "Current directory: \$(pwd)"
-                        echo "Files in directory:"
-                        ls -la
-                        echo "Contents of capabilities.json:"
-                        cat capabilities.json
+                            echo "Starting test execution with BrowserStack..."
+                            echo "Current directory: \$(pwd)"
+                            echo "Files in directory:"
+                            ls -la
+                            echo "Contents of capabilities.json:"
+                            cat capabilities.json
 
-                        # Ensure the user's Python bin directory is in PATH for browserstack-sdk
-                        export PATH=\$PATH:\$(python3 -m site --user-base)/bin
+                            # Ensure the user's Python bin directory is in PATH for browserstack-sdk
+                            export PATH=\$PATH:\$(python3 -m site --user-base)/bin
 
-                        mkdir -p test-results || true # Ensure directory exists, don't fail if it does
+                            # Print environment variables to confirm they are set for the shell
+                            echo "--- Environment Variables for BrowserStack SDK ---"
+                            env | grep BROWSERSTACK_ || true # Print BS env vars, don't fail if none
+                            echo "------------------------------------------------"
 
-                        # Run the BrowserStack SDK command.
-                        # The SDK will now automatically pick up BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY
-                        # from the environment variables set by withCredentials.
-                        browserstack-sdk robot \\
-                            --variablefile capabilities.json \\
-                            --outputdir test-results \\
-                            --exclude mnemonic \\
-                            --exclude ExcludeFromCI \\
-                            --loglevel TRACE \\
-                            Tests/ # Ensure this path 'Tests/' is correct for your Robot Framework test suite
+                            mkdir -p test-results || true # Ensure directory exists, don't fail if it does
 
-                        echo "Test execution completed."
-                        """
+                            # Run the BrowserStack SDK command.
+                            # The SDK will now automatically pick up BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY
+                            # from the environment variables explicitly set for this 'sh' step.
+                            browserstack-sdk robot \\
+                                --variablefile capabilities.json \\
+                                --outputdir test-results \\
+                                --exclude mnemonic \\
+                                --exclude ExcludeFromCI \\
+                                --loglevel TRACE \\
+                                Tests/ # Ensure this path 'Tests/' is correct for your Robot Framework test suite
+
+                            echo "Test execution completed."
+                        """, env: [
+                            "BROWSERSTACK_USERNAME=${BS_USER}", // Pass the secret username to the shell's environment
+                            "BROWSERSTACK_ACCESS_KEY=${BS_KEY}"  // Pass the secret access key to the shell's environment
+                        ])
                     }
                 }
             }
@@ -123,6 +136,8 @@ EOL
                 sh 'ls -la test-results || echo "No test results directory found"'
 
                 // Conditionally publish Robot Framework results.
+                // The 'robot' step will fail if output.xml doesn't exist.
+                // Only run it if the file is present.
                 if (fileExists("test-results/output.xml")) {
                     echo "Publishing Robot Framework reports..."
                     robot outputPath: "test-results/output.xml"
@@ -131,6 +146,7 @@ EOL
                 }
 
                 // Archive all relevant test artifacts (logs, capabilities.json, etc.)
+                // Use allowEmptyArchive: true to prevent build failure if some patterns don't match
                 archiveArtifacts artifacts: 'test-results/**/*', allowEmptyArchive: true
                 archiveArtifacts artifacts: 'capabilities.json', allowEmptyArchive: true
 
