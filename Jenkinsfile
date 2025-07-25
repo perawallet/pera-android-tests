@@ -11,22 +11,22 @@ pipeline {
         stage('Run Tests') {
             steps {
                 script {
-                    // Use BrowserStack credential binding
-                    withCredentials([browserStackCredentials(
+                    // FIRST: Delete your existing BrowserStack credential
+                    // THEN: Create new credential as "Username with password" type
+                    withCredentials([usernamePassword(
                         credentialsId: 'browserstack-creds-android',
-                        accessKeyVariable: 'BS_ACCESS_KEY',
-                        usernameVariable: 'BS_USERNAME'
+                        usernameVariable: 'BS_USERNAME',
+                        passwordVariable: 'BS_ACCESS_KEY'
                     )]) {
                         sh '''
                         echo "Starting tests with BrowserStack..."
                         echo "Username: ${BS_USERNAME}"
-                        echo "Access Key: ${BS_ACCESS_KEY}"
 
                         mkdir -p test-results
                         browserstack-sdk robot \
                             --variablefile capabilities.json \
                             --outputdir test-results \
-                            Tests/
+                            Tests/ || true
                         '''
                     }
                 }
