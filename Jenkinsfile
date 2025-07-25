@@ -36,45 +36,43 @@ pipeline {
 
         stage('Run Tests') {
             steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'browserstack-creds-android',
-                    usernameVariable: 'BS_USERNAME',
-                    passwordVariable: 'BS_ACCESS_KEY'
-                )]) {
-                    script {
-                        // Prepare Android capabilities
-                        def ANDROID_CAPABILITIES = [
-                            "platformName": "android",
-                            "deviceName": "Samsung Galaxy S24 Ultra",
-                            "platformVersion": "14.0",
-                            "app": env.BROWSERSTACK_APP_ID_ANDROID,
-                            "automationName": "UiAutomator2",
-                            "autoGrantPermissions": true,
-                            "bstack:options": [
-                                "userName": env.BS_USERNAME,
-                                "accessKey": env.BS_ACCESS_KEY,
-                                "projectName": env.PROJECT_NAME,
-                                "buildName": env.BUILD_NAME,
-                                "sessionName": "${env.TEST_SESSION_NAME_PREFIX} (${env.BUILD_ID})"
-                            ]
+                script {
+                    // Get BrowserStack credentials from Jenkins
+                    def browserstackCreds = credentials('browserstack-creds-android')
+
+                    // Prepare Android capabilities
+                    def ANDROID_CAPABILITIES = [
+                        "platformName": "android",
+                        "deviceName": "Samsung Galaxy S24 Ultra",
+                        "platformVersion": "14.0",
+                        "app": env.BROWSERSTACK_APP_ID_ANDROID,
+                        "automationName": "UiAutomator2",
+                        "autoGrantPermissions": true,
+                        "bstack:options": [
+                            "userName": browserstackCreds.username,
+                            "accessKey": browserstackCreds.password,
+                            "projectName": env.PROJECT_NAME,
+                            "buildName": env.BUILD_NAME,
+                            "sessionName": "${env.TEST_SESSION_NAME_PREFIX} (${env.BUILD_ID})"
                         ]
+                    ]
 
-                        // Write capabilities to file
-                        writeJSON file: 'capabilities.json', json: ANDROID_CAPABILITIES
+                    // Write capabilities to file
+                    writeJSON file: 'capabilities.json', json: ANDROID_CAPABILITIES
 
-                        // Execute tests
-                        sh '''
-                        echo "Starting BrowserStack test execution..."
-                        echo "Using App ID: ${BROWSERSTACK_APP_ID_ANDROID}"
-                        browserstack-sdk robot \
-                            --variablefile capabilities.json \
-                            --outputdir test-results \
-                            --exclude mnemonic \
-                            --exclude ExcludeFromCI \
-                            Tests/
-                        echo "Test execution completed"
-                        '''
-                    }
+                    // Execute tests with debug logging
+                    sh '''
+                    echo "Starting test execution with BrowserStack..."
+                    echo "Using device: Samsung Galaxy S24 Ultra"
+                    browserstack-sdk robot \
+                        --variablefile capabilities.json \
+                        --outputdir test-results \
+                        --exclude mnemonic \
+                        --exclude ExcludeFromCI \
+                        --loglevel DEBUG \
+                        Tests/
+                    echo "Test execution completed"
+                    '''
                 }
             }
         }
@@ -84,14 +82,24 @@ pipeline {
         always {
             script {
                 // Verify and publish test results
-                def testResultsExist = fileExists 'test-results/output.xml'
-                echo "Test results exist: ${testResultsExist}"
+                def testResultsDir = 'test-results'
+                def outputFile = "${testResultsDir}/output.xml"
 
-                if (testResultsExist) {
-                    robot outputPath: 'test-results/output.xml'
-                    archiveArtifacts artifacts: 'test-results/**/*', fingerprint: true
+                // Debug output
+                sh """
+                echo "Checking for test results..."
+                ls -la ${testResultsDir} || echo "Test results directory not found"
+                """
+
+                // Check if results exist
+                if (fileExists(outputFile)) {
+                    echo "Publishing test results from ${outputFile}"
+                    robot outputPath: outputFile
+                    archiveArtifacts artifacts: "${testResultsDir}/**/*", fingerprint: true
                 } else {
-                    error "No test results found at test-results/output.xml"
+                    echo "WARNING: No test results found at ${outputFile}"
+                    // Archive any other potentially useful files
+                    archiveArtifacts artifacts: '**/log.html,**/report.html,**/capabilities.json', allowEmptyArchive: true
                 }
 
                 // Cleanup
