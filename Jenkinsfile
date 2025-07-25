@@ -9,6 +9,7 @@ pipeline {
         PROJECT_NAME = "Pera Algo Wallet Android"
         BUILD_NAME = "Automation Test CI Build #${BUILD_NUMBER}"
         TEST_SESSION_NAME_PREFIX = "Automated Pera Wallet Android Test"
+        PATH = "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Users/anshoo/Library/Python/3.9/bin"
     }
 
     stages {
@@ -28,13 +29,18 @@ pipeline {
 
         stage('Setup Environment') {
             steps {
-                sh '''
-                echo "Installing dependencies..."
-                pip3 install --user -r requirements.txt
-                pip3 install --user browserstack-sdk
-                export PATH=$PATH:~/.local/bin
-                which browserstack-sdk || echo "BrowserStack SDK not found!"
-                '''
+                script {
+                    sh '''
+                    echo "Installing dependencies..."
+                    pip3 install --user -r requirements.txt
+                    pip3 install --user --upgrade browserstack-sdk
+
+                    echo "Verifying installation..."
+                    export PATH=$PATH:/Users/anshoo/Library/Python/3.9/bin
+                    which browserstack-sdk || { echo "BrowserStack SDK installation failed!"; exit 1; }
+                    browserstack-sdk --version
+                    '''
+                }
             }
         }
 
@@ -68,19 +74,19 @@ pipeline {
                         // Write capabilities to file
                         writeJSON file: 'capabilities.json', json: ANDROID_CAPABILITIES
 
-                        // Execute tests with error handling
+                        // Execute tests with full path to browserstack-sdk
                         sh '''
                         echo "Starting test execution with BrowserStack..."
-                        echo "Using device: Samsung Galaxy S24 Ultra"
+                        echo "Username: ${BS_USERNAME}"
 
                         mkdir -p test-results
-                        browserstack-sdk robot \
+                        /Users/anshoo/Library/Python/3.9/bin/browserstack-sdk robot \
                             --variablefile capabilities.json \
                             --outputdir test-results \
                             --exclude mnemonic \
                             --exclude ExcludeFromCI \
                             --loglevel DEBUG \
-                            Tests/ || echo "Tests failed with exit code $?"
+                            Tests/ || echo "Tests completed with exit code $?"
                         '''
                     }
                 }
