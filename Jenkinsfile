@@ -47,17 +47,16 @@ pipeline {
         stage('Run Tests') {
             steps {
                 script {
-                    // FIX 1: Ensure 'browserstack-creds-android' is a Jenkins credential of type "Username with password".
-                    // Username field should be your BrowserStack Username.
-                    // Password field should be your BrowserStack Access Key.
+                    // FIX: Rename usernameVariable and passwordVariable to match BrowserStack's expected environment variable names
+                    // This is the most likely cause of the 'userName' error.
                     withCredentials([usernamePassword(
                         credentialsId: 'browserstack-creds-android',
-                        usernameVariable: 'BS_USERNAME', // This variable will hold the username
-                        passwordVariable: 'BS_ACCESS_KEY' // This variable will hold the access key
+                        usernameVariable: 'BROWSERSTACK_USERNAME', // CHANGED THIS
+                        passwordVariable: 'BROWSERSTACK_ACCESS_KEY' // CHANGED THIS
                     )]) {
-                        // FIX 2: Correct the capabilities.json structure.
-                        // browserstack.user and browserstack.key are passed via environment variables,
-                        // so they should NOT be in capabilities.json when using browserstack-sdk robot.
+                        // Create the capabilities.json file.
+                        // browserstack.user and browserstack.key are now implicitly handled by the SDK
+                        // via environment variables, so they are NOT in this JSON.
                         sh """
                         cat > capabilities.json <<EOL
 {
@@ -99,8 +98,8 @@ EOL
                         mkdir -p test-results || true # Ensure directory exists, don't fail if it does
 
                         # Run the BrowserStack SDK command.
-                        # BS_USERNAME and BS_ACCESS_KEY are automatically picked up by browserstack-sdk
-                        # because they are exposed as environment variables by withCredentials.
+                        # The SDK will now automatically pick up BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY
+                        # from the environment variables set by withCredentials.
                         browserstack-sdk robot \\
                             --variablefile capabilities.json \\
                             --outputdir test-results \\
@@ -123,9 +122,7 @@ EOL
                 echo "Collecting test artifacts..."
                 sh 'ls -la test-results || echo "No test results directory found"'
 
-                // FIX 3: Conditionally publish Robot Framework results.
-                // The 'robot' step will fail if output.xml doesn't exist.
-                // Only run it if the file is present.
+                // Conditionally publish Robot Framework results.
                 if (fileExists("test-results/output.xml")) {
                     echo "Publishing Robot Framework reports..."
                     robot outputPath: "test-results/output.xml"
@@ -134,7 +131,6 @@ EOL
                 }
 
                 // Archive all relevant test artifacts (logs, capabilities.json, etc.)
-                // Use allowEmptyArchive: true to prevent build failure if some patterns don't match
                 archiveArtifacts artifacts: 'test-results/**/*', allowEmptyArchive: true
                 archiveArtifacts artifacts: 'capabilities.json', allowEmptyArchive: true
 
