@@ -38,8 +38,8 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'browserstack-creds-android',
-                    usernameVariable: 'BROWSERSTACK_USERNAME',
-                    passwordVariable: 'BROWSERSTACK_ACCESS_KEY'
+                    usernameVariable: 'BS_USERNAME',
+                    passwordVariable: 'BS_ACCESS_KEY'
                 )]) {
                     script {
                         // Prepare Android capabilities
@@ -51,8 +51,8 @@ pipeline {
                             "automationName": "UiAutomator2",
                             "autoGrantPermissions": true,
                             "bstack:options": [
-                                "userName": env.BROWSERSTACK_USERNAME,
-                                "accessKey": env.BROWSERSTACK_ACCESS_KEY,
+                                "userName": env.BS_USERNAME,
+                                "accessKey": env.BS_ACCESS_KEY,
                                 "projectName": env.PROJECT_NAME,
                                 "buildName": env.BUILD_NAME,
                                 "sessionName": "${env.TEST_SESSION_NAME_PREFIX} (${env.BUILD_ID})"
@@ -64,12 +64,15 @@ pipeline {
 
                         // Execute tests
                         sh '''
+                        echo "Starting BrowserStack test execution..."
+                        echo "Using App ID: ${BROWSERSTACK_APP_ID_ANDROID}"
                         browserstack-sdk robot \
                             --variablefile capabilities.json \
                             --outputdir test-results \
                             --exclude mnemonic \
                             --exclude ExcludeFromCI \
                             Tests/
+                        echo "Test execution completed"
                         '''
                     }
                 }
@@ -79,16 +82,20 @@ pipeline {
 
     post {
         always {
-            // Use the implicit agent context instead of node{}
             script {
-                // Publish test results
-                robot outputPath: 'test-results/output.xml'
+                // Verify and publish test results
+                def testResultsExist = fileExists 'test-results/output.xml'
+                echo "Test results exist: ${testResultsExist}"
+
+                if (testResultsExist) {
+                    robot outputPath: 'test-results/output.xml'
+                    archiveArtifacts artifacts: 'test-results/**/*', fingerprint: true
+                } else {
+                    error "No test results found at test-results/output.xml"
+                }
 
                 // Cleanup
-                sh 'rm -f capabilities.json'
-
-                // Optional: Archive artifacts
-                archiveArtifacts artifacts: 'test-results/**/*'
+                sh 'rm -f capabilities.json || true'
             }
         }
     }
