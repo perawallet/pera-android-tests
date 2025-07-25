@@ -1,21 +1,28 @@
 pipeline {
-    agent any // Can run on Linux/Windows/macOS
+    agent any
 
     environment {
-        BROWSERSTACK_USER = credentials('browserstack-creds-android').username
-        BROWSERSTACK_KEY = credentials('browserstack-creds-android').password
-        APP_ID = 'bs://022fbabc7c692f2ccd73287a7402925d431e988b'
+        // BrowserStack Credentials from Jenkins Credentials Store
+        BROWSERSTACK_CREDS = credentials('browserstack-creds-android')
+
+        // BrowserStack Configuration
+        BROWSERSTACK_URL = "https://hub-cloud.browserstack.com/wd/hub"
+        BROWSERSTACK_UPLOAD_URL = "https://api-cloud.browserstack.com/app-automate/upload"
+        BROWSERSTACK_APP_ID_ANDROID = "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
+        PROJECT_NAME = "Pera Algo Wallet Android"
+        BUILD_NAME = "Automation Test CI Build #${BUILD_NUMBER}"
+        TEST_SESSION_NAME_PREFIX = "Automated Pera Wallet Android Test"
     }
 
     stages {
         stage('Checkout Code') {
             steps {
-                checkout ([
+                checkout([
                     $class: 'GitSCM',
                     branches: [[name: '*/main']],
                     extensions: [],
                     userRemoteConfigs: [[
-                        credentialsId: 'github-token', // or your SSH credential ID
+                        credentialsId: 'github-token',
                         url: 'git@github.com:perawallet/pera-android-test.git'
                     ]]
                 ])
@@ -24,33 +31,36 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                sh 'pip3 install -r requirements.txt'
+                sh '''
+                pip3 install -r requirements.txt
+                '''
             }
         }
 
-        stage('Run Robot Framework Tests') {
+        stage('Run Tests') {
             steps {
                 script {
-                    // Generate BrowserStack capabilities for Android
-                    writeFile file: 'capabilities.json', text: """
-                    {
-                        "platformName": "Android",
-                        "platformVersion": "14.0",
+                    // Prepare Android capabilities
+                    def ANDROID_CAPABILITIES = [
+                        "platformName": "android",
                         "deviceName": "Samsung Galaxy S24 Ultra",
-                        "app": "${APP_ID}",
+                        "platformVersion": "14.0",
+                        "app": env.BROWSERSTACK_APP_ID_ANDROID,
                         "automationName": "UiAutomator2",
-                        "bstack:options": {
-                            "userName": "${BROWSERSTACK_USER}",
-                            "accessKey": "${BROWSERSTACK_KEY}",
-                            "projectName": "Pera Algo Wallet Android",
-                            "buildName": "Build ${BUILD_NUMBER}",
-                            "sessionName": "Automated Pera Wallet Android Test"
-                            "autoGrantPermissions": True
-                        }
-                    }
-                    """
+                        "autoGrantPermissions": true,
+                        "bstack:options": [
+                            "userName": env.BROWSERSTACK_CREDS_USR,
+                            "accessKey": env.BROWSERSTACK_CREDS_PSW,
+                            "projectName": env.PROJECT_NAME,
+                            "buildName": env.BUILD_NAME,
+                            "sessionName": "${env.TEST_SESSION_NAME_PREFIX} (${env.BUILD_ID})"
+                        ]
+                    ]
 
-                    // Run tests
+                    // Write capabilities to file
+                    writeJSON file: 'capabilities.json', json: ANDROID_CAPABILITIES
+
+                    // Execute tests
                     sh '''
                     browserstack-sdk robot \
                         --variablefile capabilities.json \
@@ -66,11 +76,14 @@ pipeline {
 
     post {
         always {
-            // Publish Robot Framework reports
+            // Publish test results
             robot outputPath: 'test-results/output.xml'
 
-            // Clean up
+            // Cleanup
             sh 'rm -f capabilities.json'
+
+            // Optional: Archive artifacts
+            archiveArtifacts artifacts: 'test-results/**/*'
         }
     }
 }
