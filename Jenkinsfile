@@ -41,14 +41,14 @@ pipeline {
                         usernameVariable: 'BS_USERNAME',
                         passwordVariable: 'BS_ACCESS_KEY'
                     )]) {
-                        // Create a temporary config file with credentials
+                        // Create proper YAML config file
                         sh """
-                        cat > browserstack.config <<EOL
-[browserstack]
-username = ${env.BS_USERNAME}
-access_key = ${env.BS_ACCESS_KEY}
+                        cat > browserstack.yml <<EOL
+browserstack:
+  username: ${env.BS_USERNAME}
+  access_key: ${env.BS_ACCESS_KEY}
 EOL
-                        chmod 600 browserstack.config
+                        chmod 600 browserstack.yml
                         """
 
                         // Create capabilities file
@@ -78,7 +78,7 @@ EOL
                         sh """
                         echo "Starting test execution with BrowserStack..."
                         export PATH=\$PATH:${env.PYTHON_PATH}
-                        export BROWSERSTACK_CONFIG_FILE=\$(pwd)/browserstack.config
+                        export BROWSERSTACK_CONFIG_FILE=\$(pwd)/browserstack.yml
 
                         mkdir -p test-results
                         set +e
@@ -121,11 +121,11 @@ EOL
                     archiveArtifacts artifacts: "test-results/**/*"
                 } else {
                     echo "WARNING: No test results found at test-results/output.xml"
-                    archiveArtifacts artifacts: '**/*.log,**/*.html,capabilities.json,browserstack.config', allowEmptyArchive: true
+                    archiveArtifacts artifacts: '**/*.log,**/*.html,capabilities.json,browserstack.yml', allowEmptyArchive: true
                 }
 
                 // Cleanup
-                sh 'rm -f capabilities.json browserstack.config || true'
+                sh 'rm -f capabilities.json browserstack.yml || true'
             }
         }
     }
