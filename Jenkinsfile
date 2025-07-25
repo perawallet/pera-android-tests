@@ -34,13 +34,12 @@ pipeline {
         stage('Run Tests') {
             steps {
                 script {
-                    // Manually get BrowserStack credentials
-                    withCredentials([[
-                        $class: 'BrowserStackCredentialsBinding',
+                    // Using standard usernamePassword credential binding instead of BrowserStack-specific one
+                    withCredentials([usernamePassword(
                         credentialsId: 'browserstack-creds-android',
                         usernameVariable: 'BS_USERNAME',
-                        accesskeyVariable: 'BS_ACCESS_KEY'
-                    ]]) {
+                        passwordVariable: 'BS_ACCESS_KEY'
+                    )]) {
                         // Prepare Android capabilities
                         def ANDROID_CAPABILITIES = [
                             "platformName": "android",
