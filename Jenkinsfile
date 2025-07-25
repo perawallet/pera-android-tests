@@ -8,9 +8,7 @@ pipeline {
         PROJECT_NAME = "Pera Algo Wallet Android"
         BUILD_NAME = "Automation Build ${BUILD_NUMBER}" // Jenkins provides BUILD_NUMBER
         TEST_SESSION_NAME = "Android Tests ${BUILD_ID}"   // Jenkins provides BUILD_ID
-        // PYTHON_PATH is better managed by ensuring it's in the PATH for sh commands,
-        // or by using Jenkins's Python Tool configuration.
-        // Removed PYTHON_PATH from here as it's not directly used as an env var in sh commands.
+        // PYTHON_PATH is handled within the script block now for better scope management
     }
 
     stages {
@@ -18,8 +16,6 @@ pipeline {
             steps {
                 // Using 'checkout scm' is generally cleaner and relies on your job configuration
                 // for the Git repository details and credentials.
-                // If you need explicit control, use the full 'checkout' block as discussed previously,
-                // ensuring the 'credentialsId' matches a 'Username with password' type in Jenkins.
                 checkout scm
             }
         }
@@ -29,16 +25,18 @@ pipeline {
                 script {
                     sh """
                     echo "Setting up Python environment..."
-                    # Use --break-system-packages or --user if you're on a system Python
-                    # and don't want to use a virtual environment.
-                    # --user installs packages to the user's home directory.
+                    # Install dependencies from requirements.txt
+                    # Using --user for user-specific installation, which is common on shared Jenkins agents.
                     python3 -m pip install --user -r requirements.txt
+                    # Upgrade browserstack-sdk to ensure you have the latest version
                     python3 -m pip install --user --upgrade browserstack-sdk
 
                     echo "Verifying installation..."
                     # Add user's Python bin directory to PATH for the current shell session
+                    # This is crucial for 'browserstack-sdk' command to be found.
                     export PATH=\$PATH:\$(python3 -m site --user-base)/bin
 
+                    # Verify browserstack-sdk is in PATH and executable
                     which browserstack-sdk || { echo "BrowserStack SDK installation failed or not found in PATH!"; exit 1; }
                     browserstack-sdk --version || { echo "BrowserStack SDK verification failed!"; exit 1; }
                     """
@@ -49,19 +47,17 @@ pipeline {
         stage('Run Tests') {
             steps {
                 script {
-                    // FIX 1: Use 'usernamePassword' credential type.
-                    // You MUST ensure that 'browserstack-creds-android' is a Jenkins credential
-                    // of type "Username with password".
-                    // The Username field should contain your BrowserStack Username.
-                    // The Password field should contain your BrowserStack Access Key.
+                    // FIX 1: Ensure 'browserstack-creds-android' is a Jenkins credential of type "Username with password".
+                    // Username field should be your BrowserStack Username.
+                    // Password field should be your BrowserStack Access Key.
                     withCredentials([usernamePassword(
                         credentialsId: 'browserstack-creds-android',
                         usernameVariable: 'BS_USERNAME', // This variable will hold the username
                         passwordVariable: 'BS_ACCESS_KEY' // This variable will hold the access key
                     )]) {
-                        // FIX 2: Correct the capabilities.json structure for browserstack-sdk
-                        // browserstack.user and browserstack.key should be top-level.
-                        // bstack:options is also a top-level key.
+                        // FIX 2: Correct the capabilities.json structure.
+                        // browserstack.user and browserstack.key are passed via environment variables,
+                        // so they should NOT be in capabilities.json when using browserstack-sdk robot.
                         sh """
                         cat > capabilities.json <<EOL
 {
@@ -71,8 +67,6 @@ pipeline {
     "app": "${env.BROWSERSTACK_APP_ID_ANDROID}",
     "automationName": "UiAutomator2",
     "autoGrantPermissions": true,
-    "browserstack.user": "${env.BS_USERNAME}",  // Corrected placement
-    "browserstack.key": "${env.BS_ACCESS_KEY}", // Corrected placement
     "bstack:options": {
         "projectName": "${env.PROJECT_NAME}",
         "buildName": "${env.BUILD_NAME}",
@@ -87,7 +81,7 @@ EOL
                         """
 
                         // Execute tests with proper environment
-                        // Using 'set -ex' will make the script exit immediately on any command failure
+                        // 'set -ex' will make the script exit immediately on any command failure
                         // and echo commands before executing them, which is great for debugging.
                         sh """
                         set -ex # Exit immediately if a command exits with a non-zero status. Echo commands.
@@ -104,14 +98,16 @@ EOL
 
                         mkdir -p test-results || true # Ensure directory exists, don't fail if it does
 
-                        # Run the BrowserStack SDK command
+                        # Run the BrowserStack SDK command.
+                        # BS_USERNAME and BS_ACCESS_KEY are automatically picked up by browserstack-sdk
+                        # because they are exposed as environment variables by withCredentials.
                         browserstack-sdk robot \\
                             --variablefile capabilities.json \\
                             --outputdir test-results \\
                             --exclude mnemonic \\
                             --exclude ExcludeFromCI \\
                             --loglevel TRACE \\
-                            Tests/
+                            Tests/ # Ensure this path 'Tests/' is correct for your Robot Framework test suite
 
                         echo "Test execution completed."
                         """
