@@ -43,25 +43,26 @@ pipeline {
                     )]) {
                         // Create capabilities file with direct echo commands to avoid interpolation
                         sh """
-                        echo '{' > capabilities.json
-                        echo '    "platformName": "android",' >> capabilities.json
-                        echo '    "deviceName": "Samsung Galaxy S24 Ultra",' >> capabilities.json
-                        echo '    "platformVersion": "14.0",' >> capabilities.json
-                        echo '    "app": "${env.BROWSERSTACK_APP_ID_ANDROID}",' >> capabilities.json
-                        echo '    "automationName": "UiAutomator2",' >> capabilities.json
-                        echo '    "autoGrantPermissions": true,' >> capabilities.json
-                        echo '    "browserstack.user": "'"\$BS_USERNAME"'",' >> capabilities.json
-                        echo '    "browserstack.key": "'"\$BS_ACCESS_KEY"'",' >> capabilities.json
-                        echo '    "bstack:options": {' >> capabilities.json
-                        echo '        "projectName": "${env.PROJECT_NAME}",' >> capabilities.json
-                        echo '        "buildName": "${env.BUILD_NAME}",' >> capabilities.json
-                        echo '        "sessionName": "${env.TEST_SESSION_NAME}",' >> capabilities.json
-                        echo '        "debug": true,' >> capabilities.json
-                        echo '        "networkLogs": true,' >> capabilities.json
-                        echo '        "appiumLogs": true' >> capabilities.json
-                        echo '    }' >> capabilities.json
-                        echo '}' >> capabilities.json
-
+                        cat > capabilities.json <<EOL
+{
+    "platformName": "android",
+    "deviceName": "Samsung Galaxy S24 Ultra",
+    "platformVersion": "14.0",
+    "app": "${env.BROWSERSTACK_APP_ID_ANDROID}",
+    "automationName": "UiAutomator2",
+    "autoGrantPermissions": true,
+    "browserstack.user": "$BS_USERNAME",
+    "browserstack.key": "$BS_ACCESS_KEY",
+    "bstack:options": {
+        "projectName": "${env.PROJECT_NAME}",
+        "buildName": "${env.BUILD_NAME}",
+        "sessionName": "${env.TEST_SESSION_NAME}",
+        "debug": true,
+        "networkLogs": true,
+        "appiumLogs": true
+    }
+}
+EOL
                         chmod 644 capabilities.json
                         """
 
