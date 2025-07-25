@@ -41,17 +41,7 @@ pipeline {
                         usernameVariable: 'BS_USERNAME',
                         passwordVariable: 'BS_ACCESS_KEY'
                     )]) {
-                        // Create proper YAML config file
-                        sh """
-                        cat > browserstack.yml <<EOL
-browserstack:
-  username: ${env.BS_USERNAME}
-  access_key: ${env.BS_ACCESS_KEY}
-EOL
-                        chmod 600 browserstack.yml
-                        """
-
-                        // Create capabilities file
+                        // Create capabilities file with direct credentials
                         sh """
                         cat > capabilities.json <<EOL
 {
@@ -61,6 +51,8 @@ EOL
     "app": "${env.BROWSERSTACK_APP_ID_ANDROID}",
     "automationName": "UiAutomator2",
     "autoGrantPermissions": true,
+    "browserstack.user": "${env.BS_USERNAME}",
+    "browserstack.key": "${env.BS_ACCESS_KEY}",
     "bstack:options": {
         "projectName": "${env.PROJECT_NAME}",
         "buildName": "${env.BUILD_NAME}",
@@ -77,8 +69,13 @@ EOL
                         // Execute tests with proper environment
                         sh """
                         echo "Starting test execution with BrowserStack..."
+                        echo "Current directory: \$(pwd)"
+                        echo "Files in directory:"
+                        ls -la
+                        echo "Contents of capabilities.json:"
+                        cat capabilities.json
+
                         export PATH=\$PATH:${env.PYTHON_PATH}
-                        export BROWSERSTACK_CONFIG_FILE=\$(pwd)/browserstack.yml
 
                         mkdir -p test-results
                         set +e
@@ -94,7 +91,6 @@ EOL
 
                         echo "Test execution completed with exit code \$TEST_EXIT_CODE"
 
-                        # Fail the build if tests failed
                         if [ \$TEST_EXIT_CODE -ne 0 ]; then
                             echo "Tests failed with exit code \$TEST_EXIT_CODE"
                             exit \$TEST_EXIT_CODE
@@ -121,11 +117,11 @@ EOL
                     archiveArtifacts artifacts: "test-results/**/*"
                 } else {
                     echo "WARNING: No test results found at test-results/output.xml"
-                    archiveArtifacts artifacts: '**/*.log,**/*.html,capabilities.json,browserstack.yml', allowEmptyArchive: true
+                    archiveArtifacts artifacts: '**/*.log,**/*.html,capabilities.json', allowEmptyArchive: true
                 }
 
                 // Cleanup
-                sh 'rm -f capabilities.json browserstack.yml || true'
+                sh 'rm -f capabilities.json || true'
             }
         }
     }
