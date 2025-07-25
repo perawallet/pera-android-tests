@@ -2,9 +2,6 @@ pipeline {
     agent any
 
     environment {
-        // BrowserStack Credentials from Jenkins Credentials Store
-        BROWSERSTACK_CREDS = credentials('browserstack-creds-android')
-
         // BrowserStack Configuration
         BROWSERSTACK_URL = "https://hub-cloud.browserstack.com/wd/hub"
         BROWSERSTACK_UPLOAD_URL = "https://api-cloud.browserstack.com/app-automate/upload"
@@ -39,36 +36,42 @@ pipeline {
 
         stage('Run Tests') {
             steps {
-                script {
-                    // Prepare Android capabilities
-                    def ANDROID_CAPABILITIES = [
-                        "platformName": "android",
-                        "deviceName": "Samsung Galaxy S24 Ultra",
-                        "platformVersion": "14.0",
-                        "app": env.BROWSERSTACK_APP_ID_ANDROID,
-                        "automationName": "UiAutomator2",
-                        "autoGrantPermissions": true,
-                        "bstack:options": [
-                            "userName": env.BROWSERSTACK_CREDS_USR,
-                            "accessKey": env.BROWSERSTACK_CREDS_PSW,
-                            "projectName": env.PROJECT_NAME,
-                            "buildName": env.BUILD_NAME,
-                            "sessionName": "${env.TEST_SESSION_NAME_PREFIX} (${env.BUILD_ID})"
+                withCredentials([usernamePassword(
+                    credentialsId: 'browserstack-creds-android',
+                    usernameVariable: 'BROWSERSTACK_USERNAME',
+                    passwordVariable: 'BROWSERSTACK_ACCESS_KEY'
+                )]) {
+                    script {
+                        // Prepare Android capabilities
+                        def ANDROID_CAPABILITIES = [
+                            "platformName": "android",
+                            "deviceName": "Samsung Galaxy S24 Ultra",
+                            "platformVersion": "14.0",
+                            "app": env.BROWSERSTACK_APP_ID_ANDROID,
+                            "automationName": "UiAutomator2",
+                            "autoGrantPermissions": true,
+                            "bstack:options": [
+                                "userName": env.BROWSERSTACK_USERNAME,
+                                "accessKey": env.BROWSERSTACK_ACCESS_KEY,
+                                "projectName": env.PROJECT_NAME,
+                                "buildName": env.BUILD_NAME,
+                                "sessionName": "${env.TEST_SESSION_NAME_PREFIX} (${env.BUILD_ID})"
+                            ]
                         ]
-                    ]
 
-                    // Write capabilities to file
-                    writeJSON file: 'capabilities.json', json: ANDROID_CAPABILITIES
+                        // Write capabilities to file
+                        writeJSON file: 'capabilities.json', json: ANDROID_CAPABILITIES
 
-                    // Execute tests
-                    sh '''
-                    browserstack-sdk robot \
-                        --variablefile capabilities.json \
-                        --outputdir test-results \
-                        --exclude mnemonic \
-                        --exclude ExcludeFromCI \
-                        Tests/
-                    '''
+                        // Execute tests
+                        sh '''
+                        browserstack-sdk robot \
+                            --variablefile capabilities.json \
+                            --outputdir test-results \
+                            --exclude mnemonic \
+                            --exclude ExcludeFromCI \
+                            Tests/
+                        '''
+                    }
                 }
             }
         }
@@ -76,14 +79,16 @@ pipeline {
 
     post {
         always {
-            // Publish test results
-            robot outputPath: 'test-results/output.xml'
+            node {
+                // Publish test results
+                robot outputPath: 'test-results/output.xml'
 
-            // Cleanup
-            sh 'rm -f capabilities.json'
+                // Cleanup
+                sh 'rm -f capabilities.json'
 
-            // Optional: Archive artifacts
-            archiveArtifacts artifacts: 'test-results/**/*'
+                // Optional: Archive artifacts
+                archiveArtifacts artifacts: 'test-results/**/*'
+            }
         }
     }
 }
