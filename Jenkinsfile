@@ -79,7 +79,8 @@ pipeline {
 
     post {
         always {
-            node {
+            // Use the implicit agent context instead of node{}
+            script {
                 // Publish test results
                 robot outputPath: 'test-results/output.xml'
 
