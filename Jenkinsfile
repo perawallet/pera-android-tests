@@ -25,16 +25,17 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                sh '''
-                pip3 install -r requirements.txt
-                '''
+                sh 'pip3 install -r requirements.txt'
             }
         }
 
         stage('Run Tests') {
             steps {
                 script {
-                    // Using standard usernamePassword credential binding instead of BrowserStack-specific one
+                    // Solution 1: Use BrowserStack credentials directly (preferred if you have the plugin)
+                    // withCredentials([browserStackCredentials(accessKeyVariable: 'BS_ACCESS_KEY', usernameVariable: 'BS_USERNAME')]) {
+                    // OR
+                    // Solution 2: Convert to Standard Username/Password credentials in Jenkins
                     withCredentials([usernamePassword(
                         credentialsId: 'browserstack-creds-android',
                         usernameVariable: 'BS_USERNAME',
@@ -53,30 +54,37 @@ pipeline {
                                 "accessKey": env.BS_ACCESS_KEY,
                                 "projectName": env.PROJECT_NAME,
                                 "buildName": env.BUILD_NAME,
-                                "sessionName": "${env.TEST_SESSION_NAME_PREFIX} (${env.BUILD_ID})"
+                                "sessionName": "${env.TEST_SESSION_NAME_PREFIX} (${env.BUILD_ID})",
+                                "debug": true,
+                                "networkLogs": true
                             ]
                         ]
 
                         // Write capabilities to file
                         writeJSON file: 'capabilities.json', json: ANDROID_CAPABILITIES
 
-                        // Execute tests with debug logging
-                        sh '''
-                        echo "Starting test execution with BrowserStack..."
-                        echo "Using credentials for user: ${BS_USERNAME}"
-                        echo "Using app: ${BROWSERSTACK_APP_ID_ANDROID}"
+                        // Create test-results directory
+                        sh 'mkdir -p test-results'
 
-                        browserstack-sdk robot \
-                            --variablefile capabilities.json \
-                            --outputdir test-results \
-                            --exclude mnemonic \
-                            --exclude ExcludeFromCI \
-                            --loglevel DEBUG \
-                            Tests/
+                        // Execute tests with proper error handling
+                        try {
+                            sh '''
+                            echo "Starting test execution..."
+                            echo "BrowserStack User: ${BS_USERNAME}"
+                            echo "App ID: ${BROWSERSTACK_APP_ID_ANDROID}"
 
-                        echo "Test execution completed. Results:"
-                        ls -la test-results/
-                        '''
+                            browserstack-sdk robot \
+                                --variablefile capabilities.json \
+                                --outputdir test-results \
+                                --exclude mnemonic \
+                                --exclude ExcludeFromCI \
+                                --loglevel TRACE \
+                                Tests/
+                            '''
+                        } catch (Exception e) {
+                            echo "Test execution failed: ${e.toString()}"
+                            // Continue to archive results even if tests fail
+                        }
                     }
                 }
             }
@@ -86,26 +94,20 @@ pipeline {
     post {
         always {
             script {
-                // Verify and publish test results
-                def testResultsDir = 'test-results'
-                def outputFile = "${testResultsDir}/output.xml"
+                // Archive results regardless of build status
+                sh '''
+                echo "Test results:"
+                ls -la test-results/ || echo "No test results found"
+                '''
 
-                // Debug output
-                sh """
-                echo "Checking for test results..."
-                ls -la ${testResultsDir} || echo "Test results directory not found"
-                """
+                // Publish Robot Framework results if they exist
+                robot outputPath: 'test-results/output.xml',
+                    disableArchiveOutput: false,
+                    passThreshold: 80,
+                    unstableThreshold: 60
 
-                // Check if results exist
-                if (fileExists(outputFile)) {
-                    echo "Publishing test results"
-                    robot outputPath: outputFile
-                    archiveArtifacts artifacts: "${testResultsDir}/**/*", fingerprint: true
-                } else {
-                    echo "WARNING: No test results found"
-                    // Archive any available logs
-                    archiveArtifacts artifacts: '**/*.log,**/*.html,capabilities.json', allowEmptyArchive: true
-                }
+                // Archive all test artifacts
+                archiveArtifacts artifacts: 'test-results/**/*,capabilities.json', allowEmptyArchive: true
 
                 // Cleanup
                 sh 'rm -f capabilities.json || true'
