@@ -3,8 +3,8 @@ Library    AppiumLibrary
 Library    CSVLibrary
 Library    OperatingSystem
 Library    String
-Resource    ../../locators/android/onboarding_locators_android.robot
-Resource    ../../locators/android/pera_cards_locators_android.robot
+Resource    ../locators/onboarding_locators_android.robot
+Resource    ../locators/pera_cards_locators_android.robot
 Resource    onboarding_keywords_android.robot
 
 *** Variables ***

@@ -2,7 +2,6 @@
 Library    AppiumLibrary
 Resource    ../utils_and_variables/common_vars.robot
 Variables    ../utils_and_variables/variables.py
-# Library    OperatingSystem
 Library    ../utils_and_variables/variables.py    WITH NAME    VarsUtil
 
 
