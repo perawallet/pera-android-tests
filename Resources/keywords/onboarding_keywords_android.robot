@@ -1,11 +1,11 @@
 *** Settings ***
 Library    AppiumLibrary
-Resource    ../../locators/android/onboarding_locators_android.robot
+Resource    ../locators/onboarding_locators_android.robot
 Library    OperatingSystem
 Library    Process
 Library    RequestsLibrary
-Variables    ../../utils_and_variables/variables.py
-Library    ../../utils_and_variables/variables.py    WITH NAME    VarsUtil
+Variables   ../utils_and_variables/variables.py
+Library    ../utils_and_variables/variables.py    WITH NAME    VarsUtil
 
 
 *** Keywords ***
@@ -15,7 +15,7 @@ Validate splash screen with Welcome to Pera Wallet & Create a new account texts
     ${source}=    Get Source
     Log    ${source}
 
-Validate Create a new account in pera app
+Validate the creation of a new account in the Pera app
     Wait Until Page Contains Element    ${CREATE_ACCOUNT_BUTTON}    timeout=30s
     Click Element    ${CREATE_ACCOUNT_BUTTON}
     Wait Until Element Is Visible    ${ACCOUNT_NAME_FIELD}    timeout=15s
