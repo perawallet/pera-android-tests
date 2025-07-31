@@ -36,11 +36,11 @@ jobs:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: |
-          cat <<'EOF' > browserstack.yml
+          cat > browserstack.yml <<EOF
 username: ${{ secrets.BROWSERSTACK_USERNAME }}
 access_key: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
 common:
-  app: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
+  app: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"  # Static App ID
   projectName: "Pera Wallet Android"
   buildName: "Build $GITHUB_RUN_NUMBER"
 android:
