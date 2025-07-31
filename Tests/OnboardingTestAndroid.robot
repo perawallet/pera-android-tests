@@ -1,7 +1,7 @@
 *** Settings ***
 Resource    ../Resources/keywords/common_keyword.robot
 Resource    ../Resources/keywords/onboarding_keywords_android.robot
-Test Setup     Open Test Application    platform=android
+Test Setup     Open Test Application
 Test Teardown  Close app
 
 *** Test Cases ***

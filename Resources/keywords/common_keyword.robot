@@ -8,10 +8,11 @@ Library    ../utils_and_variables/variables.py    WITH NAME    VarsUtil
 *** Keywords ***
 
 Close app
+    [Documentation]    Closes the current application session.
     Close Application
 
 Open Test Application
-    [Arguments]    ${platform}=ios
+    [Arguments]    ${platform}=android
 
     Log To Console    Attempting to open app for platform: ${platform}
 
@@ -35,6 +36,6 @@ Open Test Application
     ...    autoGrantPermissions=${platform_caps}[autoGrantPermissions]
     ...    bstack:options=${bstack_options}
 
-    Log To Console    Opening App with Capabilities: ${desired_caps}
+    Log To Console    Opening App with Android Capabilities
 
     Open Application    ${BROWSERSTACK_URL}    &{desired_caps}

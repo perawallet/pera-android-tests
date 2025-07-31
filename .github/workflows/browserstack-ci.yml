@@ -69,119 +69,64 @@
 #          path: output/
 #          retention-days: 7
 
-name: Android Robot Framework BrowserStack CI
+name: Pera Wallet Android App Automate
 
 on:
   push:
     branches:
       - main
-      - master
+      - dev
   pull_request:
     branches:
       - main
-      - master
+      - dev
 
 permissions:
-  contents: read # Allows checking out code
-  # security-events: write # Uncomment if you plan to upload SARIF reports (e.g., from static analysis)
-
+  contents: read
 jobs:
   run_android_tests:
     name: Run Robot Framework Tests on BrowserStack
-    runs-on: ubuntu-latest # Use a Linux runner
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up Java (for Android SDK)
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin' # Recommended distribution
-          java-version: '17' # Use a Java version compatible with your Android project
-
-      - name: Set up Android SDK
-        # The ubuntu-latest runner usually has Android SDK pre-installed,
-        # but this step ensures it's configured and available.
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH" >> $GITHUB_ENV
-          sdkmanager --licenses || true # Accept licenses, ignore errors if already accepted
-
-      - name: Set up Node.js (for Appium)
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20.x' # Use a stable Node.js version
-
-      - name: Install Appium
-        run: npm install -g appium
-
-      - name: Set up Python
+      - name: Set up Python and Install Dependencies
         uses: actions/setup-python@v5
         with:
-          python-version: '3.x' # Use a stable Python 3 version
+          python-version: '3.9'
 
-      - name: Install Robot Framework and AppiumLibrary
-        run: pip install robotframework robotframework-appiumlibrary
-
-      - name: Install jq (for JSON parsing)
-        run: sudo apt-get update && sudo apt-get install -y jq
-
-      - name: Upload APK to BrowserStack
-        id: upload_apk # Assign an ID to this step to reference its outputs
-        env:
-          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+      - name: Install Python Libraries
         run: |
-          # IMPORTANT: Adjust this path to where your APK file is located in your repo.
-          # For example, if your Android project is at the root and builds to debug APK:
-          APP_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyzbar pillow
 
-          # Check if the APK file exists before attempting to upload
-          if [ ! -f "$APP_PATH" ]; then
-            echo "::error file=$APP_PATH::APK file not found at $APP_PATH. Please verify the path or add a build step for your Android app."
-            exit 1
-          fi
-
-          echo "Uploading $APP_PATH to BrowserStack..."
-          UPLOAD_RESPONSE=$(curl -u "$BROWSERSTACK_USERNAME:$BROWSERSTACK_ACCESS_KEY" \
-            -X POST "https://api-cloud.browserstack.com/app-automate/upload" \
-            -F "file=@$APP_PATH")
-
-          echo "BrowserStack Upload Raw Response: $UPLOAD_RESPONSE" # For debugging purposes
-
-          # Parse the app_url from the JSON response using jq
-          APP_URL=$(echo "$UPLOAD_RESPONSE" | jq -r '.app_url')
-
-          if [ -z "$APP_URL" ] || [ "$APP_URL" == "null" ]; then
-            echo "::error::Failed to get app_url from BrowserStack upload response. Response: $UPLOAD_RESPONSE"
-            exit 1
-          fi
-
-          # Set the app_url as an environment variable for subsequent steps
-          echo "BROWSERSTACK_APP_URL=$APP_URL" >> $GITHUB_ENV
-          echo "::notice file=$APP_PATH::APK uploaded to BrowserStack. App URL: $APP_URL"
+          python3 -m pip install browserstack-sdk
+          
+          sudo apt-get update && sudo apt-get install -y libzbar0
+          sudo apt-get update && sudo apt-get install -y jq
 
       - name: Run Robot Framework Tests on BrowserStack
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-          # BROWSERSTACK_APP_URL is automatically available from the previous step via $GITHUB_ENV
-        run: |
-          # The REMOTE_URL for BrowserStack includes username and access key
-          BS_REMOTE_URL="http://${BROWSERSTACK_USERNAME}:${BROWSERSTACK_ACCESS_KEY}@hub-cloud.browserstack.com/wd/hub"
 
-          # Run Robot Framework tests, passing BrowserStack specific variables
-          # These variables will override the defaults in common.robot
-          robot \
-            --variable REMOTE_URL:${BS_REMOTE_URL} \
-            --variable BS_APP_URL:${{ env.BROWSERSTACK_APP_URL }} \
-            --variable BS_DEVICE:"Google Pixel 3" \
-            --variable BS_OS_VERSION:"9.0" \
-            --variable BS_PROJECT:"GitHub Actions CI/CD" \
-            --variable BS_BUILD:"${{ github.run_number }}-${{ github.sha }}" \
-            --variable BS_NAME:"${{ github.workflow }} - Run #${{ github.run_number }}" \
-            tests/
+        run: |
+          set -ex # Exit immediately on error, echo commands for debugging
+
+          echo "Starting Robot Framework tests on BrowserStack..."
+          echo "Current directory: $(pwd)"
+          echo "Files in directory:"
+          ls -la
+          
+          browserstack-sdk robot \
+            --outputdir output \
+            --exclude mnemonic \
+            --exclude ExcludeFromCI \
+            --loglevel TRACE \
+            Tests/
 
       - name: Upload Robot Framework Reports as Artifacts
         uses: actions/upload-artifact@v4
@@ -191,4 +136,6 @@ jobs:
             output.xml
             log.html
             report.html
-          retention-days: 5 # How long to keep the artifacts
+            output/
+          retention-days: 5
+          allow-empty-artifacts: true

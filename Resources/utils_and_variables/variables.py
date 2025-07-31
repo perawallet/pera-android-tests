@@ -19,7 +19,6 @@ ANDROID_CAPABILITIES = {
     "autoGrantPermissions": True
 }
 
-# This function must be at the global level for Robot Framework to see it
 def get_platform_capabilities(platform_name):
     if platform_name.lower() == 'android':
         return ANDROID_CAPABILITIES
