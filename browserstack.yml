@@ -4,7 +4,7 @@ devices:
   - platformName: "android"
     deviceName: "Samsung Galaxy S24 Ultra"
     platformVersion: "14.0"
-    app: "$BROWSERSTACK_APP_ID"
+    app: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
     automationName: "UiAutomator2"
     autoGrantPermissions: true
     bstack:options:
