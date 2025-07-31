@@ -32,36 +32,36 @@ jobs:
           sudo apt-get update && sudo apt-get install -y libzbar0 jq gettext-base
 
       - name: Configure BrowserStack
-        env:
-            BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-            BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: |
-            cat > browserstack.yml << 'EOF'
-            username: $BROWSERSTACK_USERNAME
-            access_key: $BROWSERSTACK_ACCESS_KEY
-            common:
-              app: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
-              projectName: "Pera Wallet Android"
-              buildName: "Build $GITHUB_RUN_NUMBER"
-            android:
-              deviceName: "Samsung Galaxy S24 Ultra"
-              platformVersion: "14.0"
-              automationName: "UiAutomator2"
-              autoGrantPermissions: true
-              bstack:options:
-                sessionName: "Android Tests"
-                debug: true
-                networkLogs: true
-                appiumLogs: true
-            EOF
-            envsubst < browserstack.yml > browserstack_resolved.yml
-            echo "Final configuration:"
-            cat browserstack_resolved.yml
+          cat > browserstack.yml << 'EOF'
+          username: ${{ secrets.BROWSERSTACK_USERNAME }}
+          access_key: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          common:
+            app: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
+            projectName: "Pera Wallet Android"
+            buildName: "Build $GITHUB_RUN_NUMBER"
+          android:
+            deviceName: "Samsung Galaxy S24 Ultra"
+            platformVersion: "14.0"
+            automationName: "UiAutomator2"
+            autoGrantPermissions: true
+            bstack:options:
+              sessionName: "Android Tests"
+              debug: true
+              networkLogs: true
+              appiumLogs: true
+          EOF
+          echo "BrowserStack configuration:"
+          cat browserstack.yml
+          echo "Secrets verification:"
+          echo "Username exists: $([ -n "$(grep -oP 'username: \K.*' browserstack.yml)" ] && echo "Yes" || echo "No")"
+          echo "Access key exists: $([ -n "$(grep -oP 'access_key: \K.*' browserstack.yml)" ] && echo "Yes" || echo "No")"
 
       - name: Run Robot Framework tests
-        env:
-          PYTHONPATH: ${{ github.workspace }}/Resources:${{ github.workspace }}/Resources/utils_and_variables
         run: |
+          echo "Current directory: $(pwd)"
+          echo "Files in directory:"
+          ls -la
           browserstack-sdk robot \
             --variablefile browserstack.yml \
             --outputdir test-results \
