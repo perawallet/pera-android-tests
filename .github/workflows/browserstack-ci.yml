@@ -37,15 +37,13 @@ jobs:
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           BROWSERSTACK_APP_ID: ${{ secrets.BROWSERSTACK_APP_ID }}
         run: |
-          # Generate dynamic browserstack.yml
-          cat > browserstack.yml <<'EOL'
+          cat << 'EOF' > browserstack.yml
 username: $BROWSERSTACK_USERNAME
 access_key: $BROWSERSTACK_ACCESS_KEY
 common:
   app: $BROWSERSTACK_APP_ID
   projectName: "Pera Wallet Android"
   buildName: "Build $GITHUB_RUN_NUMBER ($GITHUB_SHA)"
-
 android:
   deviceName: "Samsung Galaxy S24 Ultra"
   platformVersion: "14.0"
@@ -56,9 +54,8 @@ android:
     debug: true
     networkLogs: true
     appiumLogs: true
-EOL
+EOF
           envsubst < browserstack.yml > browserstack_resolved.yml
-          echo "BrowserStack configuration:"
           cat browserstack_resolved.yml
 
       - name: Run Robot Framework tests
