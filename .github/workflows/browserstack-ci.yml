@@ -69,73 +69,161 @@
 #          path: output/
 #          retention-days: 7
 
-name: Pera Wallet Android App Automate
+#
+#name: Pera Wallet Android App Automate
+#
+#on:
+#  push:
+#    branches:
+#      - main
+#      - dev
+#  pull_request:
+#    branches:
+#      - main
+#      - dev
+#
+#permissions:
+#  contents: read
+#jobs:
+#  run_android_tests:
+#    name: Run Robot Framework Tests on BrowserStack
+#    runs-on: ubuntu-latest
+#
+#    steps:
+#      - name: Checkout Repository
+#        uses: actions/checkout@v4
+#
+#      - name: Set up Python and Install Dependencies
+#        uses: actions/setup-python@v5
+#        with:
+#          python-version: '3.9'
+#
+#      - name: Install Python Libraries
+#        run: |
+#          python -m pip install --upgrade pip
+#          pip install -r requirements.txt
+#          pip install pyzbar pillow
+#
+#          python3 -m pip install browserstack-sdk
+#          pip install --upgrade browserstack-sdk
+#
+#          sudo apt-get update && sudo apt-get install -y libzbar0
+#          sudo apt-get update && sudo apt-get install -y jq
+#
+#      - name: Run Robot Framework Tests on BrowserStack
+#        env:
+#          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+#          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+#
+#        run: |
+#          set -ex # Exit immediately on error, echo commands for debugging
+#
+#          echo "Starting Robot Framework tests on BrowserStack..."
+#          echo "Current directory: $(pwd)"
+#          echo "Files in directory:"
+#          ls -la
+#
+#          browserstack-sdk robot \
+#            --outputdir output \
+#            --exclude mnemonic \
+#            --exclude ExcludeFromCI \
+#            --loglevel TRACE \
+#            Tests/
+#
+#      - name: Upload Robot Framework Reports as Artifacts
+#        uses: actions/upload-artifact@v4
+#        with:
+#          name: robot-framework-reports
+#          path: |
+#            output.xml
+#            log.html
+#            report.html
+#            output/
+#          retention-days: 5
+#          allow-empty-artifacts: true
+
+name: Pera - Android Tests
 
 on:
   push:
-    branches:
-      - main
-      - dev
+    branches: [main, dev]
   pull_request:
-    branches:
-      - main
-      - dev
+    branches: [main, dev]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
 jobs:
-  run_android_tests:
-    name: Run Robot Framework Tests on BrowserStack
+  android-tests:
+    name: Run Android Tests on BrowserStack
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python and Install Dependencies
+      - name: Set up Python 3.9
         uses: actions/setup-python@v5
         with:
           python-version: '3.9'
 
-      - name: Install Python Libraries
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pyzbar pillow
+          pip install browserstack-sdk pyzbar pillow
+          sudo apt-get update && sudo apt-get install -y libzbar0 jq gettext-base
 
-          python3 -m pip install browserstack-sdk
-          
-          sudo apt-get update && sudo apt-get install -y libzbar0
-          sudo apt-get update && sudo apt-get install -y jq
-
-      - name: Run Robot Framework Tests on BrowserStack
+      - name: Configure BrowserStack
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-
+          BROWSERSTACK_APP_ID: ${{ secrets.BROWSERSTACK_APP_ID }}
         run: |
-          set -ex # Exit immediately on error, echo commands for debugging
+          # Generate dynamic browserstack.yml
+          cat > browserstack.yml <<EOL
+username: \$BROWSERSTACK_USERNAME
+access_key: \$BROWSERSTACK_ACCESS_KEY
+common:
+  app: \$BROWSERSTACK_APP_ID
+  projectName: "Pera Wallet Android"
+  buildName: "Build \$GITHUB_RUN_NUMBER (\$GITHUB_SHA)"
 
-          echo "Starting Robot Framework tests on BrowserStack..."
-          echo "Current directory: $(pwd)"
-          echo "Files in directory:"
-          ls -la
-          
+android:
+  deviceName: "Samsung Galaxy S24 Ultra"
+  platformVersion: "14.0"
+  automationName: "UiAutomator2"
+  autoGrantPermissions: true
+  bstack:options:
+    sessionName: "Android Tests - \${{ github.event_name }}"
+    debug: true
+    networkLogs: true
+    appiumLogs: true
+EOL
+          envsubst < browserstack.yml > browserstack_resolved.yml
+          echo "BrowserStack configuration:"
+          cat browserstack_resolved.yml
+
+      - name: Run Robot Framework tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/Resources:${{ github.workspace }}/Resources/utils_and_variables
+        run: |
+          echo "Running tests from: $(pwd)"
           browserstack-sdk robot \
-            --outputdir output \
+            --variablefile browserstack_resolved.yml \
+            --outputdir test-results \
             --exclude mnemonic \
             --exclude ExcludeFromCI \
             --loglevel TRACE \
             Tests/
 
-      - name: Upload Robot Framework Reports as Artifacts
+      - name: Upload test results
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: robot-framework-reports
+          name: test-results-${{ github.run_number }}
           path: |
-            output.xml
-            log.html
-            report.html
-            output/
-          retention-days: 5
-          allow-empty-artifacts: true
+            test-results/
+            browserstack_resolved.yml
+          retention-days: 7
