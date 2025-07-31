@@ -1,7 +1,10 @@
-robotframework==7.2.2
-robotframework-appiumlibrary==2.1.0
-robotframework-csvlibrary==0.0.5
-opencv-python==4.11.0.86
-python-dotenv==1.1.0
-robotframework-pabot==2.18.0
-robotframework-seleniumlibrary==6.7.1
+robotframework
+robotframework-appiumlibrary
+robotframework-csvlibrary
+opencv-python
+python-dotenv
+robotframework-pabot
+robotframework-seleniumlibrary
+browserstack-sdk
+pyzbar
+pillow

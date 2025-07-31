@@ -1,3 +1,16 @@
----
-# Global settings
-framework: robot
+username: $BROWSERSTACK_USERNAME
+access_key: $BROWSERSTACK_ACCESS_KEY
+devices:
+  - platformName: "android"
+    deviceName: "Samsung Galaxy S24 Ultra"
+    platformVersion: "14.0"
+    app: "$BROWSERSTACK_APP_ID"
+    automationName: "UiAutomator2"
+    autoGrantPermissions: true
+    bstack:options:
+      projectName: "Pera Wallet Android"
+      buildName: "Automated Tests - $GITHUB_RUN_ID"
+      sessionName: "Android Tests - $GITHUB_SHA"
+      debug: true
+      networkLogs: true
+      appiumLogs: true
