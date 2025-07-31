@@ -37,7 +37,7 @@ jobs:
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           BROWSERSTACK_APP_ID: ${{ secrets.BROWSERSTACK_APP_ID }}
         run: |
-          cat << 'EOF' > browserstack.yml
+          cat > browserstack.yml <<'EOF'
 username: $BROWSERSTACK_USERNAME
 access_key: $BROWSERSTACK_ACCESS_KEY
 common:
@@ -62,7 +62,6 @@ EOF
         env:
           PYTHONPATH: ${{ github.workspace }}/Resources:${{ github.workspace }}/Resources/utils_and_variables
         run: |
-          echo "Running tests from: $(pwd)"
           browserstack-sdk robot \
             --variablefile browserstack_resolved.yml \
             --outputdir test-results \
