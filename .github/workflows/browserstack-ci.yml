@@ -49,7 +49,7 @@ android:
   platformVersion: "14.0"
   automationName: "UiAutomator2"
   autoGrantPermissions: true
-  "bstack:options":
+  bstack:options:
     sessionName: "Android Tests - $GITHUB_EVENT_NAME"
     debug: true
     networkLogs: true
