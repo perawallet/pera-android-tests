@@ -37,7 +37,7 @@ jobs:
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           BROWSERSTACK_APP_ID: ${{ secrets.BROWSERSTACK_APP_ID }}
         run: |
-          cat > browserstack.yml <<'EOF'
+          cat << 'EOF' > browserstack.yml
 username: $BROWSERSTACK_USERNAME
 access_key: $BROWSERSTACK_ACCESS_KEY
 common:
