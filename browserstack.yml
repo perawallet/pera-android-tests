@@ -1,15 +1,3 @@
 ---
 # Global settings
 framework: robot
-
-# Connection settings
-browserstackLocal: true
-acceptInsecureCerts: true
-idleTimeout: 600
-newCommandTimeout: 120
-
-# Project settings
-projectName: Pera Algo Wallet Android
-buildName: pera-android-test-${DATE_TIME}
-networkLogs: true
-debug: true
