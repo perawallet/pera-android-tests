@@ -28,43 +28,55 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install robotframework-browserstack
+          pip install robotframework-browserstack robotframework-appiumlibrary robotframework-requests
+          pip install pyzbar pillow
           sudo apt-get update && sudo apt-get install -y libzbar0 jq
+
+      - name: Decrypt environment variables
+        env:
+          ENV_PASSWORD: ${{ secrets.ENV_PASSWORD }}
+        run: |
+          ./decrypt_env.sh
+          grep -q "MNEMONIC_" .env || exit 1
 
       - name: Run BrowserStack tests
         env:
-          BROWSERSTACK_USER: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BROWSERSTACK_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          BROWSERSTACK_APP_ID: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
         run: |
           echo "Running tests with BrowserStack..."
           
-          # Create BrowserStack config
-          cat > browserstack-config.json <<EOF
+          # Create BrowserStack capabilities file
+          cat > capabilities.json <<EOF
           {
-            "capabilities": {
-              "platformName": "android",
-              "deviceName": "Samsung Galaxy S24 Ultra",
-              "platformVersion": "14.0",
-              "app": "bs://022fbabc7c692f2ccd73287a7402925d431e988b",
-              "automationName": "UiAutomator2",
-              "autoGrantPermissions": true,
-              "bstack:options": {
-                "userName": "$BROWSERSTACK_USER",
-                "accessKey": "$BROWSERSTACK_KEY",
-                "projectName": "Pera Wallet Android",
-                "buildName": "Build $GITHUB_RUN_NUMBER",
-                "sessionName": "Android Tests",
-                "debug": true,
-                "networkLogs": true,
-                "appiumLogs": true
-              }
+            "platformName": "android",
+            "deviceName": "Samsung Galaxy S24 Ultra",
+            "platformVersion": "14.0",
+            "app": "$BROWSERSTACK_APP_ID",
+            "automationName": "UiAutomator2",
+            "autoGrantPermissions": true,
+            "browserstack.user": "$BROWSERSTACK_USERNAME",
+            "browserstack.key": "$BROWSERSTACK_ACCESS_KEY",
+            "bstack:options": {
+              "projectName": "Pera Wallet Android",
+              "buildName": "Build $GITHUB_RUN_NUMBER",
+              "sessionName": "Android Tests",
+              "debug": true,
+              "networkLogs": true,
+              "appiumLogs": true
             }
           }
           EOF
           
-          # Run tests using the official BrowserStack Robot Framework integration
+          echo "BrowserStack capabilities:"
+          cat capabilities.json
+          
+          # Run tests
           robot \
-            --variablefile browserstack-config.json \
+            --variable BROWSERSTACK:True \
+            --variablefile Resources/utils_and_variables/common_vars.robot \
+            --variablefile capabilities.json \
             --outputdir test-results \
             --exclude mnemonic \
             --exclude ExcludeFromCI \
@@ -78,5 +90,5 @@ jobs:
           name: test-results-${{ github.run_number }}
           path: |
             test-results/
-            browserstack-config.json
+            capabilities.json
           retention-days: 7
