@@ -31,42 +31,41 @@ jobs:
           pip install browserstack-sdk pyzbar pillow
           sudo apt-get update && sudo apt-get install -y libzbar0 jq gettext-base
 
-      - name: Run tests with BrowserStack SDK
+      - name: Run tests with BrowserStack
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-          BROWSERSTACK_APP_ID: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
         run: |
           echo "Running tests with BrowserStack SDK..."
-          cat > browserstack_config.json <<EOF
+          
+          # Create capabilities file
+          cat > capabilities.json <<EOF
           {
-            "auth": {
-              "username": "$BROWSERSTACK_USERNAME",
-              "access_key": "$BROWSERSTACK_ACCESS_KEY"
-            },
-            "capabilities": {
-              "app": "$BROWSERSTACK_APP_ID",
-              "deviceName": "Samsung Galaxy S24 Ultra",
-              "platformVersion": "14.0",
-              "automationName": "UiAutomator2",
-              "autoGrantPermissions": true,
-              "bstack:options": {
-                "projectName": "Pera Wallet Android",
-                "buildName": "Build $GITHUB_RUN_NUMBER",
-                "sessionName": "Android Tests",
-                "debug": true,
-                "networkLogs": true,
-                "appiumLogs": true
-              }
+            "platformName": "android",
+            "deviceName": "Samsung Galaxy S24 Ultra",
+            "platformVersion": "14.0",
+            "app": "bs://022fbabc7c692f2ccd73287a7402925d431e988b",
+            "automationName": "UiAutomator2",
+            "autoGrantPermissions": true,
+            "browserstack.user": "$BROWSERSTACK_USERNAME",
+            "browserstack.key": "$BROWSERSTACK_ACCESS_KEY",
+            "bstack:options": {
+              "projectName": "Pera Wallet Android",
+              "buildName": "Build $GITHUB_RUN_NUMBER",
+              "sessionName": "Android Tests",
+              "debug": true,
+              "networkLogs": true,
+              "appiumLogs": true
             }
           }
           EOF
           
-          echo "BrowserStack configuration:"
-          cat browserstack_config.json
+          echo "BrowserStack capabilities:"
+          cat capabilities.json
           
+          # Run tests
           browserstack-sdk robot \
-            --config-file browserstack_config.json \
+            --capabilities capabilities.json \
             --outputdir test-results \
             --exclude mnemonic \
             --exclude ExcludeFromCI \
@@ -80,5 +79,5 @@ jobs:
           name: test-results-${{ github.run_number }}
           path: |
             test-results/
-            browserstack_config.json
+            capabilities.json
           retention-days: 7
