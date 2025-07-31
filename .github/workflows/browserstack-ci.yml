@@ -31,9 +31,9 @@ jobs:
           pip install browserstack-sdk pyzbar pillow
           sudo apt-get update && sudo apt-get install -y libzbar0 jq gettext-base
 
-      - name: Configure BrowserStack
+      - name: Create BrowserStack config
         run: |
-          cat > browserstack.yml << 'EOF'
+          cat > browserstack.yml <<EOF
           username: ${{ secrets.BROWSERSTACK_USERNAME }}
           access_key: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           common:
@@ -51,17 +51,14 @@ jobs:
               networkLogs: true
               appiumLogs: true
           EOF
-          echo "BrowserStack configuration:"
+          echo "Configuration file content:"
           cat browserstack.yml
           echo "Secrets verification:"
-          echo "Username exists: $([ -n "$(grep -oP 'username: \K.*' browserstack.yml)" ] && echo "Yes" || echo "No")"
-          echo "Access key exists: $([ -n "$(grep -oP 'access_key: \K.*' browserstack.yml)" ] && echo "Yes" || echo "No")"
+          echo "Username: $(grep 'username:' browserstack.yml | cut -d' ' -f2)"
+          echo "Access key: $(grep 'access_key:' browserstack.yml | cut -d' ' -f2 | cut -c1-4)..." # Shows first 4 chars only
 
-      - name: Run Robot Framework tests
+      - name: Run tests
         run: |
-          echo "Current directory: $(pwd)"
-          echo "Files in directory:"
-          ls -la
           browserstack-sdk robot \
             --variablefile browserstack.yml \
             --outputdir test-results \
@@ -70,7 +67,7 @@ jobs:
             --loglevel TRACE \
             Tests/
 
-      - name: Upload test results
+      - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
