@@ -38,13 +38,13 @@ jobs:
           BROWSERSTACK_APP_ID: ${{ secrets.BROWSERSTACK_APP_ID }}
         run: |
           # Generate dynamic browserstack.yml
-          cat > browserstack.yml <<EOL
-username: \$BROWSERSTACK_USERNAME
-access_key: \$BROWSERSTACK_ACCESS_KEY
+          cat > browserstack.yml <<'EOL'
+username: $BROWSERSTACK_USERNAME
+access_key: $BROWSERSTACK_ACCESS_KEY
 common:
-  app: \$BROWSERSTACK_APP_ID
+  app: $BROWSERSTACK_APP_ID
   projectName: "Pera Wallet Android"
-  buildName: "Build \$GITHUB_RUN_NUMBER (\$GITHUB_SHA)"
+  buildName: "Build $GITHUB_RUN_NUMBER ($GITHUB_SHA)"
 
 android:
   deviceName: "Samsung Galaxy S24 Ultra"
@@ -52,7 +52,7 @@ android:
   automationName: "UiAutomator2"
   autoGrantPermissions: true
   bstack:options:
-    sessionName: "Android Tests - \${{ github.event_name }}"
+    sessionName: "Android Tests - $GITHUB_EVENT_NAME"
     debug: true
     networkLogs: true
     appiumLogs: true
