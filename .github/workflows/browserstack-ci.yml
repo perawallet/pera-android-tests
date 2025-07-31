@@ -35,35 +35,34 @@ jobs:
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-          BROWSERSTACK_APP_ID: ${{ secrets.BROWSERSTACK_APP_ID }}
         run: |
-          cat <<-"EOF" > browserstack.yml
-          username: $BROWSERSTACK_USERNAME
-          access_key: $BROWSERSTACK_ACCESS_KEY
-          common:
-            app: $BROWSERSTACK_APP_ID
-            projectName: "Pera Wallet Android"
-            buildName: "Build $GITHUB_RUN_NUMBER ($GITHUB_SHA)"
-          android:
-            deviceName: "Samsung Galaxy S24 Ultra"
-            platformVersion: "14.0"
-            automationName: "UiAutomator2"
-            autoGrantPermissions: true
-            bstack:options:
-              sessionName: "Android Tests - $GITHUB_EVENT_NAME"
-              debug: true
-              networkLogs: true
-              appiumLogs: true
-          EOF
-          envsubst < browserstack.yml > browserstack_resolved.yml
-          cat browserstack_resolved.yml
+          cat > browserstack.yml <<EOF
+username: ${{ secrets.BROWSERSTACK_USERNAME }}
+access_key: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+common:
+  app: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"  # Static App ID
+  projectName: "Pera Wallet Android"
+  buildName: "Build $GITHUB_RUN_NUMBER"
+android:
+  deviceName: "Samsung Galaxy S24 Ultra"
+  platformVersion: "14.0"
+  automationName: "UiAutomator2"
+  autoGrantPermissions: true
+  bstack:options:
+    sessionName: "Android Tests"
+    debug: true
+    networkLogs: true
+    appiumLogs: true
+EOF
+          echo "BrowserStack configuration:"
+          cat browserstack.yml
 
       - name: Run Robot Framework tests
         env:
           PYTHONPATH: ${{ github.workspace }}/Resources:${{ github.workspace }}/Resources/utils_and_variables
         run: |
           browserstack-sdk robot \
-            --variablefile browserstack_resolved.yml \
+            --variablefile browserstack.yml \
             --outputdir test-results \
             --exclude mnemonic \
             --exclude ExcludeFromCI \
@@ -77,5 +76,5 @@ jobs:
           name: test-results-${{ github.run_number }}
           path: |
             test-results/
-            browserstack_resolved.yml
+            browserstack.yml
           retention-days: 7
