@@ -31,36 +31,26 @@ jobs:
           pip install browserstack-sdk pyzbar pillow
           sudo apt-get update && sudo apt-get install -y libzbar0 jq gettext-base
 
-      - name: Create BrowserStack config
+      - name: Run tests with direct credentials
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: |
-          cat > browserstack.yml <<EOF
-          username: ${{ secrets.BROWSERSTACK_USERNAME }}
-          access_key: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-          common:
-            app: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
-            projectName: "Pera Wallet Android"
-            buildName: "Build $GITHUB_RUN_NUMBER"
-          android:
-            deviceName: "Samsung Galaxy S24 Ultra"
-            platformVersion: "14.0"
-            automationName: "UiAutomator2"
-            autoGrantPermissions: true
-            bstack:options:
-              sessionName: "Android Tests"
-              debug: true
-              networkLogs: true
-              appiumLogs: true
-          EOF
-          echo "Configuration file content:"
-          cat browserstack.yml
-          echo "Secrets verification:"
-          echo "Username: $(grep 'username:' browserstack.yml | cut -d' ' -f2)"
-          echo "Access key: $(grep 'access_key:' browserstack.yml | cut -d' ' -f2 | cut -c1-4)..." # Shows first 4 chars only
-
-      - name: Run tests
-        run: |
+          echo "Running tests with direct credentials..."
           browserstack-sdk robot \
-            --variablefile browserstack.yml \
+            --username $BROWSERSTACK_USERNAME \
+            --access-key $BROWSERSTACK_ACCESS_KEY \
+            --capability "app=bs://022fbabc7c692f2ccd73287a7402925d431e988b" \
+            --capability "deviceName=Samsung Galaxy S24 Ultra" \
+            --capability "platformVersion=14.0" \
+            --capability "automationName=UiAutomator2" \
+            --capability "autoGrantPermissions=true" \
+            --capability "bstack:options.projectName=Pera Wallet Android" \
+            --capability "bstack:options.buildName=Build $GITHUB_RUN_NUMBER" \
+            --capability "bstack:options.sessionName=Android Tests" \
+            --capability "bstack:options.debug=true" \
+            --capability "bstack:options.networkLogs=true" \
+            --capability "bstack:options.appiumLogs=true" \
             --outputdir test-results \
             --exclude mnemonic \
             --exclude ExcludeFromCI \
@@ -72,7 +62,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results-${{ github.run_number }}
-          path: |
-            test-results/
-            browserstack.yml
+          path: test-results/
           retention-days: 7
