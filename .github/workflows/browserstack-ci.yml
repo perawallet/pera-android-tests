@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Required for some Robot Framework operations
 
       - name: Set up Python 3.9
         uses: actions/setup-python@v5
@@ -29,15 +31,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install robotframework-browserstack robotframework-appiumlibrary robotframework-requests
-          pip install pyzbar pillow
+          pip install pyzbar pillow requests
           sudo apt-get update && sudo apt-get install -y libzbar0 jq
 
       - name: Decrypt environment variables
         env:
           ENV_PASSWORD: ${{ secrets.ENV_PASSWORD }}
         run: |
+          chmod +x decrypt_env.sh
           ./decrypt_env.sh
-          grep -q "MNEMONIC_" .env || exit 1
+          grep -q "MNEMONIC_" .env || { echo "Decryption failed or MNEMONIC_ variables missing"; exit 1; }
 
       - name: Run BrowserStack tests
         env:
@@ -48,7 +51,7 @@ jobs:
           echo "Running tests with BrowserStack..."
           
           # Create BrowserStack capabilities file
-          cat > capabilities.json <<EOF
+          cat > browserstack_capabilities.json <<EOF
           {
             "platformName": "android",
             "deviceName": "Samsung Galaxy S24 Ultra",
@@ -64,23 +67,29 @@ jobs:
               "sessionName": "Android Tests",
               "debug": true,
               "networkLogs": true,
-              "appiumLogs": true
+              "appiumLogs": true,
+              "local": true,
+              "seleniumVersion": "4.0.0"
             }
           }
           EOF
           
           echo "BrowserStack capabilities:"
-          cat capabilities.json
+          cat browserstack_capabilities.json
+          
+          # Set PYTHONPATH to include Resources directory
+          export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
           
           # Run tests
           robot \
             --variable BROWSERSTACK:True \
             --variablefile Resources/utils_and_variables/common_vars.robot \
-            --variablefile capabilities.json \
+            --variablefile browserstack_capabilities.json \
             --outputdir test-results \
             --exclude mnemonic \
             --exclude ExcludeFromCI \
             --loglevel TRACE \
+            --xunit robot-xunit.xml \
             Tests/
 
       - name: Upload results
@@ -90,5 +99,5 @@ jobs:
           name: test-results-${{ github.run_number }}
           path: |
             test-results/
-            capabilities.json
+            browserstack_capabilities.json
           retention-days: 7
