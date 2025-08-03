@@ -83,7 +83,6 @@ jobs:
           # Run tests
           robot \
             --variable BROWSERSTACK:True \
-            --variablefile Resources/utils_and_variables/common_vars.robot \
             --variablefile browserstack_capabilities.json \
             --outputdir test-results \
             --exclude mnemonic \
