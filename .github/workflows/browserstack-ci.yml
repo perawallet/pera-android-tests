@@ -46,13 +46,14 @@ jobs:
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-          BROWSERSTACK_APP_ID: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
+          BROWSERSTACK_APP_ID: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
         run: |
           echo "Running tests with BrowserStack..."
           
           # Create BrowserStack capabilities file
           cat > browserstack_capabilities.json <<EOF
           {
+            "browserstack.idleTimeout": "300",
             "platformName": "android",
             "deviceName": "Samsung Galaxy S24 Ultra",
             "platformVersion": "14.0",
