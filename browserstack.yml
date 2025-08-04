@@ -4,7 +4,7 @@ devices:
   - platformName: "android"
     deviceName: "Samsung Galaxy S24 Ultra"
     platformVersion: "14.0"
-    app: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
+    app: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
     automationName: "UiAutomator2"
     autoGrantPermissions: true
     bstack:options:
