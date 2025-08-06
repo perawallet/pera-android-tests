@@ -101,7 +101,6 @@
 #            test-results/
 #            browserstack_capabilities.json
 #          retention-days: 7
-
 name: Pera - Android Tests
 
 on:
@@ -136,7 +135,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install robotframework-appiumlibrary robotframework-requests
-          pip install browserstack-robotframework-sdk pyzbar pillow requests
+          pip install browserstack-local pyzbar pillow requests
           sudo apt-get update && sudo apt-get install -y libzbar0 jq
 
       - name: Decrypt environment variables
@@ -155,6 +154,9 @@ jobs:
         run: |
           echo "Running tests with BrowserStack..."
           
+          # Start BrowserStack Local
+          ./BrowserStackLocal --key $BROWSERSTACK_ACCESS_KEY --local-identifier testrun-$GITHUB_RUN_NUMBER --daemon start
+          
           # Create BrowserStack capabilities file
           cat > browserstack_capabilities.json <<EOF
           {
@@ -166,6 +168,8 @@ jobs:
             "autoGrantPermissions": true,
             "browserstack.user": "$BROWSERSTACK_USERNAME",
             "browserstack.key": "$BROWSERSTACK_ACCESS_KEY",
+            "browserstack.local": true,
+            "browserstack.localIdentifier": "testrun-$GITHUB_RUN_NUMBER",
             "browserstack.networkLogs": true,
             "browserstack.video": true,
             "browserstack.debug": true,
@@ -191,7 +195,7 @@ jobs:
           # Set PYTHONPATH
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
           
-          # Run tests with BrowserStack Robot Framework SDK
+          # Run tests
           robot \
             --variable BROWSERSTACK:True \
             --variable BROWSERSTACK_USERNAME:$BROWSERSTACK_USERNAME \
