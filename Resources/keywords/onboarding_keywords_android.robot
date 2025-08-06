@@ -155,9 +155,11 @@ Change node to TestNet
     Click Element    ${Menu_Button_Android}
     Wait Until Page Contains Element    ${Setting_Button_Android}    timeout=30s
     Click Element    ${Setting_Button_Android}
-    #Scroll
-#    Execute Script    mobile: scroll    strategy=-android uiautomator    selector=new UiSelector().text("Get Help")
-    Swipe    ${575}    ${1786}    ${581}    ${761}
+#    Use below Scroll for git cicd only
+    Execute Script    mobile: scroll    strategy=-android uiautomator    selector=new UiSelector().text("Get Help")
+
+#    Use below Scroll/swipe for local only
+#    Swipe    ${575}    ${1786}    ${581}    ${761}
 
     Wait Until Page Contains Element    ${Developer_Settings__Android}    timeout=30s
     Click Element    ${Developer_Settings__Android}
