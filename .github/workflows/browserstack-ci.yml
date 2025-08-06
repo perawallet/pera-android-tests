@@ -93,12 +93,6 @@ jobs:
             --xunit robot-xunit.xml \
             Tests/
 
-      - name: Verify BrowserStack integration
-        run: |
-          echo "Checking BrowserStack build status..."
-          curl -u "$BROWSERSTACK_USERNAME:$BROWSERSTACK_ACCESS_KEY" \
-          https://api.browserstack.com/app-automate/builds.json | jq
-
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
