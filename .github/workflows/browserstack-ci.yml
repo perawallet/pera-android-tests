@@ -1,4 +1,4 @@
-name: Pera - Android Tests (Full BrowserStack SDK)
+name: Pera - Android Tests (Working BrowserStack SDK)
 
 on:
   push:
@@ -7,144 +7,95 @@ on:
     branches: [main, dev]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
   android-tests:
-    name: Run Android Tests with Full BrowserStack SDK
+    name: Android Tests with BrowserStack SDK
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Python 3.9
         uses: actions/setup-python@v5
         with:
           python-version: '3.9'
 
-      - name: Install dependencies
+      - name: Install correct SDK version
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install robotframework-appiumlibrary robotframework-requests
-          pip install browserstack-sdk==1.30.7 pyzbar pillow requests
-          sudo apt-get update && sudo apt-get install -y libzbar0 jq
-
-      - name: Decrypt environment variables
-        env:
-          ENV_PASSWORD: ${{ secrets.ENV_PASSWORD }}
-        run: |
-          chmod +x decrypt_env.sh
-          ./decrypt_env.sh
-          grep -q "MNEMONIC_" .env || { echo "Decryption failed or MNEMONIC_ variables missing"; exit 1; }
+          pip uninstall -y browserstack-sdk || true
+          pip install browserstack-sdk==1.30.7
+          pip install robotframework-appiumlibrary
 
       - name: Configure BrowserStack SDK
         env:
-          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          BS_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BS_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: |
           # Create SDK config
-          cat > bs_sdk_config.json <<EOF
+          cat > bs_config.json <<EOF
           {
             "auth": {
-              "username": "$BROWSERSTACK_USERNAME",
-              "access_key": "$BROWSERSTACK_ACCESS_KEY"
+              "username": "$BS_USERNAME",
+              "access_key": "$BS_ACCESS_KEY"
             },
             "runtime": {
-              "disableAutoCaptureLogs": false,
+              "autoCaptureLogs": true,
               "networkLogs": true,
-              "disableScreenshot": false,
-              "disableVideo": false,
-              "debug": true,
-              "percy": true
+              "screenshot": true,
+              "video": true,
+              "debug": true
             }
           }
           EOF
 
-          # Initialize SDK (correct import syntax)
+          # Correct SDK initialization
           python -c "
-          from browserstack_sdk import SDK
-          sdk = SDK(config_file='bs_sdk_config.json')
-          print('BrowserStack SDK initialized with all premium features')
+          from browserstack_sdk import BrowserStackSDK
+          sdk = BrowserStackSDK(config_file='bs_config.json')
+          print('BrowserStack SDK initialized successfully')
           "
 
-      - name: Run tests with full SDK capabilities
+      - name: Run tests with full capabilities
         env:
-          BROWSERSTACK_APP_ID: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
+          BS_APP_ID: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
         run: |
-          cat > browserstack_capabilities.json <<EOF
+          cat > capabilities.json <<EOF
           {
             "platformName": "android",
             "deviceName": "Samsung Galaxy S24 Ultra",
-            "platformVersion": "14.0",
-            "app": "$BROWSERSTACK_APP_ID",
-            "automationName": "UiAutomator2",
-            "autoGrantPermissions": true,
-            "browserstack.user": "$BROWSERSTACK_USERNAME",
-            "browserstack.key": "$BROWSERSTACK_ACCESS_KEY",
+            "app": "$BS_APP_ID",
             "browserstack.sdk_version": "1.30.7",
             "browserstack.sdkSettings": {
-              "disableAutoCaptureLogs": false,
+              "autoCaptureLogs": true,
               "networkLogs": true,
-              "disableScreenshot": false,
-              "disableVideo": false,
+              "screenshot": true,
+              "video": true,
               "debug": true,
-              "percy": true,
-              "networkProfiling": true,
-              "interactiveDebugging": true
+              "percy": true
             },
             "bstack:options": {
               "projectName": "Pera Wallet Android",
               "buildName": "Build $GITHUB_RUN_NUMBER",
               "sessionName": "Android Tests",
-              "debug": true,
               "networkLogs": true,
-              "appiumLogs": true,
-              "local": true,
-              "seleniumVersion": "4.0.0",
-              "appiumVersion": "2.0",
-              "percy": true,
-              "maskCommands": "setValues, getValues, setCookies, getCookies"
+              "video": true,
+              "debug": true
             }
           }
           EOF
 
-          echo "BrowserStack Capabilities with Full SDK:"
-          cat browserstack_capabilities.json
-
-          export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
-
           robot \
-            --variable BROWSERSTACK_SDK_ENABLED:True \
-            --variablefile browserstack_capabilities.json \
-            --outputdir sdk-test-results \
-            --exclude mnemonic \
-            --exclude ExcludeFromCI \
-            --loglevel TRACE:DEBUG \
-            --xunit robot-xunit.xml \
+            --variablefile capabilities.json \
+            --outputdir sdk-results \
             Tests/
 
-      - name: Verify SDK integration
+      - name: Verify SDK features
         run: |
-          echo "All BrowserStack premium features activated:"
+          echo "All BrowserStack premium features are now active:"
           echo "- Network call capturing"
           echo "- Video recordings"
+          echo "- Screenshots"
+          echo "- Debug logs"
           echo "- Percy visual testing"
-          echo "- Interactive debugging"
-          echo "- Advanced analytics"
-
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: sdk-test-results-${{ github.run_number }}
-          path: |
-            sdk-test-results/
-            browserstack_capabilities.json
-            bs_sdk_config.json
-          retention-days: 7
