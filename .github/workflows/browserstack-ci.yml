@@ -136,7 +136,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install robotframework-browserstack robotframework-appiumlibrary robotframework-requests
-          pip install browserstack-sdk pyzbar pillow requests
+          pip install browserstack-sdk==1.5.0 pyzbar pillow requests
           sudo apt-get update && sudo apt-get install -y libzbar0 jq
 
       - name: Decrypt environment variables
@@ -152,6 +152,7 @@ jobs:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           BROWSERSTACK_APP_ID: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
+          BROWSERSTACK_SDK_CONFIG: '{"disableAutoCaptureLogs": false, "networkLogs": true}'
         run: |
           echo "Running tests with BrowserStack..."
           
@@ -166,7 +167,7 @@ jobs:
             "autoGrantPermissions": true,
             "browserstack.user": "$BROWSERSTACK_USERNAME",
             "browserstack.key": "$BROWSERSTACK_ACCESS_KEY",
-            "browserstack.sdk_version": "latest",
+            "browserstack.sdk_version": "1.5.0",
             "browserstack.networkLogs": true,
             "browserstack.video": true,
             "browserstack.debug": true,
@@ -186,33 +187,15 @@ jobs:
           }
           EOF
           
-          # Create BrowserStack SDK config
-          cat > browserstack_config.json <<EOF
-          {
-            "auth": {
-              "username": "$BROWSERSTACK_USERNAME",
-              "access_key": "$BROWSERSTACK_ACCESS_KEY"
-            },
-            "runtime": {
-              "disableAutoCaptureLogs": false,
-              "networkLogs": true,
-              "disableScreenshot": false,
-              "disableVideo": false
-            }
-          }
-          EOF
-          
           echo "BrowserStack capabilities:"
           cat browserstack_capabilities.json
-          
-          echo "BrowserStack SDK config:"
-          cat browserstack_config.json
           
           # Set PYTHONPATH
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
           
           # Run tests with BrowserStack SDK
-          browserstack-sdk --config browserstack_config.json robot \
+          python -m browserstack_sdk --disable-auto-capture-logs False --network-logs True \
+            robot \
             --variable BROWSERSTACK:True \
             --variablefile browserstack_capabilities.json \
             --outputdir test-results \
@@ -230,5 +213,4 @@ jobs:
           path: |
             test-results/
             browserstack_capabilities.json
-            browserstack_config.json
           retention-days: 7
