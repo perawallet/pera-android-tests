@@ -107,8 +107,8 @@ jobs:
           echo "BrowserStack Capabilities:"
           cat browserstack_capabilities.json
           
-          # Initialize BrowserStack SDK
-          python -c "from browserstack_sdk import SDK; SDK(config_file='bs_sdk_config.json')"
+          # Initialize BrowserStack SDK properly
+          python -c "from browserstack_sdk import BrowserStackSDK; sdk = BrowserStackSDK(config_file='bs_sdk_config.json')"
           
           # Set PYTHONPATH
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
