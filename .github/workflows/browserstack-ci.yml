@@ -136,7 +136,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install robotframework-browserstack robotframework-appiumlibrary robotframework-requests
-          pip install browserstack-sdk==1.5.0 pyzbar pillow requests
+          pip install browserstack-sdk pyzbar pillow requests
           sudo apt-get update && sudo apt-get install -y libzbar0 jq
 
       - name: Decrypt environment variables
@@ -152,7 +152,6 @@ jobs:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           BROWSERSTACK_APP_ID: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
-          BROWSERSTACK_SDK_CONFIG: '{"disableAutoCaptureLogs": false, "networkLogs": true}'
         run: |
           echo "Running tests with BrowserStack..."
           
@@ -167,7 +166,7 @@ jobs:
             "autoGrantPermissions": true,
             "browserstack.user": "$BROWSERSTACK_USERNAME",
             "browserstack.key": "$BROWSERSTACK_ACCESS_KEY",
-            "browserstack.sdk_version": "1.5.0",
+            "browserstack.sdk_version": "latest",
             "browserstack.networkLogs": true,
             "browserstack.video": true,
             "browserstack.debug": true,
@@ -194,7 +193,11 @@ jobs:
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
           
           # Run tests with BrowserStack SDK
-          python -m browserstack_sdk --disable-auto-capture-logs False --network-logs True \
+          python -m browserstack_sdk \
+            --username "$BROWSERSTACK_USERNAME" \
+            --access-key "$BROWSERSTACK_ACCESS_KEY" \
+            --disable-auto-capture-logs False \
+            --network-logs True \
             robot \
             --variable BROWSERSTACK:True \
             --variablefile browserstack_capabilities.json \
