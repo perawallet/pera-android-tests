@@ -157,7 +157,9 @@ Change node to TestNet
     Click Element    ${Setting_Button_Android}
 #    Use below Scroll for git cicd only
 #    Execute Script    mobile: scroll    strategy=-android uiautomator    selector=new UiSelector().text("Get Help")
-    Swipe    start_x=${575}    start_y=${1786}    end_x=${581} end_y=${761}
+#    Swipe    start_x=${575}    start_y=${1786}    end_x=${581} end_y=${761}
+    # For absolute coordinates
+    Swipe    start_x=575    start_y=1786    end_x=581    end_y=761
 #    Use below Scroll/swipe for local only
 #    Swipe    ${575}    ${1786}    ${581}    ${761}
 
