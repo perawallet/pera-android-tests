@@ -1,4 +1,4 @@
-name: Pera - Android Tests (Working BrowserStack SDK)
+name: Pera - Android Tests (Fixed Version)
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   android-tests:
-    name: Android Tests with BrowserStack SDK
+    name: Run Android Tests on BrowserStack
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -21,71 +21,74 @@ jobs:
         with:
           python-version: '3.9'
 
-      - name: Install correct SDK version
+      - name: Install dependencies
         run: |
-          pip uninstall -y browserstack-sdk || true
-          pip install browserstack-sdk==1.30.7
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
           pip install robotframework-appiumlibrary
+          pip install robotframework-requests
+          pip install pyzbar pillow
+          sudo apt-get update && sudo apt-get install -y libzbar0
 
-      - name: Configure BrowserStack SDK
+      - name: Decrypt and load environment variables
         env:
-          BS_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BS_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          ENV_PASSWORD: ${{ secrets.ENV_PASSWORD }}
         run: |
-          # Create SDK config
-          cat > bs_config.json <<EOF
-          {
-            "auth": {
-              "username": "$BS_USERNAME",
-              "access_key": "$BS_ACCESS_KEY"
-            },
-            "runtime": {
-              "autoCaptureLogs": true,
-              "networkLogs": true,
-              "screenshot": true,
-              "video": true,
-              "debug": true
-            }
-          }
-          EOF
+          chmod +x decrypt_env.sh
+          ./decrypt_env.sh
+          source .env || true
+          grep -q "MNEMONIC_" .env || { echo "Decryption failed or MNEMONIC_ variables missing"; exit 1; }
 
-          # Verify SDK installation
-          python -c "
-          import browserstack_sdk
-          print('BrowserStack SDK version:', browserstack_sdk.__version__)
-          print('Available attributes:', dir(browserstack_sdk))
-          "
-
-      - name: Run tests with SDK capabilities
+      - name: Run BrowserStack tests
         env:
-          BS_APP_ID: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          BROWSERSTACK_APP_ID: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
         run: |
+          # Create capabilities
           cat > capabilities.json <<EOF
           {
             "platformName": "android",
             "deviceName": "Samsung Galaxy S24 Ultra",
-            "app": "$BS_APP_ID",
-            "browserstack.sdk_version": "1.30.7",
-            "browserstack.sdkSettings": {
-              "autoCaptureLogs": true,
-              "networkLogs": true,
-              "screenshot": true,
-              "video": true,
-              "debug": true,
-              "percy": true
-            },
+            "platformVersion": "14.0",
+            "app": "$BROWSERSTACK_APP_ID",
+            "automationName": "UiAutomator2",
+            "autoGrantPermissions": true,
+            "browserstack.user": "$BROWSERSTACK_USERNAME",
+            "browserstack.key": "$BROWSERSTACK_ACCESS_KEY",
             "bstack:options": {
               "projectName": "Pera Wallet Android",
               "buildName": "Build $GITHUB_RUN_NUMBER",
               "sessionName": "Android Tests",
+              "debug": true,
               "networkLogs": true,
-              "video": true,
-              "debug": true
+              "appiumLogs": true,
+              "local": true,
+              "seleniumVersion": "4.0.0",
+              "appiumVersion": "2.0"
             }
           }
           EOF
 
+          # Set environment variables from .env file
+          export $(grep -v '^#' .env | xargs)
+
+          # Run tests
           robot \
+            --variable BROWSERSTACK:True \
             --variablefile capabilities.json \
-            --outputdir sdk-results \
+            --outputdir test-results \
+            --exclude mnemonic \
+            --exclude ExcludeFromCI \
+            --loglevel TRACE \
             Tests/
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ github.run_number }}
+          path: |
+            test-results/
+            capabilities.json
+          retention-days: 7
