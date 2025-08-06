@@ -7,7 +7,7 @@ BROWSERSTACK_UPLOAD_URL = "https://api-cloud.browserstack.com/app-automate/uploa
 
 BROWSERSTACK_APP_ID_ANDROID = "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
 PROJECT_NAME = "Pera Algo Wallet Android"
-BUILD_NAME = f"Automation Test CI Build #{os.getenv('GITHUB_RUN_NUMBER', 'Local')}"
+BUILD_NAME = f"Android Automation Test, Build #{os.getenv('GITHUB_RUN_NUMBER', 'Local')}"
 TEST_SESSION_NAME_PREFIX = "Automated Pera Wallet Android Test"
 
 ANDROID_CAPABILITIES = {

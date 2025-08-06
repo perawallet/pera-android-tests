@@ -5,9 +5,11 @@ Test Setup     Open Test Application
 Test Teardown  Close app
 
 *** Test Cases ***
-Test app launch & account creation test on Pera Android app
+Test app launch & Validate splash screen with Welcome to Pera Wallet & Create a new account
     Validate splash screen with Welcome to Pera Wallet & Create a new account texts
+Test validate the creation of a new account in the Pera app
     Validate the creation of a new account in the Pera app
+Test Add Another Account with Predefined/random account name
     Add Another Account with Predefined/random account name
 Test for importing options & Recovery Account via Passphrase Android
     Recover an account via passphrase

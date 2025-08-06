@@ -6,14 +6,16 @@ Library    AppiumLibrary
 
 # Android elements
 ${CREATE_ACCOUNT_BUTTON}    xpath=//android.widget.TextView[@text="Create a new account"]
+${CREATE_WALLET_BUTTON}     xpath=//android.widget.TextView[@text="Create a new wallet"]
 ${ACCOUNT_NAME_FIELD}       xpath=//android.widget.EditText[@resource-id="com.algorand.android:id/textInputEditText"]
 ${FINISH_BUTTON}           xpath=//android.widget.Button[@resource-id="com.algorand.android:id/nextButton"]
 ${TEST_ACCOUNT_NAME}       Ashish
-${Plus_button_}        xpath=//android.widget.Button[@resource-id="com.algorand.android:id/secondaryButton"]
+${Plus_Button}        xpath=//android.widget.Button[@resource-id="com.algorand.android:id/secondaryButton"]
 ${Import_Account_Android}        xpath=//android.widget.TextView[@text="Import an account"]
 ${Recover_Account_Android}        xpath=//android.widget.TextView[@text="Recover an account"]
 ${Recover_Wallet_Android}        xpath=//android.widget.TextView[@text="Recover a wallet"]
 ${Recover_Algorand_Account_Android}        xpath=(//android.widget.TextView[@text="Recover an Algorand Account"])[2]
+${Recover_ALGO25_Android}       xpath=//android.view.ViewGroup/android.view.View/android.view.View/android.view.View/android.view.View[2]/android.view.View[4]
 ${Recover_Algorand_Wallet_Android}        xpath=(//android.widget.TextView[@text="Recover an Algorand Wallet"])[2]
 ${Universal_Account_Android}        xpath=//android.widget.TextView[@text="Universal"]
 ${Algo25_Account_Android}        xpath=//android.widget.TextView[@text="Algo25"]
@@ -74,7 +76,7 @@ ${Select_Account_On_Home_Android}        xpath=//android.view.ViewGroup[@resourc
 ${Select_1stAccount_On_Home_Android}        xpath=(//android.view.ViewGroup[@resource-id="com.algorand.android:id/accountItemView"])[1]
 ${Select_2ndAccount_On_Home_Android}        xpath=(//android.view.ViewGroup[@resource-id="com.algorand.android:id/accountItemView"])[2]
 
-${More_Button_On_Account_View_Android}        xpath=//android.widget.Button[@text="More"]
+${More_Button_On_Account_View_Android}        accessibility_id=More
 ${Rescan_Rekeyed_Account_Android}        xpath=//android.widget.TextView[@resource-id="com.algorand.android:id/rescanRekeyedAccountsLabelTextView"]
 ${Countinue_Button_When_No_Rekeyed_Account_Found_Android}        xpath=//android.widget.TextView[@text="Continue"]
 
@@ -99,10 +101,7 @@ ${CONTINUE_BUTTON_ANDROID}    xpath=//android.widget.TextView[@text="Continue"]
 ${FINISH_ACCOUNT_BUTTON_ANDROID}    xpath=//android.widget.TextView[@text="Finish Account Creation"]
 ${FINISH_ACCOUNT_CREATION_BUTTON_AFTER_IMPORT_ANDROID}    id=com.algorand.android:id/nextButton
 ${ALLOW_NOTIFICATION_BUTTON_ANDROID}    id=com.android.permissioncontroller:id/permission_allow_button
+${ALLOW_NOTIFICATION_BUTTON}    xpath=//android.widget.Button[@resource-id="com.android.permissioncontroller:id/permission_allow_button"]
+${ALLOW_NOTIFICATIONS}    xpath=/hierarchy/android.widget.FrameLayout/android.widget.FrameLayout/android.widget.FrameLayout/android.widget.ScrollView/android.widget.LinearLayout/android.widget.LinearLayout/android.widget.LinearLayout[2]/android.widget.Button[1]
 ${IMPORT_A_WALLET_BUTTON_ANDROID}    xpath=//android.widget.TextView[@text="Import a wallet"]
-
-
-
-
-
 

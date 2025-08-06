@@ -6,38 +6,40 @@ Library    Process
 Library    RequestsLibrary
 Variables   ../utils_and_variables/variables.py
 Library    ../utils_and_variables/variables.py    WITH NAME    VarsUtil
+Resource   ../utils_and_variables/common_vars.robot
 
 
 *** Keywords ***
 Validate splash screen with Welcome to Pera Wallet & Create a new account texts
-    Wait Until Keyword Succeeds    3x    15s    Page Should Contain Element    ${CREATE_ACCOUNT_BUTTON}
+    Wait Until Keyword Succeeds    3x    15s    Page Should Contain Element    ${CREATE_WALLET_BUTTON}
     Capture Page Screenshot
     ${source}=    Get Source
     Log    ${source}
 
 Validate the creation of a new account in the Pera app
-    Wait Until Page Contains Element    ${CREATE_ACCOUNT_BUTTON}    timeout=30s
-    Click Element    ${CREATE_ACCOUNT_BUTTON}
+    Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
+    Click Element    ${CREATE_WALLET_BUTTON}
     Wait Until Element Is Visible    ${ACCOUNT_NAME_FIELD}    timeout=15s
     Input Text    ${ACCOUNT_NAME_FIELD}    ${TEST_ACCOUNT_NAME}
     Wait Until Element Is Visible    ${FINISH_BUTTON}    timeout=30s
     Click Element    ${FINISH_BUTTON}
 
 Add Another Account with Predefined/random account name
-    Wait Until Page Contains Element    ${Plus_button_}    timeout=30s
-    Click Element    ${Plus_button_}
-    Wait Until Page Contains Element    ${CREATE_ACCOUNT_BUTTON}    timeout=30s
-    Click Element    ${CREATE_ACCOUNT_BUTTON}
+    Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
+    Click Element    ${CREATE_WALLET_BUTTON}
     Wait Until Element Is Visible    ${FINISH_BUTTON}    timeout=30s
     Click Element    ${FINISH_BUTTON}
 
 Recover an account via passphrase
     Wait Until Page Contains Element    ${Import_Account_Android}    timeout=30s
     Click Element    ${Import_Account_Android}
-    Wait Until Page Contains Element    ${Recover_Account_Android}    timeout=30s
-    Click Element    ${Recover_Account_Android}
-    Wait Until Page Contains Element    ${Recover_Algorand_Account_Android}    timeout=30s
-    Click Element    ${Recover_Algorand_Account_Android}
+    Wait Until Page Contains Element    ${Recover_Wallet_Android}    timeout=30s
+    Click Element    ${Recover_Wallet_Android}
+    Wait Until Page Contains Element    ${Recover_ALGO25_Android}    timeout=30s
+    Click Element    ${Recover_ALGO25_Android}
+    Wait Until Page Contains Element    ${Recover_Algorand_Wallet_Android}    timeout=30s
+    Click Element    ${Recover_Algorand_Wallet_Android}
+
 
     Enter 25 recovery passphrase for normal import
 
@@ -50,7 +52,7 @@ Recover an account via passphrase
 
 Enter 25 recovery passphrase for normal import
     Wait Until Page Contains Element    ${Enter_Recovery_Passphrase1_Android}    timeout=30s
-    Input Text    ${Enter_Recovery_Passphrase1_Android}    ${25Recovery_Passphrase_Android}
+    Input Text    ${Enter_Recovery_Passphrase1_Android}    ${25RECOVERY_ANDROID}
 
     # Enter recovery passphrase 1 to 9
     # Input Text    ${Enter_Recovery_Passphrase1_Android}    
@@ -95,7 +97,7 @@ Enter 25 recovery passphrase for normal import
 
 Enter 25 recovery passphrase for rekeyed account import
     Wait Until Page Contains Element    ${Enter_Recovery_Passphrase1_Android}    timeout=30s
-    Input Text    ${Enter_Recovery_Passphrase1_Android}    ${Rekeyed_25Recovery_Passphrase_Android}
+    Input Text    ${Enter_Recovery_Passphrase1_Android}    ${REKEYED_MNEMONIC_25_WORD}
 
     # # Enter recovery passphrase 1 to 9
     # Wait Until Page Contains Element    ${Enter_Recovery_Passphrase1_Android}    timeout=30s
@@ -140,17 +142,23 @@ Create a new account with random name
     Click Element    ${FINISH_BUTTON}
 
 Change node to TestNet
-    Wait Until Page Contains Element    ${CREATE_ACCOUNT_BUTTON}    timeout=30s
-    Click Element    ${CREATE_ACCOUNT_BUTTON}
+    Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
+    Click Element    ${CREATE_WALLET_BUTTON}
     Wait Until Page Contains Element    ${FINISH_BUTTON}    timeout=30s
     Click Element    ${FINISH_BUTTON}
+    @{tap_position} =    Create List    100    100
+    Tap With Positions    ${tap_position}
+
+#    Wait Until Page Contains Element    ${ALLOW_NOTIFICATION}    timeout=90s
+#    Click Element    ${ALLOW_NOTIFICATION}
     Wait Until Page Contains Element    ${Menu_Button_Android}    timeout=30s
     Click Element    ${Menu_Button_Android}
     Wait Until Page Contains Element    ${Setting_Button_Android}    timeout=30s
     Click Element    ${Setting_Button_Android}
     #Scroll
-    Execute Script    mobile: scroll    strategy=-android uiautomator    selector=new UiSelector().text("Get Help")              
-    
+#    Execute Script    mobile: scroll    strategy=-android uiautomator    selector=new UiSelector().text("Get Help")
+    Swipe    ${575}    ${1786}    ${581}    ${761}
+
     Wait Until Page Contains Element    ${Developer_Settings__Android}    timeout=30s
     Click Element    ${Developer_Settings__Android}
     Wait Until Page Contains Element    ${Node_Settings_Android}    timeout=30s
@@ -190,19 +198,21 @@ Import Rekeyed Account
     Change node to TestNet
     Wait Until Page Contains Element    ${Plus_button_}    timeout=30s
     Click Element    ${Plus_button_}
-    Wait Until Page Contains Element    ${Import_Account_Android}    timeout=30s
-    Click Element    ${Import_Account_Android}
-    Wait Until Page Contains Element    ${Recover_Account_Android}    timeout=30s
-    Click Element    ${Recover_Account_Android}
-    Wait Until Page Contains Element    ${Recover_Algorand_Account_Android}    timeout=30s
-    Click Element    ${Recover_Algorand_Account_Android}
+    Wait Until Page Contains Element    ${IMPORT_A_WALLET_BUTTON_ANDROID}    timeout=30s
+    Click Element    ${IMPORT_A_WALLET_BUTTON_ANDROID}
+    Wait Until Page Contains Element    ${Recover_Wallet_Android}    timeout=30s
+    Click Element    ${Recover_Wallet_Android}
+    Wait Until Page Contains Element    ${Recover_ALGO25_Android}    timeout=30s
+    Click Element    ${Recover_ALGO25_Android}
+    Wait Until Page Contains Element    ${Recover_Algorand_Wallet_Android}    timeout=30s
+    Click Element    ${Recover_Algorand_Wallet_Android}
     
     Enter 25 recovery passphrase for rekeyed account import
 
     Wait Until Keyword Succeeds    60s    2s    Element Should Be Enabled    ${Recover_Button_After_Passphare_Android}
     Click Element    ${Recover_Button_After_Passphare_Android}
-    Wait Until Page Contains Element    ${Choose_ReKeyed_Account_Android}    timeout=30s
-    Click Element    ${Choose_ReKeyed_Account_Android}
+    Wait Until Page Contains Element    ${Select_Button_ReKeyed_Account_Found_Android}    timeout=30s
+    Click Element    ${Select_Button_ReKeyed_Account_Found_Android}
     Wait Until Page Contains Element    ${Add_ReKeyed_Account_Android}    timeout=30s
     Click Element    ${Add_ReKeyed_Account_Android}
     Wait Until Page Contains Element    ${FINISH_BUTTON}    timeout=30s
@@ -214,15 +224,17 @@ Scan for rekeyed account
     
     Wait Until Page Contains Element    ${Plus_button_}    timeout=30s
     Click Element    ${Plus_button_}
-    Wait Until Page Contains Element    ${Import_Account_Android}    timeout=30s
-    Click Element    ${Import_Account_Android}
-    Wait Until Page Contains Element    ${Recover_Account_Android}    timeout=30s
-    Click Element    ${Recover_Account_Android}
-    Wait Until Page Contains Element    ${Recover_Algorand_Account_Android}    timeout=30s
-    Click Element    ${Recover_Algorand_Account_Android}
+    Wait Until Page Contains Element    ${IMPORT_A_WALLET_BUTTON_ANDROID}    timeout=30s
+    Click Element    ${IMPORT_A_WALLET_BUTTON_ANDROID}
+     Wait Until Page Contains Element    ${Recover_Wallet_Android}    timeout=30s
+    Click Element    ${Recover_Wallet_Android}
+    Wait Until Page Contains Element    ${Recover_ALGO25_Android}    timeout=30s
+    Click Element    ${Recover_ALGO25_Android}
+    Wait Until Page Contains Element    ${Recover_Algorand_Wallet_Android}    timeout=30s
+    Click Element    ${Recover_Algorand_Wallet_Android}
 
     Wait Until Page Contains Element    ${Enter_Recovery_Passphrase1_Android}    timeout=30s
-    Input Text    ${Enter_Recovery_Passphrase1_Android}    ${25Recover_Pasphrase_To_Rescan_Rekeyed_Account_Android}
+    Input Text    ${Enter_Recovery_Passphrase1_Android}    ${RESCAN_REKEYED_MNEMONIC_25_WORD}
 
     Wait Until Page Contains Element    ${Recover_Button_After_Passphare_Android}    timeout=30s
     Click Element    ${Recover_Button_After_Passphare_Android}
@@ -242,10 +254,19 @@ Scan for rekeyed account
         Capture Page Screenshot
     ELSE
         Capture Page Screenshot
+        log to console    No Rekeyed Account
         # Fail    Element '${Rescan_Rekeyed_Account_Android}' not found — failing the test.
     END
 
 Recover account through watch an Address
+    Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
+    Click Element    ${CREATE_WALLET_BUTTON}
+    Wait Until Element Is Visible    ${FINISH_BUTTON}    timeout=30s
+    Click Element    ${FINISH_BUTTON}
+    @{tap_position} =    Create List    100    100
+    Tap With Positions    ${tap_position}
+    Wait Until Page Contains Element    ${Plus_Button}    timeout=30s
+    Click Element    ${Plus_Button}
     Wait Until Page Contains Element    ${Watch_An_Address_Android}    timeout=30s
     Click Element    ${Watch_An_Address_Android}
     Wait Until Page Contains Element    ${Create_Watch_Account_Android}    timeout=30s
@@ -256,8 +277,8 @@ Recover account through watch an Address
     Click Element    ${Confirm_Button_Create_Watch_Account_Android}
     Wait Until Page Contains Element    ${FINISH_BUTTON}    timeout=30s
     Click Element    ${FINISH_BUTTON}
-    Wait Until Element Is Visible    ${Start_Using_Pera_Wallet_Button_Android}    timeout=30s
-    Click Element    ${Start_Using_Pera_Wallet_Button_Android}
+    Wait Until Element Is Visible    ${CONTINUE_BUTTON_ANDROID}    timeout=30s
+    Click Element    ${CONTINUE_BUTTON_ANDROID}
     Wait Until Element Is Visible    ${Not_Now_Button_Android}    timeout=30s
     Click Element    ${Not_Now_Button_Android}
     Capture Page Screenshot
