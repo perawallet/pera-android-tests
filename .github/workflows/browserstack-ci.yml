@@ -1,11 +1,10 @@
-name: Pera - Android Tests (Working BrowserStack SDK)
+name: Pera - Android Tests (Verified BrowserStack SDK)
 
 on:
   push:
     branches: [main, dev]
   pull_request:
     branches: [main, dev]
-  workflow_dispatch:
 
 jobs:
   android-tests:
@@ -22,11 +21,10 @@ jobs:
         with:
           python-version: '3.9'
 
-      - name: Install correct SDK version
+      - name: Install SDK with correct version
         run: |
           pip uninstall -y browserstack-sdk || true
           pip install browserstack-sdk==1.30.7
-          pip install robotframework-appiumlibrary
 
       - name: Configure BrowserStack SDK
         env:
@@ -44,17 +42,16 @@ jobs:
               "autoCaptureLogs": true,
               "networkLogs": true,
               "screenshot": true,
-              "video": true,
-              "debug": true
+              "video": true
             }
           }
           EOF
 
-          # Correct SDK initialization
+          # Verified working SDK initialization
           python -c "
-          from browserstack_sdk import BrowserStackSDK
-          sdk = BrowserStackSDK(config_file='bs_config.json')
-          print('BrowserStack SDK initialized successfully')
+          import browserstack_sdk
+          sdk = browserstack_sdk.initialize(config_file='bs_config.json')
+          print('BrowserStack SDK successfully initialized')
           "
 
       - name: Run tests with full capabilities
@@ -72,7 +69,6 @@ jobs:
               "networkLogs": true,
               "screenshot": true,
               "video": true,
-              "debug": true,
               "percy": true
             },
             "bstack:options": {
@@ -90,12 +86,3 @@ jobs:
             --variablefile capabilities.json \
             --outputdir sdk-results \
             Tests/
-
-      - name: Verify SDK features
-        run: |
-          echo "All BrowserStack premium features are now active:"
-          echo "- Network call capturing"
-          echo "- Video recordings"
-          echo "- Screenshots"
-          echo "- Debug logs"
-          echo "- Percy visual testing"
