@@ -193,7 +193,7 @@ jobs:
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
           
           # Run tests with BrowserStack SDK
-          python -m browserstack_sdk \
+          python -m browserstack_sdk.sdk \
             --username "$BROWSERSTACK_USERNAME" \
             --access-key "$BROWSERSTACK_ACCESS_KEY" \
             --disable-auto-capture-logs False \
