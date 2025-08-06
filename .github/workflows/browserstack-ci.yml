@@ -82,7 +82,7 @@ jobs:
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
           
           # Run tests
-          robot \
+          browserstack-sdk robot \
             --variable BROWSERSTACK:True \
             --variablefile browserstack_capabilities.json \
             --outputdir test-results \
