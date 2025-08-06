@@ -1,4 +1,4 @@
-name: Pera - Android Tests (Verified BrowserStack SDK)
+name: Pera - Android Tests (Working BrowserStack SDK)
 
 on:
   push:
@@ -21,10 +21,11 @@ jobs:
         with:
           python-version: '3.9'
 
-      - name: Install SDK with correct version
+      - name: Install correct SDK version
         run: |
           pip uninstall -y browserstack-sdk || true
           pip install browserstack-sdk==1.30.7
+          pip install robotframework-appiumlibrary
 
       - name: Configure BrowserStack SDK
         env:
@@ -42,19 +43,20 @@ jobs:
               "autoCaptureLogs": true,
               "networkLogs": true,
               "screenshot": true,
-              "video": true
+              "video": true,
+              "debug": true
             }
           }
           EOF
 
-          # Verified working SDK initialization
+          # Verify SDK installation
           python -c "
           import browserstack_sdk
-          sdk = browserstack_sdk.initialize(config_file='bs_config.json')
-          print('BrowserStack SDK successfully initialized')
+          print('BrowserStack SDK version:', browserstack_sdk.__version__)
+          print('Available attributes:', dir(browserstack_sdk))
           "
 
-      - name: Run tests with full capabilities
+      - name: Run tests with SDK capabilities
         env:
           BS_APP_ID: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
         run: |
@@ -69,6 +71,7 @@ jobs:
               "networkLogs": true,
               "screenshot": true,
               "video": true,
+              "debug": true,
               "percy": true
             },
             "bstack:options": {
