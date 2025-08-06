@@ -32,14 +32,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install robotframework-appiumlibrary robotframework-requests
-          pip install pyzbar pillow requests
-          sudo apt-get update && sudo apt-get install -y libzbar0 jq unzip wget
-
-      - name: Download BrowserStack Local
-        run: |
-          wget https://www.browserstack.com/browserstack-local/BrowserStackLocal-linux-x64.zip
-          unzip BrowserStackLocal-linux-x64.zip
-          chmod +x BrowserStackLocal
+          pip install browserstack-sdk==1.30.7 pyzbar pillow requests
+          sudo apt-get update && sudo apt-get install -y libzbar0 jq
 
       - name: Decrypt environment variables
         env:
@@ -49,19 +43,32 @@ jobs:
           ./decrypt_env.sh
           grep -q "MNEMONIC_" .env || { echo "Decryption failed or MNEMONIC_ variables missing"; exit 1; }
 
-      - name: Run BrowserStack tests
+      - name: Run BrowserStack tests with SDK
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           BROWSERSTACK_APP_ID: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
         run: |
-          echo "Running tests with BrowserStack..."
+          echo "Running tests with BrowserStack SDK integration..."
           
-          # Start BrowserStack Local in background
-          ./BrowserStackLocal --key $BROWSERSTACK_ACCESS_KEY --local-identifier testrun-$GITHUB_RUN_NUMBER --daemon start &
-          sleep 10  # Wait for connection to establish
+          # Create BrowserStack SDK config file
+          cat > bs_sdk_config.json <<EOF
+          {
+            "auth": {
+              "username": "$BROWSERSTACK_USERNAME",
+              "access_key": "$BROWSERSTACK_ACCESS_KEY"
+            },
+            "runtime": {
+              "disableAutoCaptureLogs": false,
+              "networkLogs": true,
+              "disableScreenshot": false,
+              "disableVideo": false,
+              "debug": true
+            }
+          }
+          EOF
           
-          # Create BrowserStack capabilities file
+          # Create capabilities with SDK settings
           cat > browserstack_capabilities.json <<EOF
           {
             "platformName": "android",
@@ -72,13 +79,14 @@ jobs:
             "autoGrantPermissions": true,
             "browserstack.user": "$BROWSERSTACK_USERNAME",
             "browserstack.key": "$BROWSERSTACK_ACCESS_KEY",
-            "browserstack.local": true,
-            "browserstack.localIdentifier": "testrun-$GITHUB_RUN_NUMBER",
-            "browserstack.networkLogs": true,
-            "browserstack.video": true,
-            "browserstack.debug": true,
-            "browserstack.appiumLogs": true,
-            "browserstack.idleTimeout": 300,
+            "browserstack.sdk_version": "1.30.7",
+            "browserstack.sdkSettings": {
+              "disableAutoCaptureLogs": false,
+              "networkLogs": true,
+              "disableScreenshot": false,
+              "disableVideo": false,
+              "debug": true
+            },
             "bstack:options": {
               "projectName": "Pera Wallet Android",
               "buildName": "Build $GITHUB_RUN_NUMBER",
@@ -93,8 +101,14 @@ jobs:
           }
           EOF
           
-          echo "BrowserStack capabilities:"
+          echo "BrowserStack SDK Configuration:"
+          cat bs_sdk_config.json
+          
+          echo "BrowserStack Capabilities:"
           cat browserstack_capabilities.json
+          
+          # Initialize BrowserStack SDK
+          python -c "from browserstack_sdk import SDK; SDK(config_file='bs_sdk_config.json')"
           
           # Set PYTHONPATH
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
@@ -102,8 +116,6 @@ jobs:
           # Run tests
           robot \
             --variable BROWSERSTACK:True \
-            --variable BROWSERSTACK_USERNAME:$BROWSERSTACK_USERNAME \
-            --variable BROWSERSTACK_ACCESS_KEY:$BROWSERSTACK_ACCESS_KEY \
             --variablefile browserstack_capabilities.json \
             --outputdir test-results \
             --exclude mnemonic \
@@ -111,6 +123,12 @@ jobs:
             --loglevel TRACE \
             --xunit robot-xunit.xml \
             Tests/
+
+      - name: Verify SDK integration
+        run: |
+          echo "Checking BrowserStack build status..."
+          curl -u "$BROWSERSTACK_USERNAME:$BROWSERSTACK_ACCESS_KEY" \
+          https://api.browserstack.com/app-automate/builds.json | jq
 
       - name: Upload results
         if: always()
@@ -120,4 +138,5 @@ jobs:
           path: |
             test-results/
             browserstack_capabilities.json
+            bs_sdk_config.json
           retention-days: 7
