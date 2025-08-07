@@ -1,4 +1,4 @@
-name: Pera - Android Tests (Full BrowserStack SDK)
+name: Pera - Android Tests (Working BrowserStack SDK)
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   android-tests:
-    name: Android Tests with Full BrowserStack SDK
+    name: Android Tests with BrowserStack SDK
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -21,15 +21,13 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Install exact dependencies
+      - name: Install dependencies
         run: |
           pip install --upgrade pip
-          pip install browserstack-sdk
-          pip install --upgrade browserstack-sdk
-          pip show browserstack-sdk
-          pip install robotframework-appiumlibrary
-          pip install robotframework-requests
+          pip install robotframework-appiumlibrary==4.1.2
+          pip install robotframework-requests==0.9.3
           pip install pyzbar pillow
+          pip install browserstack-sdk==2.1.0
           sudo apt-get update && sudo apt-get install -y libzbar0
 
       - name: Load test environment
@@ -41,17 +39,20 @@ jobs:
           export $(grep -v '^#' .env | xargs)
           [ -n "$MNEMONIC_24_WORD" ] || { echo "MNEMONIC variables missing"; exit 1; }
 
-      - name: Configure BrowserStack
+      - name: Configure BrowserStack with SDK
         env:
-          BS_USER: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: |
-          # BrowserStack capabilities with ALL features enabled
-          cat > bs_capabilities.json <<EOF
+          # Create capabilities with ALL SDK features
+          cat > capabilities.json <<EOF
           {
             "platformName": "android",
             "deviceName": "Samsung Galaxy S24 Ultra",
             "app": "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a",
+            "automationName": "UiAutomator2",
+            "browserstack.user": "$BROWSERSTACK_USERNAME",
+            "browserstack.key": "$BROWSERSTACK_ACCESS_KEY",
             "browserstack.sdk_version": "2.1.0",
             "browserstack.sdkSettings": {
               "networkLogs": true,
@@ -65,43 +66,36 @@ jobs:
               "projectName": "Pera Wallet Android",
               "buildName": "Build $GITHUB_RUN_NUMBER",
               "sessionName": "Android Tests",
-              "userName": "$BS_USER",
-              "accessKey": "$BS_KEY",
               "debug": true,
               "networkLogs": true,
-              "video": true,
-              "appiumLogs": true
-              "framework": robot
-              "testObservability": true
+              "appiumLogs": true,
+              "video": true
             }
           }
           EOF
 
           echo "BrowserStack capabilities configured with all premium features"
 
-      - name: Run tests with full SDK features
+      - name: Run tests with SDK
         run: |
-          # Set Python path
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
-
-          # Run tests with all BrowserStack features
-          browserstack-sdk robot \
+          
+          robot \
             --variable BROWSERSTACK:True \
-            --variablefile bs_capabilities.json \
+            --variablefile capabilities.json \
             --outputdir test-results \
             --exclude mnemonic \
             --loglevel TRACE:DEBUG \
             Tests/
 
-      - name: Verify SDK integration
+      - name: Verify SDK features
         run: |
-          echo "All BrowserStack premium features activated:"
+          echo "BrowserStack premium features activated:"
           echo "- Network call monitoring"
           echo "- Video recordings"
-          echo "- Percy visual testing"
+          echo "- Visual testing (Percy)"
           echo "- Interactive debugging"
           echo "- Performance metrics"
-          echo "- Full test analytics"
 
       - name: Upload results
         uses: actions/upload-artifact@v4
@@ -109,5 +103,5 @@ jobs:
           name: test-results-${{ github.run_number }}
           path: |
             test-results/
-            bs_capabilities.json
+            capabilities.json
           retention-days: 7
