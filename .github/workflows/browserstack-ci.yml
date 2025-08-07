@@ -27,8 +27,8 @@ jobs:
           pip install browserstack-sdk
           pip install --upgrade browserstack-sdk
           pip show browserstack-sdk
-          pip install robotframework-appiumlibrary==4.1.2
-          pip install robotframework-requests==0.9.3
+          pip install robotframework-appiumlibrary
+          pip install robotframework-requests
           pip install pyzbar pillow
           sudo apt-get update && sudo apt-get install -y libzbar0
 
