@@ -212,12 +212,16 @@ jobs:
       - name: Install Python libraries
         run: |
           pip install --upgrade pip
+          pip install -r requirements.txt
           pip install robotframework robotframework-appiumlibrary
           pip install robotframework-requests
           pip install pyzbar pillow
           pip install python-dotenv # FIX: Install the missing 'dotenv' module
           # Install the zbar library which is a dependency for pyzbar
           sudo apt-get update && sudo apt-get install -y libzbar0
+
+      - name: Add Python user bin directory to PATH
+        run: echo "$(python3 -m site --user-base)/bin" >> $GITHUB_PATH
 
       - name: Load test environment
         env:
@@ -265,3 +269,4 @@ jobs:
           path: |
             test-results/
           retention-days: 7
+
