@@ -135,24 +135,36 @@ jobs:
       - name: Install Python libraries
         run: |
           pip install --upgrade pip
-          # FIX: Only install the necessary libraries for a sequential run
-          pip install robotframework robotframework-appiumlibrary
-          # You might still need these for your test suite
+          # FIX: Install all necessary libraries, including pabot for parallel execution
+          pip install robotframework robotframework-appiumlibrary robotframework-seleniumlibrary
+          pip install robotframework-pabot
           pip install robotframework-requests
           pip install pyzbar pillow
           pip install browserstack-sdk
           # Install the zbar library which is a dependency for pyzbar
           sudo apt-get update && sudo apt-get install -y libzbar0
 
+      - name: Load test environment
+        env:
+          ENV_PASSWORD: ${{ secrets.ENV_PASSWORD }}
+        run: |
+          chmod +x decrypt_env.sh
+          ./decrypt_env.sh
+          export $(grep -v '^#' .env | xargs)
+          [ -n "$MNEMONIC_24_WORD" ] || { echo "MNEMONIC variables missing"; exit 1; }
+
       - name: Create browserstack.yml configuration file
         id: create_config
         env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
-          # The browserstack-sdk will automatically detect this file for configuration.
+          # FIX: Pass credentials directly into the browserstack.yml file for the SDK
           cat > browserstack.yml <<EOF
           
-          # Credentials are passed as environment variables by GitHub Actions
+          userName: "$BROWSERSTACK_USERNAME"
+          accessKey: "$BROWSERSTACK_ACCESS_KEY"
           
           platforms:
             - platformName: "android"
@@ -178,11 +190,9 @@ jobs:
 
       - name: Run tests with SDK
         env:
-          # Pass BrowserStack credentials as environment variables.
-          # The 'browserstack-sdk robot' command will pick these up automatically for authentication.
+          # Pass credentials as environment variables for the command to pick up
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-          GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -ex # Exit on error, echo commands for debugging
 
@@ -191,11 +201,8 @@ jobs:
           # Correctly set the PYTHONPATH to include your test resources
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
           
-          # FIX: Now we run the tests directly with the `robot` command, not through `pabot`.
-          # The browserstack-sdk will still be active and will use the browserstack.yml file
-          # for capabilities and the environment variables for authentication.
-          # This avoids the compatibility issues with the pabot parallel runner.
-          robot \
+          # FIX: The browserstack-sdk robot command is now used correctly with the generated browserstack.yml
+          browserstack-sdk robot \
             --outputdir test-results \
             --exclude mnemonic \
             --loglevel TRACE:DEBUG \
