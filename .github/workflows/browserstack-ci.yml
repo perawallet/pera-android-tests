@@ -141,35 +141,38 @@ jobs:
           pip install browserstack-sdk
           sudo apt-get update && sudo apt-get install -y libzbar0
 
-      - name: Create capabilities file for BrowserStack
-        id: create_capabilities
+      - name: Create browserstack.yml configuration file
+        id: create_config
         env:
-          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
-          # Use os.getenv to read from the environment variables, as in your Python file
-          # We'll create a file with the credentials and dynamic values
-          cat > capabilities.json <<EOF
-          {
-            "platformName": "android",
-            "deviceName": "Samsung Galaxy S24 Ultra",
-            "platformVersion": "14.0",
-            "app": "bs://022fbabc7c692f2ccd73287a7402925d431e988b",
-            "automationName": "UiAutomator2",
-            "autoGrantPermissions": true,
-            "bstack:options": {
-                "projectName": "Pera Algo Wallet Android",
-                "buildName": "Automation Test CI Build #$GITHUB_RUN_NUMBER",
-                "sessionName": "Automated Pera Wallet Android Test (CI Build #$GITHUB_RUN_NUMBER)",
-                "debug": true,
-                "networkLogs": true,
-                "appiumLogs": true,
-                "local": false
-            }
-          }
+          # The browserstack-sdk will automatically detect this file for configuration.
+          cat > browserstack.yml <<EOF
+          
+          userName: "$BROWSERSTACK_USERNAME"
+          accessKey: "$BROWSERSTACK_ACCESS_KEY"
+          
+          platforms:
+            - platformName: "android"
+              deviceName: "Samsung Galaxy S24 Ultra"
+              platformVersion: "14.0"
+
+          app: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
+          
+          autoGrantPermissions: true
+          automationName: "UiAutomator2"
+          
+          buildName: "Automation Test CI Build #$GITHUB_RUN_NUMBER"
+          projectName: "Pera Algo Wallet Android"
+          
+          debug: true
+          networkLogs: true
+          appiumLogs: true
+          local: false
+          
+          idleTimeout: 300
           EOF
-          echo "BrowserStack capabilities file created."
+          echo "BrowserStack configuration file created."
 
       - name: Run tests with SDK
         env:
@@ -186,11 +189,8 @@ jobs:
           # Correctly set the PYTHONPATH to include your test resources
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
           
-          # The browserstack-sdk will use BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY
-          # directly from the environment variables of this step.
-          # We will explicitly point to the capabilities.json file we created.
+          # The browserstack-sdk will now automatically find and use the browserstack.yml file.
           browserstack-sdk robot \
-            --variablefile capabilities.json \
             --outputdir test-results \
             --exclude mnemonic \
             --loglevel TRACE:DEBUG \
