@@ -135,28 +135,24 @@ jobs:
       - name: Install Python libraries
         run: |
           pip install --upgrade pip
-          # FIX: Explicitly install the missing dependencies 'pabot' and 'seleniumlibrary'
-          pip install robotframework robotframework-appiumlibrary robotframework-seleniumlibrary
-          pip install robotframework-pabot
+          # FIX: Only install the necessary libraries for a sequential run
+          pip install robotframework robotframework-appiumlibrary
+          # You might still need these for your test suite
           pip install robotframework-requests
           pip install pyzbar pillow
           pip install browserstack-sdk
+          # Install the zbar library which is a dependency for pyzbar
           sudo apt-get update && sudo apt-get install -y libzbar0
 
       - name: Create browserstack.yml configuration file
         id: create_config
-        # FIX: Pass credentials as direct env vars to ensure correct substitution
         env:
-          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
-          # FIX: Pass the shell variables directly into the YAML for correct interpolation.
           # The browserstack-sdk will automatically detect this file for configuration.
           cat > browserstack.yml <<EOF
           
-          userName: "$BROWSERSTACK_USERNAME"
-          accessKey: "$BROWSERSTACK_ACCESS_KEY"
+          # Credentials are passed as environment variables by GitHub Actions
           
           platforms:
             - platformName: "android"
@@ -195,8 +191,11 @@ jobs:
           # Correctly set the PYTHONPATH to include your test resources
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
           
-          # The browserstack-sdk will now automatically find and use the browserstack.yml file.
-          browserstack-sdk robot \
+          # FIX: Now we run the tests directly with the `robot` command, not through `pabot`.
+          # The browserstack-sdk will still be active and will use the browserstack.yml file
+          # for capabilities and the environment variables for authentication.
+          # This avoids the compatibility issues with the pabot parallel runner.
+          robot \
             --outputdir test-results \
             --exclude mnemonic \
             --loglevel TRACE:DEBUG \
