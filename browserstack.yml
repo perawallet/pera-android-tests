@@ -1,24 +1,24 @@
-#userName: ***REMOVED***
-#accessKey: ***REMOVED***
-#framework: robot
-#app: bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a
-#platforms:
-#  - platformName: android
-#    deviceName: Samsung Galaxy S24 Ultra
-#    platformVersion: '14.0'
+framework: robot
+platforms:
+  - platformName: "android"
+    deviceName: "Samsung Galaxy S24 Ultra"
+    platformVersion: "14.0"
 #  - platformName: android
 #    deviceName: Samsung Galaxy S25 Ultra
 #    platformVersion: '15.0'
 #  - platformName: android
 #    deviceName: Google Pixel 9 Pro
 #    platformVersion: '15.0'
-#parallelsPerPlatform: 1
-#browserstackLocal: true
-#buildName: pera-prod-android
-#projectName: Pera Wallet Android
-#CUSTOM_TAG_1: "Test run"
-## Use CUSTOM_TAG_<N> and set more build tags as you need.
-#debug: true
-#networkLogs: true
-#percy: true
-#percyCaptureMode: auto
+app: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
+debug: true
+networkLogs: true
+appiumLogs: true
+video: true
+percy: true
+percyCaptureMode: auto
+parallelsPerPlatform: 1
+autoGrantPermissions: true
+automationName: "UiAutomator2"
+buildName: "pera-prod-android"
+projectName: "Pera Wallet Android"
+idleTimeout: 300
