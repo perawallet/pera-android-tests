@@ -148,8 +148,9 @@ jobs:
         run: |
           chmod +x decrypt_env.sh
           ./decrypt_env.sh
-          export $(grep -v '^#' .env | xargs)
-          [ -n "$MNEMONIC_24_WORD" ] || { echo "MNEMONIC variables missing"; exit 1; }
+          # FIX: Set environment variables directly from the decrypted file.
+          # This is a more robust way to load secrets into the environment.
+          cat .env >> $GITHUB_ENV
 
       - name: Run tests on BrowserStack
         env:
@@ -165,7 +166,7 @@ jobs:
           ROBOT_BUILD_NAME="CI Build #${{ github.run_number }} (${{ github.sha }})"
           ROBOT_SESSION_NAME="Android Tests"
 
-          # FIX: Use the standard robot command directly.
+          # Use the standard robot command directly.
           # Pass all necessary variables to Robot Framework via the command line.
           robot \
             --variable BROWSERSTACK_USERNAME:${{ env.BROWSERSTACK_USERNAME }} \
@@ -188,4 +189,5 @@ jobs:
           path: |
             test-results/
           retention-days: 7
+
 
