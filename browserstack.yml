@@ -27,8 +27,8 @@ parallelsPerPlatform: 1
 autoGrantPermissions: true
 automationName: "UiAutomator2"
 
-# Build and project names for reporting
-buildName: ""
+# FIX: Add a dynamic build name for reporting
+buildName: "CI Build #$GITHUB_RUN_NUMBER"
 projectName: "Pera Wallet Android"
 
 idleTimeout: 300
