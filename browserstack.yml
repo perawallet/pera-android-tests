@@ -9,7 +9,7 @@ platforms:
     deviceName: "Samsung Galaxy S24 Ultra"
     platformVersion: "14.0"
 
-app: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
+app: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
 
 # Enable all premium features for smart test reporting and debugging
 debug: true
@@ -27,7 +27,7 @@ autoGrantPermissions: true
 automationName: "UiAutomator2"
 
 # Build and project names for reporting
-buildName: "pera-prod-android"
+buildName: "CI Build #$GITHUB_RUN_NUMBER"
 projectName: "Pera Wallet Android"
 
 idleTimeout: 300
