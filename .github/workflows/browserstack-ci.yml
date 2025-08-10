@@ -233,6 +233,39 @@ jobs:
           # This is a more robust way to load secrets into the environment.
           cat .env >> $GITHUB_ENV
 
+      - name: Create browserstack.yml configuration file
+        id: create_config
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          # The browserstack-sdk will automatically detect this file for configuration.
+          cat > browserstack.yml <<EOF
+          
+          userName: "$BROWSERSTACK_USERNAME"
+          accessKey: "$BROWSERSTACK_ACCESS_KEY"
+          
+          platforms:
+            - platformName: "android"
+              deviceName: "Samsung Galaxy S24 Ultra"
+              platformVersion: "14.0"
+
+          app: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
+          
+          autoGrantPermissions: true
+          automationName: "UiAutomator2"
+          
+          buildName: "Automation Test CI Build #$GITHUB_RUN_NUMBER"
+          projectName: "Pera Algo Wallet Android"
+          
+          debug: true
+          networkLogs: true
+          appiumLogs: true
+          local: false
+          
+          idleTimeout: 300
+          EOF
+          echo "BrowserStack configuration file created."
+
       - name: Run tests on BrowserStack
         env:
           # Pass BrowserStack credentials as environment variables.
@@ -256,6 +289,7 @@ jobs:
             --variable BUILD_NAME:"${ROBOT_BUILD_NAME}" \
             --variable TEST_SESSION_NAME_PREFIX:"${ROBOT_SESSION_NAME}" \
             --variable platform:android \
+            --variablefile browserstack.yml \
             --outputdir test-results \
             --exclude mnemonic \
             --loglevel TRACE:DEBUG \
@@ -269,4 +303,3 @@ jobs:
           path: |
             test-results/
           retention-days: 7
-
