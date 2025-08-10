@@ -1,8 +1,9 @@
 # This file is used by the 'browserstack-sdk robot' command to configure tests.
 
-# The SDK will use these credentials directly from this file for authentication.
-userName: "***REMOVED***"
-accessKey: "***REMOVED***"
+# The SDK will use these credentials from environment variables.
+# Do NOT hardcode credentials here.
+userName: ""
+accessKey: ""
 
 platforms:
   - platformName: "android"
@@ -27,7 +28,7 @@ autoGrantPermissions: true
 automationName: "UiAutomator2"
 
 # Build and project names for reporting
-buildName: "CI Build #$GITHUB_RUN_NUMBER"
+buildName: ""
 projectName: "Pera Wallet Android"
 
 idleTimeout: 300
