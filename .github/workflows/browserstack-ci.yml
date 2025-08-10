@@ -106,7 +106,7 @@
 #            capabilities.json
 #          retention-days: 7
 
-name: Android Robot Framework BrowserStack CI
+name: Pera - Android Tests (Working BrowserStack SDK)
 
 on:
   push:
@@ -118,7 +118,8 @@ permissions:
   contents: read
 
 jobs:
-  run-android-tests:
+  android-tests:
+    name: Android Tests with BrowserStack SDK
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -126,7 +127,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python and install dependencies
+      - name: Set up Python 3.10 and install dependencies
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
@@ -140,18 +141,56 @@ jobs:
           pip install browserstack-sdk
           sudo apt-get update && sudo apt-get install -y libzbar0
 
-      - name: Run tests with SDK
+      - name: Create capabilities file for BrowserStack
+        id: create_capabilities
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
-          set -ex
+          # Use os.getenv to read from the environment variables, as in your Python file
+          # We'll create a file with the credentials and dynamic values
+          cat > capabilities.json <<EOF
+          {
+            "platformName": "android",
+            "deviceName": "Samsung Galaxy S24 Ultra",
+            "platformVersion": "14.0",
+            "app": "bs://022fbabc7c692f2ccd73287a7402925d431e988b",
+            "automationName": "UiAutomator2",
+            "autoGrantPermissions": true,
+            "bstack:options": {
+                "projectName": "Pera Algo Wallet Android",
+                "buildName": "Automation Test CI Build #$GITHUB_RUN_NUMBER",
+                "sessionName": "Automated Pera Wallet Android Test (CI Build #$GITHUB_RUN_NUMBER)",
+                "debug": true,
+                "networkLogs": true,
+                "appiumLogs": true,
+                "local": false
+            }
+          }
+          EOF
+          echo "BrowserStack capabilities file created."
+
+      - name: Run tests with SDK
+        env:
+          # Pass BrowserStack credentials as environment variables.
+          # The 'browserstack-sdk robot' command will pick these up automatically for authentication.
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -ex # Exit on error, echo commands for debugging
 
           echo "Starting Robot Framework tests on BrowserStack..."
-
+          
+          # Correctly set the PYTHONPATH to include your test resources
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
-
+          
+          # The browserstack-sdk will use BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY
+          # directly from the environment variables of this step.
+          # We will explicitly point to the capabilities.json file we created.
           browserstack-sdk robot \
+            --variablefile capabilities.json \
             --outputdir test-results \
             --exclude mnemonic \
             --loglevel TRACE:DEBUG \
@@ -164,8 +203,4 @@ jobs:
           name: test-results-${{ github.run_number }}
           path: |
             test-results/
-            output.xml
-            log.html
-            report.html
           retention-days: 7
-          allow-empty-artifacts: true
