@@ -135,7 +135,9 @@ jobs:
       - name: Install Python libraries
         run: |
           pip install --upgrade pip
-          pip install robotframework-appiumlibrary
+          # FIX: Explicitly install the missing dependencies 'pabot' and 'seleniumlibrary'
+          pip install robotframework robotframework-appiumlibrary robotframework-seleniumlibrary
+          pip install robotframework-pabot
           pip install robotframework-requests
           pip install pyzbar pillow
           pip install browserstack-sdk
@@ -143,9 +145,13 @@ jobs:
 
       - name: Create browserstack.yml configuration file
         id: create_config
+        # FIX: Pass credentials as direct env vars to ensure correct substitution
         env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
+          # FIX: Pass the shell variables directly into the YAML for correct interpolation.
           # The browserstack-sdk will automatically detect this file for configuration.
           cat > browserstack.yml <<EOF
           
