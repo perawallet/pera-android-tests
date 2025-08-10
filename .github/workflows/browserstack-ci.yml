@@ -217,6 +217,7 @@ jobs:
           pip install robotframework-requests
           pip install pyzbar pillow
           pip install browserstack-sdk # The SDK that wraps the 'robot' command
+          pip install robotframework robotframework-pabot robotframework-seleniumlibrary
           sudo apt-get update && sudo apt-get install -y libzbar0
 
       - name: Add Python user bin directory to PATH
