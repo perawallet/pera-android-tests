@@ -106,59 +106,34 @@
 #            capabilities.json
 #          retention-days: 7
 
-name: Pera Wallet Android SDK Tests
-
-on:
-  workflow_dispatch:
-    inputs:
-      commit_sha:
-        description: 'The full commit id to build'
-        required: true
+name: 'Pera Wallet Android Tests'
+on: [push, pull_request]
 
 jobs:
-  android-sdk-test:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ['3.10']  # Focus on Python 3.10 for Appium
-        os: [ubuntu-latest]  # Primary OS for mobile testing
-    name: Android SDK Test - Python ${{ matrix.python }} (${{ matrix.os }})
-    env:
-      BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-      BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-      BROWSERSTACK_APP_ID: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
-
+  android-job:
+    name: 'BrowserStack Android Test on Ubuntu'
+    runs-on: ubuntu-latest
     steps:
-      # 1. Checkout with specific commit SHA
-      - uses: actions/checkout@v4
+      # 1. BrowserStack Environment Setup
+      - name: 'BrowserStack Env Setup'
+        uses: browserstack/github-actions/setup-env@master
         with:
-          ref: ${{ github.event.inputs.commit_sha }}
+          username: ${{ secrets.BROWSERSTACK_USERNAME }}
+          access-key: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
 
-      # 2. Create in-progress status check
-      - uses: actions/github-script@v6
-        id: status-check-in-progress
-        env:
-          job_name: Android SDK Test - Python ${{ matrix.python }} (${{ matrix.os }})
-          commit_sha: ${{ github.event.inputs.commit_sha }}
+      # 2. BrowserStack Local Tunnel (if needed for local servers)
+      - name: 'BrowserStack Local Tunnel Setup'
+        uses: browserstack/github-actions/setup-local@master
         with:
-          script: |
-            await github.rest.checks.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              name: process.env.job_name,
-              head_sha: process.env.commit_sha,
-              status: 'in_progress'
-            })
+          local-testing: start
+          local-identifier: random
 
-      # 3. Setup Python
-      - name: Setup Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: ${{ matrix.python }}
+      # 3. Checkout repository
+      - name: 'Checkout the repository'
+        uses: actions/checkout@v4
 
-      # 4. Install dependencies
-      - name: Install dependencies
+      # 4. Setup test environment
+      - name: 'Setup test environment'
         run: |
           pip install robotframework-appiumlibrary==4.1.2
           pip install browserstack-sdk==2.1.0
@@ -166,15 +141,15 @@ jobs:
           sudo apt-get install -y libzbar0
 
       # 5. Configure BrowserStack capabilities
-      - name: Setup BrowserStack
+      - name: 'Configure BrowserStack capabilities'
         run: |
           cat > capabilities.json <<EOF
           {
             "platformName": "android",
             "deviceName": "Samsung Galaxy S24 Ultra",
-            "app": "$BROWSERSTACK_APP_ID",
-            "browserstack.user": "$BROWSERSTACK_USERNAME",
-            "browserstack.key": "$BROWSERSTACK_ACCESS_KEY",
+            "app": "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a",
+            "browserstack.user": "${{ secrets.BROWSERSTACK_USERNAME }}",
+            "browserstack.key": "${{ secrets.BROWSERSTACK_ACCESS_KEY }}",
             "browserstack.sdk_version": "2.1.0",
             "browserstack.sdkSettings": {
               "networkLogs": true,
@@ -186,14 +161,15 @@ jobs:
             "bstack:options": {
               "projectName": "Pera Wallet Android",
               "buildName": "Build $GITHUB_RUN_NUMBER",
-              "sessionName": "Python ${{ matrix.python }} Tests",
-              "debug": true
+              "sessionName": "Android Tests",
+              "local": true,
+              "localIdentifier": "random"
             }
           }
           EOF
 
-      # 6. Run tests with BrowserStack SDK
-      - name: Run Android Tests
+      # 6. Run tests with BrowserStack SDK (EXACTLY AS YOU REQUESTED)
+      - name: 'Run Android Tests'
         run: |
           browserstack-sdk robot \
             --variablefile capabilities.json \
@@ -201,33 +177,15 @@ jobs:
             --exclude mnemonic \
             Tests/
 
-      # 7. Upload results
-      - name: Upload Test Results
-        uses: actions/upload-artifact@v3
+      # 7. Stop BrowserStack Local
+      - name: 'BrowserStackLocal Stop'
+        uses: browserstack/github-actions/setup-local@master
         with:
-          name: android-test-results-${{ matrix.python }}-${{ matrix.os }}
-          path: test-results/
+          local-testing: stop
 
-      # 8. Final status check
-      - if: always()
-        uses: actions/github-script@v6
-        id: status-check-completed
-        env:
-          conclusion: ${{ job.status }}
-          job_name: Android SDK Test - Python ${{ matrix.python }} (${{ matrix.os }})
-          commit_sha: ${{ github.event.inputs.commit_sha }}
+      # 8. Upload results
+      - name: 'Upload test results'
+        uses: actions/upload-artifact@v4
         with:
-          script: |
-            await github.rest.checks.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              name: process.env.job_name,
-              head_sha: process.env.commit_sha,
-              status: 'completed',
-              conclusion: process.env.conclusion,
-              output: {
-                title: 'Android Test Results',
-                summary: 'BrowserStack SDK test execution completed',
-                text: 'See artifacts for detailed reports'
-              }
-            })
+          name: android-test-results
+          path: test-results/
