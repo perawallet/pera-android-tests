@@ -1,10 +1,4 @@
 # This file is used by the 'browserstack-sdk robot' command to configure tests.
-
-# The SDK will use these credentials from environment variables.
-# Do NOT hardcode credentials here.
-userName: ""
-accessKey: ""
-
 platforms:
   - platformName: "android"
     deviceName: "Samsung Galaxy S24 Ultra"
