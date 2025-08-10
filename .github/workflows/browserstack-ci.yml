@@ -106,86 +106,16 @@
 #            capabilities.json
 #          retention-days: 7
 
-name: 'Pera Wallet Android Tests'
-on: [push, pull_request]
-
+name: learn-github-actions
+run-name: ${{ github.actor }} is learning GitHub Actions
+on: [push]
 jobs:
-  android-job:
-    name: 'BrowserStack Android Test on Ubuntu'
+  check-bats-version:
     runs-on: ubuntu-latest
     steps:
-      # 1. BrowserStack Environment Setup
-      - name: 'BrowserStack Env Setup'
-        uses: browserstack/github-actions/setup-env@master
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          username: ${{ secrets.BROWSERSTACK_USERNAME }}
-          access-key: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-
-      # 2. BrowserStack Local Tunnel (if needed for local servers)
-      - name: 'BrowserStack Local Tunnel Setup'
-        uses: browserstack/github-actions/setup-local@master
-        with:
-          local-testing: start
-          local-identifier: random
-
-      # 3. Checkout repository
-      - name: 'Checkout the repository'
-        uses: actions/checkout@v4
-
-      # 4. Setup test environment
-      - name: 'Setup test environment'
-        run: |
-          pip install robotframework-appiumlibrary==4.1.2
-          pip install browserstack-sdk==2.1.0
-          pip install pyzbar pillow
-          sudo apt-get install -y libzbar0
-
-      # 5. Configure BrowserStack capabilities
-      - name: 'Configure BrowserStack capabilities'
-        run: |
-          cat > capabilities.json <<EOF
-          {
-            "platformName": "android",
-            "deviceName": "Samsung Galaxy S24 Ultra",
-            "app": "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a",
-            "browserstack.user": "${{ secrets.BROWSERSTACK_USERNAME }}",
-            "browserstack.key": "${{ secrets.BROWSERSTACK_ACCESS_KEY }}",
-            "browserstack.sdk_version": "2.1.0",
-            "browserstack.sdkSettings": {
-              "networkLogs": true,
-              "video": true,
-              "percy": true,
-              "interactiveDebugging": true,
-              "deviceLogs": true
-            },
-            "bstack:options": {
-              "projectName": "Pera Wallet Android",
-              "buildName": "Build $GITHUB_RUN_NUMBER",
-              "sessionName": "Android Tests",
-              "local": true,
-              "localIdentifier": "random"
-            }
-          }
-          EOF
-
-      # 6. Run tests with BrowserStack SDK (EXACTLY AS YOU REQUESTED)
-      - name: 'Run Android Tests'
-        run: |
-          browserstack-sdk robot \
-            --variablefile capabilities.json \
-            --outputdir test-results \
-            --exclude mnemonic \
-            Tests/
-
-      # 7. Stop BrowserStack Local
-      - name: 'BrowserStackLocal Stop'
-        uses: browserstack/github-actions/setup-local@master
-        with:
-          local-testing: stop
-
-      # 8. Upload results
-      - name: 'Upload test results'
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-test-results
-          path: test-results/
+          node-version: '20'
+      - run: npm install -g bats
+      - run: bats -v
