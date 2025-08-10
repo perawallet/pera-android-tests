@@ -106,7 +106,7 @@
 #            capabilities.json
 #          retention-days: 7
 
-name: Pera - Android Tests (Working BrowserStack SDK)
+name: Pera - Android Tests (Working BrowserStack)
 
 on:
   push:
@@ -119,7 +119,7 @@ permissions:
 
 jobs:
   android-tests:
-    name: Android Tests with BrowserStack SDK
+    name: Android Tests with BrowserStack
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -135,12 +135,10 @@ jobs:
       - name: Install Python libraries
         run: |
           pip install --upgrade pip
-          # FIX: Install all necessary libraries, including pabot for parallel execution
-          pip install robotframework robotframework-appiumlibrary robotframework-seleniumlibrary
-          pip install robotframework-pabot
+          # FIX: Install necessary libraries for a sequential run
+          pip install robotframework robotframework-appiumlibrary
           pip install robotframework-requests
           pip install pyzbar pillow
-          pip install browserstack-sdk
           # Install the zbar library which is a dependency for pyzbar
           sudo apt-get update && sudo apt-get install -y libzbar0
 
@@ -153,44 +151,9 @@ jobs:
           export $(grep -v '^#' .env | xargs)
           [ -n "$MNEMONIC_24_WORD" ] || { echo "MNEMONIC variables missing"; exit 1; }
 
-      - name: Create browserstack.yml configuration file
-        id: create_config
+      - name: Run tests on BrowserStack
         env:
-          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-          GITHUB_RUN_NUMBER: ${{ github.run_number }}
-        run: |
-          # FIX: Pass credentials directly into the browserstack.yml file for the SDK
-          cat > browserstack.yml <<EOF
-          
-          userName: "$BROWSERSTACK_USERNAME"
-          accessKey: "$BROWSERSTACK_ACCESS_KEY"
-          
-          platforms:
-            - platformName: "android"
-              deviceName: "Samsung Galaxy S24 Ultra"
-              platformVersion: "14.0"
-
-          app: "bs://022fbabc7c692f2ccd73287a7402925d431e988b"
-          
-          autoGrantPermissions: true
-          automationName: "UiAutomator2"
-          
-          buildName: "Automation Test CI Build #$GITHUB_RUN_NUMBER"
-          projectName: "Pera Algo Wallet Android"
-          
-          debug: true
-          networkLogs: true
-          appiumLogs: true
-          local: false
-          
-          idleTimeout: 300
-          EOF
-          echo "BrowserStack configuration file created."
-
-      - name: Run tests with SDK
-        env:
-          # Pass credentials as environment variables for the command to pick up
+          # Pass BrowserStack credentials as environment variables.
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: |
@@ -198,11 +161,20 @@ jobs:
 
           echo "Starting Robot Framework tests on BrowserStack..."
           
-          # Correctly set the PYTHONPATH to include your test resources
-          export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
-          
-          # FIX: The browserstack-sdk robot command is now used correctly with the generated browserstack.yml
-          browserstack-sdk robot \
+          # Use dynamic build and session names using GitHub Actions context variables
+          ROBOT_BUILD_NAME="CI Build #${{ github.run_number }} (${{ github.sha }})"
+          ROBOT_SESSION_NAME="Android Tests"
+
+          # FIX: Use the standard robot command directly.
+          # Pass all necessary variables to Robot Framework via the command line.
+          robot \
+            --variable BROWSERSTACK_USERNAME:${{ env.BROWSERSTACK_USERNAME }} \
+            --variable BROWSERSTACK_ACCESS_KEY:${{ env.BROWSERSTACK_ACCESS_KEY }} \
+            --variable BROWSERSTACK_URL:"https://hub-cloud.browserstack.com/wd/hub" \
+            --variable BROWSERSTACK_APP_ID_ANDROID:"bs://022fbabc7c692f2ccd73287a7402925d431e988b" \
+            --variable BUILD_NAME:"${ROBOT_BUILD_NAME}" \
+            --variable TEST_SESSION_NAME_PREFIX:"${ROBOT_SESSION_NAME}" \
+            --variable platform:android \
             --outputdir test-results \
             --exclude mnemonic \
             --loglevel TRACE:DEBUG \
@@ -216,3 +188,4 @@ jobs:
           path: |
             test-results/
           retention-days: 7
+
