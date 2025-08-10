@@ -1,10 +1,15 @@
 # This file is used by the 'browserstack-sdk robot' command to configure tests.
+
+# The SDK will use these credentials directly from this file for authentication.
+userName: "ashishsharma_WR6DdO"
+accessKey: "BTaJ8qK7fxhzTTs6MEwc"
+
 platforms:
   - platformName: "android"
     deviceName: "Samsung Galaxy S24 Ultra"
     platformVersion: "14.0"
 
-app: "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
+app: "bs://022fbabc7c692f2ccd73287a7402925d431e988a"
 
 # Enable all premium features for smart test reporting and debugging
 debug: true
@@ -21,8 +26,8 @@ parallelsPerPlatform: 1
 autoGrantPermissions: true
 automationName: "UiAutomator2"
 
-# FIX: Add a dynamic build name for reporting
-buildName: "CI Build #$GITHUB_RUN_NUMBER"
+# Build and project names for reporting
+buildName: "pera-prod-android"
 projectName: "Pera Wallet Android"
 
 idleTimeout: 300
