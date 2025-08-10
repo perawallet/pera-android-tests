@@ -212,23 +212,29 @@ jobs:
       - name: Install Python libraries
         run: |
           pip install --upgrade pip
-          # FIX: Only install the necessary libraries for a sequential run, avoiding pabot
-          pip install robotframework robotframework-appiumlibrary
-          pip install robotframework-requests
+          # FIX: Install all necessary dependencies, including pabot to avoid ModuleNotFoundError
+          pip install robotframework robotframework-appiumlibrary robotframework-requests
           pip install pyzbar pillow
-          pip install browserstack-sdk # The SDK that wraps the 'robot' command
-          pip install robotframework robotframework-pabot robotframework-seleniumlibrary
+          pip install browserstack-sdk
+          pip install pabot robotframework-seleniumlibrary # FIX: Install pabot and its dependencies
+          pip install python-dotenv # FIX: Ensure dotenv is installed
           sudo apt-get update && sudo apt-get install -y libzbar0
 
       - name: Add Python user bin directory to PATH
         run: echo "$(python3 -m site --user-base)/bin" >> $GITHUB_PATH
 
-      - name: Run tests with SDK
+      - name: Load test environment
         env:
-          # FIX: Pass credentials as environment variables. The SDK will pick these up automatically.
-          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-          # The SDK automatically picks up the build name from the environment.
+          ENV_PASSWORD: ${{ secrets.ENV_PASSWORD }}
+        run: |
+          chmod +x decrypt_env.sh
+          ./decrypt_env.sh
+          cat .env >> $GITHUB_ENV
+
+      - name: Run tests with SDK
+        # FIX: The `env` block is now only used for the build name. Credentials are in browserstack.yml
+        env:
+          BROWSERSTACK_BUILD_NAME: "CI Build #${{ github.run_number }} (${{ github.sha }})"
         run: |
           set -ex
 
@@ -237,8 +243,7 @@ jobs:
           # Correctly set the PYTHONPATH to include your test resources
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/utils_and_variables
 
-          # FIX: Use the 'browserstack-sdk robot' command to enable all features.
-          # The SDK will automatically find 'browserstack.yml' in the root directory.
+          # FIX: Use the 'browserstack-sdk robot' command. It will find browserstack.yml
           browserstack-sdk robot \
             --outputdir test-results \
             --exclude mnemonic \
