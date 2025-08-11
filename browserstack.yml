@@ -1,33 +1,20 @@
-# This file is used by the 'browserstack-sdk robot' command to configure tests.
-
-# The SDK will use these credentials directly from this file for authentication.
-userName: "ashishsharma_WR6DdO"
-accessKey: "BTaJ8qK7fxhzTTs6MEwc"
-
+userName: $BROWSERSTACK_USERNAME
+accessKey: $BROWSERSTACK_ACCESS_KEY
+buildName: $BROWSERSTACK_BUILD_NAME
 platforms:
   - platformName: "android"
     deviceName: "Samsung Galaxy S24 Ultra"
     platformVersion: "14.0"
 
 app: "bs://022fbabc7c692f2ccd73287a7402925d431e988a"
-
-# Enable all premium features for smart test reporting and debugging
 debug: true
 networkLogs: true
 appiumLogs: true
 video: true
 percy: true
 percyCaptureMode: auto
-
-# FIX: Set parallel execution to 1 to run tests sequentially and avoid the pabot bug
 parallelsPerPlatform: 1
-
-# These capabilities are automatically picked up by the SDK runner
 autoGrantPermissions: true
 automationName: "UiAutomator2"
-
-# Build and project names for reporting
-buildName: "pera-prod-android"
 projectName: "Pera Wallet Android"
-
 idleTimeout: 300
