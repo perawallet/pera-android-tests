@@ -141,6 +141,8 @@ jobs:
           pip install pyzbar pillow
           pip install python-dotenv
           sudo apt-get update && sudo apt-get install -y libzbar0
+          pip install --upgrade browserstack-sdk
+          pip show browserstack-sdk
 
       - name: Load test environment
         env:
@@ -161,7 +163,7 @@ jobs:
           ROBOT_BUILD_NAME="CI Build #${{ github.run_number }} (${{ github.sha }})"
           ROBOT_SESSION_NAME="Android Tests"
 
-          robot \
+          browserstack-sdk robot \
             --variable BROWSERSTACK_USERNAME:${{ env.BROWSERSTACK_USERNAME }} \
             --variable BROWSERSTACK_ACCESS_KEY:${{ env.BROWSERSTACK_ACCESS_KEY }} \
             --variable BROWSERSTACK_URL:"https://hub-cloud.browserstack.com/wd/hub" \
