@@ -106,84 +106,7 @@
 #            capabilities.json
 #          retention-days: 7
 
-#name: Pera - Android Tests (Working BrowserStack)
-#
-#on:
-#  push:
-#    branches: [main, dev]
-#  pull_request:
-#    branches: [main, dev]
-#
-#permissions:
-#  contents: read
-#
-#jobs:
-#  android-tests:
-#    name: Android Tests with BrowserStack
-#    runs-on: ubuntu-latest
-#    timeout-minutes: 60
-#
-#    steps:
-#      - name: Checkout code
-#        uses: actions/checkout@v4
-#
-#      - name: Set up Python 3.10 and install dependencies
-#        uses: actions/setup-python@v5
-#        with:
-#          python-version: '3.10'
-#
-#      - name: Install Python libraries
-#        run: |
-#          pip install --upgrade pip
-#          pip install -r requirements.txt
-#          pip install robotframework robotframework-appiumlibrary
-#          pip install robotframework-requests
-#          pip install pyzbar pillow
-#          pip install python-dotenv
-#          sudo apt-get update && sudo apt-get install -y libzbar0
-#
-#      - name: Load test environment
-#        env:
-#          ENV_PASSWORD: ${{ secrets.ENV_PASSWORD }}
-#        run: |
-#          chmod +x decrypt_env.sh
-#          ./decrypt_env.sh
-#          cat .env >> $GITHUB_ENV
-#
-#      - name: Run tests on BrowserStack
-#        env:
-#          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-#          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-#        run: |
-#          set -ex # Exit on error, echo commands for debugging
-#
-#          echo "Starting Robot Framework tests on BrowserStack..."
-#          ROBOT_BUILD_NAME="CI Build #${{ github.run_number }} (${{ github.sha }})"
-#          ROBOT_SESSION_NAME="Android Tests"
-#
-#          robot \
-#            --variable BROWSERSTACK_USERNAME:${{ env.BROWSERSTACK_USERNAME }} \
-#            --variable BROWSERSTACK_ACCESS_KEY:${{ env.BROWSERSTACK_ACCESS_KEY }} \
-#            --variable BROWSERSTACK_URL:"https://hub-cloud.browserstack.com/wd/hub" \
-#            --variable BROWSERSTACK_APP_ID_ANDROID:"bs://022fbabc7c692f2ccd73287a7402925d431e988b" \
-#            --variable BUILD_NAME:"${ROBOT_BUILD_NAME}" \
-#            --variable TEST_SESSION_NAME_PREFIX:"${ROBOT_SESSION_NAME}" \
-#            --variable platform:android \
-#            --outputdir test-results \
-#            --exclude mnemonic \
-#            --loglevel TRACE:DEBUG \
-#            Tests/
-#
-#      - name: Upload test results
-#        if: always()
-#        uses: actions/upload-artifact@v4
-#        with:
-#          name: test-results-${{ github.run_number }}
-#          path: |
-#            test-results/
-#          retention-days: 7
-
-name: Pera - Android Tests (Working BrowserStack SDK)
+name: Pera - Android Tests (Working BrowserStack)
 
 on:
   push:
@@ -212,16 +135,12 @@ jobs:
       - name: Install Python libraries
         run: |
           pip install --upgrade pip
-          # FIX: Install all necessary dependencies, including pabot to avoid ModuleNotFoundError
-          pip install robotframework robotframework-appiumlibrary robotframework-requests
+          pip install -r requirements.txt
+          pip install robotframework robotframework-appiumlibrary
+          pip install robotframework-requests
           pip install pyzbar pillow
-          pip install browserstack-sdk
-          pip install pabot robotframework-seleniumlibrary # FIX: Install pabot and its dependencies
-          pip install python-dotenv # FIX: Ensure dotenv is installed
+          pip install python-dotenv
           sudo apt-get update && sudo apt-get install -y libzbar0
-
-      - name: Add Python user bin directory to PATH
-        run: echo "$(python3 -m site --user-base)/bin" >> $GITHUB_PATH
 
       - name: Load test environment
         env:
@@ -231,20 +150,25 @@ jobs:
           ./decrypt_env.sh
           cat .env >> $GITHUB_ENV
 
-      - name: Run tests with SDK
-        # FIX: The `env` block is now only used for the build name. Credentials are in browserstack.yml
+      - name: Run tests on BrowserStack
         env:
-          BROWSERSTACK_BUILD_NAME: "CI Build #${{ github.run_number }} (${{ github.sha }})"
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: |
-          set -ex
+          set -ex # Exit on error, echo commands for debugging
 
           echo "Starting Robot Framework tests on BrowserStack..."
-          
-          # Correctly set the PYTHONPATH to include your test resources
-          export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/utils_and_variables
+          ROBOT_BUILD_NAME="CI Build #${{ github.run_number }} (${{ github.sha }})"
+          ROBOT_SESSION_NAME="Android Tests"
 
-          # FIX: Use the 'browserstack-sdk robot' command. It will find browserstack.yml
-          browserstack-sdk robot \
+          robot \
+            --variable BROWSERSTACK_USERNAME:${{ env.BROWSERSTACK_USERNAME }} \
+            --variable BROWSERSTACK_ACCESS_KEY:${{ env.BROWSERSTACK_ACCESS_KEY }} \
+            --variable BROWSERSTACK_URL:"https://hub-cloud.browserstack.com/wd/hub" \
+            --variable BROWSERSTACK_APP_ID_ANDROID:"bs://022fbabc7c692f2ccd73287a7402925d431e988b" \
+            --variable BUILD_NAME:"${ROBOT_BUILD_NAME}" \
+            --variable TEST_SESSION_NAME_PREFIX:"${ROBOT_SESSION_NAME}" \
+            --variable platform:android \
             --outputdir test-results \
             --exclude mnemonic \
             --loglevel TRACE:DEBUG \
