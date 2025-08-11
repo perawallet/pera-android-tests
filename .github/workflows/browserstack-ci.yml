@@ -163,7 +163,7 @@ jobs:
           ROBOT_BUILD_NAME="CI Build #${{ github.run_number }} (${{ github.sha }})"
           ROBOT_SESSION_NAME="Android Tests"
 
-          browserstack-sdk robot \
+          robot \
             --variable BROWSERSTACK_USERNAME:${{ env.BROWSERSTACK_USERNAME }} \
             --variable BROWSERSTACK_ACCESS_KEY:${{ env.BROWSERSTACK_ACCESS_KEY }} \
             --variable BROWSERSTACK_URL:"https://hub-cloud.browserstack.com/wd/hub" \
