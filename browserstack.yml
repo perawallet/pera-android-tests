@@ -1,23 +1,31 @@
 userName: $BROWSERSTACK_USERNAME
 accessKey: $BROWSERSTACK_ACCESS_KEY
-buildName: $BROWSERSTACK_BUILD_NAME
-platforms:
-  - platformName: "android"
-    deviceName: "Samsung Galaxy S24 Ultra"
-    platformVersion: "14.0"
 
-app: "bs://022fbabc7c692f2ccd73287a7402925d431e988a"
+app: bs://022fbabc7c692f2ccd73287a7402925d431e988a
+
+platforms:
+  - platformName: android
+    platformVersion: 15.0
+    deviceName: Samsung Galaxy S25
+#  - platformName: android
+#    platformVersion: 14.0
+#    deviceName: Google Pixel 8 Pro
+#  - platformName: android
+#    platformVersion: 15.0
+#    deviceName: Google Pixel 9
+
+buildIdentifier: ${BUILD_NUMBER}
+projectName: "Pera Wallet Android"
+buildName: "Prod Android Test"
+
+automationName: "UIAutomator2"
+browserstackLocal: true
 debug: true
 networkLogs: true
-appiumLogs: true
-video: true
-percy: true
-percyCaptureMode: auto
-parallelsPerPlatform: 1
+appProfiling: true
 autoGrantPermissions: true
-automationName: "UiAutomator2"
-projectName: "Pera Wallet Android"
-idleTimeout: 300
-CUSTOM_TAG_1: "Prod test"
-framework: robot
 testObservability: true
+video: true
+deviceLogs: true
+appiumLogs: true
+acceptInsecureCerts: true

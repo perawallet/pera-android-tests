@@ -4,6 +4,14 @@ Resource    ../utils_and_variables/common_vars.robot
 Variables    ../utils_and_variables/variables.py
 Library    ../utils_and_variables/variables.py    WITH NAME    VarsUtil
 
+Library           OperatingSystem
+Library           Collections
+Library           BuiltIn
+Library           String
+Library           Process
+Library           json
+
+
 
 *** Keywords ***
 
@@ -14,7 +22,7 @@ Close app
 Open Test Application
     [Arguments]    ${platform}=android
 
-    Log To Console    Attempting to open app for platform: ${platform}
+    Log To Console    Attempting to open app for platform: ${BROWSERS`TACK_URL}
 
     ${platform_caps}=    VarsUtil.Get Platform Capabilities    ${platform}
 

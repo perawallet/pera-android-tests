@@ -167,7 +167,7 @@ jobs:
             --variable BROWSERSTACK_USERNAME:${{ env.BROWSERSTACK_USERNAME }} \
             --variable BROWSERSTACK_ACCESS_KEY:${{ env.BROWSERSTACK_ACCESS_KEY }} \
             --variable BROWSERSTACK_URL:"https://hub-cloud.browserstack.com/wd/hub" \
-            --variable BROWSERSTACK_APP_ID_ANDROID:"bs://022fbabc7c692f2ccd73287a7402925d431e988b" \
+            --variable BROWSERSTACK_APP_ID_ANDROID:"bs://022fbabc7c692f2ccd73287a7402925d431e988a" \
             --variable BUILD_NAME:"${ROBOT_BUILD_NAME}" \
             --variable TEST_SESSION_NAME_PREFIX:"${ROBOT_SESSION_NAME}" \
             --variable platform:android \

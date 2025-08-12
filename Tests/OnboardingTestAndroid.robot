@@ -22,3 +22,4 @@ Test recover wallet through watch an Address Android
 Test wallet import via Algorand Secure Backup Android
     Import Wallet via Algorand Secure Backup
 
+
