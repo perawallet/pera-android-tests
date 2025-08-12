@@ -22,7 +22,7 @@ Close app
 Open Test Application
     [Arguments]    ${platform}=android
 
-    Log To Console    Attempting to open app for platform: ${BROWSERS`TACK_URL}
+    Log To Console    Attempting to open app for platform: ${platform}
 
     ${platform_caps}=    VarsUtil.Get Platform Capabilities    ${platform}
 
