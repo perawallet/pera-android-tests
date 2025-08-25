@@ -67,11 +67,6 @@ ${Theme_Settings_Android}        xpath=//android.widget.TextView[@resource-id="c
 ${Select_Button_ReKeyed_Account_Found_Android}        xpath=//android.widget.Button[@resource-id="com.algorand.android:id/selectionIndicatorButton"]
 ${Choose_ReKeyed_Account_Android}        xpath=//android.view.ViewGroup[@resource-id="com.algorand.android:id/rekeyedAccountSelectionStatefulAccountView"]
 ${Add_ReKeyed_Account_Android}        xpath=//android.widget.Button[@resource-id="com.algorand.android:id/primaryActionButton"]
-${Rekeyed_25Recovery_Passphrase_Android}        error spell window room kite despair popular arch knife float right saddle chimney large stone venue put leopard ridge prize believe prevent write ability law
-${25Recovery_Passphrase_Android}        advice accuse hill ankle inside mixed silver sentence spot mask bicycle what online erosion sunset hero favorite away dance boat oval large excuse able crisp
-
-${25Recover_Pasphrase_To_Rescan_Rekeyed_Account_Android}        senior orient clay ski invest symbol flip skull sting pole vast wine fatigue veteran upon almost camp dilemma combine peanut economy heavy cry able cluster
-
 ${Select_Account_On_Home_Android}        xpath=//android.view.ViewGroup[@resource-id="com.algorand.android:id/accountItemView"]
 ${Select_1stAccount_On_Home_Android}        xpath=(//android.view.ViewGroup[@resource-id="com.algorand.android:id/accountItemView"])[1]
 ${Select_2ndAccount_On_Home_Android}        xpath=(//android.view.ViewGroup[@resource-id="com.algorand.android:id/accountItemView"])[2]
