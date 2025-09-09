@@ -2,7 +2,7 @@
 #accessKey: $BROWSERSTACK_ACCESS_KEY
 framework: robot
 
-app: bs://022fbabc7c692f2ccd73287a7402925d431e988a
+app: bs://56f0f9f43b577f6d85b53ec99acd002749600b61
 
 platforms:
   - platformName: android
