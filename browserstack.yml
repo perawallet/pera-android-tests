@@ -1,5 +1,6 @@
-userName: $BROWSERSTACK_USERNAME
-accessKey: $BROWSERSTACK_ACCESS_KEY
+#userName: $BROWSERSTACK_USERNAME
+#accessKey: $BROWSERSTACK_ACCESS_KEY
+framework: robot
 
 app: bs://022fbabc7c692f2ccd73287a7402925d431e988a
 
@@ -14,18 +15,16 @@ platforms:
 #    platformVersion: 15.0
 #    deviceName: Google Pixel 9
 
-buildIdentifier: ${BUILD_NUMBER}
-projectName: "Pera Wallet Android"
-buildName: "Prod Android Test"
-
+buildIdentifier: ${DATE_TIME}
+projectName: "Pera Algo Wallet Android"
+buildName: "Android Test Build: ${GITHUB_RUN_NUMBER}"
 automationName: "UIAutomator2"
 browserstackLocal: true
 debug: true
 networkLogs: true
-appProfiling: true
 autoGrantPermissions: true
-testObservability: true
 video: true
 deviceLogs: true
 appiumLogs: true
 acceptInsecureCerts: true
+idleTimeout: 600

@@ -5,33 +5,33 @@ BROWSERSTACK_ACCESS_KEY = os.getenv('BROWSERSTACK_ACCESS_KEY')
 BROWSERSTACK_URL = "https://hub-cloud.browserstack.com/wd/hub"
 BROWSERSTACK_UPLOAD_URL = "https://api-cloud.browserstack.com/app-automate/upload"
 
-BROWSERSTACK_APP_ID_ANDROID = "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
-PROJECT_NAME = "Pera Algo Wallet Android"
-BUILD_NAME = f"Android Automation Test, Build #{os.getenv('GITHUB_RUN_NUMBER', 'Local')}"
-TEST_SESSION_NAME_PREFIX = "Automated Pera Wallet Android Test"
-
-CAPABILITIES  = {
-            "platformName": "android",
-            "deviceName": "Samsung Galaxy S24 Ultra",
-            "platformVersion": "14.0",
-            "app": BROWSERSTACK_APP_ID_ANDROID,
-            "automationName": "UiAutomator2",
-            "autoGrantPermissions": True,
-            "projectName": PROJECT_NAME,
-            "buildName": BUILD_NAME,
-            "sessionName": f"{TEST_SESSION_NAME_PREFIX} ({BUILD_NAME})",
-            "debug": True,
-            "networkLogs": True,
-            "appiumLogs": True,
-            "local": False,
-            "testObservability": True,
-            "video": True,
-            "deviceLogs": True,
-            "acceptInsecureCerts": True,
-            "idleTimeout": 300
-        }
-def get_platform_capabilities(platform_name):
-    if platform_name.lower() == 'android':
-        return CAPABILITIES
-    else:
-        raise ValueError(f"Unsupported platform: {platform_name}. Choose 'android'.")
+# BROWSERSTACK_APP_ID_ANDROID = "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a"
+# PROJECT_NAME = "Pera Algo Wallet Android"
+# BUILD_NAME = f"Android Automation Test, Build #{os.getenv('GITHUB_RUN_NUMBER', 'Local')}"
+# TEST_SESSION_NAME_PREFIX = "Automated Pera Wallet Android Test"
+#
+# CAPABILITIES  = {
+#             "platformName": "android",
+#             "deviceName": "Samsung Galaxy S24 Ultra",
+#             "platformVersion": "14.0",
+#             "app": BROWSERSTACK_APP_ID_ANDROID,
+#             "automationName": "UiAutomator2",
+#             "autoGrantPermissions": True,
+#             "projectName": PROJECT_NAME,
+#             "buildName": BUILD_NAME,
+#             "sessionName": f"{TEST_SESSION_NAME_PREFIX} ({BUILD_NAME})",
+#             "debug": True,
+#             "networkLogs": True,
+#             "appiumLogs": True,
+#             "local": False,
+#             "testObservability": True,
+#             "video": True,
+#             "deviceLogs": True,
+#             "acceptInsecureCerts": True,
+#             "idleTimeout": 300
+#         }
+# def get_platform_capabilities(platform_name):
+#     if platform_name.lower() == 'android':
+#         return CAPABILITIES
+#     else:
+#         raise ValueError(f"Unsupported platform: {platform_name}. Choose 'android'.")

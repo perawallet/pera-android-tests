@@ -1,107 +1,167 @@
-name: Pera - Android Tests (Working BrowserStack SDK)
+name: Pera - Android Tests
 
 on:
   push:
     branches: [main, dev]
   pull_request:
     branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   android-tests:
-    name: Android Tests with BrowserStack SDK
     runs-on: ubuntu-latest
-    timeout-minutes: 60
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.10
+      - name: Set up Python 3.9
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.9'
 
       - name: Install dependencies
         run: |
-          pip install --upgrade pip
-          pip install robotframework-appiumlibrary
-          pip install robotframework-requests
-          pip install pyzbar pillow
-          pip install browserstack-sdk
-          sudo apt-get update && sudo apt-get install -y libzbar0
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          sudo apt-get update && sudo apt-get install -y libzbar0 jq
 
-      - name: Load test environment
+      - name: Decrypt environment variables
         env:
           ENV_PASSWORD: ${{ secrets.ENV_PASSWORD }}
         run: |
           chmod +x decrypt_env.sh
           ./decrypt_env.sh
-          export $(grep -v '^#' .env | xargs)
-          [ -n "$MNEMONIC_24_WORD" ] || { echo "MNEMONIC variables missing"; exit 1; }
 
-      - name: Configure BrowserStack with SDK
+      - name: Run android tests on BrowserStack
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: |
-          # Create capabilities with ALL SDK features
-          cat > capabilities.json <<EOF
-          {
-            "platformName": "android",
-            "deviceName": "Samsung Galaxy S24 Ultra",
-            "app": "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a",
-            "automationName": "UiAutomator2",
-            "browserstack.user": "$BROWSERSTACK_USERNAME",
-            "browserstack.key": "$BROWSERSTACK_ACCESS_KEY",
-            "browserstack.sdk_version": "2.1.0",
-            "browserstack.sdkSettings": {
-              "networkLogs": true,
-              "video": true,
-              "percy": true,
-              "deviceLogs": true,
-              "interactiveDebugging": true,
-              "performanceLogs": true
-            },
-            "bstack:options": {
-              "projectName": "Pera Wallet Android",
-              "buildName": "Build $GITHUB_RUN_NUMBER",
-              "sessionName": "Android Tests",
-              "debug": true,
-              "networkLogs": true,
-              "appiumLogs": true,
-              "video": true
-            }
-          }
-          EOF
-
-          echo "BrowserStack capabilities configured with all premium features"
-
-      - name: Run tests with SDK
-        run: |
-          export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
-
-          robot \
-            --variable BROWSERSTACK:True \
-            --variablefile capabilities.json \
-            --outputdir test-results \
+          browserstack-sdk robot \
+            --outputdir android-test-results \
             --exclude mnemonic \
-            --loglevel TRACE:DEBUG \
+            --exclude ExcludeFromCI \
             Tests/
 
-      - name: Verify SDK features
-        run: |
-          echo "BrowserStack premium features activated:"
-          echo "- Network call monitoring"
-          echo "- Video recordings"
-          echo "- Visual testing (Percy)"
-          echo "- Interactive debugging"
-          echo "- Performance metrics"
-
-      - name: Upload results
+      - name: Upload android results
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-${{ github.run_number }}
+          name: android-test-results-${{ github.run_number }}
           path: |
-            test-results/
-            capabilities.json
+            android-test-results/
           retention-days: 7
+
+
+
+#name: Pera - Android Tests (Working BrowserStack SDK)
+#
+#on:
+#  push:
+#    branches: [main, dev]
+#  pull_request:
+#    branches: [main, dev]
+#
+#jobs:
+#  android-tests:
+#    name: Android Tests with BrowserStack SDK
+#    runs-on: ubuntu-latest
+#    timeout-minutes: 60
+#
+#    steps:
+#      - name: Checkout code
+#        uses: actions/checkout@v4
+#
+#      - name: Set up Python 3.10
+#        uses: actions/setup-python@v5
+#        with:
+#          python-version: '3.10'
+#
+#      - name: Install dependencies
+#        run: |
+#          pip install --upgrade pip
+#          pip install robotframework-appiumlibrary
+#          pip install robotframework-requests
+#          pip install pyzbar pillow
+#          pip install browserstack-sdk
+#          sudo apt-get update && sudo apt-get install -y libzbar0
+#
+#      - name: Load test environment
+#        env:
+#          ENV_PASSWORD: ${{ secrets.ENV_PASSWORD }}
+#        run: |
+#          chmod +x decrypt_env.sh
+#          ./decrypt_env.sh
+#          export $(grep -v '^#' .env | xargs)
+#          [ -n "$MNEMONIC_24_WORD" ] || { echo "MNEMONIC variables missing"; exit 1; }
+#
+#      - name: Configure BrowserStack with SDK
+#        env:
+#          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+#          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+#        run: |
+#          # Create capabilities with ALL SDK features
+#          cat > capabilities.json <<EOF
+#          {
+#            "platformName": "android",
+#            "deviceName": "Samsung Galaxy S24 Ultra",
+#            "app": "bs://583dd00ee10b3857e874d3f1d941b44c4a06e88a",
+#            "automationName": "UiAutomator2",
+#            "browserstack.user": "$BROWSERSTACK_USERNAME",
+#            "browserstack.key": "$BROWSERSTACK_ACCESS_KEY",
+#            "browserstack.sdk_version": "2.1.0",
+#            "browserstack.sdkSettings": {
+#              "networkLogs": true,
+#              "video": true,
+#              "percy": true,
+#              "deviceLogs": true,
+#              "interactiveDebugging": true,
+#              "performanceLogs": true
+#            },
+#            "bstack:options": {
+#              "projectName": "Pera Wallet Android",
+#              "buildName": "Build $GITHUB_RUN_NUMBER",
+#              "sessionName": "Android Tests",
+#              "debug": true,
+#              "networkLogs": true,
+#              "appiumLogs": true,
+#              "video": true
+#            }
+#          }
+#          EOF
+#
+#          echo "BrowserStack capabilities configured with all premium features"
+#
+#      - name: Run tests with SDK
+#        run: |
+#          export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE/Resources:$GITHUB_WORKSPACE/Resources/utils_and_variables
+#
+#          robot \
+#            --variable BROWSERSTACK:True \
+#            --variablefile capabilities.json \
+#            --outputdir test-results \
+#            --exclude mnemonic \
+#            --loglevel TRACE:DEBUG \
+#            Tests/
+#
+#      - name: Verify SDK features
+#        run: |
+#          echo "BrowserStack premium features activated:"
+#          echo "- Network call monitoring"
+#          echo "- Video recordings"
+#          echo "- Visual testing (Percy)"
+#          echo "- Interactive debugging"
+#          echo "- Performance metrics"
+#
+#      - name: Upload results
+#        uses: actions/upload-artifact@v4
+#        with:
+#          name: test-results-${{ github.run_number }}
+#          path: |
+#            test-results/
+#            capabilities.json
+#          retention-days: 7
