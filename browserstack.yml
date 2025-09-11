@@ -17,7 +17,7 @@ platforms:
 
 buildIdentifier: ${DATE_TIME}
 projectName: "Pera Algo Wallet Android"
-buildName: "Android Test Build: ${GITHUB_RUN_NUMBER}"
+buildName: "Android Test Build"
 automationName: "UIAutomator2"
 browserstackLocal: true
 debug: true
