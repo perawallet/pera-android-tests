@@ -43,8 +43,8 @@ Recover an account via passphrase
 
     Enter 25 recovery passphrase for normal import
 
-    Wait Until Page Contains Element    ${Recover_Button_After_Passphare_Android}    timeout=30s
-    Click Element    ${Recover_Button_After_Passphare_Android}
+    Wait Until Page Contains Element    ${Recover_Button_After_Passphrase_Android}    timeout=30s
+    Click Element    ${Recover_Button_After_Passphrase_Android}
     Capture Page Screenshot
     Wait Until Keyword Succeeds    60s    2s    Element Should Be Enabled   ${FINISH_BUTTON}
     Click Element    ${FINISH_BUTTON}
@@ -210,8 +210,8 @@ Import Rekeyed Account
     
     Enter 25 recovery passphrase for rekeyed account import
 
-    Wait Until Keyword Succeeds    60s    2s    Element Should Be Enabled    ${Recover_Button_After_Passphare_Android}
-    Click Element    ${Recover_Button_After_Passphare_Android}
+    Wait Until Keyword Succeeds    60s    2s    Element Should Be Enabled    ${Recover_Button_After_Passphrase_Android}
+    Click Element    ${Recover_Button_After_Passphrase_Android}
     Wait Until Page Contains Element    ${Select_Button_ReKeyed_Account_Found_Android}    timeout=30s
     Click Element    ${Select_Button_ReKeyed_Account_Found_Android}
     Wait Until Page Contains Element    ${Add_ReKeyed_Account_Android}    timeout=30s
@@ -237,8 +237,8 @@ Scan for rekeyed account
     Wait Until Page Contains Element    ${Enter_Recovery_Passphrase1_Android}    timeout=30s
     Input Text    ${Enter_Recovery_Passphrase1_Android}    ${RESCAN_REKEYED_MNEMONIC_25_WORD}
 
-    Wait Until Page Contains Element    ${Recover_Button_After_Passphare_Android}    timeout=30s
-    Click Element    ${Recover_Button_After_Passphare_Android}
+    Wait Until Page Contains Element    ${Recover_Button_After_Passphrase_Android}    timeout=30s
+    Click Element    ${Recover_Button_After_Passphrase_Android}
     Wait Until Keyword Succeeds    60s    2s    Element Should Be Enabled   ${FINISH_BUTTON}
     Click Element    ${FINISH_BUTTON}
     
@@ -250,8 +250,8 @@ Scan for rekeyed account
     ${is_present}=    Run Keyword And Return Status    Page Should Contain Element    ${Rescan_Rekeyed_Account_Android}
     IF    '${is_present}' == 'True'
         Click Element    ${Rescan_Rekeyed_Account_Android}
-        Wait Until Page Contains Element    ${Countinue_Button_When_No_Rekeyed_Account_Found_Android}    timeout=30s
-        Click Element    ${Countinue_Button_When_No_Rekeyed_Account_Found_Android}
+        Wait Until Page Contains Element    ${Continue_Button_When_No_Rekeyed_Account_Found_Android}    timeout=30s
+        Click Element    ${Continue_Button_When_No_Rekeyed_Account_Found_Android}
         Capture Page Screenshot
     ELSE
         Capture Page Screenshot

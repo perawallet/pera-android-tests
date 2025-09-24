@@ -51,7 +51,7 @@ ${Enter_Recovery_Passphrase23_Android}        xpath=(//android.widget.EditText[@
 ${Enter_Recovery_Passphrase24_Android}        xpath=(//android.widget.EditText[@resource-id="com.algorand.android:id/passphraseInputEditText"])[22]
 ${Enter_Recovery_Passphrase25_Android}        xpath=(//android.widget.EditText[@resource-id="com.algorand.android:id/passphraseInputEditText"])[24]
 
-${Recover_Button_After_Passphare_Android}        id=com.algorand.android:id/recoverButton
+${Recover_Button_After_Passphrase_Android}        id=com.algorand.android:id/recoverButton
 ${Finish_Account_Creation_Button_Android}        xpath=//android.widget.Button[@resource-id="com.algorand.android:id/recoverButton"]
 ${Menu_Button_Android}    xpath=(//android.widget.ImageView[@resource-id="com.algorand.android:id/navigation_bar_item_icon_view"])[5]
 ${Setting_Button_Android}        xpath=//androidx.compose.ui.platform.ComposeView/android.view.View/android.view.View/android.view.View[2]
@@ -73,7 +73,7 @@ ${Select_2ndAccount_On_Home_Android}        xpath=(//android.view.ViewGroup[@res
 
 ${More_Button_On_Account_View_Android}        accessibility_id=More
 ${Rescan_Rekeyed_Account_Android}        xpath=//android.widget.TextView[@resource-id="com.algorand.android:id/rescanRekeyedAccountsLabelTextView"]
-${Countinue_Button_When_No_Rekeyed_Account_Found_Android}        xpath=//android.widget.TextView[@text="Continue"]
+${Continue_Button_When_No_Rekeyed_Account_Found_Android}        xpath=//android.widget.TextView[@text="Continue"]
 
 ${Watch_An_Address_Android}        xpath=//android.widget.TextView[@text="Watch an address"]
 ${Create_Watch_Account_Android}        xpath=//android.widget.TextView[@text="Create a Watch Account"]
