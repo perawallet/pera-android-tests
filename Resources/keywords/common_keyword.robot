@@ -1,6 +1,6 @@
 *** Settings ***
 Library    AppiumLibrary
-Resource    ../utils_and_variables/common_vars.robot
+#Resource    ../utils_and_variables/common_vars.robot
 Variables    ../utils_and_variables/variables.py
 
 *** Keywords ***
