@@ -1,9 +1,9 @@
 *** Settings ***
-Resource    Resources/keywords/common_keyword.robot
+Resource    ../Resources/keywords/common_keyword.robot
 #Resource    Resources/keywords/account_details_screen_keywords.robot
 #Resource    Resources/keywords/onboarding_keywords_android.robot
 #Resource    Resources/keywords/asset_inbox_keyword.robot
-Resource    Resources/keywords/pera_cards_keywords.robot
+Resource    ../Resources/keywords/pera_cards_keywords.robot
 Test Setup     Open Test Application
 Test Teardown  Close app
 
