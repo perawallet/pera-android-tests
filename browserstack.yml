@@ -2,7 +2,7 @@
 #accessKey: $BROWSERSTACK_ACCESS_KEY
 framework: robot
 
-app: bs://9abe2cfe70287129d20a96ad6131ae723248abe6
+app: bs://791e32611aac24f98931917441f6086f0a6cdff7
 
 platforms:
   - platformName: android
@@ -17,7 +17,7 @@ platforms:
 
 buildIdentifier: ${DATE_TIME}
 projectName: "Pera Algo Wallet Android"
-buildName: "Android Test Build[6.202521.0 (5157)]"
+buildName: "Android Test Build[6.202521.0 (5158)]"
 automationName: "UIAutomator2"
 browserstackLocal: true
 debug: true
