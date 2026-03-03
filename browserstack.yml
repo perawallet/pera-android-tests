@@ -19,7 +19,9 @@ buildIdentifier: ${DATE_TIME}
 projectName: "Pera Algo Wallet Android"
 buildName: "Android Test RN Build"
 automationName: "UIAutomator2"
-browserstackLocal: true
+browserstackLocal: false
+percy: false
+accessibility: false
 debug: true
 networkLogs: true
 autoGrantPermissions: true
