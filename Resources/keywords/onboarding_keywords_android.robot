@@ -5,7 +5,6 @@ Library    OperatingSystem
 Library    Process
 Library    RequestsLibrary
 Variables   ../utils_and_variables/variables.py
-Library    ../utils_and_variables/variables.py    WITH NAME    VarsUtil
 Resource   ../utils_and_variables/common_vars.robot
 
 
@@ -98,3 +97,21 @@ Enter 25 recovery passphrase for normal import
 Enter 25 recovery passphrase for rekeyed account import
     Wait Until Page Contains Element    ${Enter_Recovery_Passphrase1_Android}    timeout=30s
     Input Text    ${Enter_Recovery_Passphrase1_Android}    ${REKEYED_MNEMONIC_25_WORD}
+
+UI should prompt the user to either create a new wallet or import a wallet
+    [Tags]    Onboarding
+    [Documentation]    Keyword to verify that UI should prompt the user to either create a new wallet or import a wallet
+    Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
+    Wait Until Page Contains Element    ${IMPORT_A_WALLET_BUTTON_ANDROID}    timeout=30s
+    Log    UI prompts the user to either create a new wallet or import a wallet.
+
+User should be able to create a new wallet and name the new wallet
+    [Tags]    Onboarding
+    [Documentation]    Keyword to verify that User should be able to create a new wallet and name the new wallet
+    Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
+    Click Element    ${CREATE_WALLET_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_FIELD}    timeout=30s
+    Input Text    ${ACCOUNT_NAME_FIELD}    ${TEST_ACCOUNT_NAME}
+    Wait Until Element Is Visible    ${FINISH_BUTTON}    timeout=30s
+    Click Element    ${FINISH_BUTTON}
+    Log    User is able to create a new wallet and name the new wallet.

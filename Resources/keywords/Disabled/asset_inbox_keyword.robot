@@ -12,7 +12,6 @@ Library    DateTime
 Library    Process
 Library    RequestsLibrary
 Variables   ../utils_and_variables/variables.py
-Library    ../utils_and_variables/variables.py    WITH NAME    VarsUtil
 #Resource   Resources/keywords/pera_cards_keywords.robot
 #Resource   Resources/keywords/onboarding_keywords_android.robot
 #Resource    Resources/keywords/account_details_screen_keywords.robot
