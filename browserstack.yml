@@ -6,7 +6,7 @@ app: bs://c2dd938338e9893d84dab17451f1edb21fc880d9
 
 platforms:
   - platformName: android
-    platformVersion: 15.0
+    platformVersion: 14.0
     deviceName: Samsung Galaxy S24
 #  - platformName: android
 #    platformVersion: 14.0
