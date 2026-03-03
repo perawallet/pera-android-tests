@@ -22,8 +22,6 @@ automationName: "UIAutomator2"
 browserstackLocal: false
 percy: false
 #accessibility: false
-accessibilityTesting: false
-parallelsPerPlatform: 1
 debug: true
 networkLogs: true
 autoGrantPermissions: true
