@@ -100,7 +100,7 @@ ${FINISH_ACCOUNT_CREATION_BUTTON_AFTER_IMPORT_ANDROID}    id=com.algorand.androi
 ${ALLOW_NOTIFICATION_BUTTON_ANDROID}    id=com.android.permissioncontroller:id/permission_allow_button
 ${ALLOW_NOTIFICATION_BUTTON}    xpath=//android.widget.Button[@resource-id="com.android.permissioncontroller:id/permission_allow_button"]
 ${ALLOW_NOTIFICATIONS}    xpath=/hierarchy/android.widget.FrameLayout/android.widget.FrameLayout/android.widget.FrameLayout/android.widget.ScrollView/android.widget.LinearLayout/android.widget.LinearLayout/android.widget.LinearLayout[2]/android.widget.Button[1]
-${IMPORT_A_WALLET_BUTTON_ANDROID}    xpath=//android.widget.TextView[@text="Import a wallet"]
-${CONFETTI_ANIMATION}    accessibility_id=confetti_animation
-${EXISTING_WALLET_INDICATOR}    accessibility_id=account_selection_button
+${IMPORT_A_WALLET_BUTTON_ANDROID}    accessibility_id=onboarding_import_account_button
+${CONFETTI_ANIMATION}              accessibility_id=confetti_animation
+${EXISTING_WALLET_INDICATOR}       accessibility_id=account_selection_button
 
