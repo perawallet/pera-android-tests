@@ -21,7 +21,7 @@ buildName: "Android Test RN Build"
 automationName: "UIAutomator2"
 browserstackLocal: false
 percy: false
-#accessibility: false
+accessibility: false
 testObservability: false
 debug: true
 networkLogs: true
