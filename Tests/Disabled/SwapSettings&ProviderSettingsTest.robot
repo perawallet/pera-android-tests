@@ -55,10 +55,10 @@ Test Custom Range should be between 0,01% and 10%
     [Documentation]    Test to verify that Custom Range should be between 0,01% and 10%
     Custom Range should be between 0,01% and 10%
     
-Test By clicking the APPLY button the defined slippage tolerance should be applied to the next swap
-    [Tags]    SwapSettings
-    [Documentation]    Test to verify that By clicking the APPLY button the defined slippage tolerance should be applied to the next swap
-    By clicking the APPLY button the defined slippage tolerance should be applied to the next swap
+# Test By clicking the APPLY button the defined slippage tolerance should be applied to the next swap
+#     [Tags]    SwapSettings
+#     [Documentation]    Test to verify that By clicking the APPLY button the defined slippage tolerance should be applied to the next swap
+#     By clicking the APPLY button the defined slippage tolerance should be applied to the next swap
 
 Test Error State: If the Swap fails due to the slippage, there should be a readable error message
     [Tags]    SwapSettings

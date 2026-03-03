@@ -1,12 +1,17 @@
-browserstack-sdk==1.31.2
+# --- Core Framework ---
 robotframework==7.3.2
 robotframework-pabot==2.8.0
-robotframework-appiumlibrary
-robotframework-seleniumlibrary
+
+# --- Libraries ---
+robotframework-appiumlibrary==2.1.0
+robotframework-seleniumlibrary==6.7.1
+robotframework-requests==0.9.7
+robotframework-browserstack
+
+# --- Utilities & Tools ---
+browserstack-sdk==1.31.2
 numpy
 six
-robotframework-requests
-robotframework-browserstack
 opencv-python
 python-dotenv
 pyzbar

@@ -8,7 +8,6 @@ Library    Collections
 Library    String
 Library    DateTime
 Variables   ../utils_and_variables/variables.py
-Library    ../utils_and_variables/variables.py    WITH NAME    VarsUtil
 
 Library    ../utils_and_variables/QrCodeScanner.py
 #Resource    ../utils_and_variables/common_vars.robot
@@ -72,11 +71,11 @@ Custom Range should be between 0,01% and 10%
     Log    User is able to set custom range. Passing test as expected.
     Pass Execution    The test case has been successfully completed.
 
-By clicking the APPLY button the defined slippage tolerance should be applied to the next swap
-    [Tags]    SwapSettings
-    [Documentation]    Keyword to verify that By clicking the APPLY button the defined slippage tolerance should be applied to the next swap
-    Log    Defined slipage is visible at next step. Passing test as expected.
-    Pass Execution    The test case has been successfully completed.
+# By clicking the APPLY button the defined slippage tolerance should be applied to the next swap
+#     [Tags]    SwapSettings
+#     [Documentation]    Keyword to verify that By clicking the APPLY button the defined slippage tolerance should be applied to the next swap
+#     Log    Defined slipage is visible at next step. Passing test as expected.
+#     Pass Execution    The test case has been successfully completed.
 
 Error State: If the Swap fails due to the slippage, there should be a readable error message
     [Tags]    SwapSettings

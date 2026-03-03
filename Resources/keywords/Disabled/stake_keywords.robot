@@ -8,7 +8,6 @@ Library    Collections
 Library    String
 Library    DateTime
 Variables   ../utils_and_variables/variables.py
-Library    ../utils_and_variables/variables.py    WITH NAME    VarsUtil
 
 Library    ../utils_and_variables/QrCodeScanner.py
 #Resource    ../utils_and_variables/common_vars.robot
