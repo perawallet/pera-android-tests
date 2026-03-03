@@ -29,6 +29,13 @@ jobs:
           pip install -r requirements.txt
           sudo apt-get update && sudo apt-get install -y libzbar0 jq
 
+      - name: Decrypt environment variables
+        env:
+          ENV_PASSWORD: ${{ secrets.ENV_PASSWORD }}
+        run: |
+          chmod +x decrypt_env.sh
+          ./decrypt_env.sh
+
       - name: Verify Environment Variables (Keys only)
         run: |
           python -c "import os; print('Loaded Keys:', [k for k in os.environ.keys() if k.startswith(('MNEMONIC_', 'REKEYED_'))])"
@@ -42,7 +49,6 @@ jobs:
             --outputdir android-test-results \
             --exclude mnemonic \
             --exclude ExcludeFromCI \
-            --pabot false \
             Tests/OnboardingTestAndroid.robot
 
       - name: Upload android results
