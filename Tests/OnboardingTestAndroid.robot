@@ -52,6 +52,47 @@ Test After a successful wallet import there should be a confetti animation
     [Documentation]    Test case to verify that after a successful wallet import there should be a confetti animation
     After a successful wallet import there should be a confetti animation
 
+# NOTE: The following test cases are commented out as the features are not yet implemented in the React Native app
+# Test User should be able to handle notification permissions during onboarding
+#     [Tags]    Onboarding
+#     [Documentation]    Test case to verify notification permission handling during onboarding
+#     User should be able to handle notification permissions during onboarding
+
+# Test User should see error message for invalid recovery passphrase
+#     [Tags]    Onboarding
+#     [Documentation]    Test case to verify error handling for invalid recovery passphrase
+#     User should see error message for invalid recovery passphrase
+
+# Test User should be able to create wallet with special characters in name
+#     [Tags]    Onboarding
+#     [Documentation]    Test case to verify wallet creation with special characters in account name
+#     User should be able to create wallet with special characters in name
+
+# Test User should be able to skip optional features during onboarding
+#     [Tags]    Onboarding
+#     [Documentation]    Test case to verify user can skip optional features during onboarding
+#     User should be able to skip optional features during onboarding
+
+# Test User should be able to handle app backgrounding during wallet creation
+#     [Tags]    Onboarding
+#     [Documentation]    Test case to verify app backgrounding during wallet creation flow
+#     User should be able to handle app backgrounding during wallet creation
+
+# Test User should be able to handle network connectivity issues during onboarding
+#     [Tags]    Onboarding
+#     [Documentation]    Test case to verify network connectivity handling during onboarding
+#     User should be able to handle network connectivity issues during onboarding
+
+# Test User should be able to verify seed phrase backup during onboarding
+#     [Tags]    Onboarding
+#     [Documentation]    Test case to verify seed phrase backup verification during onboarding
+#     User should be able to verify seed phrase backup during onboarding
+
+# Test User should be able to select network type during onboarding
+#     [Tags]    Onboarding
+#     [Documentation]    Test case to verify network selection (Testnet/Mainnet) during onboarding
+#     User should be able to select network type during onboarding
+
 # NOTE: The following test case is commented out as the feature is not yet implemented in the app
 # Test User should be able to recover a Wallet by Create Watch Address
 #     [Tags]    Onboarding
