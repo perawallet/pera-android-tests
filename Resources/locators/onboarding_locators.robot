@@ -54,7 +54,7 @@ ${Enter_Recovery_Passphrase25_Android}        accessibility_id=import_account_wo
 ${Recover_Button_After_Passphrase_Android}        accessibility_id=import_account_import_button
 ${Finish_Account_Creation_Button_Android}        xpath=//android.widget.Button[@resource-id="com.algorand.android:id/recoverButton"]
 ${Menu_Button_Android}    accessibility_id=account_selection_button
-${Setting_Button_Android}        accessibility_id=account_screen_settings_button
+${Setting_Button_Android}        accessibility_id=menu_settings_button
 ${Developer_Settings__Android}        accessibility_id=settings_item_developer_settings
 ${Node_Settings_Android}        accessibility_id=settings_item_node_settings
 ${TestNet_Radio_Button_Android}        accessibility_id=node_settings_testnet_radio

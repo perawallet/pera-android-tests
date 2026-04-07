@@ -72,5 +72,5 @@ ${RECEIVE_COPY_ADDRESS_BUTTON}            accessibility_id=receive_copy_address_
 ${RECEIVE_SHARE_ADDRESS_BUTTON}           accessibility_id=receive_share_address_button
 
 # Navigation Elements (reuse existing)
-${ACCOUNT_SCREEN_SETTINGS_BUTTON}       accessibility_id=account_screen_settings_button
+${ACCOUNT_SCREEN_SETTINGS_BUTTON}       accessibility_id=menu_settings_button
 ${BACK_BUTTON}                          xpath=//android.widget.ImageButton[@content-desc="Navigate up"]
