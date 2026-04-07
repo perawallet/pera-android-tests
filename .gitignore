@@ -64,3 +64,18 @@ yarn.lock
 config.json
 .pabotsuitenames
 CACHEDIR.TAG
+
+# --- Robot Framework ---
+output.xml
+log.html
+report.html
+pabot_results/
+results/
+*.png
+*.jpg
+*.jpeg
+*.gif
+local.log
+*.out
+*.robot_stdout.out
+*.robot_stderr.out
