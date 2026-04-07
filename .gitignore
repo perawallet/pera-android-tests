@@ -3,6 +3,11 @@
 .AppleDouble
 Thumbs.db
 
+# --- Environment/Security ---
+.env
+.env.local
+.env.*.local
+
 # --- Python ---
 __pycache__/
 *.py[cod]
@@ -27,23 +32,19 @@ coverage.xml
 *.tmp
 pyvenv.cfg
 
-# --- Robot Framework ---
-output.xml
-log.html
-report.html
-pabot_results/
-results/
-*.png
-*.jpg
-*.jpeg
-*.gif
-local.log
-*.out
-
 # --- Mobile/Android ---
 *.apk
 *.ipa
 *.aab
+
+# --- Development/Test Files ---
+TEST_*.robot
+WORKING_*.robot
+SIMPLE_*.robot
+KEYWORD_*.robot
+*.log
+*.html
+*.xml
 app/build/
 app/outputs/
 
