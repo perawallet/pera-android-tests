@@ -1,6 +1,6 @@
 *** Settings ***
 Library    AppiumLibrary
-Resource    ../locators/onboarding_locators_android.robot
+Resource    ../locators/onboarding_locators.robot
 Library    OperatingSystem
 Library    Process
 Library    RequestsLibrary
