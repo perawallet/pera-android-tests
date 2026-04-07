@@ -1,0 +1,133 @@
+2025-09-25T05:59:29Z [browserstack_sdk.__init__][INFO] - SDK run started with id: 307ecbb2-0b21-4483-8026-9a0453c9e41b
+2025-09-25T05:59:29Z [browserstack_sdk.__init__][INFO] - Using App : bs://56f0f9f43b577f6d85b53ec99acd002749600b61.
+2025-09-25T05:59:29Z [browserstack_sdk.__init__][INFO] - Project and debug logs are captured by default. To disable, set disableAutoCaptureLogs: true in config.
+2025-09-25T05:59:31Z [browserstack_sdk.__init__][INFO] - Setting up for Browserstack, using framework: robot
+==============================================================================
+PeraCardsTest                                                                 
+==============================================================================
+Test By clicking on Cards from menu section or from card's Adverti... Attempting to open app for platform: android
+2025-09-25T05:59:41Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test Cards section should open as a web view :: Test case to verif... Attempting to open app for platform: android
+2025-09-25T06:00:14Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test If user does not have a card card account yet, the user shoul... Attempting to open app for platform: android
+2025-09-25T06:00:40Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to choose an account from the account lis... Attempting to open app for platform: android
+2025-09-25T06:01:04Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to sign an arbitrary data transaction to ... Attempting to open app for platform: android
+2025-09-25T06:01:45Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to sign transactions to create the Pera C... Attempting to open app for platform: android
+2025-09-25T06:02:16Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to sign transaction to finalize the creat... Attempting to open app for platform: android
+2025-09-25T06:02:40Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to activate the account by following the ... Attempting to open app for platform: android
+2025-09-25T06:03:09Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test The KYC process should open in a browser :: Test case to veri... Attempting to open app for platform: android
+2025-09-25T06:03:33Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test Once the KYC process has been passed successfully, the card s... Attempting to open app for platform: android
+2025-09-25T06:04:00Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to select any account connected to a Pera... Attempting to open app for platform: android
+2025-09-25T06:04:21Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test When selecting any account, the user should be able to sign a... Attempting to open app for platform: android
+2025-09-25T06:04:44Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to deposit USDC to the card :: Test case ... Attempting to open app for platform: android
+2025-09-25T06:05:07Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to withdraw USDC from the card :: Test ca... Attempting to open app for platform: android
+2025-09-25T06:05:33Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to create a new card by clicking the PLUS... Attempting to open app for platform: android
+2025-09-25T06:05:59Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to view the card details by tapping on th... Attempting to open app for platform: android
+2025-09-25T06:06:35Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to reveal the card details :: Test case t... Attempting to open app for platform: android
+2025-09-25T06:06:58Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to view the instructions to add the card ... Attempting to open app for platform: android
+2025-09-25T06:07:19Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to set a PIN :: Test case to verify User ... Attempting to open app for platform: android
+2025-09-25T06:07:43Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to report a lost or stolen card :: Test c... Attempting to open app for platform: android
+2025-09-25T06:08:06Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to report suspicious activity :: Test cas... Attempting to open app for platform: android
+2025-09-25T06:08:29Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to cancel the card :: Test case to verify... Attempting to open app for platform: android
+2025-09-25T06:08:52Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test User should be able to see all card transactions :: Test case... Attempting to open app for platform: android
+2025-09-25T06:09:17Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+Test By clicking on any card transaction the specific transaction ... Attempting to open app for platform: android
+2025-09-25T06:09:39Z [browserstack_sdk.__init__][INFO] - Completed setup!
+| PASS |
+The test case has been successfully completed.
+------------------------------------------------------------------------------
+PeraCardsTest                                                         | PASS |
+24 tests, 24 passed, 0 failed
+==============================================================================
+Output:  /Users/anshoo/PeraAlgoWallet/pera-android-test/results/pabot_results/0/output.xml
+2025-09-25T06:10:06Z [browserstack_sdk.__init__][INFO] - Handling session close
+2025-09-25T06:10:06Z [browserstack_sdk.__init__][INFO] - All done!
