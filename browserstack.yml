@@ -2,7 +2,7 @@
 #accessKey: $BROWSERSTACK_ACCESS_KEY
 framework: robot
 
-app: bs://80947c34b08ad72db37f413f53ec47d8f3656757
+app: bs://77d19c79891998688d6103188ab6a5d83c22994f
 
 platforms:
   - platformName: android
@@ -31,3 +31,5 @@ deviceLogs: true
 appiumLogs: true
 acceptInsecureCerts: true
 idleTimeout: 600
+aiAuthoring: true
+selfHeal: true
