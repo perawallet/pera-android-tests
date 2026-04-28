@@ -49,7 +49,10 @@ jobs:
             --outputdir android-test-results \
             --exclude mnemonic \
             --exclude ExcludeFromCI \
-            Tests/
+            Tests/OnboardingTest.robot \
+            Tests/SendReceiveTest.robot \
+            Tests/SettingsTest.robot \
+            Tests/StakeTest.robot
 
       - name: Upload android results
         if: always()
