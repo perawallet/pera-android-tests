@@ -29,21 +29,29 @@ jobs:
           pip install -r requirements.txt
           sudo apt-get update && sudo apt-get install -y libzbar0 jq
 
-      - name: Decrypt environment variables
-        env:
-          ENV_PASSWORD: ${{ secrets.ENV_PASSWORD }}
+      - name: Set Environment Variables from GitHub Secrets
         run: |
-          chmod +x decrypt_env.sh
-          ./decrypt_env.sh
+          echo "MNEMONIC_25_WORD=${{ secrets.MNEMONIC_25_WORD }}" >> $GITHUB_ENV
+          echo "MNEMONICS_25_WORD=${{ secrets.MNEMONICS_25_WORD }}" >> $GITHUB_ENV
+          echo "MNEMONIC_24_WORD=${{ secrets.MNEMONIC_24_WORD }}" >> $GITHUB_ENV
+          echo "MNEMONICS_24_WORD=${{ secrets.MNEMONICS_24_WORD }}" >> $GITHUB_ENV
 
-      - name: Verify Environment Variables (Keys only)
+      - name: Verify Environment Variables
         run: |
-          python -c "import os; print('Loaded Keys:', [k for k in os.environ.keys() if k.startswith(('MNEMONIC_', 'REKEYED_'))])"
+          echo "Loaded Mnemonics:"
+          echo "MNEMONIC_25_WORD: ${MNEMONIC_25_WORD:0:20}..."
+          echo "MNEMONICS_25_WORD: ${MNEMONICS_25_WORD:0:20}..."
+          echo "MNEMONIC_24_WORD: ${MNEMONIC_24_WORD:0:20}..."
+          echo "MNEMONICS_24_WORD: ${MNEMONICS_24_WORD:0:20}..."
 
       - name: Run android tests on BrowserStack
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          MNEMONIC_25_WORD: ${{ secrets.MNEMONIC_25_WORD }}
+          MNEMONICS_25_WORD: ${{ secrets.MNEMONICS_25_WORD }}
+          MNEMONIC_24_WORD: ${{ secrets.MNEMONIC_24_WORD }}
+          MNEMONICS_24_WORD: ${{ secrets.MNEMONICS_24_WORD }}
         run: |
           browserstack-sdk robot \
             --outputdir android-test-results \
