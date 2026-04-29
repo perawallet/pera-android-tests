@@ -1,6 +1,8 @@
 *** Settings ***
 Library    OperatingSystem
 Variables    ../../env_handler.py
+Resource    ../locators/send_receive_locators.robot
+Resource    ../locators/onboarding_locators.robot
 
 *** Variables ***
 
