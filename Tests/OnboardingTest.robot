@@ -24,6 +24,13 @@ Test After a successful wallet creation there should be a confetti animation
 Test If the user has an existing wallet, UI should indicate that and give an option to add a new account to existing wallet
     [Tags]    Onboarding
     [Documentation]    Test case to verify that if the user has an existing wallet, UI should indicate that and give an option to add a new account to existing wallet
+    # First create a wallet to have existing wallet, then check for add account option
+    Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
+    Click Element    ${CREATE_WALLET_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_FIELD}    timeout=30s
+    Input Text    ${ACCOUNT_NAME_FIELD}    ${TEST_ACCOUNT_NAME}
+    Click Element    ${FINISH_BUTTON}
+    Wait Until Page Contains Element    ${EXISTING_WALLET_INDICATOR}    timeout=30s
     If the user has an existing wallet, the UI should indicate that and give an option to add a new account to the existing wallet
 
 Test User should be able to choose from different ways to import an existing wallet
@@ -33,12 +40,18 @@ Test User should be able to choose from different ways to import an existing wal
 
 Test User should be able to recover a Wallet by entering the Passphrase
     [Tags]    Onboarding
-    [Documentation]    Test case to verify that user can recover a wallet by entering the passphrase
+    [Documentation]    Test case to verify that User should be able to recover a Wallet by entering the Passphrase
+    # Navigate to import flow first
+    Wait Until Page Contains Element    ${Import_Account_Android}    timeout=30s
+    Click Element    ${Import_Account_Android}
     User should be able to recover a Wallet by entering the Passphrase
 
 Test If there are any accounts rekeyed to the accounts which is being imported, this should be displayed accordingly and the user should have the chance to import those rekeyed accounts as well
     [Tags]    Onboarding
     [Documentation]    Test case to verify rekeyed account detection and import during onboarding
+    # Navigate to import flow first
+    Wait Until Page Contains Element    ${Import_Account_Android}    timeout=30s
+    Click Element    ${Import_Account_Android}
     If there are any accounts rekeyed to the accounts which is being imported, this should be displayed accordingly and the user should have the chance to import those rekeyed accounts as well
 
 Test After a successful wallet import there should be a confetti animation
