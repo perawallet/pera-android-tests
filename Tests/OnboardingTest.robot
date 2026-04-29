@@ -1,7 +1,7 @@
 *** Settings ***
 Resource    ../Resources/keywords/common_keyword.robot
 Resource    ../Resources/keywords/onboarding_keywords.robot
-Test Setup     Open Test Application
+Test Setup     Open Test Application For Onboarding
 Test Teardown  Close app
 
 *** Test Cases ***
