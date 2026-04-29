@@ -9,7 +9,7 @@ Test Teardown  Close app
 Test UI should prompt to user to either create a new wallet or import a wallet
     [Tags]    Onboarding
     [Documentation]    Test case to verify that UI should prompt to user to either create a new wallet or import a wallet
-    UI should prompt to user to either create a new wallet or import a wallet
+    UI should prompt the user to either create a new wallet or import a wallet
 
 Test User should be able to create a new wallet and name the new wallet
     [Tags]    Onboarding
@@ -24,7 +24,7 @@ Test After a successful wallet creation there should be a confetti animation
 Test If the user has an existing wallet, UI should indicate that and give an option to add a new account to existing wallet
     [Tags]    Onboarding
     [Documentation]    Test case to verify that if the user has an existing wallet, UI should indicate that and give an option to add a new account to existing wallet
-    If the user has an existing wallet, UI should indicate that and give an option to add a new account to existing wallet
+    If the user has an existing wallet, the UI should indicate that and give an option to add a new account to the existing wallet
 
 Test User should be able to choose from different ways to import an existing wallet
     [Tags]    Onboarding
