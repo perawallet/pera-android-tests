@@ -11,9 +11,10 @@ Resource   ../utils_and_variables/common_vars.robot
 Navigate to Staking Screen
     [Tags]    Staking
     [Documentation]    Keyword to navigate to staking screen from main screen
-    # First navigate to account screen, then find staking
-    Wait Until Page Contains Element    ${ACCOUNT_SCREEN}    timeout=30s
-    # Look for staking button or navigation
+    # Navigate to menu screen first, then find staking
+    Wait Until Page Contains Element    ${MENU_BUTTON}    timeout=30s
+    Click Element    ${MENU_BUTTON}
+    # Look for staking button in menu
     Wait Until Page Contains Element    ${STAKING_BUTTON}    timeout=30s
     Click Element    ${STAKING_BUTTON}
     Wait Until Page Contains Element    ${STAKING_SCREEN}    timeout=30s
