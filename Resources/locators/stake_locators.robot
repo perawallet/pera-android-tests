@@ -3,8 +3,9 @@ Library    AppiumLibrary
 
 *** Variables ***
 
-# Staking Navigation Elements
-${STAKING_BUTTON}                        accessibility_id=staking_button
+# Staking Navigation Elements (Bottom tab menu -> menu screen -> staking)
+${MENU_BUTTON}                          xpath=//android.widget.TextView[@text='menu']
+${STAKING_BUTTON}                        accessibility_id=menu_staking_button
 
 # Staking Screen Elements (from app code)
 ${STAKING_SCREEN}                        accessibility_id=staking-screen
