@@ -5,6 +5,10 @@ BROWSERSTACK_ACCESS_KEY = os.getenv('BROWSERSTACK_ACCESS_KEY')
 BROWSERSTACK_URL = "https://hub-cloud.browserstack.com/wd/hub"
 BROWSERSTACK_UPLOAD_URL = "https://api-cloud.browserstack.com/app-automate/upload"
 
+# Test variables for SendReceive tests
+TEST_RECIPIENT_ADDRESS = "CXAQUTGRXL44JG3M2ASPCYLDCJAR4UZRIPOPSNIZBFGZKTLNOOJGHT5QMI"
+TEST_AMOUNT = "0.001"
+
 # BROWSERSTACK_APP_ID_ANDROID = "bs://<app-id-ios>"  # Replace with your actual app ID after uploading the app
 # PROJECT_NAME = "Pera Algo Wallet Android"
 # BUILD_NAME = f"Android Automation Test, Build #{os.getenv('GITHUB_RUN_NUMBER', 'Local')}"

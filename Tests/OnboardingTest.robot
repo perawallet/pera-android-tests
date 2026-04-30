@@ -30,7 +30,7 @@ Test If the user has an existing wallet, UI should indicate that and give an opt
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FIELD}    timeout=30s
     Input Text    ${ACCOUNT_NAME_FIELD}    ${TEST_ACCOUNT_NAME}
     Click Element    ${FINISH_BUTTON}
-    Wait Until Page Contains Element    ${EXISTING_WALLET_INDICATOR}    timeout=30s
+    Wait Until Page Contains Element    ${Plus_Button}    timeout=30s
     If the user has an existing wallet, the UI should indicate that and give an option to add a new account to the existing wallet
 
 Test User should be able to choose from different ways to import an existing wallet
