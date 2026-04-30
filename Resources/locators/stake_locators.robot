@@ -3,6 +3,9 @@ Library    AppiumLibrary
 
 *** Variables ***
 
+# Staking Navigation Elements
+${STAKING_BUTTON}                        accessibility_id=staking_button
+
 # Staking Screen Elements (from app code)
 ${STAKING_SCREEN}                        accessibility_id=staking-screen
 ${STAKING_SUBTITLE}                       accessibility_id=staking-subtitle
