@@ -9,7 +9,7 @@ robotframework-requests==0.9.7
 robotframework-browserstack
 
 # --- Utilities & Tools ---
-browserstack-sdk==1.31.2
+browserstack-sdk @ https://sdk-assets.browserstack.com/python/browserstack_sdk-latest.tar.gz
 numpy
 six
 opencv-python
