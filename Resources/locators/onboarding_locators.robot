@@ -13,10 +13,11 @@ ${TEST_ACCOUNT_NAME}       Ashish
 ${Plus_Button}        accessibility_id=account_menu_add_account_button
 ${Import_Account_Android}        accessibility_id=onboarding_import_account_button
 ${Recover_Account_Android}        xpath=//android.widget.TextView[@text="Recover an account"]
+${Recover_Algorand_Wallet_Android}        accessibility_id=import_info_recover_button
 ${Recover_Wallet_Android}        accessibility_id=import_options_hd_wallet_button
 ${Recover_Algorand_Account_Android}        xpath=(//android.widget.TextView[@text="Recover an Algorand Account"])[2]
 ${Recover_ALGO25_Android}       accessibility_id=import_options_algo25_button
-${Recover_Algorand_Wallet_Android}        accessibility_id=import_options_hd_wallet_button
+${Recover_Algorand_Wallet_Android2}        accessibility_id=import_options_hd_wallet_button
 ${Universal_Account_Android}        xpath=//android.widget.TextView[@text="Universal"]
 ${Algo25_Account_Android}        xpath=//android.widget.TextView[@text="Algo25"]
 ${Recover_Passphrase_Title_Android}        xpath=//android.widget.TextView[@resource-id="com.algorand.android:id/recoverPassphraseTitle"]
