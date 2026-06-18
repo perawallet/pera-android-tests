@@ -1,60 +1,60 @@
 *** Settings ***
-Resource    ../Resources/keywords/common_keyword.robot
-Resource    ../Resources/keywords/onboarding_keywords.robot
-Test Setup     Open Test Application For Onboarding
-Test Teardown  Close app
+Resource      ../Resources/keywords/common.resource
+Resource      ../Resources/keywords/onboarding.resource
+Test Setup    Open Application For Onboarding
+Test Teardown    Close App
 
 *** Test Cases ***
-# App launch & Account Creation flow for onboarding
-Test UI should prompt to user to either create a new wallet or import a wallet
-    [Tags]    Onboarding
-    [Documentation]    Test case to verify that UI should prompt to user to either create a new wallet or import a wallet
-    UI should prompt the user to either create a new wallet or import a wallet
+UI Should Prompt User To Create Or Import Wallet
+    [Tags]    Onboarding    smoke
+    [Documentation]    Welcome screen shows both entry points: create and import.
+    UI Should Prompt To Create Or Import Wallet
 
-Test User should be able to create a new wallet and name the new wallet
-    [Tags]    Onboarding
-    [Documentation]    Test case to verify that User should be able to create a new wallet and name the new wallet
-    User should be able to create a new wallet and name the new wallet
+User Should Be Able To Create A New Wallet And Name It
+    [Tags]    Onboarding    smoke
+    [Documentation]    User creates a new wallet and assigns a name.
+    User Should Be Able To Create A New Wallet
 
-Test After a successful wallet creation there should be a confetti animation
-    [Tags]    Onboarding
-    [Documentation]    Test case to verify that after a successful wallet creation there should be a confetti animation
-    After a successful wallet creation there should be a confetti animation
+Confetti Animation Should Appear After Wallet Creation
+    [Tags]    Onboarding    regression
+    [Documentation]    Confetti animation is shown after successful wallet creation.
+    User Should Be Able To Create A New Wallet
+    Confetti Animation Should Appear
 
-Test If the user has an existing wallet, UI should indicate that and give an option to add a new account to existing wallet
-    [Tags]    Onboarding
-    [Documentation]    Test case to verify that if the user has an existing wallet, UI should indicate that and give an option to add a new account to existing wallet
-    # First create a wallet to have existing wallet, then check for add account option
+Existing Wallet Indicator Should Show With Add Account Option
+    [Tags]    Onboarding    regression
+    [Documentation]    When a wallet exists, the UI shows an indicator and add-account option.
     Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
     Click Element    ${CREATE_WALLET_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_NAME_FIELD}    timeout=30s
-    Input Text    ${ACCOUNT_NAME_FIELD}    ${TEST_ACCOUNT_NAME}
-    Click Element    ${FINISH_BUTTON}
-    Wait Until Page Contains Element    ${Plus_Button}    timeout=30s
-    If the user has an existing wallet, the UI should indicate that and give an option to add a new account to the existing wallet
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=30s
+    Input Text    ${ACCOUNT_NAME_INPUT}    ${TEST_ACCOUNT_NAME}
+    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_BUTTON}    timeout=30s
+    Existing Wallet Indicator Should Be Shown With Add Account Option
 
-Test User should be able to choose from different ways to import an existing wallet
-    [Tags]    Onboarding
-    [Documentation]    Test case to verify that user can choose from different ways to import an existing wallet
-    User should be able to choose from different ways to import an existing wallet
+User Should See All Import Options
+    [Tags]    Onboarding    smoke
+    [Documentation]    Import screen shows available wallet recovery methods.
+    User Should See Import Options
 
-Test User should be able to recover a Wallet by entering the Passphrase
-    [Tags]    Onboarding
-    [Documentation]    Test case to verify that User should be able to recover a Wallet by entering the Passphrase
-    # Navigate to import flow first
-    Wait Until Page Contains Element    ${Import_Account_Android}    timeout=30s
-    Click Element    ${Import_Account_Android}
-    User should be able to recover a Wallet by entering the Passphrase
+User Should Be Able To Recover Wallet With 25-Word Passphrase
+    [Tags]    Onboarding    critical
+    [Documentation]    User recovers a wallet by entering the 25-word recovery phrase.
+    Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_WALLET_BUTTON}
+    User Should Be Able To Recover Wallet With 25-Word Passphrase
 
-Test If there are any accounts rekeyed to the accounts which is being imported, this should be displayed accordingly and the user should have the chance to import those rekeyed accounts as well
-    [Tags]    Onboarding
-    [Documentation]    Test case to verify rekeyed account detection and import during onboarding
-    # Navigate to import flow first
-    Wait Until Page Contains Element    ${Import_Account_Android}    timeout=30s
-    Click Element    ${Import_Account_Android}
-    If there are any accounts rekeyed to the accounts which is being imported, this should be displayed accordingly and the user should have the chance to import those rekeyed accounts as well
+Rekeyed Accounts Should Be Detected During Import
+    [Tags]    Onboarding    regression
+    [Documentation]    Rekeyed accounts linked to imported wallet are detected and importable.
+    Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_WALLET_BUTTON}
+    Rekeyed Accounts Should Be Detected And Importable
 
-Test After a successful wallet import there should be a confetti animation
-    [Tags]    Onboarding
-    [Documentation]    Test case to verify that after a successful wallet import there should be a confetti animation
-    After a successful wallet import there should be a confetti animation
+Confetti Animation Should Appear After Wallet Import
+    [Tags]    Onboarding    regression
+    [Documentation]    Confetti animation is shown after successful wallet import.
+    Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_WALLET_BUTTON}
+    User Should Be Able To Recover Wallet With 25-Word Passphrase
+    Confetti Animation Should Appear

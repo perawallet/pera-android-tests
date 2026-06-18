@@ -1,8 +1,5 @@
 -r requirements.txt
 
 # --- Dev Tools ---
-allure-robotframework==2.14.2
-pabot==0.1.0
 pytest==8.3.5
 watchdog==6.0.0
-webdrivermanager==0.10.0

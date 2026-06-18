@@ -1,0 +1,73 @@
+*** Settings ***
+Library    AppiumLibrary
+
+*** Variables ***
+
+# Onboarding welcome screen
+${CREATE_WALLET_BUTTON}                  accessibility_id=onboarding_create_wallet_button
+${IMPORT_WALLET_BUTTON}                  accessibility_id=onboarding_import_account_button
+
+# Account naming
+${ACCOUNT_NAME_INPUT}                    accessibility_id=name_account_name_input
+${ACCOUNT_NAME_FINISH_BUTTON}            accessibility_id=name_account_finish_button
+${TEST_ACCOUNT_NAME}                     Ashish
+
+# Wallet creation confirmation
+${CONFETTI_ANIMATION}                    accessibility_id=confetti_animation
+
+# Account home / menu
+${ADD_ACCOUNT_BUTTON}                    accessibility_id=account_menu_add_account_button
+${ACCOUNT_SCREEN}                        accessibility_id=account_screen
+${ACCOUNT_SELECTION_BUTTON}              accessibility_id=account_selection_button
+
+# Import options
+${IMPORT_OPTIONS_HD_WALLET_BUTTON}       accessibility_id=import_options_hd_wallet_button
+${IMPORT_OPTIONS_ALGO25_BUTTON}          accessibility_id=import_options_algo25_button
+${IMPORT_INFO_RECOVER_BUTTON}            accessibility_id=import_info_recover_button
+
+# Passphrase inputs (0-indexed, app auto-distributes from input 0)
+${PASSPHRASE_INPUT_0}                    accessibility_id=import_account_word_input_0
+${PASSPHRASE_INPUT_1}                    accessibility_id=import_account_word_input_1
+${PASSPHRASE_INPUT_2}                    accessibility_id=import_account_word_input_2
+${PASSPHRASE_INPUT_3}                    accessibility_id=import_account_word_input_3
+${PASSPHRASE_INPUT_4}                    accessibility_id=import_account_word_input_4
+${PASSPHRASE_INPUT_5}                    accessibility_id=import_account_word_input_5
+${PASSPHRASE_INPUT_6}                    accessibility_id=import_account_word_input_6
+${PASSPHRASE_INPUT_7}                    accessibility_id=import_account_word_input_7
+${PASSPHRASE_INPUT_8}                    accessibility_id=import_account_word_input_8
+${PASSPHRASE_INPUT_9}                    accessibility_id=import_account_word_input_9
+${PASSPHRASE_INPUT_10}                   accessibility_id=import_account_word_input_10
+${PASSPHRASE_INPUT_11}                   accessibility_id=import_account_word_input_11
+${PASSPHRASE_INPUT_12}                   accessibility_id=import_account_word_input_12
+${PASSPHRASE_INPUT_13}                   accessibility_id=import_account_word_input_13
+${PASSPHRASE_INPUT_14}                   accessibility_id=import_account_word_input_14
+${PASSPHRASE_INPUT_15}                   accessibility_id=import_account_word_input_15
+${PASSPHRASE_INPUT_16}                   accessibility_id=import_account_word_input_16
+${PASSPHRASE_INPUT_17}                   accessibility_id=import_account_word_input_17
+${PASSPHRASE_INPUT_18}                   accessibility_id=import_account_word_input_18
+${PASSPHRASE_INPUT_19}                   accessibility_id=import_account_word_input_19
+${PASSPHRASE_INPUT_20}                   accessibility_id=import_account_word_input_20
+${PASSPHRASE_INPUT_21}                   accessibility_id=import_account_word_input_21
+${PASSPHRASE_INPUT_22}                   accessibility_id=import_account_word_input_22
+${PASSPHRASE_INPUT_23}                   accessibility_id=import_account_word_input_23
+${PASSPHRASE_INPUT_24}                   accessibility_id=import_account_word_input_24
+
+${IMPORT_BUTTON}                         accessibility_id=import_account_import_button
+
+# Rekeyed accounts
+${REKEYED_ADDRESS_SCREEN}                accessibility_id=import_rekeyed_addresses_screen
+${REKEYED_ACCOUNT_ITEM}                  accessibility_id=import_rekeyed_addresses_item
+${REKEYED_ACCOUNT_CHECKBOX}              accessibility_id=import_rekeyed_addresses_item_checkbox
+${REKEYED_CONTINUE_BUTTON}               accessibility_id=import_rekeyed_addresses_continue_button
+${REKEYED_SKIP_BUTTON}                   accessibility_id=import_rekeyed_addresses_skip_button
+
+# Algorand Secure Backup import
+${BACKUP_FILE_UPLOAD_BUTTON}             xpath=//android.view.ViewGroup[@resource-id="com.algorand.android:id/fileUploadView"]
+${SELECT_ALL_CHECKBOX}                   accessibility_id=import_select_addresses_select_all_checkbox
+${IMPORT_SELECT_CONTINUE_BUTTON}         accessibility_id=import_select_addresses_continue_button
+
+# Permission dialogs
+${ALLOW_NOTIFICATION_BUTTON}             id=com.android.permissioncontroller:id/permission_allow_button
+
+# Existing wallet indicator (shown when wallet already exists)
+${EXISTING_WALLET_INDICATOR}             accessibility_id=account_selection_button
