@@ -6,9 +6,9 @@ Robot Framework automation suite for the Pera Algo Wallet Android app, running o
 
 | Component | Version |
 |---|---|
-| Framework | Robot Framework 7.x |
-| Driver | Appium (robotframework-appiumlibrary) |
-| Cloud | BrowserStack |
+| Framework | Robot Framework 7.4.2 |
+| Driver | AppiumLibrary 3.2.1 |
+| Cloud | BrowserStack SDK 1.46.0 |
 | Language | Python 3.11+ |
 
 ## Project Structure
@@ -16,9 +16,6 @@ Robot Framework automation suite for the Pera Algo Wallet Android app, running o
 ```
 .
 ├── .github/workflows/main.yml    # Nightly CI
-├── Libraries/                    # Custom Python libraries
-│   ├── file_utils.py
-│   └── test_status.py
 ├── Resources/
 │   ├── keywords/                 # Reusable keyword files (.resource)
 │   │   ├── common.resource
@@ -31,7 +28,6 @@ Robot Framework automation suite for the Pera Algo Wallet Android app, running o
 │   │   ├── send_receive.resource
 │   │   ├── settings.resource
 │   │   └── stake.resource
-│   ├── test_data/                # Static test data and backup files
 │   └── variables/                # Variables and config
 │       ├── common.resource       # Timeout constants and env var bindings
 │       └── config.py             # BrowserStack and test config
@@ -41,8 +37,7 @@ Robot Framework automation suite for the Pera Algo Wallet Android app, running o
 │   ├── SettingsTest.robot
 │   └── StakeTest.robot
 ├── browserstack.yml              # BrowserStack SDK config
-├── requirements.txt              # Runtime dependencies
-└── requirements-dev.txt          # Development dependencies
+└── requirements.txt              # Dependencies
 ```
 
 ## Setup
@@ -56,7 +51,7 @@ Robot Framework automation suite for the Pera Algo Wallet Android app, running o
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-dev.txt
+pip install -r requirements.txt
 ```
 
 ## Running Tests

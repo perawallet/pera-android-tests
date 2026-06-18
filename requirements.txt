@@ -1,17 +1,11 @@
 # --- Core Framework ---
-robotframework==7.3.2
-robotframework-pabot==2.8.0
+robotframework==7.4.2
+robotframework-pabot==5.2.2
 
 # --- Libraries ---
-robotframework-appiumlibrary==2.1.0
+robotframework-appiumlibrary==3.2.1
 robotframework-requests==0.9.7
-robotframework-browserstack
+robotframework-browserstack==0.1.1
 
 # --- BrowserStack SDK ---
 browserstack-sdk==1.46.0
-
-# --- Utilities ---
-python-dotenv
-pyzbar
-pillow
-requests
