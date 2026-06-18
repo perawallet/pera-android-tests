@@ -56,5 +56,5 @@ ${DEVELOPER_SETTINGS_MENU_ITEM}                 accessibility_id=developer_setti
 ${WALLET_CONNECT_DETAILS_SCREEN}                accessibility_id=wallet_connect_details_screen
 ${WALLET_CONNECT_DETAILS_URL_LINK}              accessibility_id=wallet_connect_details_url_link
 ${WALLET_CONNECT_DETAILS_DELETE_BUTTON}         accessibility_id=wallet_connect_details_delete_button
-${WALLET_CONNECT_DETAILS_CONFIRM_DELETE_BUTTON} accessibility_id=wallet_connect_details_confirm_delete_button
+${WALLET_CONNECT_DETAILS_CONFIRM_DELETE_BUTTON}  accessibility_id=wallet_connect_details_confirm_delete_button
 ${WALLET_CONNECT_DETAILS_CANCEL_BUTTON}         accessibility_id=wallet_connect_details_cancel_button
