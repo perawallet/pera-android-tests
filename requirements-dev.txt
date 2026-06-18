@@ -1,5 +1,0 @@
--r requirements.txt
-
-# --- Dev Tools ---
-pytest==8.3.5
-watchdog==6.0.0
