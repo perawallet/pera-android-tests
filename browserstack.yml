@@ -1,5 +1,3 @@
-#userName: $BROWSERSTACK_USERNAME
-#accessKey: $BROWSERSTACK_ACCESS_KEY
 framework: robot
 
 app: bs://806402206899e4beab1d5c9f423af0101f9923ef
@@ -17,12 +15,12 @@ platforms:
 
 buildIdentifier: ${DATE_TIME}
 projectName: "Pera Algo Wallet Android"
-buildName: "Android Test RN Build"
+buildName: "Android Automation"
 automationName: "UIAutomator2"
 browserstackLocal: false
 percy: false
 accessibility: false
-testObservability: false
+testObservability: true
 debug: true
 networkLogs: true
 autoGrantPermissions: true
@@ -30,6 +28,6 @@ video: true
 deviceLogs: true
 appiumLogs: true
 acceptInsecureCerts: true
-idleTimeout: 600
+idleTimeout: 120
 aiAuthoring: true
 selfHeal: true

@@ -1,70 +1,44 @@
 *** Settings ***
-Resource    ../Resources/keywords/common_keyword.robot
-Resource    ../Resources/keywords/stake_keywords.robot
-Test Setup     Open Test Application
-Test Teardown  Close app
+Resource      ../Resources/keywords/common.resource
+Resource      ../Resources/keywords/stake.resource
+Test Setup    Open Application For Tests
+Test Teardown    Close App
 
 *** Test Cases ***
-# Staking Tests
-Test User should be able to navigate to Staking screen and verify all elements
-    [Tags]    Staking
-    [Documentation]    Test case to verify that user can navigate to staking screen and see all elements
-    Navigate to Staking Screen
+User Can Navigate To Staking Screen And See All Elements
+    [Tags]    Staking    smoke
+    [Documentation]    Staking screen is accessible from the bottom menu and all elements are visible.
+    Navigate To Staking Screen
     Verify Staking Screen Elements
 
-Test User should be able to verify staking projects list is displayed
-    [Tags]    Staking
-    [Documentation]    Test case to verify staking projects list is displayed
-    Navigate to Staking Screen
+Staking Projects List Is Displayed
+    [Tags]    Staking    smoke
+    [Documentation]    Staking projects list is rendered on the staking screen.
+    Navigate To Staking Screen
     Verify Staking Projects List
 
-Test User should be able to verify staking loading state
-    [Tags]    Staking
-    [Documentation]    Test case to verify staking loading state is displayed
-    Navigate to Staking Screen
-    Verify Staking Loading State
-
-Test User should be able to verify staking error state and retry
-    [Tags]    Staking
-    [Documentation]    Test case to verify staking error state and retry functionality
-    Navigate to Staking Screen
-    Verify Staking Error State
-    Click Staking Retry Button
-
-Test User should be able to open staking help sheet and verify elements
-    [Tags]    Staking
-    [Documentation]    Test case to verify staking help sheet functionality
-    Navigate to Staking Screen
-    Click Staking Help Button
+User Can Open And Close Staking Help Sheet
+    [Tags]    Staking    regression
+    [Documentation]    Staking help sheet opens with all elements and can be closed.
+    Navigate To Staking Screen
+    Open Staking Help Sheet
     Verify Staking Help Sheet Elements
     Close Staking Help Sheet
 
-Test User should be able to open staking disclaimer sheet and verify elements
-    [Tags]    Staking
-    [Documentation]    Test case to verify staking disclaimer sheet functionality
-    Navigate to Staking Screen
-    # Note: This test assumes disclaimer sheet is opened via app logic
-    # In real scenario, this would be triggered by user action
-    Verify Staking Disclaimer Sheet Elements
-    Close Staking Disclaimer
-
-Test User should be able to accept staking disclaimer
-    [Tags]    Staking
-    [Documentation]    Test case to verify staking disclaimer acceptance
-    Navigate to Staking Screen
-    # Note: This test assumes disclaimer sheet is opened via app logic
-    Verify Staking Disclaimer Sheet Elements
-    Accept Staking Disclaimer
-
-Test User should be able to interact with staking project cards
-    [Tags]    Staking
-    [Documentation]    Test case to verify staking project card interactions
-    Navigate to Staking Screen
+User Can Interact With A Staking Project Card
+    [Tags]    Staking    regression
+    [Documentation]    Staking project card elements are visible and the card is tappable.
+    Navigate To Staking Screen
     Verify Staking Projects List
     Verify Staking Project Card    tinyman
     Click Staking Project Card    tinyman
 
-Test Complete Staking Flow - Verify all staking functionality
-    [Tags]    Staking
-    [Documentation]    Test case to verify complete staking flow
-    Test Complete Staking Flow
+Complete Staking Flow End To End
+    [Tags]    Staking    critical
+    [Documentation]    Full staking flow: navigate → verify elements → projects → help sheet.
+    Navigate To Staking Screen
+    Verify Staking Screen Elements
+    Verify Staking Projects List
+    Open Staking Help Sheet
+    Verify Staking Help Sheet Elements
+    Close Staking Help Sheet

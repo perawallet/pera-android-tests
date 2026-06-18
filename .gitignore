@@ -18,13 +18,10 @@ env/
 venv/
 .venv/
 pip-log.txt
-pip-delete-this-directory.txt
 .tox/
 .coverage
 .cache
-nosetests.xml
 coverage.xml
-*.cover
 *.log
 .mypy_cache/
 .pytest_cache/
@@ -32,21 +29,10 @@ coverage.xml
 *.tmp
 pyvenv.cfg
 
-# --- Mobile/Android ---
+# --- Mobile ---
 *.apk
 *.ipa
 *.aab
-
-# --- Development/Test Files ---
-TEST_*.robot
-WORKING_*.robot
-SIMPLE_*.robot
-KEYWORD_*.robot
-*.log
-*.html
-*.xml
-app/build/
-app/outputs/
 
 # --- IDE/Editor ---
 .vscode/
@@ -55,27 +41,32 @@ app/outputs/
 *.swo
 *.sublime-workspace
 *.sublime-project
+.roo/
 
-# --- Others ---
-node_modules/
-package-lock.json
-yarn.lock
-.env
-config.json
-.pabotsuitenames
-CACHEDIR.TAG
-
-# --- Robot Framework ---
+# --- Robot Framework / Test Artifacts ---
 output.xml
 log.html
 report.html
-pabot_results/
 results/
+pabot_results/
 *.png
 *.jpg
 *.jpeg
 *.gif
-local.log
 *.out
 *.robot_stdout.out
 *.robot_stderr.out
+*.xml
+*.html
+
+# --- Pabot State ---
+.pabotsuitenames
+CACHEDIR.TAG
+
+# --- Lock Files ---
+*.lock
+
+# --- Node ---
+node_modules/
+package-lock.json
+yarn.lock

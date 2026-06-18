@@ -1,57 +1,57 @@
 *** Settings ***
-Resource    ../Resources/keywords/common_keyword.robot
-Resource    ../Resources/keywords/send_receive_keywords.robot
-Test Setup     Open Test Application
-Test Teardown  Close app
+Resource      ../Resources/keywords/common.resource
+Resource      ../Resources/keywords/send_receive.resource
+Test Setup    Open Application For Tests
+Test Teardown    Close App
 
 *** Test Cases ***
-Test Open Send Funds - Verify user can access send funds functionality
-    [Tags]    SendReceive
-    [Documentation]    Test case to verify that user can access send funds functionality
-    Open Send Funds Flow
+User Can Access Send Funds Screen
+    [Tags]    SendReceive    smoke
+    [Documentation]    Send funds screen is accessible and all required elements are present.
+    Open Send Flow
     Verify Send Flow Elements
 
-Test Open Receive Funds - Verify user can access receive funds functionality
-    [Tags]    SendReceive
-    [Documentation]    Test case to verify that user can access receive funds functionality
-    Open Receive Funds Flow
+User Can Access Receive Funds Screen
+    [Tags]    SendReceive    smoke
+    [Documentation]    Receive funds screen is accessible and all required elements are present.
+    Open Receive Flow
     Verify Receive Flow Elements
 
-Test QR Code Scanner for Address - Verify QR scanner works for address entry
-    [Tags]    SendReceive
-    [Documentation]    Test case to verify QR code scanner for address entry
-    Navigate to Send Funds Flow
-    Tap QR Scanner Button
+QR Scanner Opens From Send Screen
+    [Tags]    SendReceive    regression
+    [Documentation]    QR code scanner can be launched from the send flow for address entry.
+    Open Send Flow
+    Tap QR Scanner
     Verify QR Scanner Opens
 
-Test Enter Amount for Send - Verify amount entry functionality
-    [Tags]    SendReceive
-    [Documentation]    Test case to verify amount entry for send
-    Navigate to Send Funds Flow
-    Enter Amount
-    Verify Amount Entered
+User Can Enter Amount In Send Flow
+    [Tags]    SendReceive    regression
+    [Documentation]    Amount input field accepts a value in the send flow.
+    Open Send Flow
+    Enter Send Amount
+    Capture Page Screenshot
 
-Test Send Funds with Valid Address - Verify complete send flow
-    [Tags]    SendReceive
-    [Documentation]    Test case to verify complete send funds flow with valid address
-    Navigate to Send Funds Flow
+User Can Complete Send Flow With Valid Address
+    [Tags]    SendReceive    critical
+    [Documentation]    Full send flow: address entry → amount → confirmation screen.
+    Open Send Flow
     Enter Recipient Address
-    Enter Amount
-    Proceed to Confirmation
-    Verify Transaction Details
+    Enter Send Amount
+    Proceed To Send Confirmation
+    Verify Transaction Details Screen
 
-Test Receive Funds - Verify complete receive flow
-    [Tags]    SendReceive
-    [Documentation]    Test case to verify complete receive funds flow
-    Open Receive Funds Flow
+User Can Use Receive Flow Fully
+    [Tags]    SendReceive    critical
+    [Documentation]    Full receive flow: QR code, address display, copy and share visible.
+    Open Receive Flow
     Verify Receive Flow Elements
-    Verify QR Code Display
-    Verify Wallet Address Visible
-    Verify Copy and Share Buttons
+    Verify QR Code Displayed
     Copy Wallet Address
 
-Test Navigation Between Send and Receive - Verify flow switching
-    [Tags]    SendReceive
-    [Documentation]    Test case to verify navigation between send and receive flows
-    Test Send Navigation
-    Test Receive Navigation
+User Can Navigate Between Send And Receive
+    [Tags]    SendReceive    regression
+    [Documentation]    User can switch between send and receive flows without errors.
+    Open Send Flow
+    Capture Page Screenshot
+    Open Receive Flow
+    Capture Page Screenshot

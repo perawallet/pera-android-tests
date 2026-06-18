@@ -4,15 +4,13 @@ robotframework-pabot==2.8.0
 
 # --- Libraries ---
 robotframework-appiumlibrary==2.1.0
-robotframework-seleniumlibrary==6.7.1
 robotframework-requests==0.9.7
 robotframework-browserstack
 
-# --- Utilities & Tools ---
-browserstack-sdk @ https://sdk-assets.browserstack.com/python/browserstack_sdk-latest.tar.gz
-numpy
-six
-opencv-python
+# --- BrowserStack SDK ---
+browserstack-sdk==1.46.0
+
+# --- Utilities ---
 python-dotenv
 pyzbar
 pillow

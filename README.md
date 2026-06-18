@@ -1,90 +1,106 @@
-# Pera Algo Wallet Android - Test Automation
+# Pera Algo Wallet — Android Test Automation
 
-This project contains the Robot Framework automation suite for the Pera Algo Wallet Android application.
+Robot Framework automation suite for the Pera Algo Wallet Android app, running on BrowserStack.
 
-## 🚀 Core Technologies
-- **Framework**: [Robot Framework](https://robotframework.org/)
-- **Driver**: [Appium](http://appium.io/) (via `robotframework-appiumlibrary`)
-- **Cloud Testing**: [BrowserStack](https://www.browserstack.com/)
-- **Language**: Python 3.9+
+## Stack
 
----
+| Component | Version |
+|---|---|
+| Framework | Robot Framework 7.x |
+| Driver | Appium (robotframework-appiumlibrary) |
+| Cloud | BrowserStack |
+| Language | Python 3.11+ |
 
-## 📂 Project Structure
-```text
-.
-├── Resources/
-│   ├── keywords/      # Reusable keywords (Onboarding, Common)
-│   ├── locators/      # Element identification (Onboarding)
-│   ├── test_data/     # Static test data
-│   └── utils_and_variables/
-├── Tests/             # Active test suites
-│   └── OnboardingTestAndroid.robot
-├── env/               # Local virtual environment
-├── browserstack.yml   # BrowserStack SDK config
-└── requirements.txt   # Core dependencies
+## Project Structure
+
 ```
-> [!NOTE]
-> Other test suites and resources are currently located in `Disabled/` folders to focus development on the Onboarding flow.
+.
+├── .github/workflows/main.yml    # Nightly CI
+├── Libraries/                    # Custom Python libraries
+│   ├── file_utils.py
+│   └── test_status.py
+├── Resources/
+│   ├── keywords/                 # Reusable keyword files (.resource)
+│   │   ├── common.resource
+│   │   ├── onboarding.resource
+│   │   ├── send_receive.resource
+│   │   ├── settings.resource
+│   │   └── stake.resource
+│   ├── locators/                 # Element locators (.resource)
+│   │   ├── onboarding.resource
+│   │   ├── send_receive.resource
+│   │   ├── settings.resource
+│   │   └── stake.resource
+│   ├── test_data/                # Static test data and backup files
+│   └── variables/                # Variables and config
+│       ├── common.resource       # Timeout constants and env var bindings
+│       └── config.py             # BrowserStack and test config
+├── Tests/                        # Test suites
+│   ├── OnboardingTest.robot
+│   ├── SendReceiveTest.robot
+│   ├── SettingsTest.robot
+│   └── StakeTest.robot
+├── browserstack.yml              # BrowserStack SDK config
+├── requirements.txt              # Runtime dependencies
+└── requirements-dev.txt          # Development dependencies
+```
 
----
+## Setup
 
-## 🛠️ Setup & Installation
+### Prerequisites
+- Python 3.11+
+- pip
 
-### 1. Prerequisites
-- **Python 3.9+**
-- **pip** installed and updated.
+### Install
 
-### 2. Environment Setup
-We recommend using the pre-configured local virtual environment or creating a new one:
 ```bash
-# Create a virtual environment
-python3 -m venv env
-
-# Activate it (macOS)
-source env/bin/activate
-
-# Install dependencies
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements-dev.txt
 ```
 
-### 3. IDE Configuration (VS Code)
-To resolve library imports in VS Code:
-1. Open the Command Palette (**Cmd+Shift+P**).
-2. Type **Python: Select Interpreter**.
-3. Select the interpreter located in `./env/bin/python`.
+## Running Tests
 
----
+### Full suite on BrowserStack
 
-## 🧪 Running Tests
-
-### Local Execution
-Ensure your Appium server and Android device/emulator are ready:
 ```bash
-robot Tests/OnboardingTestAndroid.robot
+browserstack-sdk robot --outputdir results Tests/
 ```
 
-### BrowserStack Execution
-Tests are optimized for BrowserStack's cloud platform:
+### By tag (smoke / critical / regression)
+
 ```bash
-# Using BrowserStack SDK
-browserstack-sdk robot Tests/OnboardingTestAndroid.robot
+# Only smoke tests
+browserstack-sdk robot --outputdir results --include smoke Tests/
+
+# Skip tests excluded from CI
+browserstack-sdk robot --outputdir results --exclude ExcludeFromCI Tests/
 ```
 
----
+## Test Tags
 
-## 🛡️ Best Practices & Standards
-- **Wait Mechanisms**: Use `Wait Until Page Contains Element` instead of static sleeps.
-- **Locators**: Keep locators decoupled in `Resources/locators/`.
-- **Naming**: Use descriptive, human-readable names for keywords and test cases.
+Every test case carries two tags: **module** + **priority**.
 
----
+| Priority | Meaning |
+|---|---|
+| `smoke` | Fastest critical-path checks — run on every build |
+| `critical` | Core user journeys — always run |
+| `regression` | Full coverage — nightly |
+| `ExcludeFromCI` | Intentionally skipped in CI |
 
-## 📊 Reports
-Execution reports are generated in the `results/` directory (ignored by git).
-- `report.html`: High-level summary.
-- `log.html`: Detailed step-by-step logs.
+## Environment Variables (via GitHub Secrets)
 
-#### Testing
+| Secret | Description |
+|---|---|
+| `BROWSERSTACK_USERNAME` | BrowserStack account username |
+| `BROWSERSTACK_ACCESS_KEY` | BrowserStack access key |
+| `MNEMONIC_25_WORD` | 25-word recovery phrase for test account |
+| `MNEMONIC_24_WORD` | 24-word recovery phrase for test account |
+| `MNEMONIC_24_REKEYED_ACCOUNT` | Mnemonic for rekeyed account tests |
+
+## Reports
+
+Execution reports are written to `results/` (git-ignored).  
+BrowserStack Test Observability dashboard shows live results and AI analysis.
 
 This project is tested with BrowserStack (open source license).
