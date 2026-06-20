@@ -20,6 +20,9 @@ ${ADD_ACCOUNT_BUTTON}                    accessibility_id=account_menu_add_accou
 ${ACCOUNT_SCREEN}                        accessibility_id=account_screen
 ${ACCOUNT_SELECTION_BUTTON}              accessibility_id=account_selection_button
 
+# PIN security prompt (appears ~3s after wallet creation, covers Home)
+${PIN_DONT_ASK_BUTTON}                   accessibility_id=pin_security_prompt_dont_ask_button
+
 # Import options
 ${IMPORT_OPTIONS_HD_WALLET_BUTTON}       accessibility_id=import_options_hd_wallet_button
 ${IMPORT_OPTIONS_ALGO25_BUTTON}          accessibility_id=import_options_algo25_button

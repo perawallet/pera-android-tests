@@ -7,9 +7,6 @@ ${MENU_BUTTON}                            xpath=//android.widget.TextView[@text=
 ${MENU_CONTACTS_BUTTON}                   accessibility_id=menu_contacts_button
 ${CONTACTS_BACK_BUTTON}                   accessibility_id=navigation_back_button
 
-# ── PIN security prompt (appears ~3s after account creation) ─────────────────
-${PIN_DONT_ASK_BUTTON}                    accessibility_id=pin_security_prompt_dont_ask_button
-
 # ── Contacts list / empty state ─────────────────────────────────────────────
 ${CONTACTS_SEARCH_INPUT}                  accessibility_id=contacts_search_input
 ${CONTACTS_ADD_BUTTON}                    accessibility_id=contacts_add_button
