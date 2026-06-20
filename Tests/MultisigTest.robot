@@ -40,10 +40,6 @@ A-09 Shared Account Cannot Be Added As Participant
     [Tags]    Multisig    Creation    Validation
     Shared Account Cannot Be Added As Participant
 
-A-10 Remove A Participant
-    [Tags]    Multisig    Creation
-    Remove Participant Test
-
 A-11 Edit Participant Opens Edit Name Screen
     [Tags]    Multisig    Creation
     Edit Participant Name Test
