@@ -32,9 +32,37 @@ A-06 Before You Create Proceed Advances To Name
     [Tags]    Multisig    Creation
     Before You Create Proceed Test
 
+A-07 Invalid Address Shows No Add Icon
+    [Tags]    Multisig    Creation    Validation
+    Invalid Address Shows No Add Icon
+
+A-09 Shared Account Cannot Be Added As Participant
+    [Tags]    Multisig    Creation    Validation
+    Shared Account Cannot Be Added As Participant
+
+A-10 Remove A Participant
+    [Tags]    Multisig    Creation
+    Remove Participant Test
+
+A-11 Edit Participant Opens Edit Name Screen
+    [Tags]    Multisig    Creation
+    Edit Participant Name Test
+
 A-12 Continue Disabled With One Participant
     [Tags]    Multisig    Creation
     Continue Disabled With One Participant Test
+
+A-13 Maximum 16 Participants Enforced
+    [Tags]    Multisig    Creation    Validation
+    Max 16 Participants Enforced Test
+
+A-14 Default Threshold Equals Participant Count
+    [Tags]    Multisig    Creation
+    Default Threshold Equals Participant Count Test
+
+A-15 Threshold Increment Disabled At Max
+    [Tags]    Multisig    Creation    Validation
+    Threshold Increment Disabled At Max Test
 
 A-16 Threshold Decrement Disabled At One
     [Tags]    Multisig    Creation
