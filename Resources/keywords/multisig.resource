@@ -116,3 +116,127 @@ Create Shared Account 2 Of 3 Happy Path
     Proceed To Before You Create Sheet
     Proceed To Name Screen
     Complete Creation With Default Name
+
+Complete Creation With Custom Name
+    [Documentation]    Clears the auto name, types a custom one, finishes. Returns Home.
+    [Arguments]    ${name}
+    Wait Until Page Contains Element    ${NAME_ACCOUNT_CLEAR_BUTTON}    timeout=10s
+    Click Element    ${NAME_ACCOUNT_CLEAR_BUTTON}
+    Sleep    0.5s
+    Input Text    ${NAME_ACCOUNT_INPUT}    ${name}
+    Click Element    ${NAME_ACCOUNT_FINISH_BUTTON}
+    Dismiss PIN Prompt If Present
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+
+# ─── Group A test keywords (A-03..A-18 high-confidence batch) ────────────────
+Verify Introduction Dialog Appears And Return
+    [Documentation]    A-03: the intro dialog shows every time Create Shared Account is tapped.
+    Navigate To Multisig Introduction Dialog
+    Wait Until Page Contains Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=10s
+    Navigate Back To Home
+
+Dismiss Introduction Dialog Via Backdrop And Return
+    [Documentation]    A-04: tapping the backdrop dismisses the intro dialog.
+    Navigate To Multisig Introduction Dialog
+    Wait Until Page Contains Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=10s
+    Tap At Coordinates    200    80
+    Wait Until Page Does Not Contain Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=10s
+    Navigate Back To Home
+
+Before You Create Go Back Test
+    [Documentation]    A-05: Go Back on the Before-You-Create sheet returns to SetThreshold.
+    Navigate To Create Multisig Screen
+    Add Participant By Address    ${PARTICIPANT_1}
+    Add Participant By Address    ${PARTICIPANT_2}
+    Proceed To Set Threshold Screen
+    Proceed To Before You Create Sheet
+    Click Element    ${BEFORE_CREATE_GO_BACK_BUTTON}
+    Wait Until Page Contains Element    ${SET_THRESHOLD_CONTINUE_BUTTON}    timeout=10s
+    Navigate Back To Home
+
+Before You Create Proceed Test
+    [Documentation]    A-06: Proceed on the Before-You-Create sheet advances to the Name screen.
+    Navigate To Create Multisig Screen
+    Add Participant By Address    ${PARTICIPANT_1}
+    Add Participant By Address    ${PARTICIPANT_2}
+    Proceed To Set Threshold Screen
+    Proceed To Before You Create Sheet
+    Proceed To Name Screen
+    Wait Until Page Contains Element    ${NAME_ACCOUNT_FINISH_BUTTON}    timeout=10s
+    Navigate Back To Home
+
+Continue Disabled With One Participant Test
+    [Documentation]    A-12: Continue is disabled with only one participant.
+    Navigate To Create Multisig Screen
+    Add Participant By Address    ${PARTICIPANT_1}
+    Element Should Be Disabled    ${CREATE_MULTISIG_CONTINUE_BUTTON}
+    Navigate Back To Home
+
+Max 16 Participants Enforced Test
+    [Documentation]    A-13: once 16 participants are added the Add Participant button disappears.
+    Navigate To Create Multisig Screen
+    FOR    ${round}    IN RANGE    4
+        Add Participant By Address    ${PARTICIPANT_1}
+        Add Participant By Address    ${PARTICIPANT_2}
+        Add Participant By Address    ${PARTICIPANT_3}
+        Add Participant By Address    ${PARTICIPANT_4}
+    END
+    Page Should Not Contain Element    ${ADD_PARTICIPANT_BUTTON}
+    Navigate Back To Home
+
+Threshold Increment Disabled At Max Test
+    [Documentation]    A-15: increment is disabled when threshold = participant count (default).
+    Navigate To Create Multisig Screen
+    Add Participant By Address    ${PARTICIPANT_1}
+    Add Participant By Address    ${PARTICIPANT_2}
+    Add Participant By Address    ${PARTICIPANT_3}
+    Proceed To Set Threshold Screen
+    Element Should Be Disabled    ${THRESHOLD_INCREMENT_BUTTON}
+    Navigate Back To Home
+
+Threshold Decrement Disabled At One Test
+    [Documentation]    A-16: decrement is disabled at the minimum (1).
+    Navigate To Create Multisig Screen
+    Add Participant By Address    ${PARTICIPANT_1}
+    Add Participant By Address    ${PARTICIPANT_2}
+    Add Participant By Address    ${PARTICIPANT_3}
+    Proceed To Set Threshold Screen
+    Click Element    ${THRESHOLD_DECREMENT_BUTTON}
+    Sleep    0.3s
+    Click Element    ${THRESHOLD_DECREMENT_BUTTON}
+    Sleep    0.3s
+    Element Should Be Disabled    ${THRESHOLD_DECREMENT_BUTTON}
+    Navigate Back To Home
+
+Custom Name Persists On Home Screen Test
+    [Documentation]    A-17: a custom shared-account name persists (visible in the account menu).
+    Navigate To Create Multisig Screen
+    Add Participant By Address    ${PARTICIPANT_3}
+    Add Participant By Address    ${PARTICIPANT_4}
+    Proceed To Set Threshold Screen
+    Proceed To Before You Create Sheet
+    Proceed To Name Screen
+    Complete Creation With Custom Name    TestSharedA17
+    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
+    Wait Until Page Contains    TestSharedA17    timeout=15s
+    Click Element    ${ACCOUNT_MENU_CLOSE_BUTTON}
+
+Default Name Is Shared Account Test
+    [Documentation]    A-18: the default shared-account name is "Shared Account".
+    Navigate To Create Multisig Screen
+    Add Participant By Address    ${PARTICIPANT_1}
+    Add Participant By Address    ${PARTICIPANT_2}
+    Proceed To Set Threshold Screen
+    Proceed To Before You Create Sheet
+    Proceed To Name Screen
+    Complete Creation With Default Name
+    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
+    Wait Until Page Contains    Shared Account    timeout=15s
+    Click Element    ${ACCOUNT_MENU_CLOSE_BUTTON}
+
+Tap At Coordinates
+    [Documentation]    Taps at absolute screen coordinates.
+    [Arguments]    ${x}    ${y}
+    Execute Script    mobile: clickGesture    x=${x}    y=${y}

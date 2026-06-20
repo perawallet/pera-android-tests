@@ -1,6 +1,6 @@
 *** Settings ***
 Documentation     Multisig (Shared Account) creation suite — Android, Group A.
-...               Pilot: validates the Android multisig creation flow before the full port.
+...               Shared Suite Setup (wallet + Home anchor); each test returns to Home.
 Resource          ../Resources/keywords/common.resource
 Resource          ../Resources/keywords/multisig.resource
 Suite Setup       Open Application For Tests
@@ -15,3 +15,43 @@ A-01 Happy Path Create 2 Of 2 Shared Account
 A-02 Happy Path Create 2 Of 3 Shared Account
     [Tags]    Multisig    Creation
     Create Shared Account 2 Of 3 Happy Path
+
+A-03 Introduction Dialog Is Shown Every Time
+    [Tags]    Multisig    Creation
+    Verify Introduction Dialog Appears And Return
+
+A-04 Introduction Dialog Dismissed By Backdrop
+    [Tags]    Multisig    Creation
+    Dismiss Introduction Dialog Via Backdrop And Return
+
+A-05 Before You Create Go Back Returns To SetThreshold
+    [Tags]    Multisig    Creation
+    Before You Create Go Back Test
+
+A-06 Before You Create Proceed Advances To Name
+    [Tags]    Multisig    Creation
+    Before You Create Proceed Test
+
+A-12 Continue Disabled With One Participant
+    [Tags]    Multisig    Creation
+    Continue Disabled With One Participant Test
+
+A-13 Maximum 16 Participants Enforced
+    [Tags]    Multisig    Creation
+    Max 16 Participants Enforced Test
+
+A-15 Threshold Increment Disabled At Max
+    [Tags]    Multisig    Creation
+    Threshold Increment Disabled At Max Test
+
+A-16 Threshold Decrement Disabled At One
+    [Tags]    Multisig    Creation
+    Threshold Decrement Disabled At One Test
+
+A-17 Custom Account Name Persists
+    [Tags]    Multisig    Creation
+    Custom Name Persists On Home Screen Test
+
+A-18 Default Account Name Is Shared Account
+    [Tags]    Multisig    Creation
+    Default Name Is Shared Account Test
