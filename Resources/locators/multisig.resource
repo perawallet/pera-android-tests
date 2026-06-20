@@ -16,8 +16,10 @@ ${MULTISIG_INTRO_CONTINUE_BUTTON}         accessibility_id=multisig_introduction
 # ── Create multisig screen ──────────────────────────────────────────────────
 ${CREATE_MULTISIG_CONTINUE_BUTTON}        accessibility_id=create_multisig_continue_button
 ${ADD_PARTICIPANT_BUTTON}                 accessibility_id=add_participant_button
-${ADDRESS_SEARCH_INPUT}                   accessibility_id=address_search_input
-${ADDRESS_SEARCH_ADD_ICON}               accessibility_id=address-search-add-icon
+# These use a raw testID (not getTestProps) → Android exposes it as resource-id, not content-desc.
+# Match either so accessibility_id-style lookups don't miss it.
+${ADDRESS_SEARCH_INPUT}                   xpath=//*[@resource-id='address_search_input' or @content-desc='address_search_input']
+${ADDRESS_SEARCH_ADD_ICON}               xpath=//*[@resource-id='address-search-add-icon' or @content-desc='address-search-add-icon']
 # Participant rows — dynamic ids; Android uses @content-desc (iOS @name)
 ${PARTICIPANT_ITEM_FIRST}                 xpath=//*[contains(@content-desc,'participant_item_0_') or contains(@name,'participant_item_0_')]
 ${PARTICIPANT_ITEM_SECOND}                xpath=//*[contains(@content-desc,'participant_item_1_') or contains(@name,'participant_item_1_')]
