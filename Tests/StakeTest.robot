@@ -57,7 +57,13 @@ User Can Open Staking Project Directly After Disclaimer Accepted
 
 *** Keywords ***
 Staking Suite Setup
-    [Documentation]    Open app once, create a fresh wallet (PIN prompt auto-dismissed), and
-    ...                navigate to the Staking screen.
-    Open Application For Tests
+    [Documentation]    Open app, CLEAR app data (mobile: clearApp wipes AsyncStorage incl.
+    ...                stakingDisclaimerAccepted, so the disclaimer appears fresh for tests 4-5),
+    ...                relaunch, create a fresh wallet, and navigate to the Staking screen.
+    Open Application    ${BROWSERSTACK_URL}
+    Run Keyword And Ignore Error    Execute Script    mobile: clearApp    appId=com.algorand.perarn.staging
+    Sleep    2s
+    Activate Application    com.algorand.perarn.staging
+    Sleep    3s
+    Setup Test Account
     Navigate To Staking Screen
