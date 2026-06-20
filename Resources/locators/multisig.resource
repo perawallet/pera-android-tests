@@ -1,0 +1,63 @@
+*** Settings ***
+Library    AppiumLibrary
+
+*** Variables ***
+# ── Entry / navigation (cross-platform testIDs via getTestProps) ─────────────
+${ACCOUNT_SELECTION_BUTTON}               accessibility_id=account_selection_button
+${ACCOUNT_MENU_ADD_BUTTON}                accessibility_id=account_menu_add_account_button
+${ACCOUNT_MENU_CLOSE_BUTTON}              accessibility_id=account_menu_close_button
+${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}     accessibility_id=add_account_create_multisig_button
+${MULTISIG_BACK_BUTTON}                   accessibility_id=navigation_back_button
+
+# ── Introduction dialog ─────────────────────────────────────────────────────
+${MULTISIG_INTRO_DIALOG}                  accessibility_id=multisig_introduction_dialog
+${MULTISIG_INTRO_CONTINUE_BUTTON}         accessibility_id=multisig_introduction_continue_button
+
+# ── Create multisig screen ──────────────────────────────────────────────────
+${CREATE_MULTISIG_CONTINUE_BUTTON}        accessibility_id=create_multisig_continue_button
+${ADD_PARTICIPANT_BUTTON}                 accessibility_id=add_participant_button
+${ADDRESS_SEARCH_INPUT}                   accessibility_id=address_search_input
+${ADDRESS_SEARCH_ADD_ICON}               accessibility_id=address-search-add-icon
+# Participant rows — dynamic ids; Android uses @content-desc (iOS @name)
+${PARTICIPANT_ITEM_FIRST}                 xpath=//*[contains(@content-desc,'participant_item_0_') or contains(@name,'participant_item_0_')]
+${PARTICIPANT_ITEM_SECOND}                xpath=//*[contains(@content-desc,'participant_item_1_') or contains(@name,'participant_item_1_')]
+${PARTICIPANT_REMOVE_FIRST}               xpath=//*[contains(@content-desc,'participant_remove_0_') or contains(@name,'participant_remove_0_')]
+${PARTICIPANT_EDIT_FIRST}                 xpath=//*[contains(@content-desc,'participant_edit_0_') or contains(@name,'participant_edit_0_')]
+${ACCOUNT_RESULT_ROW_FIRST}               xpath=//*[contains(@content-desc,'account_result_row_') or contains(@name,'account_result_row_')]
+
+# ── Before-you-create sheet ─────────────────────────────────────────────────
+${BEFORE_CREATE_PROCEED_BUTTON}           accessibility_id=before_create_proceed_button
+${BEFORE_CREATE_GO_BACK_BUTTON}           accessibility_id=before_create_go_back_button
+
+# ── Set threshold screen ────────────────────────────────────────────────────
+${SET_THRESHOLD_CONTINUE_BUTTON}          accessibility_id=set_threshold_continue_button
+${THRESHOLD_DECREMENT_BUTTON}             accessibility_id=threshold_decrement_button
+${THRESHOLD_INCREMENT_BUTTON}             accessibility_id=threshold_increment_button
+${THRESHOLD_VALUE}                        accessibility_id=threshold_value
+${PARTICIPANT_COUNT_VALUE}                accessibility_id=participant_count_value
+
+# ── Name screen ─────────────────────────────────────────────────────────────
+${NAME_ACCOUNT_INPUT}                     accessibility_id=name_account_name_input
+${NAME_ACCOUNT_CLEAR_BUTTON}              accessibility_id=name_account_clear_button
+${NAME_ACCOUNT_FINISH_BUTTON}             accessibility_id=name_account_finish_button
+
+# ── Account options / shared-account details ────────────────────────────────
+${MORE_BUTTON}                            accessibility_id=more_button
+${SHARED_ACCOUNT_THRESHOLD}               accessibility_id=shared_account_threshold
+${SHARED_ACCOUNT_PARTICIPANT_COUNT}       accessibility_id=shared_account_participant_count
+
+# ── Import shared account (deeplink flow) ───────────────────────────────────
+${IMPORT_SHARED_ACCOUNT_SCREEN}           accessibility_id=import-shared-account-screen
+${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}       accessibility_id=import-shared-account-add-button
+${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}    accessibility_id=import-shared-account-ignore-button
+${IMPORT_PARTICIPANT_ROW_ANY}             xpath=//*[contains(@content-desc,'import-participant-row-') or contains(@name,'import-participant-row-')]
+
+# ── PIN prompt ──────────────────────────────────────────────────────────────
+${PIN_DONT_ASK_BUTTON}                    accessibility_id=pin_security_prompt_dont_ask_button
+
+# ── App / test data ─────────────────────────────────────────────────────────
+${STAGING_BUNDLE_ID}                      com.algorand.perarn.staging
+${PARTICIPANT_1}    YMSZFDG4DBNPTTQUYH6WIQ7YEPJGVDGGBHII6JW3C6BAWUN7ENHOAP5BTY
+${PARTICIPANT_2}    O7Y6N65VUJPLIXG6ZHJDY2GBOR3JFDHSGMNYZKQYZHO32MIHBYGLZC2HC4
+${PARTICIPANT_3}    2PO3E4FM2G7RR3FGB7CHQCGF5744CPSMTJ6TQ32F3WJYVNIAIPUBKNRLGU
+${PARTICIPANT_4}    QZNKYCQXYZPPMXSAEADF6QQP5KBXVAMNG3WTSNBOGBG3ISOV2LMSVNSM4M
