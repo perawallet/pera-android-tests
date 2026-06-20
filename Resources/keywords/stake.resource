@@ -7,6 +7,22 @@ Resource      ../keywords/common.resource
 ${STAKING_AVAILABLE}    True
 
 *** Keywords ***
+Handle Notification Permission If Present
+    [Documentation]    After clearApp the POST_NOTIFICATIONS permission is revoked, so the OS
+    ...                notification dialog reappears over the splash. Grant it if present
+    ...                (resource-id first, then text fallback) so onboarding can proceed.
+    ${by_id}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    id=com.android.permissioncontroller:id/permission_allow_button    timeout=12s
+    IF    ${by_id}
+        Click Element    id=com.android.permissioncontroller:id/permission_allow_button
+        Sleep    1s
+    ELSE
+        ${by_text}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    xpath=//*[@text='Allow']    timeout=3s
+        Run Keyword If    ${by_text}    Click Element    xpath=//*[@text='Allow']
+        Run Keyword If    ${by_text}    Sleep    1s
+    END
+
 Skip If Staking Unavailable
     [Documentation]    Test Setup for every staking test — if a prior test found staking
     ...                projects unavailable (Firebase RC empty on this device), skip the rest.
