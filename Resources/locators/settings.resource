@@ -5,7 +5,8 @@ Library    AppiumLibrary
 # ── Menu / navigation ───────────────────────────────────────────────────────
 ${MENU_TAB}                               accessibility_id=Menu
 ${MENU_SETTINGS_BUTTON}                   accessibility_id=menu_settings_button
-${BACK_BUTTON}                            accessibility_id=navigation_back_button
+# Uniquely named to avoid collision with common/onboarding ${BACK_BUTTON} (native "Navigate up")
+${SETTINGS_BACK_BUTTON}                   accessibility_id=navigation_back_button
 
 # ── Settings screen items (settings_item_<title_lower_snake>) ────────────────
 ${SETTINGS_ITEM_SECURITY}                 accessibility_id=settings_item_security

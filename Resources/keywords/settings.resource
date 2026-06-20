@@ -23,8 +23,8 @@ Verify Settings Screen Elements
 
 Go Back To Settings Screen
     [Documentation]    Back one level; scroll list to top so the Security item is rendered.
-    Wait Until Page Contains Element    ${BACK_BUTTON}    timeout=30s
-    Click Element    ${BACK_BUTTON}
+    Wait Until Page Contains Element    ${SETTINGS_BACK_BUTTON}    timeout=30s
+    Click Element    ${SETTINGS_BACK_BUTTON}
     Sleep    0.5s
     Swipe By Percent    50    30    50    80
     Swipe By Percent    50    30    50    80
@@ -154,8 +154,8 @@ Navigate To Node Settings
     Capture Page Screenshot
 
 Go Back To Developer Settings Screen
-    Wait Until Page Contains Element    ${BACK_BUTTON}    timeout=30s
-    Click Element    ${BACK_BUTTON}
+    Wait Until Page Contains Element    ${SETTINGS_BACK_BUTTON}    timeout=30s
+    Click Element    ${SETTINGS_BACK_BUTTON}
     Wait Until Page Contains Element    ${DEVELOPER_SETTINGS_NODE_ITEM}    timeout=30s
     Capture Page Screenshot
 
