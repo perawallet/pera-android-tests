@@ -82,7 +82,7 @@ Navigate Back To Home
     Sleep    0.5s
     Run Keyword And Ignore Error    Click Element    ${MULTISIG_BACK_BUTTON}
     Sleep    0.5s
-    Run Keyword And Ignore Error    Click Element    ${ACCOUNT_MENU_CLOSE_BUTTON}
+    Run Keyword And Ignore Error    Press Keycode    4
     Sleep    0.5s
     ${home2}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=5s
@@ -221,7 +221,7 @@ Custom Name Persists On Home Screen Test
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
     Wait Until Page Contains    TestSharedA17    timeout=15s
-    Click Element    ${ACCOUNT_MENU_CLOSE_BUTTON}
+    Press Keycode    4
 
 Default Name Is Shared Account Test
     [Documentation]    A-18: the default shared-account name is "Shared Account".
@@ -235,7 +235,7 @@ Default Name Is Shared Account Test
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
     Wait Until Page Contains    Shared Account    timeout=15s
-    Click Element    ${ACCOUNT_MENU_CLOSE_BUTTON}
+    Press Keycode    4
 
 Tap At Coordinates
     [Documentation]    Taps at absolute screen coordinates.
