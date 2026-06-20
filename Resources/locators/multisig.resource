@@ -65,6 +65,7 @@ ${PIN_DONT_ASK_BUTTON}                    accessibility_id=pin_security_prompt_d
 
 # ── App / test data ─────────────────────────────────────────────────────────
 ${STAGING_BUNDLE_ID}                      com.algorand.perarn.staging
+${PHASE2_SETUP_ACCOUNT_NAME}              Phase2ShAccount
 ${PARTICIPANT_1}    YMSZFDG4DBNPTTQUYH6WIQ7YEPJGVDGGBHII6JW3C6BAWUN7ENHOAP5BTY
 ${PARTICIPANT_2}    O7Y6N65VUJPLIXG6ZHJDY2GBOR3JFDHSGMNYZKQYZHO32MIHBYGLZC2HC4
 ${PARTICIPANT_3}    2PO3E4FM2G7RR3FGB7CHQCGF5744CPSMTJ6TQ32F3WJYVNIAIPUBKNRLGU
