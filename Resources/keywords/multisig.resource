@@ -237,6 +237,82 @@ Default Name Is Shared Account Test
     Wait Until Page Contains    Shared Account    timeout=15s
     Press Keycode    4
 
+Add Own Wallet Account As Participant
+    [Documentation]    Opens participant search without typing — selects the first wallet account
+    ...                shown under "My Accounts". After selecting, the screen re-renders with the new
+    ...                participant row; settle then confirm Continue is present (retry absorbs a stale ref).
+    Click Element    ${ADD_PARTICIPANT_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_RESULT_ROW_FIRST}    timeout=15s
+    Click Element    ${ACCOUNT_RESULT_ROW_FIRST}
+    Sleep    2s
+    Wait Until Keyword Succeeds    5x    2s    Element Should Be Visible    ${CREATE_MULTISIG_CONTINUE_BUTTON}
+
+Invalid Address Shows No Add Icon
+    [Documentation]    A-07: typing an invalid address yields no result row / add icon, so the
+    ...                participant can't be added. (Android doesn't expose the add-icon testID, so
+    ...                the result row is the add affordance — assert it never appears.)
+    Navigate To Create Multisig Screen
+    Click Element    ${ADD_PARTICIPANT_BUTTON}
+    Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=15s
+    Input Text    ${ADDRESS_SEARCH_INPUT}    INVALID123
+    Sleep    2s
+    Page Should Not Contain Element    ${ADDRESS_SEARCH_ADD_ICON}
+    Page Should Not Contain Element    ${ACCOUNT_RESULT_ROW_FIRST}
+    Capture Page Screenshot
+    Navigate Back To Home
+
+Shared Account Cannot Be Added As Participant
+    [Documentation]    A-09: a known external multisig address can't be added as a participant.
+    ...                Requires ${KNOWN_MAINNET_MULTISIG_ADDRESS} to be filled — skipped otherwise.
+    Skip If    '${KNOWN_MAINNET_MULTISIG_ADDRESS}' == 'TODO_FILL_KNOWN_MAINNET_MULTISIG_ADDRESS'
+    ...    A-09 skipped: no mainnet multisig address configured in locators/multisig.resource
+    Navigate To Create Multisig Screen
+    Click Element    ${ADD_PARTICIPANT_BUTTON}
+    Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=15s
+    Input Text    ${ADDRESS_SEARCH_INPUT}    ${KNOWN_MAINNET_MULTISIG_ADDRESS}
+    Sleep    3s
+    ${row}=    Set Variable    xpath=//*[contains(@content-desc,'account_result_row_${KNOWN_MAINNET_MULTISIG_ADDRESS}')]
+    Run Keyword And Ignore Error    Click Element    ${row}
+    Sleep    3s
+    Page Should Not Contain Element    ${PARTICIPANT_ITEM_FIRST}
+    Navigate Back To Home
+
+Remove Participant Test
+    [Documentation]    A-10: a wallet-resident participant shows a remove button; tapping it
+    ...                removes the participant from the list.
+    Navigate To Create Multisig Screen
+    Add Own Wallet Account As Participant
+    Element Should Be Visible    ${PARTICIPANT_ITEM_FIRST}
+    Element Should Be Visible    ${PARTICIPANT_REMOVE_FIRST}
+    Click Element    ${PARTICIPANT_REMOVE_FIRST}
+    Sleep    1s
+    Page Should Not Contain Element    ${PARTICIPANT_ITEM_FIRST}
+    Navigate Back To Home
+
+Edit Participant Name Test
+    [Documentation]    A-11: an external participant shows an edit button; tapping it navigates
+    ...                to the edit-name screen (contact_name_input).
+    Navigate To Create Multisig Screen
+    Add Participant By Address    ${PARTICIPANT_1}
+    Element Should Be Visible    ${PARTICIPANT_EDIT_FIRST}
+    Click Element    ${PARTICIPANT_EDIT_FIRST}
+    Wait Until Page Contains Element    ${CONTACT_NAME_INPUT}    timeout=15s
+    Capture Page Screenshot
+    Navigate Back To Home
+
+Default Threshold Equals Participant Count Test
+    [Documentation]    A-14: on SetThreshold the threshold value equals the participant count
+    ...                (3-of-3 default for 3 participants).
+    Navigate To Create Multisig Screen
+    Add Participant By Address    ${PARTICIPANT_1}
+    Add Participant By Address    ${PARTICIPANT_2}
+    Add Participant By Address    ${PARTICIPANT_3}
+    Proceed To Set Threshold Screen
+    ${threshold}=    Get Text    ${THRESHOLD_VALUE}
+    ${count}=    Get Text    ${PARTICIPANT_COUNT_VALUE}
+    Should Be Equal    ${threshold}    ${count}
+    Navigate Back To Home
+
 Tap At Coordinates
     [Documentation]    Taps at absolute screen coordinates.
     [Arguments]    ${x}    ${y}

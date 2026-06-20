@@ -40,6 +40,10 @@ ${THRESHOLD_INCREMENT_BUTTON}             accessibility_id=threshold_increment_b
 ${THRESHOLD_VALUE}                        accessibility_id=threshold_value
 ${PARTICIPANT_COUNT_VALUE}                accessibility_id=participant_count_value
 
+# ── Edit participant / known-multisig (A-09, A-11) ──────────────────────────
+${CONTACT_NAME_INPUT}                     accessibility_id=contact_name_input
+${KNOWN_MAINNET_MULTISIG_ADDRESS}         TODO_FILL_KNOWN_MAINNET_MULTISIG_ADDRESS
+
 # ── Name screen ─────────────────────────────────────────────────────────────
 ${NAME_ACCOUNT_INPUT}                     accessibility_id=name_account_name_input
 ${NAME_ACCOUNT_CLEAR_BUTTON}              accessibility_id=name_account_clear_button
