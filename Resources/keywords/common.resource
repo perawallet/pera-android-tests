@@ -69,6 +69,18 @@ Dismiss PIN Prompt If Present
         Sleep    1s
     END
 
+Swipe By Percent
+    [Documentation]    Swipes between two points expressed as % of screen width/height —
+    ...                device-independent. AppiumLibrary 3.x Swipe uses keyword-only args.
+    [Arguments]    ${start_x_pct}    ${start_y_pct}    ${end_x_pct}    ${end_y_pct}    ${duration}=800
+    ${w}=    Get Window Width
+    ${h}=    Get Window Height
+    ${sx}=   Evaluate    int(${w} * ${start_x_pct} / 100)
+    ${sy}=   Evaluate    int(${h} * ${start_y_pct} / 100)
+    ${ex}=   Evaluate    int(${w} * ${end_x_pct} / 100)
+    ${ey}=   Evaluate    int(${h} * ${end_y_pct} / 100)
+    Swipe    start_x=${sx}    start_y=${sy}    end_x=${ex}    end_y=${ey}    duration=${duration}
+
 Close App
     [Documentation]    Closes the current application session.
     Close Application

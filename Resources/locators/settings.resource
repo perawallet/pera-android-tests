@@ -2,59 +2,57 @@
 Library    AppiumLibrary
 
 *** Variables ***
+# ── Menu / navigation ───────────────────────────────────────────────────────
+${MENU_TAB}                               accessibility_id=Menu
+${MENU_SETTINGS_BUTTON}                   accessibility_id=menu_settings_button
+${BACK_BUTTON}                            accessibility_id=navigation_back_button
 
-# Settings entry point
-${SETTINGS_BUTTON}                              accessibility_id=menu_settings_button
-${BACK_BUTTON}                                  xpath=//android.widget.ImageButton[@content-desc="Navigate up"]
+# ── Settings screen items (settings_item_<title_lower_snake>) ────────────────
+${SETTINGS_ITEM_SECURITY}                 accessibility_id=settings_item_security
+${SETTINGS_ITEM_NOTIFICATIONS}            accessibility_id=settings_item_notifications
+${SETTINGS_ITEM_WALLET_CONNECT}           accessibility_id=settings_item_walletconnect_sessions
+${SETTINGS_ITEM_PASSKEYS}                 accessibility_id=settings_item_passkeys
+${SETTINGS_ITEM_CURRENCY}                 accessibility_id=settings_item_currency
+${SETTINGS_ITEM_THEME}                    accessibility_id=settings_item_theme
+${SETTINGS_ITEM_DEVELOPER}                accessibility_id=settings_item_developer_settings
+${SETTINGS_APP_VERSION}                   accessibility_id=settings_app_version
+${SETTINGS_ITEM_RATE_APP}                 accessibility_id=settings_item_rate_pera_wallet
+${SETTINGS_ITEM_TERMS}                    accessibility_id=settings_item_terms_and_services
+${SETTINGS_ITEM_PRIVACY}                  accessibility_id=settings_item_privacy_policy
+${SETTINGS_REMOVE_ALL_ACCOUNTS_BUTTON}    accessibility_id=settings_remove_all_accounts_button
 
-# Settings main screen
-${SETTINGS_SCREEN}                              accessibility_id=settings_screen
-${SETTINGS_SECTION_SECURITY}                    accessibility_id=settings_section_security
-${SETTINGS_SECTION_THEME}                       accessibility_id=settings_section_theme
-${SETTINGS_SECTION_NOTIFICATIONS}               accessibility_id=settings_section_notifications
-${SETTINGS_SECTION_PASSKEYS}                    accessibility_id=settings_section_passkeys
-${SETTINGS_SECTION_WALLET_CONNECT}              accessibility_id=settings_section_wallet_connect
-${SETTINGS_SECTION_DEVELOPER}                   accessibility_id=settings_section_developer
+# ── Security settings ───────────────────────────────────────────────────────
+${SETTINGS_SECURITY_PIN_TOGGLE}           accessibility_id=settings_security_pin_toggle
+${SETTINGS_SECURITY_PIN_EDIT_CLOSE}       xpath=//*[@content-desc='close-button' or @name='close-button']
+${SETTINGS_SECURITY_ADVANCED_PANEL_HEADER}    xpath=//*[@content-desc='Advanced Security Settings' or @name='Advanced Security Settings']
+${SETTINGS_SECURITY_REKEY_TOGGLE}         accessibility_id=settings_security_rekey_toggle
+${SETTINGS_SECURITY_ASSET_FREEZE_TOGGLE}  accessibility_id=settings_security_asset_freeze_toggle
 
-# Settings menu items
-${SETTINGS_ITEM_SECURITY}                       accessibility_id=settings_item_security
-${SETTINGS_ITEM_THEME}                          accessibility_id=settings_item_theme
-${SETTINGS_ITEM_NOTIFICATIONS}                  accessibility_id=settings_item_notifications
-${SETTINGS_ITEM_PASSKEYS}                       accessibility_id=settings_item_passkeys
-${SETTINGS_ITEM_WALLET_CONNECT}                 accessibility_id=settings_item_wallet_connect
-${SETTINGS_ITEM_DEVELOPER}                      accessibility_id=settings_item_developer
+# ── Theme settings ──────────────────────────────────────────────────────────
+${SETTINGS_THEME_SYSTEM_RADIO}            accessibility_id=settings_theme_system_radio
+${SETTINGS_THEME_LIGHT_RADIO}             accessibility_id=settings_theme_light_radio
+${SETTINGS_THEME_DARK_RADIO}              accessibility_id=settings_theme_dark_radio
 
-# Security settings
-${SECURITY_SCREEN}                              accessibility_id=settings_security_screen
-${SECURITY_PIN_TOGGLE}                          accessibility_id=settings_security_pin_toggle
-${SECURITY_CHANGE_PIN_BUTTON}                   accessibility_id=settings_security_change_pin_button
-${SECURITY_BIOMETRIC_TOGGLE}                    accessibility_id=settings_security_biometric_toggle
-${SECURITY_ADVANCED_TOGGLE}                     accessibility_id=settings_security_advanced_toggle
-${SECURITY_REKEY_TOGGLE}                        accessibility_id=settings_security_rekey_toggle
-${SECURITY_ASSET_FREEZE_TOGGLE}                 accessibility_id=settings_security_asset_freeze_toggle
-${SECURITY_PIN_EDIT_VIEW}                       accessibility_id=settings_security_pin_edit_view
+# ── Currency settings ───────────────────────────────────────────────────────
+${SETTINGS_CURRENCY_SEARCH_INPUT}         accessibility_id=settings_currency_search_input
+${SETTINGS_CURRENCY_ITEM_USD}             accessibility_id=settings_currency_item_usd
+${SETTINGS_CURRENCY_ITEM_EUR}             accessibility_id=settings_currency_item_eur
 
-# Theme settings
-${THEME_SCREEN}                                 accessibility_id=settings_theme_screen
-${THEME_SYSTEM_RADIO}                           accessibility_id=settings_theme_system_radio
-${THEME_LIGHT_RADIO}                            accessibility_id=settings_theme_light_radio
-${THEME_DARK_RADIO}                             accessibility_id=settings_theme_dark_radio
+# ── Developer / Node settings ───────────────────────────────────────────────
+${DEVELOPER_SETTINGS_NODE_ITEM}           accessibility_id=developer_settings_node_item
+${NODE_SETTINGS_MAINNET_RADIO}            accessibility_id=node_settings_mainnet_radio
+${NODE_SETTINGS_TESTNET_RADIO}            accessibility_id=node_settings_testnet_radio
 
-# Notifications settings
-${NOTIFICATIONS_SCREEN}                         accessibility_id=settings_notifications_screen
+# ── Wallet Connect (empty state) ────────────────────────────────────────────
+${WALLET_CONNECT_CONNECT_BUTTON}          accessibility_id=wallet_connect_connect_button
 
-# Passkeys settings
-${PASSKEYS_SCREEN}                              accessibility_id=settings_passkeys_screen
+# ── Passkeys (state containers are accessible:false on Android) ──────────────
+${SETTINGS_PASSKEYS_DISABLED_STATE}       accessibility_id=settings_passkeys_disabled_state
+${SETTINGS_PASSKEYS_EMPTY_STATE}          accessibility_id=settings_passkeys_empty_state
 
-# Developer settings
-${DEVELOPER_SETTINGS_SCREEN}                    accessibility_id=developer_settings_screen
-${DEVELOPER_SETTINGS_NODE_ITEM}                 accessibility_id=developer_settings_node_item
-${DEVELOPER_SETTINGS_DISPENSER_ITEM}            accessibility_id=developer_settings_dispenser_item
-${DEVELOPER_SETTINGS_MENU_ITEM}                 accessibility_id=developer_settings_menu_item
+# ── Remove-all confirmation sheet ───────────────────────────────────────────
+${SETTINGS_DELETE_ALL_CANCEL_BUTTON}      accessibility_id=settings_delete_all_cancel_button
+${SETTINGS_DELETE_ALL_CONFIRM_BUTTON}     accessibility_id=settings_delete_all_confirm_button
 
-# Wallet Connect details
-${WALLET_CONNECT_DETAILS_SCREEN}                accessibility_id=wallet_connect_details_screen
-${WALLET_CONNECT_DETAILS_URL_LINK}              accessibility_id=wallet_connect_details_url_link
-${WALLET_CONNECT_DETAILS_DELETE_BUTTON}         accessibility_id=wallet_connect_details_delete_button
-${WALLET_CONNECT_DETAILS_CONFIRM_DELETE_BUTTON}  accessibility_id=wallet_connect_details_confirm_delete_button
-${WALLET_CONNECT_DETAILS_CANCEL_BUTTON}         accessibility_id=wallet_connect_details_cancel_button
+# ── WebView (ToS / Privacy) ─────────────────────────────────────────────────
+${WEBVIEW_CLOSE_BUTTON}                   accessibility_id=webview_close_button

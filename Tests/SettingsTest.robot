@@ -1,88 +1,142 @@
 *** Settings ***
-Resource      ../Resources/keywords/common.resource
-Resource      ../Resources/keywords/settings.resource
-Test Setup    Open Application For Tests
-Test Teardown    Close App
+Documentation     Settings screen test suite (Android) — parity with iOS (20 cases).
+...               Suite Setup opens the app once, creates a fresh wallet (PIN prompt dismissed),
+...               and navigates to the Settings screen. Each test starts from and returns to the
+...               Settings anchor so the next test begins from the same point.
+Resource          ../Resources/keywords/common.resource
+Resource          ../Resources/keywords/settings.resource
+Suite Setup       Settings Suite Setup
+Suite Teardown    Close App
 
 *** Test Cases ***
-User Can Navigate To Settings And See All Sections
+User Can Navigate To Settings And Verify All Sections
     [Tags]    Settings    smoke
-    [Documentation]    Settings screen is accessible and all main sections are visible.
-    Navigate To Settings
     Verify Settings Screen Elements
 
-User Can Navigate To Security Settings And See All Options
-    [Tags]    Settings    smoke
-    [Documentation]    Security settings screen is accessible with all controls visible.
-    Navigate To Settings
+User Can Navigate To Security Settings And Verify All Options
+    [Tags]    Settings    Security
     Navigate To Security Settings
     Verify Security Settings Elements
+    Go Back To Settings Screen
 
-User Can Toggle PIN Security
-    [Tags]    Settings    regression
-    [Documentation]    PIN security toggle opens the PIN edit view.
-    Navigate To Settings
+User Can Toggle PIN Security On Off
+    [Tags]    Settings    Security
     Navigate To Security Settings
-    Toggle PIN Security
+    Toggle PIN Security And Dismiss
+    Go Back To Settings Screen
 
-User Can Navigate To Theme Settings And See All Options
-    [Tags]    Settings    regression
-    [Documentation]    Theme settings screen shows all three theme options.
-    Navigate To Settings
+User Can Navigate To Theme Settings And Verify All Options
+    [Tags]    Settings    Theme
     Navigate To Theme Settings
     Verify Theme Settings Elements
+    Go Back To Settings Screen
 
-User Can Switch Between Themes
-    [Tags]    Settings    regression
-    [Documentation]    User can switch between Light, Dark, and System themes.
-    Navigate To Settings
+User Can Switch Between Different Themes
+    [Tags]    Settings    Theme
     Navigate To Theme Settings
     Select Light Theme
     Select Dark Theme
     Select System Theme
+    Go Back To Settings Screen
 
 User Can Navigate To Notifications Settings
-    [Tags]    Settings    regression
-    [Documentation]    Notifications settings screen is accessible.
-    Navigate To Settings
+    [Tags]    Settings    Notifications
     Navigate To Notifications Settings
+    Go Back To Settings Screen
 
 User Can Navigate To Passkeys Settings
-    [Tags]    Settings    regression
-    [Documentation]    Passkeys settings screen is accessible.
-    Navigate To Settings
+    [Tags]    Settings    Passkeys
     Navigate To Passkeys Settings
+    Go Back To Settings Screen
 
-User Can Navigate To Developer Settings And See All Options
-    [Tags]    Settings    regression
-    [Documentation]    Developer settings screen is accessible with all options visible.
-    Navigate To Settings
+User Can Navigate To Developer Settings And Verify All Options
+    [Tags]    Settings    Developer
     Navigate To Developer Settings
     Verify Developer Settings Elements
+    Go Back To Settings Screen
 
 User Can Navigate To Node Settings From Developer Settings
-    [Tags]    Settings    regression
-    [Documentation]    Node settings are accessible from developer settings.
-    Navigate To Settings
+    [Tags]    Settings    Developer    Node
+    Navigate To Developer Settings
     Navigate To Node Settings
+    Wait Until Page Contains Element    ${NODE_SETTINGS_MAINNET_RADIO}    timeout=30s
+    Wait Until Page Contains Element    ${NODE_SETTINGS_TESTNET_RADIO}    timeout=30s
+    Go Back To Developer Settings Screen
+    Go Back To Settings Screen
 
-User Can Navigate To Wallet Connect Details And See All Elements
-    [Tags]    Settings    regression
-    [Documentation]    Wallet Connect details screen is accessible with all elements visible.
-    Navigate To Settings
-    Navigate To Wallet Connect Details
-    Verify Wallet Connect Details Elements
+User Can Navigate To Currency Settings And Verify Screen Loads
+    [Tags]    Settings    Currency
+    Navigate To Currency Settings
+    Wait Until Page Contains Element    ${SETTINGS_CURRENCY_SEARCH_INPUT}    timeout=30s
+    Wait Until Page Contains Element    ${SETTINGS_CURRENCY_ITEM_USD}    timeout=30s
+    Go Back To Settings Screen
 
-User Can Initiate And Cancel Wallet Connect Deletion
-    [Tags]    Settings    regression
-    [Documentation]    Wallet Connect delete flow shows confirmation, which can be cancelled.
-    Navigate To Settings
-    Navigate To Wallet Connect Details
-    Start Wallet Connect Delete Flow
-    Cancel Wallet Connect Deletion
+User Can Search For A Currency In Currency Settings
+    [Tags]    Settings    Currency
+    Navigate To Currency Settings
+    Search Currency    EUR
+    Wait Until Page Contains Element    ${SETTINGS_CURRENCY_ITEM_EUR}    timeout=30s
+    Go Back To Settings Screen
 
-User Can Navigate Back From Settings To Account Screen
-    [Tags]    Settings    regression
-    [Documentation]    Back navigation from settings returns to the account screen.
-    Navigate To Settings
-    Go Back From Settings
+User Can Select A Currency In Currency Settings
+    [Tags]    Settings    Currency
+    Navigate To Currency Settings
+    Select Currency By ID    eur
+    Go Back To Settings Screen
+    Navigate To Currency Settings
+    Wait Until Page Contains Element    ${SETTINGS_CURRENCY_ITEM_EUR}    timeout=30s
+    Select Currency By ID    usd
+    Go Back To Settings Screen
+
+User Can Expand Advanced Security And Toggle Rekey Support
+    [Tags]    Settings    Security
+    Navigate To Security Settings
+    Expand Advanced Security Panel
+    Toggle Rekey Support And Restore
+    Go Back To Settings Screen
+
+User Can Expand Advanced Security And Toggle Asset Freeze Support
+    [Tags]    Settings    Security
+    Navigate To Security Settings
+    Expand Advanced Security Panel
+    Toggle Asset Freeze Support And Restore
+    Go Back To Settings Screen
+
+User Can Navigate To Wallet Connect Settings And Verify Empty State
+    [Tags]    Settings    WalletConnect
+    Navigate To Wallet Connect Settings
+    Verify Wallet Connect Empty State
+    Go Back To Settings Screen
+
+User Can Open And Dismiss The Rate App Bottom Sheet
+    [Tags]    Settings    Support
+    Open Rate App Bottom Sheet
+    Dismiss Bottom Sheet By Swipe
+
+User Can Open And Cancel The Remove All Accounts Confirmation
+    [Tags]    Settings    Support
+    Open Remove All Accounts Confirmation
+    Cancel Remove All Accounts
+
+User Can Navigate To Passkeys Settings And Verify Screen State
+    [Tags]    Settings    Passkeys
+    Navigate To Passkeys Settings
+    Verify Passkeys Screen State
+    Go Back To Settings Screen
+
+User Can Open The Terms Of Service Webview
+    [Tags]    Settings    Support
+    Open Terms Of Service
+    Close WebView
+
+User Can Open The Privacy Policy Webview
+    [Tags]    Settings    Support
+    Open Privacy Policy
+    Close WebView
+
+*** Keywords ***
+Settings Suite Setup
+    [Documentation]    Open app once, create a fresh wallet (PIN prompt auto-dismissed by
+    ...                Open Application For Tests), and navigate to the Settings screen.
+    Open Application For Tests
+    Navigate To Settings Screen
