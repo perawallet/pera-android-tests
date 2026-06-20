@@ -330,6 +330,79 @@ Default Threshold Equals Participant Count Test
     Should Be True    1 <= ${threshold} <= ${count}
     Navigate Back To Home
 
+# ─── Phase 2: account management + creation variants ─────────────────────────
+Setup Multisig Phase2 Test Suite
+    [Documentation]    Opens app, ensures a wallet, then creates the Phase 2 setup shared account
+    ...                (P1+P3+P4, named ${PHASE2_SETUP_ACCOUNT_NAME}) used by the account-management
+    ...                tests. Independent creation tests (F-01/F-02) make their own accounts.
+    Open Application For Tests
+    Navigate To Create Multisig Screen
+    Add Participant By Address    ${PARTICIPANT_1}
+    Add Participant By Address    ${PARTICIPANT_3}
+    Add Participant By Address    ${PARTICIPANT_4}
+    Proceed To Set Threshold Screen
+    Proceed To Before You Create Sheet
+    Proceed To Name Screen
+    Complete Creation With Custom Name    ${PHASE2_SETUP_ACCOUNT_NAME}
+
+Select Account From Menu
+    [Documentation]    Opens the account menu and selects an account by its visible name
+    ...                (Android matches @text; the name row is an accessible PWText).
+    [Arguments]    ${account_name}
+    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
+    Click Element    xpath=//*[contains(@text,'${account_name}') or contains(@content-desc,'${account_name}')]
+    Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=20s
+
+Shared Account Visible And Selectable Test
+    [Documentation]    E-01: the suite-setup shared account appears in the account menu and can be
+    ...                selected to become the active account.
+    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
+    Wait Until Page Contains    ${PHASE2_SETUP_ACCOUNT_NAME}    timeout=10s
+    Click Element    xpath=//*[contains(@text,'${PHASE2_SETUP_ACCOUNT_NAME}') or contains(@content-desc,'${PHASE2_SETUP_ACCOUNT_NAME}')]
+    Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=20s
+    Capture Page Screenshot
+
+Duplicate Participant Accepted Test
+    [Documentation]    F-01: the same participant address added twice is accepted (Algorand
+    ...                multisig slots are ordered) — both rows appear and Continue is enabled.
+    Navigate To Create Multisig Screen
+    Add Participant By Address    ${PARTICIPANT_1}
+    Add Participant By Address    ${PARTICIPANT_1}
+    Wait Until Page Contains Element    ${PARTICIPANT_ITEM_FIRST}    timeout=10s
+    Wait Until Page Contains Element    ${PARTICIPANT_ITEM_SECOND}    timeout=10s
+    Element Should Be Enabled    ${CREATE_MULTISIG_CONTINUE_BUTTON}
+    Navigate Back To Home
+
+Create Shared Account 1 Of 8 Test
+    [Documentation]    F-02: create an 8-participant shared account with threshold 1 (1-of-8).
+    ...                Adds P1-P4 twice (duplicates allowed). Android defaults to majority, so
+    ...                decrement the threshold until the - button is disabled (min = 1).
+    Navigate To Create Multisig Screen
+    Add Participant By Address    ${PARTICIPANT_1}
+    Add Participant By Address    ${PARTICIPANT_2}
+    Add Participant By Address    ${PARTICIPANT_3}
+    Add Participant By Address    ${PARTICIPANT_4}
+    Add Participant By Address    ${PARTICIPANT_1}
+    Add Participant By Address    ${PARTICIPANT_2}
+    Add Participant By Address    ${PARTICIPANT_3}
+    Add Participant By Address    ${PARTICIPANT_4}
+    Proceed To Set Threshold Screen
+    ${count}=    Get Text    ${PARTICIPANT_COUNT_VALUE}
+    Should Be Equal As Strings    ${count}    8
+    FOR    ${i}    IN RANGE    16
+        ${enabled}=    Run Keyword And Return Status
+        ...    Element Should Be Enabled    ${THRESHOLD_DECREMENT_BUTTON}
+        Exit For Loop If    not ${enabled}
+        Click Element    ${THRESHOLD_DECREMENT_BUTTON}
+        Sleep    0.3s
+    END
+    Element Should Be Disabled    ${THRESHOLD_DECREMENT_BUTTON}
+    Proceed To Before You Create Sheet
+    Proceed To Name Screen
+    Complete Creation With Default Name
+
 Tap At Coordinates
     [Documentation]    Taps at absolute screen coordinates.
     [Arguments]    ${x}    ${y}
