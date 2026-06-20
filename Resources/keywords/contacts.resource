@@ -4,17 +4,6 @@ Resource      ../locators/contacts.resource
 Resource      ../variables/common.resource
 
 *** Keywords ***
-Dismiss PIN Prompt If Present
-    [Documentation]    Dismisses the PIN security prompt (appears ~3s after the account
-    ...                screen). Waits for the button (the prompt container is accessible:false
-    ...                so invisible to the Android accessibility tree); taps "Don't ask again".
-    ${shown}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${PIN_DONT_ASK_BUTTON}    timeout=20s
-    IF    ${shown}
-        Click Element    ${PIN_DONT_ASK_BUTTON}
-        Sleep    1s
-    END
-
 Navigate To Contacts Screen
     [Documentation]    From the account screen: tap Menu tab → Contacts. Lands on the
     ...                contacts screen (empty state for a fresh wallet).

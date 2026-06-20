@@ -104,8 +104,8 @@ User Can Delete A Contact
 
 *** Keywords ***
 Contacts Suite Setup
-    [Documentation]    Open app once, create a fresh wallet, dismiss the PIN prompt, and
-    ...                navigate to the Contacts screen (empty state). Runs once before all tests.
+    [Documentation]    Open app once, create a fresh wallet (Open Application For Tests now
+    ...                dismisses the PIN prompt + lands on Home), then navigate to the Contacts
+    ...                screen (empty state). Runs once before all tests.
     Open Application For Tests
-    Dismiss PIN Prompt If Present
     Navigate To Contacts Screen
