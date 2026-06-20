@@ -29,13 +29,23 @@ Navigate To Create Multisig Screen
     Proceed Through Multisig Introduction Dialog
 
 Add Participant By Address
-    [Documentation]    Taps Add Participant, types the address, confirms via the add icon.
+    [Documentation]    Taps Add Participant, types the address, then adds it. On Android the
+    ...                add-icon testID isn't exposed, so add by tapping the typed address's
+    ...                result row (account_result_row_<addr>) or the add-icon if present.
     [Arguments]    ${address}
     Click Element    ${ADD_PARTICIPANT_BUTTON}
     Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=15s
     Input Text    ${ADDRESS_SEARCH_INPUT}    ${address}
-    Wait Until Page Contains Element    ${ADDRESS_SEARCH_ADD_ICON}    timeout=15s
-    Click Element    ${ADDRESS_SEARCH_ADD_ICON}
+    Sleep    2s
+    Capture Page Screenshot
+    ${row}=    Set Variable    xpath=//*[contains(@content-desc,'account_result_row_${address}') or contains(@name,'account_result_row_${address}')]
+    ${icon}=    Run Keyword And Return Status    Element Should Be Visible    ${ADDRESS_SEARCH_ADD_ICON}
+    IF    ${icon}
+        Click Element    ${ADDRESS_SEARCH_ADD_ICON}
+    ELSE
+        Wait Until Page Contains Element    ${row}    timeout=10s
+        Click Element    ${row}
+    END
     Sleep    2s
     Wait Until Page Contains Element    ${CREATE_MULTISIG_CONTINUE_BUTTON}    timeout=15s
 

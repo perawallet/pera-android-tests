@@ -16,9 +16,11 @@ ${MULTISIG_INTRO_CONTINUE_BUTTON}         accessibility_id=multisig_introduction
 # ── Create multisig screen ──────────────────────────────────────────────────
 ${CREATE_MULTISIG_CONTINUE_BUTTON}        accessibility_id=create_multisig_continue_button
 ${ADD_PARTICIPANT_BUTTON}                 accessibility_id=add_participant_button
-# These use a raw testID (not getTestProps) → Android exposes it as resource-id, not content-desc.
-# Match either so accessibility_id-style lookups don't miss it.
-${ADDRESS_SEARCH_INPUT}                   xpath=//*[@resource-id='address_search_input' or @content-desc='address_search_input']
+# The participant search uses a react-native-elements Input; its testID is NOT exposed on
+# Android — the EditText carries resource-id=RNE__Input__text-input (one per screen).
+${ADDRESS_SEARCH_INPUT}                   xpath=//android.widget.EditText[@resource-id='RNE__Input__text-input']
+# add-icon testID is not exposed on Android either; participants are added by tapping the
+# typed address's result row instead (account_result_row_<addr>, a getTestProps content-desc).
 ${ADDRESS_SEARCH_ADD_ICON}               xpath=//*[@resource-id='address-search-add-icon' or @content-desc='address-search-add-icon']
 # Participant rows — dynamic ids; Android uses @content-desc (iOS @name)
 ${PARTICIPANT_ITEM_FIRST}                 xpath=//*[contains(@content-desc,'participant_item_0_') or contains(@name,'participant_item_0_')]
