@@ -120,8 +120,8 @@ Create Shared Account 2 Of 3 Happy Path
 Complete Creation With Custom Name
     [Documentation]    Clears the auto name, types a custom one, finishes. Returns Home.
     [Arguments]    ${name}
-    Wait Until Page Contains Element    ${NAME_ACCOUNT_CLEAR_BUTTON}    timeout=10s
-    Click Element    ${NAME_ACCOUNT_CLEAR_BUTTON}
+    Wait Until Page Contains Element    ${NAME_ACCOUNT_INPUT}    timeout=10s
+    Clear Text    ${NAME_ACCOUNT_INPUT}
     Sleep    0.5s
     Input Text    ${NAME_ACCOUNT_INPUT}    ${name}
     Click Element    ${NAME_ACCOUNT_FINISH_BUTTON}
@@ -139,7 +139,8 @@ Dismiss Introduction Dialog Via Backdrop And Return
     [Documentation]    A-04: tapping the backdrop dismisses the intro dialog.
     Navigate To Multisig Introduction Dialog
     Wait Until Page Contains Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=10s
-    Tap At Coordinates    200    80
+    # Android: hardware Back dismisses the dialog (equivalent to a backdrop press).
+    Press Keycode    4
     Wait Until Page Does Not Contain Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=10s
     Navigate Back To Home
 

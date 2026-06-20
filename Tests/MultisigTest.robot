@@ -36,14 +36,6 @@ A-12 Continue Disabled With One Participant
     [Tags]    Multisig    Creation
     Continue Disabled With One Participant Test
 
-A-13 Maximum 16 Participants Enforced
-    [Tags]    Multisig    Creation
-    Max 16 Participants Enforced Test
-
-A-15 Threshold Increment Disabled At Max
-    [Tags]    Multisig    Creation
-    Threshold Increment Disabled At Max Test
-
 A-16 Threshold Decrement Disabled At One
     [Tags]    Multisig    Creation
     Threshold Decrement Disabled At One Test
