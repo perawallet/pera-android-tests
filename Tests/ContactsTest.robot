@@ -1,0 +1,111 @@
+*** Settings ***
+Documentation     Contacts section test suite — full lifecycle coverage (Android).
+...               Suite Setup opens the app once, creates a fresh wallet, dismisses the PIN
+...               prompt, and navigates to the Contacts screen (empty state). Tests run in
+...               order and share state: early tests verify the empty state, a contact is
+...               added mid-suite, later tests operate on it, and the final test deletes it.
+Resource          ../Resources/keywords/common.resource
+Resource          ../Resources/keywords/contacts.resource
+Suite Setup       Contacts Suite Setup
+Suite Teardown    Close App
+
+*** Variables ***
+${TEST_CONTACT_NAME}          AutoTestContact
+${TEST_CONTACT_NAME_EDITED}   AutoTestEdited
+${TEST_CONTACT_ADDRESS}       CBLWUBRWCWNKZ2Y2Q5HFKN7XISNBVAN47422MZOKH5OGCZ3H5JYLTDPLOA
+
+*** Test Cases ***
+User Should See Empty State When No Contacts Exist
+    [Tags]    Contacts    EmptyState
+    Verify Contacts Empty State
+
+User Can Navigate To Add Contact Screen From Empty State
+    [Tags]    Contacts    AddContact
+    Navigate To Add Contact Screen From Empty State
+    Wait Until Page Contains Element    ${CONTACT_NAME_INPUT}    timeout=15s
+    Wait Until Page Contains Element    ${CONTACT_ADDRESS_INPUT}    timeout=10s
+    Click Element    ${CONTACTS_BACK_BUTTON}
+    Verify Contacts Empty State
+
+User Can Add A New Contact
+    [Tags]    Contacts    AddContact
+    Navigate To Add Contact Screen From Empty State
+    Fill Contact Form    ${TEST_CONTACT_NAME}    ${TEST_CONTACT_ADDRESS}
+    Save Contact
+    Wait Until Page Contains Element    ${CONTACTS_SEARCH_INPUT}    timeout=20s
+    Capture Page Screenshot
+
+User Should See The Contact In The Contacts List
+    [Tags]    Contacts    ContactList
+    Wait Until Page Contains Element    accessibility_id=contact_row_${TEST_CONTACT_ADDRESS}    timeout=15s
+    Capture Page Screenshot
+
+User Can Search For A Contact
+    [Tags]    Contacts    Search
+    Search Contacts    ${TEST_CONTACT_NAME}
+    Wait Until Page Contains Element    accessibility_id=contact_row_${TEST_CONTACT_ADDRESS}    timeout=15s
+    Capture Page Screenshot
+
+User Can Clear Search And See Full List
+    [Tags]    Contacts    Search
+    Clear Contact Search
+    Wait Until Page Contains Element    accessibility_id=contact_row_${TEST_CONTACT_ADDRESS}    timeout=15s
+    Capture Page Screenshot
+
+User Can Open View Contact Screen By Tapping A Row
+    [Tags]    Contacts    ViewContact
+    Tap Contact Row    ${TEST_CONTACT_ADDRESS}
+    Verify View Contact Screen
+
+User Can Open QR Sheet From View Contact Screen
+    [Tags]    Contacts    QR
+    Wait Until Page Contains Element    ${VIEW_CONTACT_QR_BUTTON}    timeout=10s
+    Click Element    ${VIEW_CONTACT_QR_BUTTON}
+    Verify Contact QR Sheet
+    Close Contact QR Sheet
+    Wait Until Page Contains Element    ${VIEW_CONTACT_SHARE_BUTTON}    timeout=15s
+
+User Can Open QR Sheet From The Contacts List Row
+    [Tags]    Contacts    QR
+    Click Element    ${CONTACTS_BACK_BUTTON}
+    Verify Contacts List Screen
+    Tap Contact QR Button In Row    ${TEST_CONTACT_ADDRESS}
+    Verify Contact QR Sheet
+    Close Contact QR Sheet
+    Verify Contacts List Screen
+
+User Can Navigate To Edit Contact Screen
+    [Tags]    Contacts    EditContact
+    Tap Contact Row    ${TEST_CONTACT_ADDRESS}
+    Navigate To Edit Contact Screen
+    Wait Until Page Contains Element    ${EDIT_CONTACT_DELETE_BUTTON}    timeout=10s
+    Capture Page Screenshot
+
+User Can Edit A Contact Name And Save
+    [Tags]    Contacts    EditContact
+    Wait Until Page Contains Element    ${CONTACT_NAME_INPUT}    timeout=10s
+    Clear Text    ${CONTACT_NAME_INPUT}
+    Input Text    ${CONTACT_NAME_INPUT}    ${TEST_CONTACT_NAME_EDITED}
+    Save Edited Contact
+    Capture Page Screenshot
+
+User Can Cancel Contact Deletion
+    [Tags]    Contacts    DeleteContact
+    Navigate To Edit Contact Screen
+    Open Delete Contact Confirmation
+    Cancel Delete Contact
+
+User Can Delete A Contact
+    [Tags]    Contacts    DeleteContact
+    Open Delete Contact Confirmation
+    Confirm Delete Contact
+    Verify Contacts Empty State
+    Capture Page Screenshot
+
+*** Keywords ***
+Contacts Suite Setup
+    [Documentation]    Open app once, create a fresh wallet, dismiss the PIN prompt, and
+    ...                navigate to the Contacts screen (empty state). Runs once before all tests.
+    Open Application For Tests
+    Dismiss PIN Prompt If Present
+    Navigate To Contacts Screen
