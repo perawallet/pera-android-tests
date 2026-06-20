@@ -65,5 +65,6 @@ Staking Suite Setup
     Sleep    2s
     Activate Application    com.algorand.perarn.staging
     Sleep    3s
+    Handle Notification Permission If Present
     Setup Test Account
     Navigate To Staking Screen
