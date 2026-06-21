@@ -28,6 +28,9 @@ ${PARTICIPANT_ITEM_SECOND}                xpath=//*[contains(@content-desc,'part
 ${PARTICIPANT_REMOVE_FIRST}               xpath=//*[contains(@content-desc,'participant_remove_0_') or contains(@name,'participant_remove_0_')]
 ${PARTICIPANT_EDIT_FIRST}                 xpath=//*[contains(@content-desc,'participant_edit_0_') or contains(@name,'participant_edit_0_')]
 ${ACCOUNT_RESULT_ROW_FIRST}               xpath=//*[contains(@content-desc,'account_result_row_') or contains(@name,'account_result_row_')]
+# The wallet's OWN account in the participant search "Accounts" section: a clickable ViewGroup whose
+# content-desc holds the account name. Open Application For Tests names the account "Test Account".
+${OWN_ACCOUNT_PARTICIPANT_ROW}            xpath=//android.view.ViewGroup[@clickable='true' and contains(@content-desc,'Test Account')]
 
 # ── Before-you-create sheet ─────────────────────────────────────────────────
 ${BEFORE_CREATE_PROCEED_BUTTON}           accessibility_id=before_create_proceed_button

@@ -254,12 +254,13 @@ Default Name Is Shared Account Test
     Press Keycode    4
 
 Add Own Wallet Account As Participant
-    [Documentation]    Opens participant search without typing — selects the first wallet account
-    ...                shown under "My Accounts". After selecting, the screen re-renders with the new
-    ...                participant row; settle then confirm Continue is present (retry absorbs a stale ref).
+    [Documentation]    Opens participant search without typing — the wallet's own account is listed
+    ...                under the "Accounts" section (clickable ViewGroup, content-desc holds the
+    ...                name). Selecting it adds a wallet-resident participant. Settle then confirm
+    ...                Continue is present (retry absorbs a stale ref after the re-render).
     Click Element    ${ADD_PARTICIPANT_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_RESULT_ROW_FIRST}    timeout=15s
-    Click Element    ${ACCOUNT_RESULT_ROW_FIRST}
+    Wait Until Page Contains Element    ${OWN_ACCOUNT_PARTICIPANT_ROW}    timeout=15s
+    Click Element    ${OWN_ACCOUNT_PARTICIPANT_ROW}
     Sleep    2s
     Wait Until Keyword Succeeds    5x    2s    Element Should Be Visible    ${CREATE_MULTISIG_CONTINUE_BUTTON}
 
@@ -294,20 +295,31 @@ Shared Account Cannot Be Added As Participant
     Navigate Back To Home
 
 Remove Participant Test
-    [Documentation]    A-10: an added participant shows a remove button; tapping it removes the
-    ...                participant from the list (two added → one removed → one remains).
-    ...                (Android's empty participant search doesn't auto-list wallet accounts the
-    ...                way iOS does, so add two external participants and remove the first.)
+    [Documentation]    A-10: a wallet-resident participant shows a remove button; tapping it removes
+    ...                it from the list. (The own account — added from the participant search's
+    ...                Accounts section — is wallet-resident, so it gets a remove affordance.)
     Navigate To Create Multisig Screen
-    Add Participant By Address    ${PARTICIPANT_1}
-    Add Participant By Address    ${PARTICIPANT_2}
-    Element Should Be Visible    ${PARTICIPANT_ITEM_SECOND}
+    Add Own Wallet Account As Participant
+    Element Should Be Visible    ${PARTICIPANT_ITEM_FIRST}
     Element Should Be Visible    ${PARTICIPANT_REMOVE_FIRST}
     Click Element    ${PARTICIPANT_REMOVE_FIRST}
     Sleep    1s
-    Page Should Not Contain Element    ${PARTICIPANT_ITEM_SECOND}
-    Element Should Be Visible    ${PARTICIPANT_ITEM_FIRST}
+    Page Should Not Contain Element    ${PARTICIPANT_ITEM_FIRST}
     Navigate Back To Home
+
+Create Shared Account All Own Accounts Test
+    [Documentation]    F-03: a shared account composed entirely of the user's own account can be
+    ...                created (duplicates allowed) — an all-own 2-of-2 composition end-to-end.
+    Navigate To Create Multisig Screen
+    Add Own Wallet Account As Participant
+    Add Own Wallet Account As Participant
+    Wait Until Page Contains Element    ${PARTICIPANT_ITEM_FIRST}    timeout=10s
+    Wait Until Page Contains Element    ${PARTICIPANT_ITEM_SECOND}    timeout=10s
+    Element Should Be Enabled    ${CREATE_MULTISIG_CONTINUE_BUTTON}
+    Proceed To Set Threshold Screen
+    Proceed To Before You Create Sheet
+    Proceed To Name Screen
+    Complete Creation With Default Name
 
 Edit Participant Name Test
     [Documentation]    A-11: an external participant shows an edit button; tapping it navigates
