@@ -59,7 +59,9 @@ ${MORE_BUTTON}                            accessibility_id=more_button
 ${SHARED_ACCOUNT_THRESHOLD}               accessibility_id=shared_account_threshold
 ${SHARED_ACCOUNT_PARTICIPANT_COUNT}       accessibility_id=shared_account_participant_count
 ${ACCOUNT_TYPE_INFO_BUTTON}               accessibility_id=account-type-info-button
-${REMOVE_ACCOUNT_CONFIRM_BUTTON}          accessibility_id=remove_account_confirm_button
+# The remove confirmation dialog's confirm button is exactly "Remove" (Cancel is the other) —
+# match EXACTLY so it doesn't also hit the "Remove Account" option row / dialog title.
+${REMOVE_ACCOUNT_CONFIRM_BUTTON}          xpath=//*[@content-desc='Remove' or @text='Remove']
 
 # ── Import shared account (deeplink flow) ───────────────────────────────────
 ${IMPORT_SHARED_ACCOUNT_SCREEN}           accessibility_id=import-shared-account-screen
