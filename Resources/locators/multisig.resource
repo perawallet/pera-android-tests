@@ -49,6 +49,11 @@ ${NAME_ACCOUNT_INPUT}                     accessibility_id=name_account_name_inp
 ${NAME_ACCOUNT_CLEAR_BUTTON}              accessibility_id=name_account_clear_button
 ${NAME_ACCOUNT_FINISH_BUTTON}             accessibility_id=name_account_finish_button
 
+# ── Bottom sheets (account menu, options, detail all use @gorhom bottom-sheet) ──
+# Back-key does NOT dismiss these; swipe the handle down / the backdrop is the open-signal.
+${BOTTOM_SHEET_BACKDROP}                  xpath=//*[@content-desc='Bottom sheet backdrop']
+${BOTTOM_SHEET_HANDLE}                    xpath=//*[@content-desc='Bottom sheet handle']
+
 # ── Account options / shared-account details ────────────────────────────────
 ${MORE_BUTTON}                            accessibility_id=more_button
 ${SHARED_ACCOUNT_THRESHOLD}               accessibility_id=shared_account_threshold
