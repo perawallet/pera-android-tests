@@ -21,6 +21,7 @@ ${ACCOUNT_SCREEN}                        accessibility_id=account_screen
 ${ACCOUNT_SELECTION_BUTTON}              accessibility_id=account_selection_button
 
 # PIN security prompt (appears ~3s after wallet creation, covers Home)
+${STAGING_BUNDLE_ID}                     com.algorand.perarn.staging
 ${PIN_DONT_ASK_BUTTON}                   accessibility_id=pin_security_prompt_dont_ask_button
 
 # Import options
