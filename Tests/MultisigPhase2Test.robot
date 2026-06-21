@@ -13,6 +13,22 @@ E-01 Shared Account Visible And Selectable In Account Menu
     [Tags]    Multisig    AccountManagement    smoke
     Shared Account Visible And Selectable Test
 
+E-02 Shared Account Detail Shows Correct M Of N Values
+    [Tags]    Multisig    AccountManagement
+    Shared Account Detail Shows M Of N Test
+
+E-03 Shared Account Detail Lists Participant Addresses
+    [Tags]    Multisig    AccountManagement
+    Shared Account Detail Lists Participants Test
+
+E-04 Export Share Account Opens Export Sheet
+    [Tags]    Multisig    AccountManagement
+    Export Share Account Opens Export Sheet Test
+
+D-01 Unsignable Shared Account Shows No Auth In Account Info
+    [Tags]    Multisig    Constraints
+    No Auth Shown For Unsignable Shared Account Test
+
 F-01 Same Participant Address Added Twice Is Accepted
     [Tags]    Multisig    Creation    Validation
     Duplicate Participant Accepted Test
@@ -20,3 +36,7 @@ F-01 Same Participant Address Added Twice Is Accepted
 F-02 Create Shared Account With Threshold 1 Of 8 Participants
     [Tags]    Multisig    Creation
     Create Shared Account 1 Of 8 Test
+
+E-05 Remove Shared Account Removes It From Wallet
+    [Tags]    Multisig    AccountManagement
+    Remove Shared Account Test
