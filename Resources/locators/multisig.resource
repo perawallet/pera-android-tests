@@ -67,6 +67,7 @@ ${REMOVE_ACCOUNT_CONFIRM_BUTTON}          xpath=//*[@content-desc='Remove' or @t
 ${IMPORT_SHARED_ACCOUNT_SCREEN}           accessibility_id=import-shared-account-screen
 ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}       accessibility_id=import-shared-account-add-button
 ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}    accessibility_id=import-shared-account-ignore-button
+${IMPORT_SHARED_ACCOUNT_RETRY}            accessibility_id=import-shared-account-retry
 ${IMPORT_PARTICIPANT_ROW_ANY}             xpath=//*[contains(@content-desc,'import-participant-row-') or contains(@name,'import-participant-row-')]
 ${IMPORT_PARTICIPANT_ROW_P1}              xpath=//*[contains(@content-desc,'import-participant-row-YMSZFDG4') or contains(@name,'import-participant-row-YMSZFDG4')]
 # Individual participant rows are accessible:false on Android (not exposed). The import screen DOES

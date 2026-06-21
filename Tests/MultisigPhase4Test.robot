@@ -9,6 +9,10 @@ Suite Teardown    Close App
 Test Teardown     Navigate Back To Home Phase4
 
 *** Test Cases ***
+B-04 Invalid Shared Account Deeplink Shows Error State
+    [Tags]    Multisig    Import
+    Invalid Deeplink Import Shows Error Test
+
 B-01 Import Shared Account Screen Loads
     [Tags]    Multisig    Import    smoke
     Import Shared Account Screen Loads Test
