@@ -2,6 +2,7 @@
 Library       AppiumLibrary
 Library       OperatingSystem
 Library       RequestsLibrary
+Library       String
 Resource      ../locators/onboarding.resource
 Resource      ../variables/common.resource
 
@@ -48,7 +49,9 @@ Enter Mnemonic Words
     ...                (import_account_word_input_0..N). Pasting the whole space-separated phrase
     ...                into input_0 auto-advances on spaces and drops word 1 → invalid mnemonic.
     [Arguments]    ${mnemonic}
-    @{words}=    Evaluate    "${mnemonic}".split()
+    # Strip any stray surrounding quotes, then split on whitespace (robust — no Python eval).
+    ${clean}=    Evaluate    $mnemonic.strip().strip('"').strip("'")
+    @{words}=    Split String    ${clean}
     ${i}=    Set Variable    ${0}
     FOR    ${w}    IN    @{words}
         Wait Until Page Contains Element    accessibility_id=import_account_word_input_${i}    timeout=10s
