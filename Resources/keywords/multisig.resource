@@ -560,6 +560,17 @@ Navigate Back To Home Phase4
     Dismiss PIN Prompt If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=20s
 
+Invalid Deeplink Import Shows Error Test
+    [Documentation]    B-04: a deeplink with a non-Algorand address opens the import screen in its
+    ...                error state (retry button) without crashing. iOS SKIPS this (its Appium 1.21
+    ...                lacks mobile:deepLink); Android's UIAutomator2 supports it, so Android runs it.
+    ${url}=    Set Variable    perawallet://app/shared-account-import/?address=INVALID_NOT_AN_ALGORAND_ADDRESS
+    Execute Script    mobile: deepLink    url=${url}    package=${STAGING_BUNDLE_ID}
+    Sleep    3s
+    Dismiss PIN Prompt If Present
+    Wait Until Page Contains Element    ${IMPORT_SHARED_ACCOUNT_RETRY}    timeout=20s
+    Capture Page Screenshot
+
 Import Shared Account Screen Loads Test
     [Documentation]    B-01: deeplinking a known multisig address shows the import screen with
     ...                Ignore and Add buttons visible.
