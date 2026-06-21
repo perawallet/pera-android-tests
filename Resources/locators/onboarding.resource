@@ -48,7 +48,8 @@ ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    accessibility_id=add_account_create_mul
 # target the EditText by resource-id (same as the multisig participant search).
 ${WATCH_ADDRESS_INPUT}                   xpath=//android.widget.EditText[@resource-id='RNE__Input__text-input']
 ${WATCH_ADDRESS_SUBMIT}                  accessibility_id=watch_account_submit_button
-${CREATE_WATCH_ACCOUNT_BUTTON}           accessibility_id=create_watch_account_button
+# Intermediate info screen after tapping Watch — button has no testID, matched by label (clickable).
+${CREATE_WATCH_ACCOUNT_BUTTON}           xpath=//*[(@content-desc='Create a Watch Account' or @text='Create a Watch Account') and @clickable='true']
 ${WATCH_ACCOUNT_ADDRESS}                 UUZB34HTTJ6GM2XB44YSL333AWASFH7K3HSAK7R2AOJ4POGUXQSZIUM5XM
 
 # Settings → Developer → Node (developer settings is a visible item; NO version-unlock needed)

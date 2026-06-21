@@ -131,10 +131,9 @@ Import Watch Account Via Direct Address
     Sleep    2s
     Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
     Click Element    ${ADD_ACCOUNT_WATCH_BUTTON}
-    # Some builds show an intermediate "Create a Watch Account" button; click it if present.
-    ${has_create}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${CREATE_WATCH_ACCOUNT_BUTTON}    timeout=5s
-    Run Keyword If    ${has_create}    Click Element    ${CREATE_WATCH_ACCOUNT_BUTTON}
+    # Tapping Watch opens an info screen — tap its "Create a Watch Account" button to reach the input.
+    Wait Until Page Contains Element    ${CREATE_WATCH_ACCOUNT_BUTTON}    timeout=15s
+    Click Element    ${CREATE_WATCH_ACCOUNT_BUTTON}
     Wait Until Page Contains Element    ${WATCH_ADDRESS_INPUT}    timeout=30s
     Input Text    ${WATCH_ADDRESS_INPUT}    ${WATCH_ACCOUNT_ADDRESS}
     Sleep    2s
