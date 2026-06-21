@@ -45,8 +45,17 @@ User Should See Import Options
     Capture Page Screenshot
 
 Finish Import And Reach Home
-    [Documentation]    Post-import settle: recovered accounts usually skip the naming screen, but if
-    ...                one appears, tap Finish. Then dismiss the PIN prompt and confirm Home.
+    [Documentation]    Post-import settle, tolerant to the screens that appear per import type:
+    ...                (1) HD/Universal imports show a "Select addresses to add" screen → select all
+    ...                + continue; (2) a naming screen may appear → Finish; then dismiss the PIN
+    ...                prompt and confirm Home.
+    ${select}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${IMPORT_SELECT_CONTINUE_BUTTON}    timeout=12s
+    IF    ${select}
+        Run Keyword And Ignore Error    Click Element    ${SELECT_ALL_CHECKBOX}
+        Sleep    0.5s
+        Click Element    ${IMPORT_SELECT_CONTINUE_BUTTON}
+    END
     ${named}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=8s
     Run Keyword If    ${named}    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
