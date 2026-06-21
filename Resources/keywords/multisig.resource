@@ -410,6 +410,79 @@ Create Shared Account 1 Of 8 Test
     Proceed To Name Screen
     Complete Creation With Default Name
 
+# ─── Phase 2 batch 2: account-options sheet (Group E + D) ────────────────────
+Open Account Options For Account
+    [Documentation]    Selects the account then taps more_button to open the account-options sheet.
+    ...                Waits for the 'Shared Account Detail' option row to confirm the sheet is open.
+    [Arguments]    ${account_name}
+    Select Account From Menu    ${account_name}
+    Click Element    ${MORE_BUTTON}
+    Wait Until Page Contains    Shared Account Detail    timeout=15s
+    Sleep    1s
+
+Navigate To Shared Account Details
+    [Documentation]    Taps the 'Shared Account Detail' option row, waits for the details sheet.
+    Click Element    xpath=//*[contains(@text,'Shared Account Detail') or contains(@content-desc,'Shared Account Detail')]
+    Wait Until Page Contains Element    ${SHARED_ACCOUNT_THRESHOLD}    timeout=15s
+
+Dismiss Account Options Sheet
+    [Documentation]    Closes the open bottom sheet via hardware back and returns Home (relaunch
+    ...                fallback if a sheet lingers).
+    Run Keyword And Ignore Error    Press Keycode    4
+    Sleep    0.5s
+    Run Keyword And Ignore Error    Press Keycode    4
+    Sleep    0.5s
+    Navigate Back To Home
+
+Shared Account Detail Shows M Of N Test
+    [Documentation]    E-02: the Shared Account Detail card shows the participant count (3 for the
+    ...                P1+P3+P4 setup account) and a visible threshold value.
+    Open Account Options For Account    ${PHASE2_SETUP_ACCOUNT_NAME}
+    Navigate To Shared Account Details
+    Element Should Be Visible    ${SHARED_ACCOUNT_THRESHOLD}
+    ${count}=    Get Text    ${SHARED_ACCOUNT_PARTICIPANT_COUNT}
+    Should Be Equal As Strings    ${count}    3
+    Capture Page Screenshot
+    Dismiss Account Options Sheet
+
+Shared Account Detail Lists Participants Test
+    [Documentation]    E-03: the Shared Account Detail sheet lists the participant addresses;
+    ...                PARTICIPANT_1 (prefix YMSZFDG4) is present.
+    Open Account Options For Account    ${PHASE2_SETUP_ACCOUNT_NAME}
+    Navigate To Shared Account Details
+    Wait Until Page Contains Element
+    ...    xpath=//*[contains(@text,'YMSZFDG4') or contains(@content-desc,'YMSZFDG4')]    timeout=15s
+    Capture Page Screenshot
+    Dismiss Account Options Sheet
+
+Export Share Account Opens Export Sheet Test
+    [Documentation]    E-04: tapping Export/Share Account opens the export sheet (Copy URL action).
+    Open Account Options For Account    ${PHASE2_SETUP_ACCOUNT_NAME}
+    Click Element    xpath=//*[contains(@text,'Export') or contains(@content-desc,'Export')]
+    Wait Until Page Contains    Copy URL    timeout=15s
+    Capture Page Screenshot
+    Dismiss Account Options Sheet
+
+No Auth Shown For Unsignable Shared Account Test
+    [Documentation]    D-01: the P1+P3+P4 setup account is unsignable (no signer in the wallet) →
+    ...                the account-type info button is shown and "Rekey to Shared" is absent.
+    Open Account Options For Account    ${PHASE2_SETUP_ACCOUNT_NAME}
+    Wait Until Page Contains Element    ${ACCOUNT_TYPE_INFO_BUTTON}    timeout=15s
+    Page Should Not Contain Element
+    ...    xpath=//*[contains(@text,'Rekey to Shared') or contains(@content-desc,'Rekey to Shared')]
+    Dismiss Account Options Sheet
+
+Remove Shared Account Test
+    [Documentation]    E-05 (must run last): removes the setup shared account via account options;
+    ...                it no longer appears afterwards. Safe to remove since it is the final test.
+    Open Account Options For Account    ${PHASE2_SETUP_ACCOUNT_NAME}
+    Click Element    xpath=//*[contains(@text,'Remove Account') or contains(@content-desc,'Remove Account')]
+    Wait Until Page Contains Element    ${REMOVE_ACCOUNT_CONFIRM_BUTTON}    timeout=20s
+    Wait Until Element Is Visible    ${REMOVE_ACCOUNT_CONFIRM_BUTTON}    timeout=20s
+    Click Element    ${REMOVE_ACCOUNT_CONFIRM_BUTTON}
+    Wait Until Page Does Not Contain Element    ${REMOVE_ACCOUNT_CONFIRM_BUTTON}    timeout=15s
+    Capture Page Screenshot
+
 Tap At Coordinates
     [Documentation]    Taps at absolute screen coordinates.
     [Arguments]    ${x}    ${y}

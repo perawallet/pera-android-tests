@@ -53,6 +53,8 @@ ${NAME_ACCOUNT_FINISH_BUTTON}             accessibility_id=name_account_finish_b
 ${MORE_BUTTON}                            accessibility_id=more_button
 ${SHARED_ACCOUNT_THRESHOLD}               accessibility_id=shared_account_threshold
 ${SHARED_ACCOUNT_PARTICIPANT_COUNT}       accessibility_id=shared_account_participant_count
+${ACCOUNT_TYPE_INFO_BUTTON}               accessibility_id=account-type-info-button
+${REMOVE_ACCOUNT_CONFIRM_BUTTON}          accessibility_id=remove_account_confirm_button
 
 # ── Import shared account (deeplink flow) ───────────────────────────────────
 ${IMPORT_SHARED_ACCOUNT_SCREEN}           accessibility_id=import-shared-account-screen
