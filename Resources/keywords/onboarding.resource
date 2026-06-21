@@ -49,15 +49,12 @@ Enter Mnemonic Words
     ...                (import_account_word_input_0..N). Pasting the whole space-separated phrase
     ...                into input_0 auto-advances on spaces and drops word 1 → invalid mnemonic.
     [Arguments]    ${mnemonic}
-    # Strip any stray surrounding quotes, then split on whitespace (robust — no Python eval).
+    # Paste the full passphrase into the first word input; the app auto-distributes across all
+    # inputs. Strip any stray surrounding quotes first (a leading quote makes word 1 invalid).
     ${clean}=    Evaluate    $mnemonic.strip().strip('"').strip("'")
-    @{words}=    Split String    ${clean}
-    ${i}=    Set Variable    ${0}
-    FOR    ${w}    IN    @{words}
-        Wait Until Page Contains Element    accessibility_id=import_account_word_input_${i}    timeout=10s
-        Input Text    accessibility_id=import_account_word_input_${i}    ${w}
-        ${i}=    Evaluate    ${i} + 1
-    END
+    Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
+    Input Text    ${PASSPHRASE_INPUT_0}    ${clean}
+    Sleep    1s
 
 Select Recover Wallet Then Type
     [Documentation]    Import flow step (was missing): after tapping Import, tap "Recover wallet",
