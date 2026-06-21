@@ -48,6 +48,10 @@ A-12 Continue Disabled With One Participant
     [Tags]    Multisig    Creation
     Continue Disabled With One Participant Test
 
+A-13 Maximum 16 Participants Enforced
+    [Tags]    Multisig    Creation    Validation
+    Max 16 Participants Enforced Test
+
 A-14 Default Threshold Equals Participant Count
     [Tags]    Multisig    Creation
     Default Threshold Equals Participant Count Test

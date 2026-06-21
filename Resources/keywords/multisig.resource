@@ -33,6 +33,13 @@ Add Participant By Address
     ...                add-icon testID isn't exposed, so add by tapping the typed address's
     ...                result row (account_result_row_<addr>) or the add-icon if present.
     [Arguments]    ${address}
+    # With many participants the Add button scrolls below the fold — scroll it into view first.
+    ${visible}=    Run Keyword And Return Status    Element Should Be Visible    ${ADD_PARTICIPANT_BUTTON}
+    IF    not ${visible}
+        Swipe By Percent    50    75    50    30
+        Sleep    0.5s
+    END
+    Wait Until Page Contains Element    ${ADD_PARTICIPANT_BUTTON}    timeout=10s
     Click Element    ${ADD_PARTICIPANT_BUTTON}
     Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=15s
     Input Text    ${ADDRESS_SEARCH_INPUT}    ${address}
