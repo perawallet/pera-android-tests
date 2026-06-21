@@ -623,6 +623,46 @@ Import Duplicate Already In Wallet Test
     Click Element    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=15s
 
+Import Watch Account For Multisig
+    [Documentation]    A-08 helper: imports the watch address as a watch-only account via the
+    ...                account menu → Add Account → See Other Options → Watch → Create a Watch
+    ...                Account → enter address → submit → finish. Tolerant if already present.
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
+    Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}    timeout=20s
+    Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+    Sleep    2s
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
+    Click Element    ${ADD_ACCOUNT_WATCH_BUTTON}
+    Wait Until Page Contains Element    ${CREATE_WATCH_ACCOUNT_BUTTON}    timeout=15s
+    Click Element    ${CREATE_WATCH_ACCOUNT_BUTTON}
+    Wait Until Page Contains Element    ${WATCH_ADDRESS_INPUT}    timeout=30s
+    Input Text    ${WATCH_ADDRESS_INPUT}    ${WATCH_ACCOUNT_ADDRESS}
+    Sleep    2s
+    Click Element    ${WATCH_ADDRESS_SUBMIT}
+    Wait Until Page Contains Element    ${NAME_ACCOUNT_FINISH_BUTTON}    timeout=30s
+    Click Element    ${NAME_ACCOUNT_FINISH_BUTTON}
+    Dismiss PIN Prompt If Present
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+
+Watch Account Cannot Be Added As Participant Test
+    [Documentation]    A-08: a wallet-resident watch account cannot be added as a multisig
+    ...                participant — selecting it does not add a participant row.
+    Import Watch Account For Multisig
+    Navigate To Create Multisig Screen
+    Click Element    ${ADD_PARTICIPANT_BUTTON}
+    Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=15s
+    Input Text    ${ADDRESS_SEARCH_INPUT}    ${WATCH_ACCOUNT_ADDRESS}
+    Sleep    3s
+    Capture Page Screenshot
+    ${row}=    Set Variable    xpath=//*[contains(@content-desc,'account_result_row_${WATCH_ACCOUNT_ADDRESS}') or contains(@name,'account_result_row_${WATCH_ACCOUNT_ADDRESS}')]
+    Run Keyword And Ignore Error    Click Element    ${row}
+    Sleep    2s
+    Page Should Not Contain Element    ${PARTICIPANT_ITEM_FIRST}
+    Navigate Back To Home
+
 Tap At Coordinates
     [Documentation]    Taps at absolute screen coordinates.
     [Arguments]    ${x}    ${y}

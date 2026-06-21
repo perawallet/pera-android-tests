@@ -71,3 +71,7 @@ A-17 Custom Account Name Persists
 A-18 Default Account Name Is Shared Account
     [Tags]    Multisig    Creation
     Default Name Is Shared Account Test
+
+A-08 Watch Account Cannot Be Added As Participant
+    [Tags]    Multisig    Creation    Validation
+    Watch Account Cannot Be Added As Participant Test
