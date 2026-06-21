@@ -44,6 +44,15 @@ User Should See Import Options
     Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
     Capture Page Screenshot
 
+Finish Import And Reach Home
+    [Documentation]    Post-import settle: recovered accounts usually skip the naming screen, but if
+    ...                one appears, tap Finish. Then dismiss the PIN prompt and confirm Home.
+    ${named}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=8s
+    Run Keyword If    ${named}    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    Dismiss PIN Prompt If Showing
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+
 Enter Mnemonic Words
     [Documentation]    Enters a recovery passphrase by typing each word into its own indexed input
     ...                (import_account_word_input_0..N). Pasting the whole space-separated phrase
@@ -165,10 +174,7 @@ Import Watch Account Via Direct Address
     Input Text    ${WATCH_ADDRESS_INPUT}    ${WATCH_ACCOUNT_ADDRESS}
     Sleep    2s
     Click Element    ${WATCH_ADDRESS_SUBMIT}
-    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
-    Dismiss PIN Prompt If Showing
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    Finish Import And Reach Home
     Capture Page Screenshot
 
 Change Node To Testnet And Restore Mainnet
@@ -211,10 +217,7 @@ Recover Wallet With 24 Word Universal Passphrase
     Enter Mnemonic Words    ${MNEMONIC_24_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
-    Dismiss PIN Prompt If Showing
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    Finish Import And Reach Home
     Capture Page Screenshot
 
 Rescan For Rekeyed Accounts From Home
@@ -254,8 +257,7 @@ Scan For Rekeyed Accounts When Skipped Earlier
     Click Element    ${IMPORT_BUTTON}
     Wait Until Page Contains Element    ${REKEYED_SKIP_BUTTON}    timeout=30s
     Click Element    ${REKEYED_SKIP_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    Finish Import And Reach Home
     Dismiss PIN Prompt If Showing
     Rescan For Rekeyed Accounts From Home
 
@@ -268,10 +270,7 @@ Import Universal Then Algo25 Passphrases
     Enter Mnemonic Words    ${MNEMONIC_24_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
-    Dismiss PIN Prompt If Showing
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    Finish Import And Reach Home
     # Add the second (Algo25, 25-word) account via Add Account → Import
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ADD_ACCOUNT_BUTTON}    timeout=15s
@@ -283,10 +282,7 @@ Import Universal Then Algo25 Passphrases
     Enter Mnemonic Words    ${MNEMONIC_25_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
-    Dismiss PIN Prompt If Showing
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    Finish Import And Reach Home
     Capture Page Screenshot
 
 Rekeyed Accounts Should Be Detected And Importable
@@ -299,6 +295,5 @@ Rekeyed Accounts Should Be Detected And Importable
     Wait Until Page Contains Element    ${REKEYED_ADDRESS_SCREEN}    timeout=30s
     Wait Until Page Contains Element    ${REKEYED_ACCOUNT_ITEM}    timeout=30s
     Click Element    ${REKEYED_CONTINUE_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    Finish Import And Reach Home
     Capture Page Screenshot
