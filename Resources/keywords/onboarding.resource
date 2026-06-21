@@ -54,6 +54,66 @@ User Should Be Able To Recover Wallet With 25-Word Passphrase
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
     Capture Page Screenshot
 
+Dismiss PIN Prompt If Showing
+    [Documentation]    The "Increase your security with a PIN" prompt covers Home ~3s after wallet
+    ...                creation. Tap "Don't ask again" if present (persists across relaunches).
+    ${shown}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${PIN_DONT_ASK_BUTTON}    timeout=20s
+    Run Keyword If    ${shown}    Click Element    ${PIN_DONT_ASK_BUTTON}
+    Run Keyword If    ${shown}    Sleep    1s
+
+Create Wallet And Open Add Account Screen
+    [Documentation]    Creates a fresh wallet, lands Home, then opens the AddAccount screen via the
+    ...                account menu. Ends with the "See Other Options" button visible.
+    User Should Be Able To Create A New Wallet
+    Dismiss PIN Prompt If Showing
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_BUTTON}    timeout=15s
+    Click Element    ${ADD_ACCOUNT_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}    timeout=20s
+
+See Other Options Reveals Watch And Algo25
+    [Documentation]    Tapping "See Other Options" on AddAccount reveals the Watch and Algo25 options.
+    Create Wallet And Open Add Account Screen
+    Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+    Sleep    2s
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_CREATE_ALGO25_BUTTON}    timeout=15s
+    Capture Page Screenshot
+
+Close Add Account Screen Returns To Home
+    [Documentation]    The close (X) button on AddAccount exits back to Home.
+    Create Wallet And Open Add Account Screen
+    Click Element    ${ADD_ACCOUNT_CLOSE_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+    Capture Page Screenshot
+
+Verify All Import Account Options Accessible
+    [Documentation]    Tapping Import on the welcome screen shows the recovery-method options;
+    ...                verify the recover, QR, ledger, pera-web and ASB option buttons exist.
+    Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_WALLET_BUTTON}
+    Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
+    Page Should Contain Element    ${IMPORT_OPTION_RECOVER_QR}
+    Page Should Contain Element    ${IMPORT_OPTION_PAIR_LEDGER}
+    Page Should Contain Element    ${IMPORT_OPTION_PERA_WEB}
+    Page Should Contain Element    ${IMPORT_OPTION_ASB}
+    Capture Page Screenshot
+
+Create Algo25 Account For Existing User
+    [Documentation]    From AddAccount → See Other Options → Create Algo25, finish, return Home.
+    Create Wallet And Open Add Account Screen
+    Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+    Sleep    2s
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_CREATE_ALGO25_BUTTON}    timeout=15s
+    Click Element    ${ADD_ACCOUNT_CREATE_ALGO25_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=60s
+    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    Dismiss PIN Prompt If Showing
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    Capture Page Screenshot
+
 Rekeyed Accounts Should Be Detected And Importable
     [Documentation]    Verifies rekeyed account detection and import during onboarding.
     Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s
