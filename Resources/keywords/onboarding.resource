@@ -73,41 +73,41 @@ Create Wallet And Open Add Account Screen
     Click Element    ${ADD_ACCOUNT_BUTTON}
     Wait Until Page Contains Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}    timeout=20s
 
-See Other Options Reveals Watch And Algo25
-    [Documentation]    Tapping "See Other Options" on AddAccount reveals the Watch and Algo25 options.
+See Other Options Reveals Watch Option
+    [Documentation]    Tapping "See Other Options" on AddAccount reveals the Watch account option
+    ...                (Android's AddAccount has no Algo25 option — it offers watch/multisig/etc.).
     Create Wallet And Open Add Account Screen
     Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
     Sleep    2s
     Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
-    Wait Until Page Contains Element    ${ADD_ACCOUNT_CREATE_ALGO25_BUTTON}    timeout=15s
     Capture Page Screenshot
 
 Close Add Account Screen Returns To Home
-    [Documentation]    The close (X) button on AddAccount exits back to Home.
+    [Documentation]    AddAccount is a full screen (no close button on Android) — the native back
+    ...                key returns to Home.
     Create Wallet And Open Add Account Screen
-    Click Element    ${ADD_ACCOUNT_CLOSE_BUTTON}
+    Press Keycode    4
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Capture Page Screenshot
 
 Verify All Import Account Options Accessible
     [Documentation]    Tapping Import on the welcome screen shows the recovery-method options;
-    ...                verify the recover, QR, ledger, pera-web and ASB option buttons exist.
+    ...                verify recover-wallet, QR, ledger and pera-web buttons (Android has no ASB
+    ...                option on this screen).
     Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
     Click Element    ${IMPORT_WALLET_BUTTON}
     Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
     Page Should Contain Element    ${IMPORT_OPTION_RECOVER_QR}
     Page Should Contain Element    ${IMPORT_OPTION_PAIR_LEDGER}
     Page Should Contain Element    ${IMPORT_OPTION_PERA_WEB}
-    Page Should Contain Element    ${IMPORT_OPTION_ASB}
     Capture Page Screenshot
 
-Create Algo25 Account For Existing User
-    [Documentation]    From AddAccount → See Other Options → Create Algo25, finish, return Home.
+Add New Account To Existing Wallet
+    [Documentation]    From AddAccount, the primary "Add" action creates a new account in the
+    ...                existing wallet; finish and return Home. (Android has no Algo25 option; the
+    ...                add_account_add_button is the create-new-account equivalent.)
     Create Wallet And Open Add Account Screen
-    Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
-    Sleep    2s
-    Wait Until Page Contains Element    ${ADD_ACCOUNT_CREATE_ALGO25_BUTTON}    timeout=15s
-    Click Element    ${ADD_ACCOUNT_CREATE_ALGO25_BUTTON}
+    Click Element    ${ADD_ACCOUNT_ADD_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=60s
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
     Dismiss PIN Prompt If Showing
