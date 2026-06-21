@@ -29,7 +29,10 @@ Existing Wallet Indicator Should Show With Add Account Option
     Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=30s
     Input Text    ${ACCOUNT_NAME_INPUT}    ${TEST_ACCOUNT_NAME}
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
-    Wait Until Page Contains Element    ${ADD_ACCOUNT_BUTTON}    timeout=30s
+    # Dismiss the PIN prompt (covers Home ~3s after creation) and confirm Home before opening the
+    # menu — the add-account button only exists once the account menu is open.
+    Dismiss PIN Prompt If Showing
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Existing Wallet Indicator Should Be Shown With Add Account Option
 
 User Should See All Import Options
