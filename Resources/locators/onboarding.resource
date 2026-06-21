@@ -28,6 +28,19 @@ ${IMPORT_OPTIONS_HD_WALLET_BUTTON}       accessibility_id=import_options_hd_wall
 ${IMPORT_OPTIONS_ALGO25_BUTTON}          accessibility_id=import_options_algo25_button
 ${IMPORT_INFO_RECOVER_BUTTON}            accessibility_id=import_info_recover_button
 
+# Import-account options screen (recovery methods) — testIDs confirmed in RN source
+${IMPORT_OPTION_RECOVER_WALLET}          accessibility_id=import_account_options_recover_wallet_button
+${IMPORT_OPTION_RECOVER_QR}              accessibility_id=import_account_options_recover_qr_button
+${IMPORT_OPTION_PAIR_LEDGER}             accessibility_id=import_account_options_pair_ledger_button
+${IMPORT_OPTION_PERA_WEB}                accessibility_id=import_account_options_pera_web_button
+${IMPORT_OPTION_ASB}                     accessibility_id=import_account_options_asb_button
+
+# AddAccount screen (reached from account menu → Add Account)
+${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}  accessibility_id=add_account_see_other_options_button
+${ADD_ACCOUNT_WATCH_BUTTON}              accessibility_id=add_account_watch_button
+${ADD_ACCOUNT_CREATE_ALGO25_BUTTON}      accessibility_id=add_account_create_algo25_button
+${ADD_ACCOUNT_CLOSE_BUTTON}              accessibility_id=add_account_close_button
+
 # Passphrase inputs (0-indexed, app auto-distributes from input 0)
 ${PASSPHRASE_INPUT_0}                    accessibility_id=import_account_word_input_0
 ${PASSPHRASE_INPUT_1}                    accessibility_id=import_account_word_input_1
