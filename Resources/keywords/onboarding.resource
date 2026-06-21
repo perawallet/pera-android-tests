@@ -43,6 +43,19 @@ User Should See Import Options
     Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
     Capture Page Screenshot
 
+Enter Mnemonic Words
+    [Documentation]    Enters a recovery passphrase by typing each word into its own indexed input
+    ...                (import_account_word_input_0..N). Pasting the whole space-separated phrase
+    ...                into input_0 auto-advances on spaces and drops word 1 → invalid mnemonic.
+    [Arguments]    ${mnemonic}
+    @{words}=    Evaluate    "${mnemonic}".split()
+    ${i}=    Set Variable    ${0}
+    FOR    ${w}    IN    @{words}
+        Wait Until Page Contains Element    accessibility_id=import_account_word_input_${i}    timeout=10s
+        Input Text    accessibility_id=import_account_word_input_${i}    ${w}
+        ${i}=    Evaluate    ${i} + 1
+    END
+
 Select Recover Wallet Then Type
     [Documentation]    Import flow step (was missing): after tapping Import, tap "Recover wallet",
     ...                then pick the mnemonic type on "Select your mnemonic type" — HD=24-word,
@@ -61,7 +74,7 @@ User Should Be Able To Recover Wallet With 25-Word Passphrase
     [Documentation]    Recovers a wallet by entering the 25-word mnemonic.
     Select Recover Wallet Then Type    ${IMPORT_OPTIONS_ALGO25_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
-    Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_25_WORD}
+    Enter Mnemonic Words    ${MNEMONIC_25_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
@@ -195,7 +208,7 @@ Recover Wallet With 24 Word Universal Passphrase
     ...                Mirrors the working 25-word flow but uses the HD-wallet import option.
     Select Recover Wallet Then Type    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
-    Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_24_WORD}
+    Enter Mnemonic Words    ${MNEMONIC_24_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
@@ -236,7 +249,7 @@ Scan For Rekeyed Accounts When Skipped Earlier
     ...                account options. CI-ONLY (rekeyed mnemonic from GitHub secret).
     Select Recover Wallet Then Type    ${IMPORT_OPTIONS_ALGO25_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
-    Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_24_REKEYED}
+    Enter Mnemonic Words    ${MNEMONIC_24_REKEYED}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
     Wait Until Page Contains Element    ${REKEYED_SKIP_BUTTON}    timeout=30s
@@ -252,7 +265,7 @@ Import Universal Then Algo25 Passphrases
     ...                GitHub secrets; empty locally).
     Select Recover Wallet Then Type    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
-    Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_24_WORD}
+    Enter Mnemonic Words    ${MNEMONIC_24_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
@@ -267,7 +280,7 @@ Import Universal Then Algo25 Passphrases
     Click Element    ${ADD_ACCOUNT_IMPORT_BUTTON}
     Select Recover Wallet Then Type    ${IMPORT_OPTIONS_ALGO25_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
-    Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_25_WORD}
+    Enter Mnemonic Words    ${MNEMONIC_25_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
@@ -280,7 +293,7 @@ Rekeyed Accounts Should Be Detected And Importable
     [Documentation]    Verifies rekeyed account detection and import during onboarding.
     Select Recover Wallet Then Type    ${IMPORT_OPTIONS_ALGO25_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
-    Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_24_REKEYED}
+    Enter Mnemonic Words    ${MNEMONIC_24_REKEYED}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
     Wait Until Page Contains Element    ${REKEYED_ADDRESS_SCREEN}    timeout=30s
