@@ -359,7 +359,15 @@ Select Account From Menu
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=20s
     Click Element    xpath=//*[contains(@text,'${account_name}') or contains(@content-desc,'${account_name}')]
-    Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=40s
+    # Selecting an account that is ALREADY active is a no-op that leaves the menu open (more_button
+    # stays hidden underneath). If more_button doesn't surface, the account was already active —
+    # close the menu with back to reveal Home's more_button.
+    ${transitioned}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=10s
+    IF    not ${transitioned}
+        Press Keycode    4
+        Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=20s
+    END
 
 Shared Account Visible And Selectable Test
     [Documentation]    E-01: the suite-setup shared account appears in the account menu and can be
