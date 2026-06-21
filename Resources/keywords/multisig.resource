@@ -367,18 +367,19 @@ Select Account From Menu
     Wait Until Element Is Visible    ${MORE_BUTTON}    timeout=20s
 
 Close Any Open Bottom Sheet
-    [Documentation]    Dismisses any open @gorhom bottom sheet (account menu, account-options, or
+    [Documentation]    Dismisses open @gorhom bottom sheets (account menu, account-options,
     ...                Shared Account Detail) by swiping the handle down. Back-key does NOT close
     ...                these. Loops so a nested sheet (detail-over-options) is fully cleared. The
-    ...                "Bottom sheet backdrop" node is present iff a sheet is open.
-    FOR    ${i}    IN RANGE    5
+    ...                "Bottom sheet backdrop" node is present iff a sheet is open. Does NOT hard-
+    ...                assert closure — some sheets (export/share) ignore the swipe; callers that
+    ...                need a guaranteed clean state use the relaunch fallback in Dismiss.
+    FOR    ${i}    IN RANGE    6
         ${open}=    Run Keyword And Return Status
         ...    Page Should Contain Element    ${BOTTOM_SHEET_BACKDROP}
         Exit For Loop If    not ${open}
-        Swipe By Percent    50    12    50    90
+        Swipe By Percent    50    12    50    92
         Sleep    1.5s
     END
-    Wait Until Page Does Not Contain Element    ${BOTTOM_SHEET_BACKDROP}    timeout=8s
 
 Shared Account Visible And Selectable Test
     [Documentation]    E-01: the suite-setup shared account appears in the account menu and can be
@@ -445,10 +446,23 @@ Navigate To Shared Account Details
     Wait Until Page Contains Element    ${SHARED_ACCOUNT_THRESHOLD}    timeout=15s
 
 Dismiss Account Options Sheet
-    [Documentation]    Closes the (possibly nested) account-options / detail bottom sheet by
-    ...                swiping the handle down, keeping the app WARM with the account still active.
+    [Documentation]    Closes the (possibly nested) account-options / detail / export bottom sheet.
+    ...                Tries the warm swipe-down first; if a stubborn sheet (export/share ignores
+    ...                the swipe) leaves the backdrop up, relaunch to guarantee a clean Home. After
+    ...                a relaunch more_button is gone until an account is re-selected, so only the
+    ...                warm path waits for it; the next test's Open Account Options re-selects.
     Close Any Open Bottom Sheet
-    Wait Until Element Is Visible    ${MORE_BUTTON}    timeout=15s
+    ${still}=    Run Keyword And Return Status    Page Should Contain Element    ${BOTTOM_SHEET_BACKDROP}
+    IF    ${still}
+        Terminate Application    ${STAGING_BUNDLE_ID}
+        Sleep    2s
+        Activate Application    ${STAGING_BUNDLE_ID}
+        Sleep    4s
+        Dismiss PIN Prompt If Present
+        Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=25s
+    ELSE
+        Wait Until Element Is Visible    ${MORE_BUTTON}    timeout=15s
+    END
 
 Shared Account Detail Shows M Of N Test
     [Documentation]    E-02: the Shared Account Detail card shows the participant count (3 for the
