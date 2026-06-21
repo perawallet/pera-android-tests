@@ -29,6 +29,10 @@ D-01 Unsignable Shared Account Shows No Auth In Account Info
     [Tags]    Multisig    Constraints
     No Auth Shown For Unsignable Shared Account Test
 
+D-04 Shared Account Exposes Only Rekey-To-Shared Not Standard Rekey
+    [Tags]    Multisig    Constraints
+    No Standard Rekey Options For Shared Account Test
+
 F-01 Same Participant Address Added Twice Is Accepted
     [Tags]    Multisig    Creation    Validation
     Duplicate Participant Accepted Test
