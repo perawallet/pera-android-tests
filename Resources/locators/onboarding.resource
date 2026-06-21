@@ -96,6 +96,13 @@ ${REKEYED_ACCOUNT_CHECKBOX}              accessibility_id=import_rekeyed_address
 ${REKEYED_CONTINUE_BUTTON}               accessibility_id=import_rekeyed_addresses_continue_button
 ${REKEYED_SKIP_BUTTON}                   accessibility_id=import_rekeyed_addresses_skip_button
 
+# Rescan-for-rekeyed flow (account options → See wallet structure → Scan new addresses). These are
+# label-based on both platforms (not getTestProps testIDs).
+${MORE_BUTTON}                           accessibility_id=more_button
+${SEE_WALLET_STRUCTURE_BUTTON}           xpath=//*[@content-desc='See wallet structure' or @text='See wallet structure']
+${SCAN_NEW_ADDRESSES_BUTTON}             xpath=//*[@content-desc='Scan new addresses' or @text='Scan new addresses']
+${ADD_ACCOUNT_IMPORT_BUTTON}             accessibility_id=add_account_import_button
+
 # Algorand Secure Backup import
 ${BACKUP_FILE_UPLOAD_BUTTON}             xpath=//android.view.ViewGroup[@resource-id="com.algorand.android:id/fileUploadView"]
 ${SELECT_ALL_CHECKBOX}                   accessibility_id=import_select_addresses_select_all_checkbox

@@ -191,6 +191,81 @@ Recover Wallet With 24 Word Universal Passphrase
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
     Capture Page Screenshot
 
+Rescan For Rekeyed Accounts From Home
+    [Documentation]    Shared rescan flow: account options (more_button) → See wallet structure →
+    ...                Scan new addresses → handle the result (rekeyed screen appears → continue;
+    ...                or back on Home → no new accounts). CI-only (depends on a rekeyed mnemonic).
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+    Run Keyword And Ignore Error    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+    Sleep    1s
+    Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=30s
+    Click Element    ${MORE_BUTTON}
+    Wait Until Page Contains Element    ${SEE_WALLET_STRUCTURE_BUTTON}    timeout=30s
+    Click Element    ${SEE_WALLET_STRUCTURE_BUTTON}
+    Sleep    1s
+    Wait Until Page Contains Element    ${SCAN_NEW_ADDRESSES_BUTTON}    timeout=30s
+    Click Element    ${SCAN_NEW_ADDRESSES_BUTTON}
+    ${found}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${REKEYED_CONTINUE_BUTTON}    timeout=90s
+    Run Keyword If    ${found}    Click Element    ${REKEYED_CONTINUE_BUTTON}
+    Capture Page Screenshot
+
+Scan For Rekeyed Accounts After Importing
+    [Documentation]    iOS A-08-equivalent (scan-after-import): import a rekeyed account, then
+    ...                rescan for new rekeyed addresses from the account options. CI-ONLY
+    ...                (${MNEMONIC_24_REKEYED} is a GitHub secret; empty locally).
+    Rekeyed Accounts Should Be Detected And Importable
+    Dismiss PIN Prompt If Showing
+    Rescan For Rekeyed Accounts From Home
+
+Scan For Rekeyed Accounts When Skipped Earlier
+    [Documentation]    Import a rekeyed account but SKIP the rekeyed import, then later rescan from
+    ...                account options. CI-ONLY (rekeyed mnemonic from GitHub secret).
+    Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}
+    Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
+    Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_24_REKEYED}
+    Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_BUTTON}
+    Wait Until Page Contains Element    ${REKEYED_SKIP_BUTTON}    timeout=30s
+    Click Element    ${REKEYED_SKIP_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
+    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    Dismiss PIN Prompt If Showing
+    Rescan For Rekeyed Accounts From Home
+
+Import Universal Then Algo25 Passphrases
+    [Documentation]    iOS combined 24&25-word test: import a 24-word Universal wallet, then add a
+    ...                25-word Algo25 account via Add Account → Import. CI-ONLY (both mnemonics are
+    ...                GitHub secrets; empty locally).
+    Wait Until Page Contains Element    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
+    Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
+    Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_24_WORD}
+    Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
+    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    Dismiss PIN Prompt If Showing
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    # Add the second (Algo25, 25-word) account via Add Account → Import
+    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_BUTTON}    timeout=15s
+    Click Element    ${ADD_ACCOUNT_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_IMPORT_BUTTON}    timeout=20s
+    Click Element    ${ADD_ACCOUNT_IMPORT_BUTTON}
+    Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}
+    Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
+    Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_25_WORD}
+    Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
+    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    Dismiss PIN Prompt If Showing
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    Capture Page Screenshot
+
 Rekeyed Accounts Should Be Detected And Importable
     [Documentation]    Verifies rekeyed account detection and import during onboarding.
     Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s

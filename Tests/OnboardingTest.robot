@@ -96,3 +96,24 @@ Recover Wallet With 24-Word Universal Passphrase
     Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
     Click Element    ${IMPORT_WALLET_BUTTON}
     Recover Wallet With 24 Word Universal Passphrase
+
+Import Universal And Algo25 Accounts Via Passphrases
+    [Tags]    Onboarding    regression    CI
+    [Documentation]    Imports a 24-word Universal wallet then a 25-word Algo25 account. CI-only.
+    Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_WALLET_BUTTON}
+    Import Universal Then Algo25 Passphrases
+
+Scan For Rekeyed Accounts After Importing An Account
+    [Tags]    Onboarding    regression    CI
+    [Documentation]    Imports a rekeyed account then rescans for new rekeyed addresses. CI-only.
+    Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_WALLET_BUTTON}
+    Scan For Rekeyed Accounts After Importing
+
+Scan For Rekeyed Accounts When Skipped Earlier
+    [Tags]    Onboarding    regression    CI
+    [Documentation]    Imports a rekeyed account, skips the rekeyed import, then rescans later. CI-only.
+    Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_WALLET_BUTTON}
+    Scan For Rekeyed Accounts When Skipped Earlier
