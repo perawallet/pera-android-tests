@@ -62,10 +62,16 @@ Pass Select Addresses Screen If Present
 
 Pass Rekeyed Addresses Screen If Present
     [Documentation]    A rekeyed-account import shows "N rekeyed accounts found" after the select-
-    ...                addresses step. Continue to import the rekeyed account; no-op otherwise.
+    ...                addresses step. Continue is disabled until a rekeyed account is selected, so
+    ...                tap its checkbox, wait for Continue to enable, then tap it. No-op otherwise.
     ${rekeyed}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${REKEYED_CONTINUE_BUTTON}    timeout=10s
-    Run Keyword If    ${rekeyed}    Click Element    ${REKEYED_CONTINUE_BUTTON}
+    Return From Keyword If    not ${rekeyed}
+    Run Keyword And Ignore Error    Click Element    ${REKEYED_ITEM_CHECKBOX_ANY}
+    Sleep    1s
+    Wait Until Keyword Succeeds    5x    1s
+    ...    Element Should Be Enabled    ${REKEYED_CONTINUE_BUTTON}
+    Click Element    ${REKEYED_CONTINUE_BUTTON}
 
 Finish Import And Reach Home
     [Documentation]    Post-import settle, tolerant to every screen that can appear by import type:
@@ -322,5 +328,5 @@ Rekeyed Accounts Should Be Detected And Importable
     # Rekeyed-detection screen must appear for this mnemonic.
     Wait Until Page Contains Element    ${REKEYED_CONTINUE_BUTTON}    timeout=30s
     Capture Page Screenshot
-    Click Element    ${REKEYED_CONTINUE_BUTTON}
+    # Finish Import handles selecting the rekeyed account + continue → naming → Home.
     Finish Import And Reach Home

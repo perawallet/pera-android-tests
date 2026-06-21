@@ -95,6 +95,8 @@ ${REKEYED_ACCOUNT_ITEM}                  accessibility_id=import_rekeyed_address
 ${REKEYED_ACCOUNT_CHECKBOX}              accessibility_id=import_rekeyed_addresses_item_checkbox
 ${REKEYED_CONTINUE_BUTTON}               accessibility_id=import_rekeyed_addresses_continue_button
 ${REKEYED_SKIP_BUTTON}                   accessibility_id=import_rekeyed_addresses_skip_button
+# Per-rekeyed-account checkbox (selecting it enables Continue, like the select-addresses screen).
+${REKEYED_ITEM_CHECKBOX_ANY}             xpath=//*[contains(@content-desc,'import_rekeyed_addresses_item_checkbox_') or contains(@name,'import_rekeyed_addresses_item_checkbox_')]
 
 # Rescan-for-rekeyed flow (account options → See wallet structure → Scan new addresses). These are
 # label-based on both platforms (not getTestProps testIDs).
