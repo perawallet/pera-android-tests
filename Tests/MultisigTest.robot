@@ -75,3 +75,7 @@ A-18 Default Account Name Is Shared Account
 A-08 Watch Account Cannot Be Added As Participant
     [Tags]    Multisig    Creation    Validation
     Watch Account Cannot Be Added As Participant Test
+
+A-10 Remove A Participant
+    [Tags]    Multisig    Creation
+    Remove Participant Test

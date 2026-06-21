@@ -37,6 +37,10 @@ F-02 Create Shared Account With Threshold 1 Of 8 Participants
     [Tags]    Multisig    Creation
     Create Shared Account 1 Of 8 Test
 
+F-03 Create Shared Account With All Own Accounts
+    [Tags]    Multisig    Creation
+    Create Shared Account All Own Accounts Test
+
 E-05 Remove Shared Account Removes It From Wallet
     [Tags]    Multisig    AccountManagement
     Remove Shared Account Test
