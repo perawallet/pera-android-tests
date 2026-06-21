@@ -52,8 +52,15 @@ Finish Import And Reach Home
     ${select}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${IMPORT_SELECT_CONTINUE_BUTTON}    timeout=12s
     IF    ${select}
-        Run Keyword And Ignore Error    Click Element    ${SELECT_ALL_CHECKBOX}
-        Sleep    0.5s
+        # Continue is disabled until an address is selected. Tap the per-address checkbox (more
+        # reliable than select-all), then confirm Continue is enabled before tapping it.
+        Run Keyword And Ignore Error    Click Element    ${IMPORT_SELECT_ITEM_CHECKBOX_ANY}
+        Sleep    1s
+        ${enabled}=    Run Keyword And Return Status
+        ...    Element Should Be Enabled    ${IMPORT_SELECT_CONTINUE_BUTTON}
+        Run Keyword If    not ${enabled}    Click Element    ${SELECT_ALL_CHECKBOX}
+        Wait Until Keyword Succeeds    5x    1s
+        ...    Element Should Be Enabled    ${IMPORT_SELECT_CONTINUE_BUTTON}
         Click Element    ${IMPORT_SELECT_CONTINUE_BUTTON}
     END
     ${named}=    Run Keyword And Return Status
