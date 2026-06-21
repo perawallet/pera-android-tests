@@ -367,17 +367,25 @@ Select Account From Menu
     Wait Until Element Is Visible    ${MORE_BUTTON}    timeout=20s
 
 Close Any Open Bottom Sheet
-    [Documentation]    Dismisses open @gorhom bottom sheets (account menu, account-options,
-    ...                Shared Account Detail) by swiping the handle down. Back-key does NOT close
-    ...                these. Loops so a nested sheet (detail-over-options) is fully cleared. The
-    ...                "Bottom sheet backdrop" node is present iff a sheet is open. Does NOT hard-
-    ...                assert closure — some sheets (export/share) ignore the swipe; callers that
-    ...                need a guaranteed clean state use the relaunch fallback in Dismiss.
+    [Documentation]    Dismisses open @gorhom bottom sheets (account menu, account-options, detail,
+    ...                export/share) by TAPPING the backdrop — the dimmed strip above the sheet,
+    ...                present for every sheet regardless of its height. Back-key does NOT close
+    ...                these, and a handle-swipe misses short sheets (export) whose handle sits low.
+    ...                Tapping near the very top always lands on the backdrop. Loops so a nested
+    ...                sheet (detail-over-options) is fully cleared.
+    ${w}=    Get Window Width
+    ${h}=    Get Window Height
+    ${cx}=    Evaluate    int(${w} / 2)
+    ${by}=    Evaluate    int(${h} * 0.95)
     FOR    ${i}    IN RANGE    6
         ${open}=    Run Keyword And Return Status
         ...    Page Should Contain Element    ${BOTTOM_SHEET_BACKDROP}
         Exit For Loop If    not ${open}
-        Swipe By Percent    50    12    50    92
+        # Pan DOWN from the handle's actual position (varies per sheet height; backdrop-press is
+        # disabled on the export/share sheet, so only pan-to-close works universally).
+        ${loc}=    Get Element Location    ${BOTTOM_SHEET_HANDLE}
+        ${sy}=    Evaluate    int(${loc}[y]) + 20
+        Swipe    start_x=${cx}    start_y=${sy}    end_x=${cx}    end_y=${by}    duration=700
         Sleep    1.5s
     END
 
