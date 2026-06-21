@@ -43,6 +43,20 @@ ${ADD_ACCOUNT_WATCH_BUTTON}              accessibility_id=add_account_watch_butt
 ${ADD_ACCOUNT_ADD_BUTTON}                accessibility_id=add_account_add_button
 ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    accessibility_id=add_account_create_multisig_button
 
+# Watch-account import (add_account_watch_button → address input → submit)
+${WATCH_ADDRESS_INPUT}                   accessibility_id=watch_account_address_input
+${WATCH_ADDRESS_SUBMIT}                  accessibility_id=watch_account_submit_button
+${CREATE_WATCH_ACCOUNT_BUTTON}           accessibility_id=create_watch_account_button
+${WATCH_ACCOUNT_ADDRESS}                 UUZB34HTTJ6GM2XB44YSL333AWASFH7K3HSAK7R2AOJ4POGUXQSZIUM5XM
+
+# Settings → Developer → Node (developer settings is a visible item; NO version-unlock needed)
+${ONB_MENU_TAB}                          accessibility_id=Menu
+${ONB_MENU_SETTINGS}                     accessibility_id=menu_settings_button
+${ONB_SETTINGS_DEVELOPER}                accessibility_id=settings_item_developer_settings
+${ONB_DEV_NODE_ITEM}                     accessibility_id=developer_settings_node_item
+${ONB_NODE_TESTNET_RADIO}                accessibility_id=node_settings_testnet_radio
+${ONB_NODE_MAINNET_RADIO}                accessibility_id=node_settings_mainnet_radio
+
 # Passphrase inputs (0-indexed, app auto-distributes from input 0)
 ${PASSPHRASE_INPUT_0}                    accessibility_id=import_account_word_input_0
 ${PASSPHRASE_INPUT_1}                    accessibility_id=import_account_word_input_1
