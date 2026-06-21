@@ -357,9 +357,9 @@ Select Account From Menu
     ...                (Android matches @text; the name row is an accessible PWText).
     [Arguments]    ${account_name}
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
+    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=20s
     Click Element    xpath=//*[contains(@text,'${account_name}') or contains(@content-desc,'${account_name}')]
-    Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=20s
+    Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=40s
 
 Shared Account Visible And Selectable Test
     [Documentation]    E-01: the suite-setup shared account appears in the account menu and can be
@@ -426,28 +426,19 @@ Navigate To Shared Account Details
     Wait Until Page Contains Element    ${SHARED_ACCOUNT_THRESHOLD}    timeout=15s
 
 Dismiss Account Options Sheet
-    [Documentation]    Closes the open (possibly nested) bottom sheet with the hardware back key,
-    ...                keeping the app WARM so Home's more_button is already rendered for the next
-    ...                test (a cold relaunch leaves more_button un-rendered for ~20s+). Verifies via
-    ...                more_button — the genuine warm-Home signal (account_selection_button lingers
-    ...                in the tree under a sheet, which is what caused the earlier cascade). Relaunch
-    ...                only as a fallback if back-key didn't land Home.
-    FOR    ${i}    IN RANGE    4
-        ${open}=    Run Keyword And Return Status    Page Should Contain    Shared Account Detail
-        Exit For Loop If    not ${open}
-        Press Keycode    4
-        Sleep    1s
-    END
-    ${home}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=10s
-    IF    not ${home}
-        Terminate Application    ${STAGING_BUNDLE_ID}
-        Sleep    2s
-        Activate Application    ${STAGING_BUNDLE_ID}
-        Sleep    3s
-        Dismiss PIN Prompt If Present
-        Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=25s
-    END
+    [Documentation]    Closes the open (possibly nested) bottom sheet by relaunching — the only
+    ...                approach that reliably reaches a clean Home (back-key can't tell the nested
+    ...                Shared Account Detail sheet is open, and account_selection_button lingers in
+    ...                the tree under a sheet). After a cold start, more_button (the active account's
+    ...                options button) renders slowly, so settle then wait generously.
+    Terminate Application    ${STAGING_BUNDLE_ID}
+    Sleep    2s
+    Activate Application    ${STAGING_BUNDLE_ID}
+    Sleep    4s
+    Dismiss PIN Prompt If Present
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=25s
+    Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=40s
+    Sleep    1s
 
 Shared Account Detail Shows M Of N Test
     [Documentation]    E-02: the Shared Account Detail card shows the participant count (3 for the
