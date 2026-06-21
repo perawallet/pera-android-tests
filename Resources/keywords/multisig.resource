@@ -426,17 +426,28 @@ Navigate To Shared Account Details
     Wait Until Page Contains Element    ${SHARED_ACCOUNT_THRESHOLD}    timeout=15s
 
 Dismiss Account Options Sheet
-    [Documentation]    Closes the open (possibly nested) bottom sheet. The account-options and
-    ...                Shared Account Detail sheets leave Home's account_selection_button in the
-    ...                tree underneath, so a "page contains" Home check returns early with the sheet
-    ...                still open and cascades into the next test. Relaunch unconditionally to
-    ...                guarantee a clean Home.
-    Terminate Application    ${STAGING_BUNDLE_ID}
-    Sleep    2s
-    Activate Application    ${STAGING_BUNDLE_ID}
-    Sleep    2s
-    Dismiss PIN Prompt If Present
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=20s
+    [Documentation]    Closes the open (possibly nested) bottom sheet with the hardware back key,
+    ...                keeping the app WARM so Home's more_button is already rendered for the next
+    ...                test (a cold relaunch leaves more_button un-rendered for ~20s+). Verifies via
+    ...                more_button — the genuine warm-Home signal (account_selection_button lingers
+    ...                in the tree under a sheet, which is what caused the earlier cascade). Relaunch
+    ...                only as a fallback if back-key didn't land Home.
+    FOR    ${i}    IN RANGE    4
+        ${open}=    Run Keyword And Return Status    Page Should Contain    Shared Account Detail
+        Exit For Loop If    not ${open}
+        Press Keycode    4
+        Sleep    1s
+    END
+    ${home}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=10s
+    IF    not ${home}
+        Terminate Application    ${STAGING_BUNDLE_ID}
+        Sleep    2s
+        Activate Application    ${STAGING_BUNDLE_ID}
+        Sleep    3s
+        Dismiss PIN Prompt If Present
+        Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=25s
+    END
 
 Shared Account Detail Shows M Of N Test
     [Documentation]    E-02: the Shared Account Detail card shows the participant count (3 for the
@@ -462,7 +473,14 @@ Shared Account Detail Lists Participants Test
 Export Share Account Opens Export Sheet Test
     [Documentation]    E-04: tapping Export/Share Account opens the export sheet (Copy URL action).
     Open Account Options For Account    ${PHASE2_SETUP_ACCOUNT_NAME}
-    Click Element    xpath=//*[contains(@text,'Export') or contains(@content-desc,'Export')]
+    ${ex}=    Set Variable    xpath=//*[contains(@text,'Export') or contains(@content-desc,'Export')]
+    ${visible}=    Run Keyword And Return Status    Element Should Be Visible    ${ex}
+    IF    not ${visible}
+        Swipe By Percent    50    80    50    40
+        Sleep    1s
+    END
+    Wait Until Page Contains Element    ${ex}    timeout=10s
+    Click Element    ${ex}
     Wait Until Page Contains    Copy URL    timeout=15s
     Capture Page Screenshot
     Dismiss Account Options Sheet
@@ -480,7 +498,15 @@ Remove Shared Account Test
     [Documentation]    E-05 (must run last): removes the setup shared account via account options;
     ...                it no longer appears afterwards. Safe to remove since it is the final test.
     Open Account Options For Account    ${PHASE2_SETUP_ACCOUNT_NAME}
-    Click Element    xpath=//*[contains(@text,'Remove Account') or contains(@content-desc,'Remove Account')]
+    # 'Remove Account' sits at the bottom of the options sheet — scroll it into view first.
+    ${rm}=    Set Variable    xpath=//*[contains(@text,'Remove Account') or contains(@content-desc,'Remove Account')]
+    ${visible}=    Run Keyword And Return Status    Element Should Be Visible    ${rm}
+    IF    not ${visible}
+        Swipe By Percent    50    80    50    30
+        Sleep    1s
+    END
+    Wait Until Page Contains Element    ${rm}    timeout=10s
+    Click Element    ${rm}
     Wait Until Page Contains Element    ${REMOVE_ACCOUNT_CONFIRM_BUTTON}    timeout=20s
     Wait Until Element Is Visible    ${REMOVE_ACCOUNT_CONFIRM_BUTTON}    timeout=20s
     Click Element    ${REMOVE_ACCOUNT_CONFIRM_BUTTON}
