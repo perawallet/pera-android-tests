@@ -288,8 +288,8 @@ Scan For Rekeyed Accounts When Skipped Earlier
     Pass Select Addresses Screen If Present
     Wait Until Page Contains Element    ${REKEYED_SKIP_BUTTON}    timeout=30s
     Click Element    ${REKEYED_SKIP_BUTTON}
-    Dismiss PIN Prompt If Showing
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    # Skipping still completes the main-account import → naming/PIN → Home (handle robustly).
+    Finish Import And Reach Home
     Rescan For Rekeyed Accounts From Home
 
 Import Universal Then Algo25 Passphrases
