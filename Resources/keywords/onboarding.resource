@@ -255,8 +255,17 @@ Rescan For Rekeyed Accounts From Home
     [Documentation]    Shared rescan flow: account options (more_button) → See wallet structure →
     ...                Scan new addresses → handle the result (rekeyed screen appears → continue;
     ...                or back on Home → no new accounts). CI-only (depends on a rekeyed mnemonic).
-    # more_button is directly on Home for the active account — do NOT open the account menu first
-    # (that hides more_button behind the menu). Open the account-options sheet from it.
+    # more_button lives on the account-detail view. After an import it's on Home directly, but the
+    # skip path lands on the portfolio overview (no more_button) — a relaunch reopens to the
+    # account view where more_button is present.
+    ${has_more}=    Run Keyword And Return Status    Wait Until Element Is Visible    ${MORE_BUTTON}    timeout=12s
+    IF    not ${has_more}
+        Terminate Application    ${STAGING_BUNDLE_ID}
+        Sleep    2s
+        Activate Application    ${STAGING_BUNDLE_ID}
+        Sleep    3s
+        Dismiss PIN Prompt If Showing
+    END
     Wait Until Element Is Visible    ${MORE_BUTTON}    timeout=30s
     Click Element    ${MORE_BUTTON}
     Wait Until Page Contains Element    ${SEE_WALLET_STRUCTURE_BUTTON}    timeout=30s
