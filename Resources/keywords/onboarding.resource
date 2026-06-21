@@ -44,25 +44,34 @@ User Should See Import Options
     Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
     Capture Page Screenshot
 
-Finish Import And Reach Home
-    [Documentation]    Post-import settle, tolerant to the screens that appear per import type:
-    ...                (1) HD/Universal imports show a "Select addresses to add" screen → select all
-    ...                + continue; (2) a naming screen may appear → Finish; then dismiss the PIN
-    ...                prompt and confirm Home.
+Pass Select Addresses Screen If Present
+    [Documentation]    HD/Universal imports show "Select addresses to add". Continue is disabled
+    ...                until an address is selected — tap the per-address checkbox (more reliable
+    ...                than select-all), confirm Continue is enabled, then tap it. No-op otherwise.
     ${select}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${IMPORT_SELECT_CONTINUE_BUTTON}    timeout=12s
-    IF    ${select}
-        # Continue is disabled until an address is selected. Tap the per-address checkbox (more
-        # reliable than select-all), then confirm Continue is enabled before tapping it.
-        Run Keyword And Ignore Error    Click Element    ${IMPORT_SELECT_ITEM_CHECKBOX_ANY}
-        Sleep    1s
-        ${enabled}=    Run Keyword And Return Status
-        ...    Element Should Be Enabled    ${IMPORT_SELECT_CONTINUE_BUTTON}
-        Run Keyword If    not ${enabled}    Click Element    ${SELECT_ALL_CHECKBOX}
-        Wait Until Keyword Succeeds    5x    1s
-        ...    Element Should Be Enabled    ${IMPORT_SELECT_CONTINUE_BUTTON}
-        Click Element    ${IMPORT_SELECT_CONTINUE_BUTTON}
-    END
+    Return From Keyword If    not ${select}
+    Run Keyword And Ignore Error    Click Element    ${IMPORT_SELECT_ITEM_CHECKBOX_ANY}
+    Sleep    1s
+    ${enabled}=    Run Keyword And Return Status
+    ...    Element Should Be Enabled    ${IMPORT_SELECT_CONTINUE_BUTTON}
+    Run Keyword If    not ${enabled}    Click Element    ${SELECT_ALL_CHECKBOX}
+    Wait Until Keyword Succeeds    5x    1s
+    ...    Element Should Be Enabled    ${IMPORT_SELECT_CONTINUE_BUTTON}
+    Click Element    ${IMPORT_SELECT_CONTINUE_BUTTON}
+
+Pass Rekeyed Addresses Screen If Present
+    [Documentation]    A rekeyed-account import shows "N rekeyed accounts found" after the select-
+    ...                addresses step. Continue to import the rekeyed account; no-op otherwise.
+    ${rekeyed}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${REKEYED_CONTINUE_BUTTON}    timeout=10s
+    Run Keyword If    ${rekeyed}    Click Element    ${REKEYED_CONTINUE_BUTTON}
+
+Finish Import And Reach Home
+    [Documentation]    Post-import settle, tolerant to every screen that can appear by import type:
+    ...                select-addresses (HD) → rekeyed-addresses (rekeyed) → naming → PIN → Home.
+    Pass Select Addresses Screen If Present
+    Pass Rekeyed Addresses Screen If Present
     ${named}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=8s
     Run Keyword If    ${named}    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
@@ -264,17 +273,17 @@ Scan For Rekeyed Accounts After Importing
     Rescan For Rekeyed Accounts From Home
 
 Scan For Rekeyed Accounts When Skipped Earlier
-    [Documentation]    Import a rekeyed account but SKIP the rekeyed import, then later rescan from
-    ...                account options. CI-ONLY (rekeyed mnemonic from GitHub secret).
-    Select Recover Wallet Then Type    ${IMPORT_OPTIONS_ALGO25_BUTTON}
-    Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
+    [Documentation]    Import a rekeyed account but SKIP the rekeyed import at onboarding, reach
+    ...                Home, then rescan from account options. CI-only (rekeyed GitHub secret).
+    Select Recover Wallet Then Type    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
     Enter Mnemonic Words    ${MNEMONIC_24_REKEYED}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
+    Pass Select Addresses Screen If Present
     Wait Until Page Contains Element    ${REKEYED_SKIP_BUTTON}    timeout=30s
     Click Element    ${REKEYED_SKIP_BUTTON}
-    Finish Import And Reach Home
     Dismiss PIN Prompt If Showing
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
     Rescan For Rekeyed Accounts From Home
 
 Import Universal Then Algo25 Passphrases
@@ -302,14 +311,16 @@ Import Universal Then Algo25 Passphrases
     Capture Page Screenshot
 
 Rekeyed Accounts Should Be Detected And Importable
-    [Documentation]    Verifies rekeyed account detection and import during onboarding.
-    Select Recover Wallet Then Type    ${IMPORT_OPTIONS_ALGO25_BUTTON}
-    Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
+    [Documentation]    Imports a 24-word rekeyed mnemonic via the HD/Universal path and verifies the
+    ...                "rekeyed accounts found" screen appears (after select-addresses), then
+    ...                imports the rekeyed account and reaches Home. CI-only (rekeyed GitHub secret).
+    Select Recover Wallet Then Type    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
     Enter Mnemonic Words    ${MNEMONIC_24_REKEYED}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
-    Wait Until Page Contains Element    ${REKEYED_ADDRESS_SCREEN}    timeout=30s
-    Wait Until Page Contains Element    ${REKEYED_ACCOUNT_ITEM}    timeout=30s
+    Pass Select Addresses Screen If Present
+    # Rekeyed-detection screen must appear for this mnemonic.
+    Wait Until Page Contains Element    ${REKEYED_CONTINUE_BUTTON}    timeout=30s
+    Capture Page Screenshot
     Click Element    ${REKEYED_CONTINUE_BUTTON}
     Finish Import And Reach Home
-    Capture Page Screenshot
