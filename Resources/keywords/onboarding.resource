@@ -175,6 +175,22 @@ Change Node To Testnet And Restore Mainnet
     Sleep    2s
     Capture Page Screenshot
 
+Recover Wallet With 24 Word Universal Passphrase
+    [Documentation]    Imports a Universal (HD) wallet via its 24-word passphrase. CI-ONLY:
+    ...                ${MNEMONIC_24_WORD} comes from a GitHub Actions secret (empty locally).
+    ...                Mirrors the working 25-word flow but uses the HD-wallet import option.
+    Wait Until Page Contains Element    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
+    Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
+    Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_24_WORD}
+    Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
+    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    Dismiss PIN Prompt If Showing
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    Capture Page Screenshot
+
 Rekeyed Accounts Should Be Detected And Importable
     [Documentation]    Verifies rekeyed account detection and import during onboarding.
     Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s

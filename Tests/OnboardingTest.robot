@@ -88,3 +88,11 @@ Change Node To Testnet Then Restore Mainnet
     [Tags]    Onboarding    regression
     [Documentation]    User switches the node to Testnet via Developer Settings, then restores Mainnet.
     Change Node To Testnet And Restore Mainnet
+
+Recover Wallet With 24-Word Universal Passphrase
+    [Tags]    Onboarding    critical    CI
+    [Documentation]    Recovers a Universal (HD) wallet via 24-word passphrase. CI-only (needs the
+    ...                MNEMONIC_24_WORD GitHub secret — fails locally without it).
+    Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_WALLET_BUTTON}
+    Recover Wallet With 24 Word Universal Passphrase
