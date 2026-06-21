@@ -61,6 +61,9 @@ ${IMPORT_SHARED_ACCOUNT_SCREEN}           accessibility_id=import-shared-account
 ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}       accessibility_id=import-shared-account-add-button
 ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}    accessibility_id=import-shared-account-ignore-button
 ${IMPORT_PARTICIPANT_ROW_ANY}             xpath=//*[contains(@content-desc,'import-participant-row-') or contains(@name,'import-participant-row-')]
+${IMPORT_PARTICIPANT_ROW_P1}              xpath=//*[contains(@content-desc,'import-participant-row-YMSZFDG4') or contains(@name,'import-participant-row-YMSZFDG4')]
+# A known mainnet multisig account (participant 0 = PARTICIPANT_1 / YMSZFDG4…) imported read-only.
+${PHASE4_KNOWN_MSIG_ADDRESS}              XUYLM5AGYOJ2JDHUKZVQFSP47K447G54BS36MRAEHSILEMEX2CWW3SHU64
 
 # ── PIN prompt ──────────────────────────────────────────────────────────────
 ${PIN_DONT_ASK_BUTTON}                    accessibility_id=pin_security_prompt_dont_ask_button
