@@ -359,14 +359,14 @@ Select Account From Menu
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=20s
     Click Element    xpath=//*[contains(@text,'${account_name}') or contains(@content-desc,'${account_name}')]
-    # Selecting an account that is ALREADY active is a no-op that leaves the menu open (more_button
-    # stays hidden underneath). If more_button doesn't surface, the account was already active —
-    # close the menu with back to reveal Home's more_button.
+    # Selecting an account that is ALREADY active is a no-op that leaves the menu open. more_button
+    # stays in the tree but is NOT visible while the menu covers it — so check VISIBILITY, not
+    # tree-presence. If it isn't visible, the account was already active → back closes the menu.
     ${transitioned}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=10s
+    ...    Wait Until Element Is Visible    ${MORE_BUTTON}    timeout=10s
     IF    not ${transitioned}
         Press Keycode    4
-        Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=20s
+        Wait Until Element Is Visible    ${MORE_BUTTON}    timeout=20s
     END
 
 Shared Account Visible And Selectable Test
@@ -434,19 +434,26 @@ Navigate To Shared Account Details
     Wait Until Page Contains Element    ${SHARED_ACCOUNT_THRESHOLD}    timeout=15s
 
 Dismiss Account Options Sheet
-    [Documentation]    Closes the open (possibly nested) bottom sheet by relaunching — the only
-    ...                approach that reliably reaches a clean Home (back-key can't tell the nested
-    ...                Shared Account Detail sheet is open, and account_selection_button lingers in
-    ...                the tree under a sheet). After a cold start, more_button (the active account's
-    ...                options button) renders slowly, so settle then wait generously.
-    Terminate Application    ${STAGING_BUNDLE_ID}
-    Sleep    2s
-    Activate Application    ${STAGING_BUNDLE_ID}
-    Sleep    4s
-    Dismiss PIN Prompt If Present
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=25s
-    Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=40s
-    Sleep    1s
+    [Documentation]    Closes the open (possibly nested) bottom sheet with the hardware back key,
+    ...                keeping the app WARM. The reliable "back on Home, no sheet" signal is
+    ...                more_button being VISIBLE (it stays in the tree but hidden under an open
+    ...                sheet/menu). Press back until more_button is visible — closes the detail
+    ...                sheet then the options sheet. Relaunch only if back-key never lands Home.
+    FOR    ${i}    IN RANGE    5
+        ${home}=    Run Keyword And Return Status    Element Should Be Visible    ${MORE_BUTTON}
+        Exit For Loop If    ${home}
+        Press Keycode    4
+        Sleep    1.5s
+    END
+    ${home}=    Run Keyword And Return Status    Element Should Be Visible    ${MORE_BUTTON}
+    IF    not ${home}
+        Terminate Application    ${STAGING_BUNDLE_ID}
+        Sleep    2s
+        Activate Application    ${STAGING_BUNDLE_ID}
+        Sleep    4s
+        Dismiss PIN Prompt If Present
+        Wait Until Element Is Visible    ${MORE_BUTTON}    timeout=40s
+    END
 
 Shared Account Detail Shows M Of N Test
     [Documentation]    E-02: the Shared Account Detail card shows the participant count (3 for the
