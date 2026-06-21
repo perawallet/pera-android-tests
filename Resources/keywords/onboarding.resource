@@ -71,14 +71,14 @@ Select Recover Wallet Then Type
     Click Element    ${IMPORT_INFO_RECOVER_BUTTON}
 
 User Should Be Able To Recover Wallet With 25-Word Passphrase
-    [Documentation]    Recovers a wallet by entering the 25-word mnemonic.
+    [Documentation]    Recovers a wallet by entering the 25-word mnemonic. A recovered account keeps
+    ...                its derived name (no naming screen), so success = reaching Home.
     Select Recover Wallet Then Type    ${IMPORT_OPTIONS_ALGO25_BUTTON}
-    Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
     Enter Mnemonic Words    ${MNEMONIC_25_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    Dismiss PIN Prompt If Showing
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
     Capture Page Screenshot
 
 Scroll Settings List Down
