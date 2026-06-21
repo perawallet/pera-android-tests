@@ -255,19 +255,19 @@ Rescan For Rekeyed Accounts From Home
     [Documentation]    Shared rescan flow: account options (more_button) → See wallet structure →
     ...                Scan new addresses → handle the result (rekeyed screen appears → continue;
     ...                or back on Home → no new accounts). CI-only (depends on a rekeyed mnemonic).
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
-    Run Keyword And Ignore Error    Click Element    ${ACCOUNT_SELECTION_BUTTON}
-    Sleep    1s
-    Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=30s
+    # more_button is directly on Home for the active account — do NOT open the account menu first
+    # (that hides more_button behind the menu). Open the account-options sheet from it.
+    Wait Until Element Is Visible    ${MORE_BUTTON}    timeout=30s
     Click Element    ${MORE_BUTTON}
     Wait Until Page Contains Element    ${SEE_WALLET_STRUCTURE_BUTTON}    timeout=30s
     Click Element    ${SEE_WALLET_STRUCTURE_BUTTON}
     Sleep    1s
     Wait Until Page Contains Element    ${SCAN_NEW_ADDRESSES_BUTTON}    timeout=30s
     Click Element    ${SCAN_NEW_ADDRESSES_BUTTON}
+    # A rescan that finds a rekeyed account shows the same selection screen → select + continue.
     ${found}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${REKEYED_CONTINUE_BUTTON}    timeout=90s
-    Run Keyword If    ${found}    Click Element    ${REKEYED_CONTINUE_BUTTON}
+    Run Keyword If    ${found}    Pass Rekeyed Addresses Screen If Present
     Capture Page Screenshot
 
 Scan For Rekeyed Accounts After Importing
