@@ -54,6 +54,15 @@ User Should Be Able To Recover Wallet With 25-Word Passphrase
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
     Capture Page Screenshot
 
+Scroll Settings List Down
+    [Documentation]    Swipes the settings list up by ~40% of the window to reveal lower items.
+    ${w}=    Get Window Width
+    ${h}=    Get Window Height
+    ${cx}=    Evaluate    int(${w} / 2)
+    ${y1}=    Evaluate    int(${h} * 0.75)
+    ${y2}=    Evaluate    int(${h} * 0.35)
+    Swipe    start_x=${cx}    start_y=${y1}    end_x=${cx}    end_y=${y2}    duration=600
+
 Dismiss PIN Prompt If Showing
     [Documentation]    The "Increase your security with a PIN" prompt covers Home ~3s after wallet
     ...                creation. Tap "Don't ask again" if present (persists across relaunches).
@@ -146,6 +155,13 @@ Change Node To Testnet And Restore Mainnet
     Click Element    ${ONB_MENU_TAB}
     Wait Until Page Contains Element    ${ONB_MENU_SETTINGS}    timeout=20s
     Click Element    ${ONB_MENU_SETTINGS}
+    # Developer Settings sits near the bottom of the settings list — scroll it into view.
+    FOR    ${i}    IN RANGE    5
+        ${vis}=    Run Keyword And Return Status    Element Should Be Visible    ${ONB_SETTINGS_DEVELOPER}
+        Exit For Loop If    ${vis}
+        Scroll Settings List Down
+        Sleep    1s
+    END
     Wait Until Page Contains Element    ${ONB_SETTINGS_DEVELOPER}    timeout=20s
     Click Element    ${ONB_SETTINGS_DEVELOPER}
     Wait Until Page Contains Element    ${ONB_DEV_NODE_ITEM}    timeout=20s

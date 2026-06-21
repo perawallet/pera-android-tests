@@ -43,8 +43,10 @@ ${ADD_ACCOUNT_WATCH_BUTTON}              accessibility_id=add_account_watch_butt
 ${ADD_ACCOUNT_ADD_BUTTON}                accessibility_id=add_account_add_button
 ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    accessibility_id=add_account_create_multisig_button
 
-# Watch-account import (add_account_watch_button → address input → submit)
-${WATCH_ADDRESS_INPUT}                   accessibility_id=watch_account_address_input
+# Watch-account import (add_account_watch_button → address input → submit). The address field is an
+# AddressEntryField wrapping a react-native-elements Input, so its testID is NOT exposed on Android —
+# target the EditText by resource-id (same as the multisig participant search).
+${WATCH_ADDRESS_INPUT}                   xpath=//android.widget.EditText[@resource-id='RNE__Input__text-input']
 ${WATCH_ADDRESS_SUBMIT}                  accessibility_id=watch_account_submit_button
 ${CREATE_WATCH_ACCOUNT_BUTTON}           accessibility_id=create_watch_account_button
 ${WATCH_ACCOUNT_ADDRESS}                 UUZB34HTTJ6GM2XB44YSL333AWASFH7K3HSAK7R2AOJ4POGUXQSZIUM5XM
