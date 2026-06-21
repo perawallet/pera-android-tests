@@ -69,6 +69,11 @@ ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}       accessibility_id=import-shared-account
 ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}    accessibility_id=import-shared-account-ignore-button
 ${IMPORT_PARTICIPANT_ROW_ANY}             xpath=//*[contains(@content-desc,'import-participant-row-') or contains(@name,'import-participant-row-')]
 ${IMPORT_PARTICIPANT_ROW_P1}              xpath=//*[contains(@content-desc,'import-participant-row-YMSZFDG4') or contains(@name,'import-participant-row-YMSZFDG4')]
+# Individual participant rows are accessible:false on Android (not exposed). The import screen DOES
+# expose accessible participant-count + threshold + address elements — verify those instead.
+${IMPORT_PARTICIPANT_COUNT}               accessibility_id=import-shared-account-participant-count
+${IMPORT_SHARED_ACCOUNT_THRESHOLD}        accessibility_id=import-shared-account-threshold
+${IMPORT_SHARED_ACCOUNT_ADDRESS}          accessibility_id=import-shared-account-address
 # A known mainnet multisig account (participant 0 = PARTICIPANT_1 / YMSZFDG4…) imported read-only.
 ${PHASE4_KNOWN_MSIG_ADDRESS}              XUYLM5AGYOJ2JDHUKZVQFSP47K447G54BS36MRAEHSILEMEX2CWW3SHU64
 
