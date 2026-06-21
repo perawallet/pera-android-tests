@@ -675,6 +675,32 @@ Watch Account Cannot Be Added As Participant Test
     Page Should Not Contain Element    ${PARTICIPANT_ITEM_FIRST}
     Navigate Back To Home
 
+No Standard Rekey Options For Shared Account Test
+    [Documentation]    D-04: for a SIGNABLE shared account (the wallet holds a signer — the own
+    ...                account is a participant, so canSign=true), the account options expose
+    ...                "Rekey to Shared Account" but NOT standard "Rekey to Ledger"/"Rekey to
+    ...                Standard". Creates such an account, opens its options, asserts, dismisses.
+    Navigate To Create Multisig Screen
+    Add Own Wallet Account As Participant
+    Add Participant By Address    ${PARTICIPANT_1}
+    Proceed To Set Threshold Screen
+    Proceed To Before You Create Sheet
+    Proceed To Name Screen
+    Complete Creation With Custom Name    D04Shared
+    Open Account Options For Account    D04Shared
+    # 'Rekey to Shared Account' may sit lower in the options sheet — scroll it into view.
+    ${rekey_shared}=    Set Variable    xpath=//*[contains(@text,'Rekey to Shared') or contains(@content-desc,'Rekey to Shared')]
+    ${visible}=    Run Keyword And Return Status    Element Should Be Visible    ${rekey_shared}
+    IF    not ${visible}
+        Swipe By Percent    50    80    50    30
+        Sleep    1s
+    END
+    Wait Until Page Contains Element    ${rekey_shared}    timeout=10s
+    Page Should Not Contain Element    xpath=//*[contains(@text,'Rekey to Ledger') or contains(@content-desc,'Rekey to Ledger')]
+    Page Should Not Contain Element    xpath=//*[contains(@text,'Rekey to Standard') or contains(@content-desc,'Rekey to Standard')]
+    Capture Page Screenshot
+    Dismiss Account Options Sheet
+
 Tap At Coordinates
     [Documentation]    Taps at absolute screen coordinates.
     [Arguments]    ${x}    ${y}
