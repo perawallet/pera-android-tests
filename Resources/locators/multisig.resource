@@ -78,6 +78,14 @@ ${IMPORT_SHARED_ACCOUNT_ADDRESS}          accessibility_id=import-shared-account
 # A known mainnet multisig account (participant 0 = PARTICIPANT_1 / YMSZFDG4…) imported read-only.
 ${PHASE4_KNOWN_MSIG_ADDRESS}              XUYLM5AGYOJ2JDHUKZVQFSP47K447G54BS36MRAEHSILEMEX2CWW3SHU64
 
+# ── Watch-account import (for A-08: watch account cannot be a participant) ───
+${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}   accessibility_id=add_account_see_other_options_button
+${ADD_ACCOUNT_WATCH_BUTTON}               accessibility_id=add_account_watch_button
+${CREATE_WATCH_ACCOUNT_BUTTON}            xpath=//*[(@content-desc='Create a Watch Account' or @text='Create a Watch Account') and @clickable='true']
+${WATCH_ADDRESS_INPUT}                    xpath=//android.widget.EditText
+${WATCH_ADDRESS_SUBMIT}                   accessibility_id=watch_account_submit_button
+${WATCH_ACCOUNT_ADDRESS}                  UUZB34HTTJ6GM2XB44YSL333AWASFH7K3HSAK7R2AOJ4POGUXQSZIUM5XM
+
 # ── PIN prompt ──────────────────────────────────────────────────────────────
 ${PIN_DONT_ASK_BUTTON}                    accessibility_id=pin_security_prompt_dont_ask_button
 
