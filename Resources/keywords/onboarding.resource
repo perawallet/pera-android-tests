@@ -114,6 +114,52 @@ Add New Account To Existing Wallet
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
     Capture Page Screenshot
 
+Import Watch Account Via Direct Address
+    [Documentation]    Adds a watch-only account using a direct Algorand address (no mnemonic):
+    ...                AddAccount → See Other Options → Watch → enter address → submit → finish → Home.
+    Create Wallet And Open Add Account Screen
+    Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+    Sleep    2s
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
+    Click Element    ${ADD_ACCOUNT_WATCH_BUTTON}
+    # Some builds show an intermediate "Create a Watch Account" button; click it if present.
+    ${has_create}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${CREATE_WATCH_ACCOUNT_BUTTON}    timeout=5s
+    Run Keyword If    ${has_create}    Click Element    ${CREATE_WATCH_ACCOUNT_BUTTON}
+    Wait Until Page Contains Element    ${WATCH_ADDRESS_INPUT}    timeout=30s
+    Input Text    ${WATCH_ADDRESS_INPUT}    ${WATCH_ACCOUNT_ADDRESS}
+    Sleep    2s
+    Click Element    ${WATCH_ADDRESS_SUBMIT}
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
+    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    Dismiss PIN Prompt If Showing
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    Capture Page Screenshot
+
+Change Node To Testnet And Restore Mainnet
+    [Documentation]    Creates a wallet, then Settings → Developer Settings → Node, switches to
+    ...                Testnet, then restores Mainnet (mainnet is the required default). Developer
+    ...                Settings is a normal visible settings item — NO hidden version-unlock used.
+    User Should Be Able To Create A New Wallet
+    Dismiss PIN Prompt If Showing
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+    Click Element    ${ONB_MENU_TAB}
+    Wait Until Page Contains Element    ${ONB_MENU_SETTINGS}    timeout=20s
+    Click Element    ${ONB_MENU_SETTINGS}
+    Wait Until Page Contains Element    ${ONB_SETTINGS_DEVELOPER}    timeout=20s
+    Click Element    ${ONB_SETTINGS_DEVELOPER}
+    Wait Until Page Contains Element    ${ONB_DEV_NODE_ITEM}    timeout=20s
+    Click Element    ${ONB_DEV_NODE_ITEM}
+    Wait Until Page Contains Element    ${ONB_NODE_TESTNET_RADIO}    timeout=20s
+    Click Element    ${ONB_NODE_TESTNET_RADIO}
+    Sleep    2s
+    Capture Page Screenshot
+    # Restore Mainnet (default) so no later test/run is left on Testnet.
+    Wait Until Page Contains Element    ${ONB_NODE_MAINNET_RADIO}    timeout=20s
+    Click Element    ${ONB_NODE_MAINNET_RADIO}
+    Sleep    2s
+    Capture Page Screenshot
+
 Rekeyed Accounts Should Be Detected And Importable
     [Documentation]    Verifies rekeyed account detection and import during onboarding.
     Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s

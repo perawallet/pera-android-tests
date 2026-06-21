@@ -78,3 +78,13 @@ Add New Account To Existing Wallet
     [Tags]    Onboarding    regression
     [Documentation]    An existing user adds a new account to the wallet from AddAccount.
     Add New Account To Existing Wallet
+
+Import Watch Account Via Direct Address
+    [Tags]    Onboarding    regression
+    [Documentation]    A watch-only account can be added by entering a direct Algorand address.
+    Import Watch Account Via Direct Address
+
+Change Node To Testnet Then Restore Mainnet
+    [Tags]    Onboarding    regression
+    [Documentation]    User switches the node to Testnet via Developer Settings, then restores Mainnet.
+    Change Node To Testnet And Restore Mainnet
