@@ -52,6 +52,10 @@ Select Recover Wallet Then Type
     Click Element    ${IMPORT_OPTION_RECOVER_WALLET}
     Wait Until Page Contains Element    ${type_button}    timeout=30s
     Click Element    ${type_button}
+    # The mnemonic-type choice opens a "Recover an Algorand Wallet" info screen — tap its
+    # recover button to reach the passphrase word-entry screen.
+    Wait Until Page Contains Element    ${IMPORT_INFO_RECOVER_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_INFO_RECOVER_BUTTON}
 
 User Should Be Able To Recover Wallet With 25-Word Passphrase
     [Documentation]    Recovers a wallet by entering the 25-word mnemonic.
