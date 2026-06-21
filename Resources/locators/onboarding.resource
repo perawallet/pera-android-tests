@@ -35,11 +35,13 @@ ${IMPORT_OPTION_PAIR_LEDGER}             accessibility_id=import_account_options
 ${IMPORT_OPTION_PERA_WEB}                accessibility_id=import_account_options_pera_web_button
 ${IMPORT_OPTION_ASB}                     accessibility_id=import_account_options_asb_button
 
-# AddAccount screen (reached from account menu → Add Account)
+# AddAccount screen (full screen reached from account menu → Add Account). Android exposes:
+# add / create_multisig / import / pera_card / see_other_options, and watch after See Other Options.
+# There is NO algo25 option and NO close button on Android (close via native back-key).
 ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}  accessibility_id=add_account_see_other_options_button
 ${ADD_ACCOUNT_WATCH_BUTTON}              accessibility_id=add_account_watch_button
-${ADD_ACCOUNT_CREATE_ALGO25_BUTTON}      accessibility_id=add_account_create_algo25_button
-${ADD_ACCOUNT_CLOSE_BUTTON}              accessibility_id=add_account_close_button
+${ADD_ACCOUNT_ADD_BUTTON}                accessibility_id=add_account_add_button
+${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    accessibility_id=add_account_create_multisig_button
 
 # Passphrase inputs (0-indexed, app auto-distributes from input 0)
 ${PASSPHRASE_INPUT_0}                    accessibility_id=import_account_word_input_0

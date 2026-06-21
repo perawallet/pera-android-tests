@@ -59,14 +59,14 @@ Confetti Animation Should Appear After Wallet Import
     User Should Be Able To Recover Wallet With 25-Word Passphrase
     Confetti Animation Should Appear
 
-See Other Options Reveals Watch And Algo25 Options
+See Other Options Reveals Watch Option
     [Tags]    Onboarding    regression
-    [Documentation]    "See Other Options" on AddAccount reveals Watch + Algo25 account options.
-    See Other Options Reveals Watch And Algo25
+    [Documentation]    "See Other Options" on AddAccount reveals the Watch account option.
+    See Other Options Reveals Watch Option
 
 Close AddAccount Screen Returns To Home
     [Tags]    Onboarding    regression
-    [Documentation]    The close button on AddAccount returns to the home screen.
+    [Documentation]    The native back key on AddAccount returns to the home screen.
     Close Add Account Screen Returns To Home
 
 All Import Option Buttons Accessible Via TestID
@@ -74,7 +74,7 @@ All Import Option Buttons Accessible Via TestID
     [Documentation]    The import recovery-method options are all reachable by testID.
     Verify All Import Account Options Accessible
 
-Create Algo25 Account For Existing User Via Other Options
+Add New Account To Existing Wallet
     [Tags]    Onboarding    regression
-    [Documentation]    An existing user creates an additional Algo25 account via Other Options.
-    Create Algo25 Account For Existing User
+    [Documentation]    An existing user adds a new account to the wallet from AddAccount.
+    Add New Account To Existing Wallet
