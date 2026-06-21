@@ -36,16 +36,26 @@ Existing Wallet Indicator Should Be Shown With Add Account Option
     Capture Page Screenshot
 
 User Should See Import Options
-    [Documentation]    Verifies all import method options are displayed.
+    [Documentation]    Verifies the import-method options are displayed (the screen after Import
+    ...                shows recover-wallet / QR / ledger / pera-web, not the mnemonic-type buttons).
     Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
     Click Element    ${IMPORT_WALLET_BUTTON}
-    Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s
+    Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
     Capture Page Screenshot
+
+Select Recover Wallet Then Type
+    [Documentation]    Import flow step (was missing): after tapping Import, tap "Recover wallet",
+    ...                then pick the mnemonic type on "Select your mnemonic type" — HD=24-word,
+    ...                Algo25=25-word. Pass the type button to tap.
+    [Arguments]    ${type_button}
+    Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
+    Click Element    ${IMPORT_OPTION_RECOVER_WALLET}
+    Wait Until Page Contains Element    ${type_button}    timeout=30s
+    Click Element    ${type_button}
 
 User Should Be Able To Recover Wallet With 25-Word Passphrase
     [Documentation]    Recovers a wallet by entering the 25-word mnemonic.
-    Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s
-    Click Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}
+    Select Recover Wallet Then Type    ${IMPORT_OPTIONS_ALGO25_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
     Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_25_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
@@ -179,8 +189,7 @@ Recover Wallet With 24 Word Universal Passphrase
     [Documentation]    Imports a Universal (HD) wallet via its 24-word passphrase. CI-ONLY:
     ...                ${MNEMONIC_24_WORD} comes from a GitHub Actions secret (empty locally).
     ...                Mirrors the working 25-word flow but uses the HD-wallet import option.
-    Wait Until Page Contains Element    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}    timeout=30s
-    Click Element    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
+    Select Recover Wallet Then Type    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
     Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_24_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
@@ -221,8 +230,7 @@ Scan For Rekeyed Accounts After Importing
 Scan For Rekeyed Accounts When Skipped Earlier
     [Documentation]    Import a rekeyed account but SKIP the rekeyed import, then later rescan from
     ...                account options. CI-ONLY (rekeyed mnemonic from GitHub secret).
-    Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s
-    Click Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}
+    Select Recover Wallet Then Type    ${IMPORT_OPTIONS_ALGO25_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
     Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_24_REKEYED}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
@@ -238,8 +246,7 @@ Import Universal Then Algo25 Passphrases
     [Documentation]    iOS combined 24&25-word test: import a 24-word Universal wallet, then add a
     ...                25-word Algo25 account via Add Account → Import. CI-ONLY (both mnemonics are
     ...                GitHub secrets; empty locally).
-    Wait Until Page Contains Element    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}    timeout=30s
-    Click Element    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
+    Select Recover Wallet Then Type    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
     Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_24_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
@@ -254,8 +261,7 @@ Import Universal Then Algo25 Passphrases
     Click Element    ${ADD_ACCOUNT_BUTTON}
     Wait Until Page Contains Element    ${ADD_ACCOUNT_IMPORT_BUTTON}    timeout=20s
     Click Element    ${ADD_ACCOUNT_IMPORT_BUTTON}
-    Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s
-    Click Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}
+    Select Recover Wallet Then Type    ${IMPORT_OPTIONS_ALGO25_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
     Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_25_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
@@ -268,8 +274,7 @@ Import Universal Then Algo25 Passphrases
 
 Rekeyed Accounts Should Be Detected And Importable
     [Documentation]    Verifies rekeyed account detection and import during onboarding.
-    Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s
-    Click Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}
+    Select Recover Wallet Then Type    ${IMPORT_OPTIONS_ALGO25_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
     Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_24_REKEYED}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
