@@ -107,6 +107,8 @@ ${ADD_ACCOUNT_IMPORT_BUTTON}             accessibility_id=add_account_import_but
 ${BACKUP_FILE_UPLOAD_BUTTON}             xpath=//android.view.ViewGroup[@resource-id="com.algorand.android:id/fileUploadView"]
 ${SELECT_ALL_CHECKBOX}                   accessibility_id=import_select_addresses_select_all_checkbox
 ${IMPORT_SELECT_CONTINUE_BUTTON}         accessibility_id=import_select_addresses_continue_button
+# Per-address checkbox on the "Select addresses to add" screen (selecting it enables Continue).
+${IMPORT_SELECT_ITEM_CHECKBOX_ANY}       xpath=//*[contains(@content-desc,'import_select_addresses_item_checkbox_') or contains(@name,'import_select_addresses_item_checkbox_')]
 
 # Permission dialogs
 ${ALLOW_NOTIFICATION_BUTTON}             id=com.android.permissioncontroller:id/permission_allow_button
