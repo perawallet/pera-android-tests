@@ -487,6 +487,79 @@ Remove Shared Account Test
     Wait Until Page Does Not Contain Element    ${REMOVE_ACCOUNT_CONFIRM_BUTTON}    timeout=15s
     Capture Page Screenshot
 
+# ─── Phase 4: import shared account via deeplink (Group B + F) ────────────────
+Open Import Shared Account Via Deeplink
+    [Documentation]    Fires the perawallet://app/shared-account-import/?address= deeplink (Android
+    ...                uses mobile:deepLink with `package`) and waits for the import screen. The
+    ...                screen container is accessible:false on Android, so wait on the accessible
+    ...                Add button instead of the container.
+    [Arguments]    ${address}
+    ${url}=    Set Variable    perawallet://app/shared-account-import/?address=${address}
+    Execute Script    mobile: deepLink    url=${url}    package=${STAGING_BUNDLE_ID}
+    Sleep    2s
+    Dismiss PIN Prompt If Present
+    Wait Until Page Contains Element    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}    timeout=20s
+    Sleep    2s
+
+Navigate Back To Home Phase4
+    [Documentation]    Teardown for the import suite — relaunch to clear any import screen/sheet
+    ...                and land on a clean Home.
+    Terminate Application    ${STAGING_BUNDLE_ID}
+    Sleep    2s
+    Activate Application    ${STAGING_BUNDLE_ID}
+    Sleep    2s
+    Dismiss PIN Prompt If Present
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=20s
+
+Import Shared Account Screen Loads Test
+    [Documentation]    B-01: deeplinking a known multisig address shows the import screen with
+    ...                Ignore and Add buttons visible.
+    Open Import Shared Account Via Deeplink    ${PHASE4_KNOWN_MSIG_ADDRESS}
+    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
+    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}
+    Capture Page Screenshot
+
+Import Screen Lists All Participants Test
+    [Documentation]    B-08: the import screen lists at least one participant row, including P1.
+    Open Import Shared Account Via Deeplink    ${PHASE4_KNOWN_MSIG_ADDRESS}
+    Wait Until Page Contains Element    ${IMPORT_PARTICIPANT_ROW_ANY}    timeout=10s
+    Page Should Contain Element    ${IMPORT_PARTICIPANT_ROW_P1}
+    Capture Page Screenshot
+
+Import Ignore Dismisses Without Adding Test
+    [Documentation]    B-03: tapping Ignore dismisses the import screen and returns Home without adding.
+    Open Import Shared Account Via Deeplink    ${PHASE4_KNOWN_MSIG_ADDRESS}
+    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
+    Click Element    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=15s
+
+Non Participant Can Import Shared Account Test
+    [Documentation]    F-05: a wallet that is not a participant can still import the shared account
+    ...                (read-only). The import screen shows normally with Add + Ignore.
+    Open Import Shared Account Via Deeplink    ${PHASE4_KNOWN_MSIG_ADDRESS}
+    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}
+    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
+
+Import Tap Add Saves Account Test
+    [Documentation]    B-02: tapping Add advances to the Name screen; Finish saves the account and
+    ...                returns Home. Must run before F-04 (duplicate check depends on this).
+    Open Import Shared Account Via Deeplink    ${PHASE4_KNOWN_MSIG_ADDRESS}
+    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}
+    Click Element    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}
+    Wait Until Page Contains Element    ${NAME_ACCOUNT_FINISH_BUTTON}    timeout=15s
+    Click Element    ${NAME_ACCOUNT_FINISH_BUTTON}
+    Dismiss PIN Prompt If Present
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=20s
+
+Import Duplicate Already In Wallet Test
+    [Documentation]    F-04: deeplinking an address already in the wallet (added by B-02) shows the
+    ...                import screen with the Add button DISABLED. Ignore dismisses back to Home.
+    Open Import Shared Account Via Deeplink    ${PHASE4_KNOWN_MSIG_ADDRESS}
+    Element Should Be Disabled    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}
+    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
+    Click Element    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=15s
+
 Tap At Coordinates
     [Documentation]    Taps at absolute screen coordinates.
     [Arguments]    ${x}    ${y}
