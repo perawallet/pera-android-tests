@@ -426,13 +426,17 @@ Navigate To Shared Account Details
     Wait Until Page Contains Element    ${SHARED_ACCOUNT_THRESHOLD}    timeout=15s
 
 Dismiss Account Options Sheet
-    [Documentation]    Closes the open bottom sheet via hardware back and returns Home (relaunch
-    ...                fallback if a sheet lingers).
-    Run Keyword And Ignore Error    Press Keycode    4
-    Sleep    0.5s
-    Run Keyword And Ignore Error    Press Keycode    4
-    Sleep    0.5s
-    Navigate Back To Home
+    [Documentation]    Closes the open (possibly nested) bottom sheet. The account-options and
+    ...                Shared Account Detail sheets leave Home's account_selection_button in the
+    ...                tree underneath, so a "page contains" Home check returns early with the sheet
+    ...                still open and cascades into the next test. Relaunch unconditionally to
+    ...                guarantee a clean Home.
+    Terminate Application    ${STAGING_BUNDLE_ID}
+    Sleep    2s
+    Activate Application    ${STAGING_BUNDLE_ID}
+    Sleep    2s
+    Dismiss PIN Prompt If Present
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=20s
 
 Shared Account Detail Shows M Of N Test
     [Documentation]    E-02: the Shared Account Detail card shows the participant count (3 for the
