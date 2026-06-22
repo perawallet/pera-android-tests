@@ -2,6 +2,10 @@
 Library    AppiumLibrary
 
 *** Variables ***
+# ── Bottom sheets (config/provider/asset/confirm are @gorhom sheets) ─────────
+${SWAP_BOTTOM_SHEET_BACKDROP}     xpath=//*[@content-desc='Bottom sheet backdrop']
+${SWAP_BOTTOM_SHEET_HANDLE}       xpath=//*[@content-desc='Bottom sheet handle']
+
 # ── Entry / navigation ───────────────────────────────────────────────────────
 ${SWAP_TAB}                       accessibility_id=Swap
 ${SWAP_AGE_GATE_CONFIRM}          xpath=//*[@text='I am 18 or older' or @content-desc='I am 18 or older']
