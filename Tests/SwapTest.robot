@@ -52,9 +52,9 @@ S-E-02 Open Provider Sheet And Apply Auto
     [Tags]    Swap    Provider
     Open Provider Sheet And Apply Auto
 
-S-F-01 Confirmation Sheet Shows Quote Details
+S-F-01 Swap Button Opens Confirmation Sheet
     [Tags]    Swap    Quote
-    Confirmation Sheet Shows Quote Details
+    Swap Button Opens Confirmation Sheet
 
 S-F-02 High Price Impact Warning For Large Amount
     [Tags]    Swap    Quote    Warning
