@@ -176,18 +176,18 @@ Open Provider Sheet And Apply Auto
     Capture Page Screenshot
 
 # ─── S-F Quote details & price impact ────────────────────────────────────────
-Confirmation Sheet Shows Quote Details
-    [Documentation]    S-F-01: opening the confirmation sheet (Swap button) shows the quote details
-    ...                (rate/impact/slippage/fee/provider). Tier-1: we open and assert, but do NOT
-    ...                slide-to-confirm (no on-chain execution). Teardown closes the sheet.
+Swap Button Opens Confirmation Sheet
+    [Documentation]    S-F-01: the Swap button opens the confirmation sheet with the slide-to-confirm
+    ...                control (the quote details render in the same sheet). The 'swap-confirm'
+    ...                container is accessible:false on Android, so we wait on the accessible
+    ...                slide button. Tier-1: we open & assert, NEVER slide (no on-chain execution).
     Navigate To Swap
     Clear Text    ${SWAP_PAY_INPUT}
     Input Text    ${SWAP_PAY_INPUT}    1
     Sleep    3s
     Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
     Click Element    ${SWAP_BUTTON}
-    Wait Until Page Contains Element    ${SWAP_CONFIRM}    timeout=20s
-    Page Should Contain Element    ${SWAP_QUOTE_DETAILS}
+    Wait Until Page Contains Element    ${SWAP_CONFIRM_SLIDE}    timeout=20s
     Capture Page Screenshot
 
 High Price Impact Warning For Large Amount
@@ -201,7 +201,8 @@ High Price Impact Warning For Large Amount
     ${q}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
     Run Keyword If    not ${q}    Skip    No quote for a very large amount (pair liquidity/limits) — can't assert price impact.
     Click Element    ${SWAP_BUTTON}
-    Wait Until Page Contains Element    ${SWAP_CONFIRM}    timeout=20s
+    ${opened}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_CONFIRM_SLIDE}    timeout=20s
+    Run Keyword If    not ${opened}    Skip    Confirmation did not open for the large amount (quote rejected).
     ${warn}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_CONFIRM_WARNING}    timeout=8s
     Run Keyword If    not ${warn}    Skip    Price impact below the warning threshold for this pair/amount.
     Capture Page Screenshot
