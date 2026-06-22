@@ -5,6 +5,7 @@ Resource          ../Resources/keywords/common.resource
 Resource          ../Resources/keywords/swap.resource
 Suite Setup       Open Application For Tests
 Suite Teardown    Close App
+Test Teardown     Return To Clean Swap Form
 
 *** Test Cases ***
 S-A-01 Swap Screen Loads With Form
@@ -18,6 +19,18 @@ S-B-01 Enter Pay Amount Produces A Quote
 S-B-07 Swap Button Appears With Valid Quote
     [Tags]    Swap    Quote
     Swap Button Appears With Valid Quote
+
+S-B-03 Max Button Is Interactive
+    [Tags]    Swap    Quote
+    Max Button Is Interactive
+
+S-B-04 Zero Amount Shows No Swap CTA
+    [Tags]    Swap    Quote    Validation
+    Zero Amount Shows No Swap CTA
+
+S-B-05 Clearing Amount Clears Quote
+    [Tags]    Swap    Quote
+    Clearing Amount Clears Quote
 
 S-D-02 Configuration Slippage Preset Applies
     [Tags]    Swap    Config
