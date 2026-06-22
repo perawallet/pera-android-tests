@@ -56,9 +56,10 @@ Swap Button Appears With Valid Quote
     Capture Page Screenshot
 
 Return To Clean Swap Form
-    [Documentation]    Test teardown — if a bottom sheet is open, swipe the handle down to close it,
-    ...                then ensure the swap form (pay input) is showing. Keeps sequential tests
-    ...                isolated without a full relaunch.
+    [Documentation]    Test teardown — keeps sequential tests isolated AND resilient to a transient
+    ...                BrowserStack blip wedging the session: close any open sheet, then ensure
+    ...                account_selection_button is reachable (present on Home and the swap screen);
+    ...                if not, RELAUNCH to recover so one hiccup can't cascade into later tests.
     ${sheet}=    Run Keyword And Return Status    Page Should Contain Element    ${SWAP_BOTTOM_SHEET_BACKDROP}
     IF    ${sheet}
         ${h}=    Get Window Height
@@ -69,7 +70,17 @@ Return To Clean Swap Form
         Run Keyword And Ignore Error    Swipe    start_x=${cx}    start_y=${sy}    end_x=${cx}    end_y=${ey}    duration=600
         Sleep    1s
     END
-    Run Keyword And Ignore Error    Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=10s
+    ${ok}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}    timeout=8s
+    IF    not ${ok}
+        Run Keyword And Ignore Error    Terminate Application    ${SWAP_STAGING_BUNDLE_ID}
+        Sleep    2s
+        Run Keyword And Ignore Error    Activate Application    ${SWAP_STAGING_BUNDLE_ID}
+        Sleep    3s
+        Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+        Run Keyword And Ignore Error
+        ...    Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}    timeout=20s
+    END
 
 Max Button Is Interactive
     [Documentation]    S-B-03: the MAX button is present and tappable on the form (on a no-funds
