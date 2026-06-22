@@ -186,6 +186,9 @@ Swap Button Opens Confirmation Sheet
     Input Text    ${SWAP_PAY_INPUT}    1
     Sleep    3s
     Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
+    ${enabled}=    Run Keyword And Return Status    Element Should Be Enabled    ${SWAP_BUTTON}
+    Run Keyword If    not ${enabled}    Skip
+    ...    Swap CTA is disabled (insufficient balance) — opening the confirmation sheet requires a funded account (Tier-2). Tier-1 boundary is the (enabled) Swap button.
     Click Element    ${SWAP_BUTTON}
     Wait Until Page Contains Element    ${SWAP_CONFIRM_SLIDE}    timeout=20s
     Capture Page Screenshot
@@ -200,6 +203,8 @@ High Price Impact Warning For Large Amount
     Sleep    3s
     ${q}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
     Run Keyword If    not ${q}    Skip    No quote for a very large amount (pair liquidity/limits) — can't assert price impact.
+    ${enabled}=    Run Keyword And Return Status    Element Should Be Enabled    ${SWAP_BUTTON}
+    Run Keyword If    not ${enabled}    Skip    Swap CTA disabled (no funds) — confirmation/price-impact needs a funded account (Tier-2).
     Click Element    ${SWAP_BUTTON}
     ${opened}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_CONFIRM_SLIDE}    timeout=20s
     Run Keyword If    not ${opened}    Skip    Confirmation did not open for the large amount (quote rejected).
