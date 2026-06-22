@@ -1,0 +1,44 @@
+*** Settings ***
+Documentation     Swap (Tier 1 — no funds / no on-chain execution) — Android.
+...               Covers the pre-execution surface: entry, form, quotes, config, providers, history.
+Resource          ../Resources/keywords/common.resource
+Resource          ../Resources/keywords/swap.resource
+Suite Setup       Open Application For Tests
+Suite Teardown    Close App
+
+*** Test Cases ***
+S-A-01 Swap Screen Loads With Form
+    [Tags]    Swap    smoke
+    Swap Screen Loads With Form
+
+S-B-01 Enter Pay Amount Produces A Quote
+    [Tags]    Swap    Quote
+    Enter Pay Amount Produces A Quote
+
+S-B-07 Swap Button Appears With Valid Quote
+    [Tags]    Swap    Quote
+    Swap Button Appears With Valid Quote
+
+S-D-02 Configuration Slippage Preset Applies
+    [Tags]    Swap    Config
+    Configuration Slippage Preset Applies
+
+S-D-03 Custom Slippage Out Of Range Shows Error
+    [Tags]    Swap    Config    Validation
+    Configuration Custom Slippage Out Of Range Shows Error
+
+S-D-04 Configuration Balance Preset Applies
+    [Tags]    Swap    Config
+    Configuration Balance Preset Applies
+
+S-E-01 Provider Row Shown With Quote
+    [Tags]    Swap    Provider
+    Provider Row Shown With Quote
+
+S-E-02 Open Provider Sheet And Apply Auto
+    [Tags]    Swap    Provider
+    Open Provider Sheet And Apply Auto
+
+S-H-03 Top Pairs Render On Form
+    [Tags]    Swap    History
+    Top Pairs Render On Form
