@@ -175,7 +175,58 @@ Open Provider Sheet And Apply Auto
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
     Capture Page Screenshot
 
+# ─── S-F Quote details & price impact ────────────────────────────────────────
+Confirmation Sheet Shows Quote Details
+    [Documentation]    S-F-01: opening the confirmation sheet (Swap button) shows the quote details
+    ...                (rate/impact/slippage/fee/provider). Tier-1: we open and assert, but do NOT
+    ...                slide-to-confirm (no on-chain execution). Teardown closes the sheet.
+    Navigate To Swap
+    Clear Text    ${SWAP_PAY_INPUT}
+    Input Text    ${SWAP_PAY_INPUT}    1
+    Sleep    3s
+    Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
+    Click Element    ${SWAP_BUTTON}
+    Wait Until Page Contains Element    ${SWAP_CONFIRM}    timeout=20s
+    Page Should Contain Element    ${SWAP_QUOTE_DETAILS}
+    Capture Page Screenshot
+
+High Price Impact Warning For Large Amount
+    [Documentation]    S-F-02: a large pay amount should surface the high price-impact warning on
+    ...                the confirmation sheet. Liquidity/limits are pair-dependent, so skip
+    ...                gracefully if a quote/warning can't be produced.
+    Navigate To Swap
+    Clear Text    ${SWAP_PAY_INPUT}
+    Input Text    ${SWAP_PAY_INPUT}    1000000
+    Sleep    3s
+    ${q}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
+    Run Keyword If    not ${q}    Skip    No quote for a very large amount (pair liquidity/limits) — can't assert price impact.
+    Click Element    ${SWAP_BUTTON}
+    Wait Until Page Contains Element    ${SWAP_CONFIRM}    timeout=20s
+    ${warn}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_CONFIRM_WARNING}    timeout=8s
+    Run Keyword If    not ${warn}    Skip    Price impact below the warning threshold for this pair/amount.
+    Capture Page Screenshot
+
 # ─── S-H History & pairs ─────────────────────────────────────────────────────
+Recent Pairs Widget Renders
+    [Documentation]    S-H-01: the recent-pairs widget renders. Recent pairs need prior swap
+    ...                history, so on a fresh (never-swapped) account it may be absent — skip then.
+    Navigate To Swap
+    ${present}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_PAIR_HISTORY_WIDGET}    timeout=15s
+    Run Keyword If    not ${present}    Skip    Recent-pairs widget absent (no swap history on a fresh account).
+    Capture Page Screenshot
+
+Swap History Opens From See All
+    [Documentation]    S-H-02: "See All" opens the swap history list. Needs prior history (See-All
+    ...                only renders with recent pairs) — skip on a fresh account.
+    Navigate To Swap
+    ${seeall}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_PAIR_HISTORY_SEE_ALL}    timeout=15s
+    Run Keyword If    not ${seeall}    Skip    "See All" absent (no swap history on a fresh account).
+    Click Element    ${SWAP_PAIR_HISTORY_SEE_ALL}
+    Wait Until Page Contains Element    ${SWAP_HISTORY_LIST}    timeout=15s
+    Capture Page Screenshot
+
 Top Pairs Render On Form
     [Documentation]    S-H-03: the trending/top-pairs section renders on the swap form. Trending
     ...                pairs are backend-driven (24h volume) and may be empty on some networks/

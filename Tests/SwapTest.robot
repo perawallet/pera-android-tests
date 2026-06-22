@@ -52,6 +52,22 @@ S-E-02 Open Provider Sheet And Apply Auto
     [Tags]    Swap    Provider
     Open Provider Sheet And Apply Auto
 
+S-F-01 Confirmation Sheet Shows Quote Details
+    [Tags]    Swap    Quote
+    Confirmation Sheet Shows Quote Details
+
+S-F-02 High Price Impact Warning For Large Amount
+    [Tags]    Swap    Quote    Warning
+    High Price Impact Warning For Large Amount
+
+S-H-01 Recent Pairs Widget Renders
+    [Tags]    Swap    History
+    Recent Pairs Widget Renders
+
+S-H-02 Swap History Opens From See All
+    [Tags]    Swap    History
+    Swap History Opens From See All
+
 S-H-03 Top Pairs Render On Form
     [Tags]    Swap    History
     Top Pairs Render On Form
