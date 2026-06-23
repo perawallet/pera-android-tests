@@ -24,10 +24,14 @@ ${SWAP_MAX_BUTTON}                accessibility_id=swap-max-button
 ${SWAP_CONFIGURE_BUTTON}          accessibility_id=swap-configure-button
 ${SWAP_PROVIDER_ROW}              accessibility_id=swap-provider-row
 ${SWAP_QUOTE_DETAILS}             accessibility_id=swap-quote-details
-# Missing testIDs (pending app PR) — placeholder locators, refine after testID PR lands:
-${SWAP_FLIP_DIRECTION}            accessibility_id=swap-flip-direction
-${SWAP_ASSET_SELECTOR_PAY}        accessibility_id=swap-asset-selector-pay
-${SWAP_ASSET_SELECTOR_RECEIVE}    accessibility_id=swap-asset-selector-receive
+# ── Asset selection (S-C — PERA-4441 testIDs, validated on the new build) ────
+${SWAP_PAY_ASSET_SELECTOR}        accessibility_id=swap-pay-asset-selector
+${SWAP_RECEIVE_ASSET_SELECTOR}    accessibility_id=swap-receive-asset-selector
+${SWAP_FLIP_BUTTON}               accessibility_id=swap-flip-button
+${SWAP_ASSET_SEARCH}              accessibility_id=searchable-list-search-input
+# Pay picker rows = asset-list-item-<id> (shared list); receive ("to") picker = swap-asset-item-<id>.
+${SWAP_PAY_ASSET_ROW_ANY}         xpath=//*[starts-with(@content-desc,'asset-list-item-')]
+${SWAP_RECEIVE_ASSET_ROW_ANY}     xpath=//*[starts-with(@content-desc,'swap-asset-item-') or starts-with(@content-desc,'asset-list-item-')]
 
 # ── Configuration sheet ──────────────────────────────────────────────────────
 ${SWAP_CONFIG_BALANCE_INPUT}      accessibility_id=swap-config-balance-input

@@ -32,6 +32,33 @@ S-B-05 Clearing Amount Clears Quote
     [Tags]    Swap    Quote
     Clearing Amount Clears Quote
 
+S-C-01 Pay Asset Selector Opens Picker
+    [Tags]    Swap    AssetSelection
+    Open Pay Asset Selector
+
+S-C-02 Receive Asset Selector Opens Picker
+    [Tags]    Swap    AssetSelection
+    Open Receive Asset Selector
+
+S-C-03 Asset Search Filters The List
+    [Tags]    Swap    AssetSelection
+    Asset Search Filters The List
+
+S-C-04 Select Receive Asset Updates Form
+    [Tags]    Swap    AssetSelection
+    Select Receive Asset Updates Form
+    [Teardown]    Reset Swap App By Relaunch
+
+S-C-05 Select Pay Asset Updates Form
+    [Tags]    Swap    AssetSelection
+    Select Pay Asset Updates Form
+    [Teardown]    Reset Swap App By Relaunch
+
+S-C-06 Flip Direction Swaps Pay And Receive
+    [Tags]    Swap    AssetSelection
+    Flip Direction Swaps Pay And Receive
+    [Teardown]    Reset Swap App By Relaunch
+
 S-D-02 Configuration Slippage Preset Applies
     [Tags]    Swap    Config
     Configuration Slippage Preset Applies
