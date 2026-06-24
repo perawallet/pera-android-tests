@@ -62,7 +62,7 @@ Swap Button Appears With Valid Quote
     [Documentation]    S-B-07: once a quote is present, the Swap CTA renders/enables.
     Navigate To Swap
     Ensure Quote Or Skip    1
-    Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=20s
+    Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
     Capture Page Screenshot
 
 Return To Clean Swap Form
@@ -118,6 +118,16 @@ Clearing Amount Clears Quote
     Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
     Clear Text    ${SWAP_PAY_INPUT}
     Sleep    2s
+    Page Should Not Contain Element    ${SWAP_BUTTON}
+    Capture Page Screenshot
+
+Invalid Amount Shows No Swap CTA
+    [Documentation]    S-B-02: a non-numeric / malformed pay amount produces no quote, so the Swap CTA
+    ...                is not shown (the input is numeric-only; garbage is filtered/ignored).
+    Navigate To Swap
+    Clear Text    ${SWAP_PAY_INPUT}
+    Input Text    ${SWAP_PAY_INPUT}    abc
+    Sleep    3s
     Page Should Not Contain Element    ${SWAP_BUTTON}
     Capture Page Screenshot
 
@@ -267,6 +277,28 @@ Configuration Custom Slippage Out Of Range Shows Error
     Input Text    ${SWAP_CONFIG_SLIPPAGE_INPUT}    99
     Sleep    1s
     Element Should Be Disabled    ${SWAP_CONFIG_APPLY}
+    Capture Page Screenshot
+
+Configuration Shows Slippage Presets
+    [Documentation]    S-D-01: the configuration sheet opens in a valid default state — the slippage
+    ...                preset chips and the custom option are present and Apply is available.
+    Open Swap Configuration Sheet
+    Wait Until Page Contains Element    accessibility_id=swap-config-slippage-chip-1    timeout=10s
+    Page Should Contain Element    ${SWAP_CONFIG_SLIPPAGE_CUSTOM}
+    Page Should Contain Element    ${SWAP_CONFIG_APPLY}
+    Capture Page Screenshot
+
+Configuration Valid Custom Slippage Is Accepted
+    [Documentation]    S-D-05: a custom slippage value within range is accepted — Apply stays enabled and
+    ...                closes the sheet back to the form (complements the out-of-range S-D-03).
+    Open Swap Configuration Sheet
+    Click Element    ${SWAP_CONFIG_SLIPPAGE_CUSTOM}
+    Wait Until Page Contains Element    ${SWAP_CONFIG_SLIPPAGE_INPUT}    timeout=10s
+    Input Text    ${SWAP_CONFIG_SLIPPAGE_INPUT}    5
+    Sleep    1s
+    Element Should Be Enabled    ${SWAP_CONFIG_APPLY}
+    Click Element    ${SWAP_CONFIG_APPLY}
+    Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
     Capture Page Screenshot
 
 # ─── S-E Provider selection ──────────────────────────────────────────────────

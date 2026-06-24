@@ -20,6 +20,11 @@ S-B-07 Swap Button Appears With Valid Quote
     [Tags]    Swap    Quote
     Swap Button Appears With Valid Quote
 
+S-B-02 Invalid Amount Shows No Swap CTA
+    [Tags]    Swap    Quote    Validation
+    Invalid Amount Shows No Swap CTA
+    [Teardown]    Reset Swap App By Relaunch
+
 S-B-03 Max Button Is Interactive
     [Tags]    Swap    Quote
     Max Button Is Interactive
@@ -59,9 +64,17 @@ S-C-06 Flip Direction Swaps Pay And Receive
     Flip Direction Swaps Pay And Receive
     [Teardown]    Reset Swap App By Relaunch
 
+S-D-01 Configuration Shows Slippage Presets
+    [Tags]    Swap    Config
+    Configuration Shows Slippage Presets
+
 S-D-02 Configuration Slippage Preset Applies
     [Tags]    Swap    Config
     Configuration Slippage Preset Applies
+
+S-D-05 Configuration Valid Custom Slippage Is Accepted
+    [Tags]    Swap    Config
+    Configuration Valid Custom Slippage Is Accepted
 
 S-D-03 Custom Slippage Out Of Range Shows Error
     [Tags]    Swap    Config    Validation
