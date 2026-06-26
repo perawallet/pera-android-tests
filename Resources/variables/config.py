@@ -43,6 +43,22 @@ ANDROID_ADB = os.getenv(
     os.path.expanduser("~/Library/Android/sdk/platform-tools/adb"),
 )
 
+# Hosts the app must be able to resolve FROM THE DEVICE. A device whose resolver
+# does not answer for these still looks healthy — the app launches and every screen
+# renders — and only chain-backed assertions fail, which reads as a broken test
+# rather than a broken device. Checked before the session opens; see
+# `Assert Device Can Reach Pera Api`.
+NETWORK_PREFLIGHT_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        "NETWORK_PREFLIGHT_HOSTS",
+        "mainnet.api.perawallet.app,mainnet-api.algonode.cloud",
+    ).split(",")
+    if host.strip()
+]
+# Set NETWORK_PREFLIGHT=0 for suites that never touch the chain, or to run offline.
+NETWORK_PREFLIGHT = os.getenv("NETWORK_PREFLIGHT", "1") not in ("0", "false", "False", "")
+
 # Clearing app data also wipes the dev client's saved Metro URL and the wallet the
 # non-onboarding suites rely on, so local runs keep state by default. Onboarding
 # overrides this to 0 — it needs an account-less welcome screen.
