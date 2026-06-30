@@ -117,8 +117,9 @@ User Should Be Able To Recover Wallet With 25-Word Passphrase
     Enter Mnemonic Words    ${MNEMONIC_25_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
-    Dismiss PIN Prompt If Showing
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    # The app now shows a Name-Account screen even for recovered (Algo25) accounts, then PIN, then
+    # Home. Finish Import And Reach Home tolerates naming/PIN in the post-import settle.
+    Finish Import And Reach Home
     Capture Page Screenshot
 
 Scroll Settings List Down
