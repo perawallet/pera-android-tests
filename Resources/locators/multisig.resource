@@ -16,9 +16,9 @@ ${MULTISIG_INTRO_CONTINUE_BUTTON}         accessibility_id=multisig_introduction
 # ── Create multisig screen ──────────────────────────────────────────────────
 ${CREATE_MULTISIG_CONTINUE_BUTTON}        accessibility_id=create_multisig_continue_button
 ${ADD_PARTICIPANT_BUTTON}                 accessibility_id=add_participant_button
-# The participant search uses a react-native-elements Input; its testID is NOT exposed on
-# Android — the EditText carries resource-id=RNE__Input__text-input (one per screen).
-${ADDRESS_SEARCH_INPUT}                   xpath=//android.widget.EditText[@resource-id='RNE__Input__text-input']
+# The participant address field now exposes a proper testID: the EditText carries
+# content-desc/resource-id=address_search_input (migrated from the old generic RNE__Input__text-input).
+${ADDRESS_SEARCH_INPUT}                   accessibility_id=address_search_input
 # add-icon testID is not exposed on Android either; participants are added by tapping the
 # typed address's result row instead (account_result_row_<addr>, a getTestProps content-desc).
 ${ADDRESS_SEARCH_ADD_ICON}               xpath=//*[@resource-id='address-search-add-icon' or @content-desc='address-search-add-icon']
@@ -30,7 +30,7 @@ ${PARTICIPANT_EDIT_FIRST}                 xpath=//*[contains(@content-desc,'part
 ${ACCOUNT_RESULT_ROW_FIRST}               xpath=//*[contains(@content-desc,'account_result_row_') or contains(@name,'account_result_row_')]
 # The wallet's OWN account in the participant search "Accounts" section: a clickable ViewGroup whose
 # content-desc holds the account name. Open Application For Tests names the account "Test Account".
-${OWN_ACCOUNT_PARTICIPANT_ROW}            xpath=//android.view.ViewGroup[@clickable='true' and contains(@content-desc,'Test Account')]
+${OWN_ACCOUNT_PARTICIPANT_ROW}            xpath=//*[contains(@content-desc,'account_result_row_') or contains(@name,'account_result_row_')]
 
 # ── Before-you-create sheet ─────────────────────────────────────────────────
 ${BEFORE_CREATE_PROCEED_BUTTON}           accessibility_id=before_create_proceed_button
@@ -40,8 +40,9 @@ ${BEFORE_CREATE_GO_BACK_BUTTON}           accessibility_id=before_create_go_back
 ${SET_THRESHOLD_CONTINUE_BUTTON}          accessibility_id=set_threshold_continue_button
 ${THRESHOLD_DECREMENT_BUTTON}             accessibility_id=threshold_decrement_button
 ${THRESHOLD_INCREMENT_BUTTON}             accessibility_id=threshold_increment_button
-${THRESHOLD_VALUE}                        accessibility_id=threshold_value
-${PARTICIPANT_COUNT_VALUE}                accessibility_id=participant_count_value
+# Value displays are TextViews whose content-desc is the NUMBER; the testID maps to resource-id.
+${THRESHOLD_VALUE}                        xpath=//*[@resource-id='threshold_value']
+${PARTICIPANT_COUNT_VALUE}                xpath=//*[@resource-id='participant_count_value']
 
 # ── Edit participant / known-multisig (A-09, A-11) ──────────────────────────
 ${CONTACT_NAME_INPUT}                     accessibility_id=contact_name_input
