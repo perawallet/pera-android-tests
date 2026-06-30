@@ -82,6 +82,12 @@ Complete Creation With Default Name
 Navigate Back To Home
     [Documentation]    Teardown — return to Home if not already there (back presses + relaunch
     ...                fallback). account_selection_button is the accessible Home signal.
+    ...                Dismiss any open bottom sheet FIRST: a test that fails mid-sheet (e.g. the
+    ...                account-options/detail sheet) leaves it open with account_selection_button
+    ...                still visible behind it, so the home-check would pass early and the stale
+    ...                sheet cascades into the next test's navigation. Close Any Open Bottom Sheet
+    ...                is a guarded no-op when nothing is open.
+    Run Keyword And Ignore Error    Close Any Open Bottom Sheet
     ${home}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=3s
     Return From Keyword If    ${home}
@@ -240,10 +246,14 @@ Custom Name Persists On Home Screen Test
     Press Keycode    4
 
 Default Name Is Shared Account Test
-    [Documentation]    A-18: the default shared-account name is "Shared Account".
+    [Documentation]    A-18: the default shared-account name contains "Shared Account"
+    ...                (getNextSharedAccountName yields "Shared Account #N"). Uses P1+P3 — a combo
+    ...                NOT created by any other test (A-01=P1+P2, A-02=P1+P2+P3, A-17=P3+P4) — so
+    ...                its deterministic multisig address is unique. Reusing an existing combo
+    ...                triggers the app's (correct) duplicate-account dialog, which never lands Home.
     Navigate To Create Multisig Screen
     Add Participant By Address    ${PARTICIPANT_1}
-    Add Participant By Address    ${PARTICIPANT_2}
+    Add Participant By Address    ${PARTICIPANT_3}
     Proceed To Set Threshold Screen
     Proceed To Before You Create Sheet
     Proceed To Name Screen
@@ -566,10 +576,13 @@ Open Import Shared Account Via Deeplink
 
 Navigate Back To Home Phase4
     [Documentation]    Teardown for the import suite — relaunch to clear any import screen/sheet
-    ...                and land on a clean Home.
-    Terminate Application    ${STAGING_BUNDLE_ID}
+    ...                and land on a clean Home. Terminate/Activate are wrapped: BrowserStack
+    ...                intermittently throws a server-side WebDriverException on app lifecycle
+    ...                calls, and a transient infra hiccup in teardown must not fail an otherwise
+    ...                passing test. The final Home wait is the real assertion.
+    Run Keyword And Ignore Error    Terminate Application    ${STAGING_BUNDLE_ID}
     Sleep    2s
-    Activate Application    ${STAGING_BUNDLE_ID}
+    Run Keyword And Ignore Error    Activate Application    ${STAGING_BUNDLE_ID}
     Sleep    2s
     Dismiss PIN Prompt If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=20s

@@ -61,7 +61,9 @@ ${BOTTOM_SHEET_HANDLE}                    xpath=//*[@content-desc='Bottom sheet 
 # ── Account options / shared-account details ────────────────────────────────
 ${MORE_BUTTON}                            accessibility_id=more_button
 ${SHARED_ACCOUNT_THRESHOLD}               accessibility_id=shared_account_threshold
-${SHARED_ACCOUNT_PARTICIPANT_COUNT}       accessibility_id=shared_account_participant_count
+# ParticipantCount sets accessibilityLabel=<number>, so content-desc is the count value
+# (e.g. "3"), not the testID — the testID is exposed only as resource-id on Android.
+${SHARED_ACCOUNT_PARTICIPANT_COUNT}       xpath=//*[@resource-id='shared_account_participant_count']
 ${ACCOUNT_TYPE_INFO_BUTTON}               accessibility_id=account-type-info-button
 # The remove confirmation dialog's confirm button is exactly "Remove" (Cancel is the other) —
 # match EXACTLY so it doesn't also hit the "Remove Account" option row / dialog title.
@@ -76,7 +78,9 @@ ${IMPORT_PARTICIPANT_ROW_ANY}             xpath=//*[contains(@content-desc,'impo
 ${IMPORT_PARTICIPANT_ROW_P1}              xpath=//*[contains(@content-desc,'import-participant-row-YMSZFDG4') or contains(@name,'import-participant-row-YMSZFDG4')]
 # Individual participant rows are accessible:false on Android (not exposed). The import screen DOES
 # expose accessible participant-count + threshold + address elements — verify those instead.
-${IMPORT_PARTICIPANT_COUNT}               accessibility_id=import-shared-account-participant-count
+# Same ParticipantCount resource-id pattern as SHARED_ACCOUNT_PARTICIPANT_COUNT (content-desc
+# is the number, testID is resource-id only).
+${IMPORT_PARTICIPANT_COUNT}               xpath=//*[@resource-id='import-shared-account-participant-count']
 ${IMPORT_SHARED_ACCOUNT_THRESHOLD}        accessibility_id=import-shared-account-threshold
 ${IMPORT_SHARED_ACCOUNT_ADDRESS}          accessibility_id=import-shared-account-address
 # A known mainnet multisig account (participant 0 = PARTICIPANT_1 / YMSZFDG4…) imported read-only.

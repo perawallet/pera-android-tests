@@ -15,6 +15,15 @@ Open Application For Onboarding
     [Documentation]    Opens the app without account setup — for onboarding tests.
     Open Application    ${BROWSERSTACK_URL}
 
+Handle Terms Gate If Present
+    [Documentation]    PERA-4468: tapping Create/Import on a fresh install opens a Terms &
+    ...                Conditions bottom sheet that must be accepted before the flow proceeds.
+    ...                Tolerant no-op once the current terms version is already accepted.
+    ${shown}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${TERMS_AGREE_BUTTON}    timeout=8s
+    Run Keyword If    ${shown}    Click Element    ${TERMS_AGREE_BUTTON}
+    Run Keyword If    ${shown}    Sleep    1s
+
 Setup Test Account
     [Documentation]    Creates or imports a test account and lands on the account screen.
     [Arguments]    ${account_type}=create
@@ -36,6 +45,7 @@ Create New Test Account
     ...                Home via account_selection_button (accessible:true) instead.
     Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
     Click Element    ${CREATE_WALLET_BUTTON}
+    Handle Terms Gate If Present
     Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=30s
     Input Text    ${ACCOUNT_NAME_INPUT}    Test Account
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
@@ -47,6 +57,7 @@ Import Test Account
     [Documentation]    Imports an account using the 25-word mnemonic from environment.
     Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
     Click Element    ${IMPORT_WALLET_BUTTON}
+    Handle Terms Gate If Present
     Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s
     Click Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s

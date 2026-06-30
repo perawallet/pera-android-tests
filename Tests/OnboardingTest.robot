@@ -26,6 +26,7 @@ Existing Wallet Indicator Should Show With Add Account Option
     [Documentation]    When a wallet exists, the UI shows an indicator and add-account option.
     Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
     Click Element    ${CREATE_WALLET_BUTTON}
+    Handle Terms Gate If Present
     Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=30s
     Input Text    ${ACCOUNT_NAME_INPUT}    ${TEST_ACCOUNT_NAME}
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}

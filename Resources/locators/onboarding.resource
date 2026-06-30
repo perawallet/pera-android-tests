@@ -7,6 +7,10 @@ Library    AppiumLibrary
 ${CREATE_WALLET_BUTTON}                  accessibility_id=onboarding_create_wallet_button
 ${IMPORT_WALLET_BUTTON}                  accessibility_id=onboarding_import_account_button
 
+# Terms & Conditions acceptance gate (PERA-4468) — bottom sheet shown after tapping
+# Create/Import on a fresh install (needsAcceptance defaults true; terms_version='1').
+${TERMS_AGREE_BUTTON}                    xpath=//*[@content-desc='terms_agree_button' or @resource-id='terms_agree_button' or @text='I Agree' or @content-desc='I Agree']
+
 # Account naming
 ${ACCOUNT_NAME_INPUT}                    accessibility_id=name_account_name_input
 ${ACCOUNT_NAME_FINISH_BUTTON}            accessibility_id=name_account_finish_button
