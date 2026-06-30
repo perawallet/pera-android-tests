@@ -341,6 +341,8 @@ Default Threshold Equals Participant Count Test
     Add Participant By Address    ${PARTICIPANT_2}
     Add Participant By Address    ${PARTICIPANT_3}
     Proceed To Set Threshold Screen
+    Wait Until Page Contains Element    ${THRESHOLD_VALUE}    timeout=15s
+    Wait Until Page Contains Element    ${PARTICIPANT_COUNT_VALUE}    timeout=10s
     ${threshold_raw}=    Get Text    ${THRESHOLD_VALUE}
     ${count_raw}=    Get Text    ${PARTICIPANT_COUNT_VALUE}
     ${threshold}=    Convert To Integer    ${threshold_raw}
