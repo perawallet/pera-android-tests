@@ -43,8 +43,12 @@ Handle Terms Gate If Present
 Setup Test Account
     [Documentation]    Creates or imports a test account and lands on the account screen.
     [Arguments]    ${account_type}=create
+    # Cold app launch on a loaded CI device can take >10s to render the welcome screen; a too-short
+    # detect window would wrongly conclude "not on welcome" and take the else branch. 40s tolerates
+    # cold start on a fresh install (welcome always appears); an already-onboarded relaunch simply
+    # waits it out then falls through to the else.
     ${on_welcome}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=10s
+    ...    Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=40s
     IF    ${on_welcome} and '${account_type}' == 'create'
         Create New Test Account
     ELSE IF    ${on_welcome} and '${account_type}' == 'import'

@@ -28,21 +28,19 @@ Navigate To Create Multisig Screen
     Navigate To Multisig Introduction Dialog
     Proceed Through Multisig Introduction Dialog
 
-Add Participant By Address
-    [Documentation]    Taps Add Participant, types the address, then adds it. On Android the
-    ...                add-icon testID isn't exposed, so add by tapping the typed address's
-    ...                result row (account_result_row_<addr>) or the add-icon if present.
-    [Arguments]    ${address}
-    # With many participants the Add button scrolls below the fold — scroll it into view first.
+Open Participant Search
+    [Documentation]    Opens the participant address-search reliably. Scrolls the Add button into
+    ...                view if it's below the fold, then RE-TAPS it until the search input appears:
+    ...                on BrowserStack (especially under parallel load) a single tap occasionally
+    ...                doesn't register / the search sheet renders slowly, which otherwise flaked
+    ...                the whole suite setup on address_search_input. Shared by every participant-add
+    ...                flow so no add-participant tap can flake.
     ${visible}=    Run Keyword And Return Status    Element Should Be Visible    ${ADD_PARTICIPANT_BUTTON}
     IF    not ${visible}
         Swipe By Percent    50    75    50    30
         Sleep    0.5s
     END
     Wait Until Page Contains Element    ${ADD_PARTICIPANT_BUTTON}    timeout=15s
-    # Retry the tap: on BrowserStack (esp. under parallel load) a single tap occasionally doesn't
-    # register / the search screen renders slowly, which flaked the whole suite setup on
-    # address_search_input. Re-tap until the search input appears rather than fail on one miss.
     FOR    ${i}    IN RANGE    3
         Click Element    ${ADD_PARTICIPANT_BUTTON}
         ${opened}=    Run Keyword And Return Status
@@ -51,6 +49,13 @@ Add Participant By Address
         Sleep    1s
     END
     Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=10s
+
+Add Participant By Address
+    [Documentation]    Taps Add Participant, types the address, then adds it. On Android the
+    ...                add-icon testID isn't exposed, so add by tapping the typed address's
+    ...                result row (account_result_row_<addr>) or the add-icon if present.
+    [Arguments]    ${address}
+    Open Participant Search
     Input Text    ${ADDRESS_SEARCH_INPUT}    ${address}
     Sleep    2s
     Capture Page Screenshot
@@ -277,7 +282,7 @@ Add Own Wallet Account As Participant
     ...                under the "Accounts" section (clickable ViewGroup, content-desc holds the
     ...                name). Selecting it adds a wallet-resident participant. Settle then confirm
     ...                Continue is present (retry absorbs a stale ref after the re-render).
-    Click Element    ${ADD_PARTICIPANT_BUTTON}
+    Open Participant Search
     Wait Until Page Contains Element    ${OWN_ACCOUNT_PARTICIPANT_ROW}    timeout=15s
     Click Element    ${OWN_ACCOUNT_PARTICIPANT_ROW}
     Sleep    2s
@@ -288,8 +293,7 @@ Invalid Address Shows No Add Icon
     ...                participant can't be added. (Android doesn't expose the add-icon testID, so
     ...                the result row is the add affordance — assert it never appears.)
     Navigate To Create Multisig Screen
-    Click Element    ${ADD_PARTICIPANT_BUTTON}
-    Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=15s
+    Open Participant Search
     Input Text    ${ADDRESS_SEARCH_INPUT}    INVALID123
     Sleep    2s
     Page Should Not Contain Element    ${ADDRESS_SEARCH_ADD_ICON}
@@ -303,8 +307,7 @@ Shared Account Cannot Be Added As Participant
     Skip If    '${KNOWN_MAINNET_MULTISIG_ADDRESS}' == 'TODO_FILL_KNOWN_MAINNET_MULTISIG_ADDRESS'
     ...    A-09 skipped: no mainnet multisig address configured in locators/multisig.resource
     Navigate To Create Multisig Screen
-    Click Element    ${ADD_PARTICIPANT_BUTTON}
-    Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=15s
+    Open Participant Search
     Input Text    ${ADDRESS_SEARCH_INPUT}    ${KNOWN_MAINNET_MULTISIG_ADDRESS}
     Sleep    3s
     ${row}=    Set Variable    xpath=//*[contains(@content-desc,'account_result_row_${KNOWN_MAINNET_MULTISIG_ADDRESS}')]
@@ -688,8 +691,7 @@ Watch Account Cannot Be Added As Participant Test
     ...                participant — selecting it does not add a participant row.
     Import Watch Account For Multisig
     Navigate To Create Multisig Screen
-    Click Element    ${ADD_PARTICIPANT_BUTTON}
-    Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=15s
+    Open Participant Search
     Input Text    ${ADDRESS_SEARCH_INPUT}    ${WATCH_ACCOUNT_ADDRESS}
     Sleep    3s
     Capture Page Screenshot
