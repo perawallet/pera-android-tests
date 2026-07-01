@@ -14,6 +14,22 @@ Open Application For Tests
 Open Application For Onboarding
     [Documentation]    Opens the app without account setup — for onboarding tests.
     Open Application    ${BROWSERSTACK_URL}
+    Wait For Welcome Screen
+
+Wait For Welcome Screen
+    [Documentation]    Cold app launch on a loaded CI device can take well over 30s to render the
+    ...                welcome screen (native start + JS bundle + first paint), which intermittently
+    ...                failed "onboarding_create_wallet_button did not appear in 30s". Wait
+    ...                generously for either welcome CTA; if it still hasn't appeared, relaunch once
+    ...                (a cold start can occasionally fail to foreground) and wait again. This is a
+    ...                launch-timing safeguard, not a genuine app assertion.
+    ${ready}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=60s
+    Return From Keyword If    ${ready}
+    Run Keyword And Ignore Error    Terminate Application    ${STAGING_BUNDLE_ID}
+    Sleep    2s
+    Run Keyword And Ignore Error    Activate Application    ${STAGING_BUNDLE_ID}
+    Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=60s
 
 Handle Terms Gate If Present
     [Documentation]    PERA-4468: tapping Create/Import on a fresh install opens a Terms &
