@@ -16,7 +16,11 @@ jobs:
   android-tests:
     name: Android Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # Suites run sequentially in one browserstack-sdk process; ~90 tests exceed 90 min and the
+    # last suite (Stake) was killed mid-run ("build timeout"). Headroom until we parallelise the
+    # run (pabot --processes / GitHub matrix) — see repo TODO. Send/Receive removal already
+    # trimmed ~10 min.
+    timeout-minutes: 180
 
     steps:
       - name: Checkout code
