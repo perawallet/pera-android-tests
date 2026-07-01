@@ -39,9 +39,18 @@ Add Participant By Address
         Swipe By Percent    50    75    50    30
         Sleep    0.5s
     END
-    Wait Until Page Contains Element    ${ADD_PARTICIPANT_BUTTON}    timeout=10s
-    Click Element    ${ADD_PARTICIPANT_BUTTON}
-    Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=15s
+    Wait Until Page Contains Element    ${ADD_PARTICIPANT_BUTTON}    timeout=15s
+    # Retry the tap: on BrowserStack (esp. under parallel load) a single tap occasionally doesn't
+    # register / the search screen renders slowly, which flaked the whole suite setup on
+    # address_search_input. Re-tap until the search input appears rather than fail on one miss.
+    FOR    ${i}    IN RANGE    3
+        Click Element    ${ADD_PARTICIPANT_BUTTON}
+        ${opened}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=12s
+        Exit For Loop If    ${opened}
+        Sleep    1s
+    END
+    Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=10s
     Input Text    ${ADDRESS_SEARCH_INPUT}    ${address}
     Sleep    2s
     Capture Page Screenshot
