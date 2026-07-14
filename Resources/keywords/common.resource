@@ -17,6 +17,56 @@ Open Application For Onboarding
     Open Application    ${BROWSERSTACK_URL}
     Wait For Welcome Screen
 
+Launch App Session
+    [Documentation]    Opens BrowserStack by default, or a connected Android device when
+    ...                TEST_TARGET=local.
+    IF    '${TEST_TARGET}' == 'local'
+        Open Local Session
+    ELSE
+        Open Application    ${BROWSERSTACK_URL}
+    END
+
+Open Local Session
+    [Documentation]    Opens a local UiAutomator2 session with app data cleared.
+    Open Application    ${APPIUM_SERVER_URL}
+    ...    platformName=Android
+    ...    automationName=UiAutomator2
+    ...    deviceName=${ANDROID_DEVICE_NAME}
+    ...    udid=${ANDROID_DEVICE_UDID}
+    ...    appPackage=${APP_PACKAGE}
+    ...    appActivity=${APP_ACTIVITY}
+    ...    autoGrantPermissions=${True}
+    ...    noReset=${False}
+    ...    fullReset=${False}
+    ...    newCommandTimeout=${300}
+    ...    adbExecTimeout=${60000}
+    ...    uiautomator2ServerInstallTimeout=${120000}
+    ...    skipDeviceInitialization=${SKIP_APPIUM_INIT}
+    ...    skipServerInstallation=${SKIP_APPIUM_INIT}
+    ...    disableWindowAnimation=${True}
+    ...    ignoreHiddenApiPolicyError=${True}
+    Set Global Variable    ${SESSION_OPEN}    ${True}
+    Prepare Expo Dev Client If Present
+
+Prepare Expo Dev Client If Present
+    [Documentation]    Local installs are often Expo development clients. Connect to Metro,
+    ...                dismiss the first-run developer-menu intro, then return to the app UI.
+    IF    '${TEST_TARGET}' != 'local'    RETURN
+    ${on_launcher}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains    Development Build    timeout=10s
+    Return From Keyword If    not ${on_launcher}
+    Click Element    xpath=//android.widget.EditText
+    Clear Text    xpath=//android.widget.EditText
+    Input Text    xpath=//android.widget.EditText    ${EXPO_DEV_SERVER_URL}
+    Click Element    xpath=//*[@text='Connect']
+    Wait Until Page Contains    developer menu    timeout=120s
+    ${continue}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains    Continue    timeout=15s
+    Run Keyword If    ${continue}    Click Element    xpath=//*[@text='Continue']
+    Run Keyword If    ${continue}    Sleep    2s
+    Press Keycode    4
+    Sleep    3s
+
 Wait For Welcome Screen
     [Documentation]    Cold app launch on a loaded CI device can take well over 30s to render the
     ...                welcome screen (native start + JS bundle + first paint), which intermittently
