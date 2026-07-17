@@ -1,6 +1,6 @@
 framework: robot
 
-app: bs://951ccfc011d4b8cd4a7df5fbe25148b585a50c02
+app: bs://f2df66991d30241799f0c6ca442b6266c9363a4e
 
 platforms:
   - platformName: android
