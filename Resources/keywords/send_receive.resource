@@ -4,22 +4,32 @@ Library       String
 Resource      ../locators/send_receive.resource
 Resource      ../locators/onboarding.resource
 Resource      ../keywords/common.resource
+Resource      ../keywords/onboarding.resource
 
 *** Variables ***
-# Bare-minimum testnet send. Recipient = the test account's OWN address (self-send): it is
-# already funded so there is no recipient-below-MBR block, and only the ~0.001 ALGO fee is spent.
+# Funded testnet account for send/receive. SEND_TESTNET_MNEMONICS is a 24-word Universal (HD) wallet
+# secret (GitHub Actions secret + local .test-secrets.env); its primary address is SR_SELF_ADDRESS
+# (~1058 testnet ALGO). Send flows self-send the bare-minimum amount to this same address (already
+# funded, so no recipient-below-MBR block, only the ~0.001 ALGO fee is spent). Testnet only.
 ${SR_SEND_AMOUNT}            0.001
-${SR_SELF_ADDRESS}           46BWXLZFDED36XGUVVYMIOREQ7XINWTKRZNGUT3MDDB2BEWKCPFJCKPHB4
+${SR_SELF_ADDRESS}           KQB4IQTGUEICQYGBTUGCROPYEG5JPK25ACFUJUKWFPWFS3FUUZGCVHACII
+${SEND_TESTNET_MNEMONICS}    %{SEND_TESTNET_MNEMONICS=}
 
 *** Keywords ***
 # ─── Entry (account overview ButtonPanel — account is funded so send_button shows) ──
 Reach Funded Account Overview
-    [Documentation]    Imports the funded test account, switches the node to Testnet (the account is
-    ...                funded on testnet; the app defaults to mainnet where it reads as 0 -> the
-    ...                NoFundsButtonPanel has no send_button), and waits for the funded ButtonPanel
-    ...                (send_button present) on the account overview.
-    Open Application For Tests    import
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    [Documentation]    Imports the funded SEND_TESTNET_MNEMONICS account (24-word Universal/HD wallet,
+    ...                primary address KQB4…), switches the node to Testnet (the app defaults to
+    ...                mainnet where the account reads as 0 -> NoFundsButtonPanel has no send_button),
+    ...                and waits for the funded ButtonPanel (send_button present).
+    Open Application For Onboarding
+    Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=60s
+    Click Element    ${IMPORT_WALLET_BUTTON}
+    Select Recover Wallet Then Type    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
+    Enter Mnemonic Words    ${SEND_TESTNET_MNEMONICS}
+    Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_BUTTON}
+    Finish Import And Reach Home
     Switch To Testnet Node
     # send_button only exists on the funded ButtonPanel -> definitive "funded view loaded" signal.
     Wait Until Page Contains Element    ${SR_SEND_BUTTON}    timeout=60s
@@ -82,8 +92,8 @@ Verify Receive QR Displayed
     # QR image uses getTestProps (SVG) — assert best-effort, it is not the reliable anchor.
     Run Keyword And Ignore Error    Page Should Contain Element    ${SR_RECEIVE_QR_CODE}
     # Correctness: the QR view renders the funded account's own address as text — assert it is the
-    # RIGHT account's address (prefix match tolerates any surrounding formatting).
-    Page Should Contain Element    xpath=//*[contains(@text,'46BWXLZFDED')]
+    # RIGHT account's address (KQB4… prefix; match tolerates any surrounding formatting).
+    Page Should Contain Element    xpath=//*[contains(@text,'KQB4IQTG')]
     Capture Page Screenshot
 
 Copy Receive Address

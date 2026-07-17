@@ -44,6 +44,7 @@ jobs:
           MNEMONIC_25_WORD: ${{ secrets.MNEMONIC_25_WORD }}
           MNEMONIC_24_WORD: ${{ secrets.MNEMONIC_24_WORD }}
           MNEMONIC_24_REKEYED_ACCOUNT: ${{ secrets.MNEMONIC_24_REKEYED_ACCOUNT }}
+          SEND_TESTNET_MNEMONICS: ${{ secrets.SEND_TESTNET_MNEMONICS }}
         run: |
           mkdir -p results
           browserstack-sdk robot \
