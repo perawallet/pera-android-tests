@@ -81,6 +81,9 @@ Verify Receive QR Displayed
     Page Should Contain Element    ${SR_RECEIVE_SHARE_ADDRESS}
     # QR image uses getTestProps (SVG) — assert best-effort, it is not the reliable anchor.
     Run Keyword And Ignore Error    Page Should Contain Element    ${SR_RECEIVE_QR_CODE}
+    # Correctness: the QR view renders the funded account's own address as text — assert it is the
+    # RIGHT account's address (prefix match tolerates any surrounding formatting).
+    Page Should Contain Element    xpath=//*[contains(@text,'46BWXLZFDED')]
     Capture Page Screenshot
 
 Copy Receive Address
