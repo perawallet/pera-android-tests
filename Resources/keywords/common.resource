@@ -78,8 +78,24 @@ Import Test Account
     Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
     Click Element    ${IMPORT_WALLET_BUTTON}
     Handle Terms Gate If Present
+    # Recent builds insert an ImportAccountOptions screen (choose "recover wallet") between the
+    # Import button and the algo25/universal option sheet. Tolerant: click it if shown, then
+    # re-check the terms gate (it can surface here instead), else proceed straight to algo25.
+    ${recover_shown}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=15s
+    IF    ${recover_shown}
+        Click Element    ${IMPORT_OPTION_RECOVER_WALLET}
+        Handle Terms Gate If Present
+    END
     Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s
     Click Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}
+    # Recent builds route through an ImportInfo screen (a "Recover" CTA) before the word-entry
+    # screen. Tolerant: click it if shown, else proceed straight to the passphrase fields.
+    ${info_shown}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${IMPORT_INFO_RECOVER_BUTTON}    timeout=15s
+    IF    ${info_shown}
+        Click Element    ${IMPORT_INFO_RECOVER_BUTTON}
+    END
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
     Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_25_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
