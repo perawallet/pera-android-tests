@@ -43,10 +43,26 @@ ${SWAP_CONFIG_APPLY}              accessibility_id=swap-config-apply
 ${SWAP_PROVIDER_OPTION_AUTO}      accessibility_id=swap-provider-option-auto
 ${SWAP_PROVIDER_APPLY}            accessibility_id=swap-provider-apply
 
-# ── Confirmation sheet (Tier 2 — execution; not run in Tier-1 suite) ─────────
+# ── Confirmation sheet (Tier 2 — execution) ──────────────────────────────────
 ${SWAP_CONFIRM}                   accessibility_id=swap-confirm
 ${SWAP_CONFIRM_WARNING}           accessibility_id=swap-confirm-warning
 ${SWAP_CONFIRM_SLIDE}             accessibility_id=swap-confirm-slide
+${SWAP_CONFIRM_SLIDE_THUMB}       accessibility_id=swap-confirm-slide_thumb
+${SWAP_SLIDE_LOTTIE}              accessibility_id=pw-slide-to-confirm-lottie
+${SWAP_SLIDE_SUCCESS_CHECK}       accessibility_id=pw-slide-to-confirm-check
+# Confirm-sheet detail rows have no testIDs — assert by visible text.
+${SWAP_CONFIRM_HEADER}            xpath=//*[@text='Confirm Swap']
+${SWAP_CONFIRM_RATE}             xpath=//*[@text='Rate']
+${SWAP_CONFIRM_MIN_RECEIVED}      xpath=//*[@text='Minimum Received']
+${SWAP_CONFIRM_PERA_FEE}          xpath=//*[@text='Pera Fee']
+${SWAP_CONFIRM_SLIDE_TEXT}        xpath=//*[@text='Slide To Confirm']
+
+# ── Tier-2 funded execution (mainnet ALGO -> USDC) ───────────────────────────
+# The swap trades WITHIN the funded account via the DEX (not a send), on mainnet (testnet has no
+# dex-swap liquidity). USDC (mainnet asset 31566704) is the receive asset and is already opted in.
+${SWAP_USDC_MAINNET_ID}           31566704
+${SWAP_USDC_RECEIVE_ROW}          xpath=//*[@content-desc='swap-asset-item-31566704' or @content-desc='asset-list-item-31566704' or @resource-id='swap-asset-item-31566704']
+${SWAP_RECEIVE_IS_USDC}           xpath=//*[contains(@text,'USDC')]
 
 # ── History & pairs ──────────────────────────────────────────────────────────
 ${SWAP_PAIR_HISTORY_WIDGET}       accessibility_id=swap-pair-history-widget
