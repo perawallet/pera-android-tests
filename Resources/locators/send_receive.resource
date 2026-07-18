@@ -23,6 +23,8 @@ ${SR_RECEIVE_ACCOUNT_ROW_ANY}        xpath=//*[starts-with(@content-desc,'receiv
 ${SR_ASSET_ROW_ANY}                  xpath=//*[starts-with(@content-desc,'asset-list-item-')]
 
 # ─── Send: amount entry (NumberPad — no free-text field) ─────────────────────
+# Auto-opened transaction-info sheet that covers the NumberPad. No testID -> match by visible text.
+${SR_SEND_INFO_UNDERSTAND}           xpath=//*[@text='I Understand']
 ${SR_INPUT_NEXT_BUTTON}              accessibility_id=send_input_next_button
 ${SR_INPUT_MAX_BUTTON}               accessibility_id=send_input_max_button
 ${SR_INPUT_NOTE_BUTTON}              accessibility_id=send_input_note_button

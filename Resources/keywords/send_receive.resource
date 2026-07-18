@@ -21,8 +21,31 @@ Reach Funded Account Overview
     [Documentation]    Imports the funded SEND_TESTNET_MNEMONICS account (24-word Universal/HD wallet,
     ...                primary address KQB4…), switches the node to Testnet (the app defaults to
     ...                mainnet where the account reads as 0 -> NoFundsButtonPanel has no send_button),
-    ...                and waits for the funded ButtonPanel (send_button present).
+    ...                and waits for the funded ButtonPanel (send_button present). Retries the import
+    ...                once — the HD import's post-import screens are occasionally slow on BrowserStack.
     Open Application For Onboarding
+    Wait Until Keyword Succeeds    2x    2s    Import Funded Account And Reach Home
+    Switch To Testnet Node
+    # send_button only exists on the funded ButtonPanel -> definitive "funded view loaded" signal.
+    Wait Until Page Contains Element    ${SR_SEND_BUTTON}    timeout=60s
+
+Import Funded Account And Reach Home
+    [Documentation]    One import attempt, tolerant of a prior failed attempt: if already Home
+    ...                (import actually succeeded, only its navigation flaked), return; else make sure
+    ...                we're at the welcome screen (relaunch if wedged), then import via the Universal
+    ...                (24-word) recovery path and settle to Home.
+    ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACCOUNT_SELECTION_BUTTON}
+    Return From Keyword If    ${home}
+    ${welcome}=    Run Keyword And Return Status    Page Should Contain Element    ${IMPORT_WALLET_BUTTON}
+    IF    not ${welcome}
+        Run Keyword And Ignore Error    Terminate Application    ${STAGING_BUNDLE_ID}
+        Sleep    2s
+        Run Keyword And Ignore Error    Activate Application    ${STAGING_BUNDLE_ID}
+        Sleep    3s
+        ${home_now}=    Run Keyword And Return Status    Page Should Contain Element    ${ACCOUNT_SELECTION_BUTTON}
+        Return From Keyword If    ${home_now}
+        Wait For Welcome Screen
+    END
     Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=60s
     Click Element    ${IMPORT_WALLET_BUTTON}
     Select Recover Wallet Then Type    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
@@ -30,9 +53,6 @@ Reach Funded Account Overview
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
     Finish Import And Reach Home
-    Switch To Testnet Node
-    # send_button only exists on the funded ButtonPanel -> definitive "funded view loaded" signal.
-    Wait Until Page Contains Element    ${SR_SEND_BUTTON}    timeout=60s
 
 Switch To Testnet Node
     [Documentation]    Menu -> Settings -> Developer Settings -> Node -> Testnet, then back to Home.
@@ -121,7 +141,8 @@ Open Send Flow
     Sleep    1.5s
 
 Select First Send Asset
-    [Documentation]    Selects the first asset (ALGO) from the send asset list -> amount screen.
+    [Documentation]    Selects the first asset (ALGO) from the send asset list -> amount screen, then
+    ...                dismisses the transaction-info sheet that auto-opens over the NumberPad.
     ...                Retries the tap: a tap during the sheet animation can hit the backdrop and
     ...                dismiss the sheet, so confirm the amount screen appeared and re-open+retap if
     ...                the sheet closed.
@@ -138,29 +159,43 @@ Select First Send Asset
         Exit For Loop If    ${reached}
     END
     Wait Until Page Contains Element    ${SR_INPUT_NEXT_BUTTON}    timeout=15s
+    Dismiss Send Info Sheet
+
+Dismiss Send Info Sheet
+    [Documentation]    On the amount screen the app auto-opens a "transaction info" bottom sheet
+    ...                ("I Understand") that COVERS the NumberPad — taps land on it, not the keys.
+    ...                Dismiss it first so the numpad/MAX/Next controls become tappable. Shown only
+    ...                until the user has agreed once; tolerant no-op if absent.
+    ${shown}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SR_SEND_INFO_UNDERSTAND}    timeout=12s
+    IF    ${shown}
+        Click Element    ${SR_SEND_INFO_UNDERSTAND}
+        Wait Until Page Does Not Contain Element    ${SR_SEND_INFO_UNDERSTAND}    timeout=10s
+    END
 
 Enter Amount On Numpad
-    [Documentation]    Types ${amount} on the NumberPad. Keys live in the send bottom sheet, so use
-    ...                positional Tap (gesture-handler touchable). Verifies the amount registered by
-    ...                waiting for the Next button to enable.
+    [Documentation]    Types ${amount} on the NumberPad (Click by testID — works once the info sheet
+    ...                is dismissed). Verifies the amount registered by waiting for Next to enable.
     [Arguments]    ${amount}
+    Dismiss Send Info Sheet
     @{chars}=    Split String To Characters    ${amount}
     FOR    ${c}    IN    @{chars}
         ${loc}=    Set Variable If    '${c}' == '.'    accessibility_id=numpad_key_decimal    accessibility_id=numpad_key_${c}
         Wait Until Page Contains Element    ${loc}    timeout=10s
-        Tap    ${loc}
-        Sleep    0.3s
+        Click Element    ${loc}
+        Sleep    0.2s
     END
     Wait Until Keyword Succeeds    5x    1s    Element Should Be Enabled    ${SR_INPUT_NEXT_BUTTON}
 
 Tap Max Amount
+    Dismiss Send Info Sheet
     Wait Until Page Contains Element    ${SR_INPUT_MAX_BUTTON}    timeout=10s
-    Tap    ${SR_INPUT_MAX_BUTTON}
+    Click Element    ${SR_INPUT_MAX_BUTTON}
     Wait Until Keyword Succeeds    5x    1s    Element Should Be Enabled    ${SR_INPUT_NEXT_BUTTON}
 
 Proceed To Destination
     Wait Until Page Contains Element    ${SR_INPUT_NEXT_BUTTON}    timeout=10s
-    Wait Until Keyword Succeeds    3x    1s    Tap    ${SR_INPUT_NEXT_BUTTON}
+    Wait Until Keyword Succeeds    3x    1s    Click Element    ${SR_INPUT_NEXT_BUTTON}
     Wait Until Page Contains Element    ${SR_ADDRESS_SEARCH_INPUT}    timeout=20s
 
 Enter Recipient Address
@@ -179,4 +214,17 @@ Select Own Account As Recipient
 
 Reach Send Confirmation
     Wait Until Page Contains Element    ${SR_SEND_CONFIRM_SLIDE}    timeout=25s
+    Capture Page Screenshot
+
+Execute Send Via Slide
+    [Documentation]    Drives the slide-to-confirm (a gesture-handler pan) by swiping the slider from
+    ...                left to right, then verifies the Success screen — a real testnet transaction.
+    Wait Until Page Contains Element    ${SR_SEND_CONFIRM_SLIDE}    timeout=25s
+    ${loc}=    Get Element Location    ${SR_SEND_CONFIRM_SLIDE}
+    ${size}=    Get Element Size    ${SR_SEND_CONFIRM_SLIDE}
+    ${y}=    Evaluate    int($loc['y'] + $size['height'] / 2)
+    ${x1}=    Evaluate    int($loc['x'] + $size['width'] * 0.12)
+    ${x2}=    Evaluate    int($loc['x'] + $size['width'] * 0.95)
+    Swipe    start_x=${x1}    start_y=${y}    end_x=${x2}    end_y=${y}    duration=1500
+    Wait Until Page Contains Element    ${SR_SUCCESS_DONE}    timeout=45s
     Capture Page Screenshot
