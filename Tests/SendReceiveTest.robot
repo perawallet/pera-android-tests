@@ -3,13 +3,11 @@ Documentation     Send / Receive funds — genuine end-to-end journeys on a fund
 ...               Recipient for send flows is the account's OWN address (self-send): bare-minimum
 ...               testnet spend (~fee only), no recipient-below-MBR block. testnet only.
 ...
-...               Active: full Receive journey + Send up to the amount screen. The deeper Send steps
-...               (amount entry -> destination -> confirm) are PARKED: the send bottom sheet's
-...               in-sheet controls (NumberPad keys, MAX, Next) do not receive Appium taps —
-...               Click Element, positional Tap, and raw coordinate taps all fail to register, so
-...               the amount never sets and Next stays disabled. Only the BottomSheetFlatList rows
-...               (asset row, account row) are tappable. Tracked as an app/infra blocker; the parked
-...               cases are kept (commented) ready to enable once in-sheet taps work.
+...               Full journey incl. real testnet execution: Receive (QR/copy/share) and Send
+...               (asset -> amount -> destination -> confirm -> slide-to-confirm -> Success). The
+...               amount screen auto-opens a "transaction info" sheet that covers the NumberPad;
+...               keywords dismiss it ("I Understand") so the numpad/MAX/Next Click by testID works,
+...               and the slide-to-confirm is driven by a swipe. No app changes required.
 Library           AppiumLibrary
 Resource          ../Resources/keywords/common.resource
 Resource          ../Resources/keywords/send_receive.resource
@@ -48,33 +46,47 @@ Send Asset Selection Opens Amount Entry
     Open Send Flow
     Select First Send Asset
 
-# ─── SEND (deeper journey PARKED — in-sheet controls unreceptive to Appium taps; see suite doc) ──
-# Send Amount Entry Reaches Destination
-#     [Tags]    SendReceive    send    regression
-#     Open Send Flow
-#     Select First Send Asset
-#     Enter Amount On Numpad    ${SR_SEND_AMOUNT}
-#     Proceed To Destination
-#
-# Send Max Button Populates Amount
-#     [Tags]    SendReceive    send    regression
-#     Open Send Flow
-#     Select First Send Asset
-#     Tap Max Amount
-#
-# Send Recipient Search Shows Own Account
-#     [Tags]    SendReceive    send    regression
-#     Open Send Flow
-#     Select First Send Asset
-#     Enter Amount On Numpad    ${SR_SEND_AMOUNT}
-#     Proceed To Destination
-#     Select Own Account As Recipient
-#
-# Send Reaches Confirmation Screen
-#     [Tags]    SendReceive    send    critical
-#     Open Send Flow
-#     Select First Send Asset
-#     Enter Amount On Numpad    ${SR_SEND_AMOUNT}
-#     Proceed To Destination
-#     Select Own Account As Recipient
-#     Reach Send Confirmation
+Send Amount Entry Reaches Destination
+    [Tags]    SendReceive    send    regression
+    [Documentation]    Enter a bare-minimum amount on the numpad and proceed to the destination search.
+    Open Send Flow
+    Select First Send Asset
+    Enter Amount On Numpad    ${SR_SEND_AMOUNT}
+    Proceed To Destination
+
+Send Max Button Populates Amount
+    [Tags]    SendReceive    send    regression
+    [Documentation]    The Max button fills the send amount from the available balance (Next enables).
+    Open Send Flow
+    Select First Send Asset
+    Tap Max Amount
+
+Send Recipient Search Shows Own Account
+    [Tags]    SendReceive    send    regression
+    [Documentation]    Typing the account's own address surfaces it as a selectable result row.
+    Open Send Flow
+    Select First Send Asset
+    Enter Amount On Numpad    ${SR_SEND_AMOUNT}
+    Proceed To Destination
+    Select Own Account As Recipient
+
+Send Reaches Confirmation Screen
+    [Tags]    SendReceive    send    regression
+    [Documentation]    Full send journey to the slide-to-confirm screen (self-send, bare-minimum).
+    Open Send Flow
+    Select First Send Asset
+    Enter Amount On Numpad    ${SR_SEND_AMOUNT}
+    Proceed To Destination
+    Select Own Account As Recipient
+    Reach Send Confirmation
+
+Send Money Executes On Testnet
+    [Tags]    SendReceive    send    critical
+    [Documentation]    Complete send-money E2E: amount -> destination -> confirm -> slide-to-confirm
+    ...                -> a real testnet transaction -> Success screen. Bare-minimum self-send.
+    Open Send Flow
+    Select First Send Asset
+    Enter Amount On Numpad    ${SR_SEND_AMOUNT}
+    Proceed To Destination
+    Select Own Account As Recipient
+    Execute Send Via Slide
