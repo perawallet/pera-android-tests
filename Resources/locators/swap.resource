@@ -71,7 +71,7 @@ ${SWAP_HISTORY_LIST}              accessibility_id=swap-history-list
 ${SWAP_TOP_PAIRS}                 accessibility_id=swap-top-pairs
 
 # ── PERA-3065 Main Swap UI additions ─────────────────────────────────────────
-${SWAP_INFO_BUTTON}               accessibility_id=swap_info_button
+${SWAP_INFO_BUTTON}               xpath=//*[@resource-id='swap_info_button' or @content-desc='swap_info_button']
 ${SWAP_BALANCE_LABEL}             xpath=//*[contains(@text,'Balance')]
 ${SWAP_ACCOUNT_SELECT_TITLE}      xpath=//*[contains(@text,'Select') or contains(@text,'Account')]
 
