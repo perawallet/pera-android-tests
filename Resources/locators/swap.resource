@@ -83,3 +83,4 @@ ${SWAP_TOP_PAIR_FIRST}            xpath=//*[@content-desc='swap-top-pair-0' or @
 # ── Swap-V2 Batch-2 (need app testIDs shipping via swap-ui-testids PR) ────────
 ${SWAP_QUOTE_ERROR}               accessibility_id=swap_quote_error
 ${SWAP_LOCAL_CURRENCY_TOGGLE}     accessibility_id=swap_local_currency_toggle
+${SWAP_CHOOSE_ASSET}              xpath=//*[contains(@text,'Choose an asset')]
