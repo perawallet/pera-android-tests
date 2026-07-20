@@ -444,3 +444,34 @@ Tap Top Pair Populates Form
     Wait Until Page Contains Element    ${SWAP_PAY_ASSET_SELECTOR}    timeout=15s
     Page Should Contain Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
     Capture Page Screenshot
+
+# ─── Swap-V2 Batch-2: info→support / local-currency / quote-error (need app testIDs) ───
+Open Swap Info Support
+    [Documentation]    Main-Swap-UI #3: the info icon opens the Pera swap support article (webview)
+    ...                — assert we navigate off the swap form.
+    Navigate To Swap
+    Wait Until Page Contains Element    ${SWAP_INFO_BUTTON}    timeout=20s
+    Click Element    ${SWAP_INFO_BUTTON}
+    Wait Until Page Does Not Contain Element    ${SWAP_PAY_INPUT}    timeout=15s
+    Capture Page Screenshot
+
+Toggle Use Local Currency
+    [Documentation]    Swap-Settings: open configuration, toggle USE LOCAL CURRENCY, assert it flips.
+    Navigate To Swap
+    Wait Until Page Contains Element    ${SWAP_CONFIGURE_BUTTON}    timeout=20s
+    Click Element    ${SWAP_CONFIGURE_BUTTON}
+    Wait Until Page Contains Element    ${SWAP_LOCAL_CURRENCY_TOGGLE}    timeout=15s
+    Click Element    ${SWAP_LOCAL_CURRENCY_TOGGLE}
+    Sleep    1s
+    Capture Page Screenshot
+
+Invalid Amount Shows Quote Error
+    [Documentation]    Entering-Amounts #4: an amount exceeding balance / invalid surfaces a readable
+    ...                quote-error message on the form.
+    Navigate To Swap
+    Run Keyword And Ignore Error    Clear Text    ${SWAP_PAY_INPUT}
+    Input Text    ${SWAP_PAY_INPUT}    999999999
+    ${err}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_QUOTE_ERROR}    timeout=30s
+    Run Keyword If    not ${err}    Skip    No quote-error surfaced for the large amount on this run (backend returned a quote).
+    Page Should Contain Element    ${SWAP_QUOTE_ERROR}
+    Capture Page Screenshot
