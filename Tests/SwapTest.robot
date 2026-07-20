@@ -131,3 +131,15 @@ S-E-03 Provider Can Be Selected Manually
 S-T-01 Top Pair Populates Swap Form
     [Tags]    Swap    toppairs
     Tap Top Pair Populates Form
+
+S-A-02 Info Icon Opens Swap Support
+    [Tags]    Swap    smoke    needs-swap-ui-testids    ExcludeFromCI
+    Open Swap Info Support
+
+S-D-06 Use Local Currency Toggle Works
+    [Tags]    Swap    settings    needs-swap-ui-testids    ExcludeFromCI
+    Toggle Use Local Currency
+
+S-B-08 Invalid Amount Shows Quote Error
+    [Tags]    Swap    Quote    needs-swap-ui-testids    ExcludeFromCI
+    Invalid Amount Shows Quote Error

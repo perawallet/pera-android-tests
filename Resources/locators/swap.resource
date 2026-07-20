@@ -79,3 +79,7 @@ ${SWAP_ACCOUNT_SELECT_TITLE}      xpath=//*[contains(@text,'Select') or contains
 # ── Swap-V2 gap coverage: provider manual-select + Top-5 ─────────────────────
 ${SWAP_PROVIDER_OPTION_NONAUTO}   xpath=(//*[starts-with(@content-desc,'swap-provider-option-') and @content-desc!='swap-provider-option-auto'])[1]
 ${SWAP_TOP_PAIR_FIRST}            xpath=//*[@content-desc='swap-top-pair-0' or @resource-id='swap-top-pair-0']
+
+# ── Swap-V2 Batch-2 (need app testIDs shipping via swap-ui-testids PR) ────────
+${SWAP_QUOTE_ERROR}               accessibility_id=swap_quote_error
+${SWAP_LOCAL_CURRENCY_TOGGLE}     accessibility_id=swap_local_currency_toggle
