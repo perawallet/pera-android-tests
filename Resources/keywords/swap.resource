@@ -391,3 +391,28 @@ Top Pairs Render On Form
     Run Keyword If    not ${present}    Skip
     ...    Top/trending pairs not available here (backend-driven, can be empty on this network/account).
     Capture Page Screenshot
+
+# ─── PERA-3065 Main Swap UI ───────────────────────────────────────────────────
+Open Swap Info Support
+    [Documentation]    S-A-02 (PERA-3065): the info icon opens the Pera swap support article in a
+    ...                webview — assert we navigate off the swap form. (Needs swap_info_button testID.)
+    Navigate To Swap
+    Wait Until Page Contains Element    ${SWAP_INFO_BUTTON}    timeout=20s
+    Click Element    ${SWAP_INFO_BUTTON}
+    Wait Until Page Does Not Contain Element    ${SWAP_PAY_INPUT}    timeout=15s
+    Capture Page Screenshot
+
+Open Swap Account Dropdown
+    [Documentation]    S-A-03 (PERA-3065): tapping the account selector opens the account list/sheet.
+    Navigate To Swap
+    Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}    timeout=20s
+    Click Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}
+    Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECT_TITLE}    timeout=15s
+    Capture Page Screenshot
+
+Verify Swap Balance Displayed
+    [Documentation]    S-A-04 (PERA-3065): the selected asset balance is shown on the swap form.
+    Navigate To Swap
+    Wait Until Page Contains Element    ${SWAP_BALANCE_LABEL}    timeout=20s
+    Page Should Contain Element    ${SWAP_BALANCE_LABEL}
+    Capture Page Screenshot
