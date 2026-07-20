@@ -74,3 +74,8 @@ ${SWAP_TOP_PAIRS}                 accessibility_id=swap-top-pairs
 ${SWAP_INFO_BUTTON}               accessibility_id=swap_info_button
 ${SWAP_BALANCE_LABEL}             xpath=//*[contains(@text,'Balance')]
 ${SWAP_ACCOUNT_SELECT_TITLE}      xpath=//*[contains(@text,'Select') or contains(@text,'Account')]
+
+
+# ── Swap-V2 gap coverage: provider manual-select + Top-5 ─────────────────────
+${SWAP_PROVIDER_OPTION_NONAUTO}   xpath=(//*[starts-with(@content-desc,'swap-provider-option-') and @content-desc!='swap-provider-option-auto'])[1]
+${SWAP_TOP_PAIR_FIRST}            xpath=//*[@content-desc='swap-top-pair-0' or @resource-id='swap-top-pair-0']
