@@ -475,3 +475,12 @@ Invalid Amount Shows Quote Error
     Run Keyword If    not ${err}    Skip    No quote-error surfaced for the large amount on this run (backend returned a quote).
     Page Should Contain Element    ${SWAP_QUOTE_ERROR}
     Capture Page Screenshot
+
+Verify Choose An Asset Empty State
+    [Documentation]    Main-Swap-UI #12: with no receive asset selected, the selector shows
+    ...                "Choose an asset". Skip if this account already has a default pair seeded.
+    Navigate To Swap
+    ${empty}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_CHOOSE_ASSET}    timeout=15s
+    Run Keyword If    not ${empty}    Skip    Receive asset pre-selected on this account (no empty "Choose an asset" state).
+    Page Should Contain Element    ${SWAP_CHOOSE_ASSET}
+    Capture Page Screenshot

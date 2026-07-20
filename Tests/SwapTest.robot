@@ -143,3 +143,7 @@ S-D-06 Use Local Currency Toggle Works
 S-B-08 Invalid Amount Shows Quote Error
     [Tags]    Swap    Quote    needs-swap-ui-testids    ExcludeFromCI
     Invalid Amount Shows Quote Error
+
+S-A-05 Choose An Asset Empty State
+    [Tags]    Swap    regression
+    Verify Choose An Asset Empty State
