@@ -20,10 +20,6 @@ S-A-04 Selected Asset Balance Is Displayed
     [Tags]    Swap    regression
     Verify Swap Balance Displayed
 
-S-A-02 Info Icon Opens Swap Support
-    [Tags]    Swap    smoke    needs-swap-info-testid    ExcludeFromCI
-    Open Swap Info Support
-
 S-B-01 Enter Pay Amount Produces A Quote
     [Tags]    Swap    Quote
     Enter Pay Amount Produces A Quote
@@ -133,15 +129,15 @@ S-T-01 Top Pair Populates Swap Form
     Tap Top Pair Populates Form
 
 S-A-02 Info Icon Opens Swap Support
-    [Tags]    Swap    smoke    needs-swap-ui-testids    ExcludeFromCI
+    [Tags]    Swap    smoke
     Open Swap Info Support
 
 S-D-06 Use Local Currency Toggle Works
-    [Tags]    Swap    settings    needs-swap-ui-testids    ExcludeFromCI
+    [Tags]    Swap    settings
     Toggle Use Local Currency
 
 S-B-08 Invalid Amount Shows Quote Error
-    [Tags]    Swap    Quote    needs-swap-ui-testids    ExcludeFromCI
+    [Tags]    Swap    Quote
     Invalid Amount Shows Quote Error
 
 S-A-05 Choose An Asset Empty State

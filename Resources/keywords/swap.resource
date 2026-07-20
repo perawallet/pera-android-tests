@@ -394,12 +394,13 @@ Top Pairs Render On Form
 
 # ─── PERA-3065 Main Swap UI ───────────────────────────────────────────────────
 Open Swap Info Support
-    [Documentation]    S-A-02 (PERA-3065): the info icon opens the Pera swap support article in a
-    ...                webview — assert we navigate off the swap form. (Needs swap_info_button testID.)
+    [Documentation]    S-A-02 (PERA-3065 / Main-Swap-UI #3): the info icon opens the Pera swap support
+    ...                article as a WebView OVERLAY (pushWebView) on top of the form — assert the
+    ...                support WebView appears (the native form stays mounted behind it).
     Navigate To Swap
     Wait Until Page Contains Element    ${SWAP_INFO_BUTTON}    timeout=20s
     Click Element    ${SWAP_INFO_BUTTON}
-    Wait Until Page Does Not Contain Element    ${SWAP_PAY_INPUT}    timeout=15s
+    Wait Until Page Contains Element    xpath=//android.webkit.WebView    timeout=30s
     Capture Page Screenshot
 
 Open Swap Account Dropdown
@@ -445,16 +446,7 @@ Tap Top Pair Populates Form
     Page Should Contain Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
     Capture Page Screenshot
 
-# ─── Swap-V2 Batch-2: info→support / local-currency / quote-error (need app testIDs) ───
-Open Swap Info Support
-    [Documentation]    Main-Swap-UI #3: the info icon opens the Pera swap support article (webview)
-    ...                — assert we navigate off the swap form.
-    Navigate To Swap
-    Wait Until Page Contains Element    ${SWAP_INFO_BUTTON}    timeout=20s
-    Click Element    ${SWAP_INFO_BUTTON}
-    Wait Until Page Does Not Contain Element    ${SWAP_PAY_INPUT}    timeout=15s
-    Capture Page Screenshot
-
+# ─── Swap-V2 Batch-2: local-currency / quote-error (need app testIDs) ───
 Toggle Use Local Currency
     [Documentation]    Swap-Settings: open configuration, toggle USE LOCAL CURRENCY, assert it flips.
     Navigate To Swap
