@@ -15,6 +15,7 @@ S-A-01 Swap Screen Loads With Form
 S-A-03 Account Dropdown Opens Account List
     [Tags]    Swap    regression
     Open Swap Account Dropdown
+    [Teardown]    Reset Swap App By Relaunch
 
 S-A-04 Selected Asset Balance Is Displayed
     [Tags]    Swap    regression
@@ -123,22 +124,27 @@ S-H-03 Top Pairs Render On Form
 S-E-03 Provider Can Be Selected Manually
     [Tags]    Swap    provider
     Select Provider Manually
+    [Teardown]    Reset Swap App By Relaunch
 
 S-T-01 Top Pair Populates Swap Form
     [Tags]    Swap    toppairs
     Tap Top Pair Populates Form
+    [Teardown]    Reset Swap App By Relaunch
 
 S-A-02 Info Icon Opens Swap Support
     [Tags]    Swap    smoke
     Open Swap Info Support
+    [Teardown]    Reset Swap App By Relaunch
 
 S-D-06 Use Local Currency Toggle Works
     [Tags]    Swap    settings
     Toggle Use Local Currency
+    [Teardown]    Reset Swap App By Relaunch
 
 S-B-08 Invalid Amount Shows Quote Error
     [Tags]    Swap    Quote
     Invalid Amount Shows Quote Error
+    [Teardown]    Reset Swap App By Relaunch
 
 S-A-05 Choose An Asset Empty State
     [Tags]    Swap    regression
