@@ -12,6 +12,18 @@ S-A-01 Swap Screen Loads With Form
     [Tags]    Swap    smoke
     Swap Screen Loads With Form
 
+S-A-03 Account Dropdown Opens Account List
+    [Tags]    Swap    regression
+    Open Swap Account Dropdown
+
+S-A-04 Selected Asset Balance Is Displayed
+    [Tags]    Swap    regression
+    Verify Swap Balance Displayed
+
+S-A-02 Info Icon Opens Swap Support
+    [Tags]    Swap    smoke    needs-swap-info-testid    ExcludeFromCI
+    Open Swap Info Support
+
 S-B-01 Enter Pay Amount Produces A Quote
     [Tags]    Swap    Quote
     Enter Pay Amount Produces A Quote
