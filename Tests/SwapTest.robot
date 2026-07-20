@@ -123,3 +123,11 @@ S-H-02 Swap History Opens From See All
 S-H-03 Top Pairs Render On Form
     [Tags]    Swap    History
     Top Pairs Render On Form
+
+S-E-03 Provider Can Be Selected Manually
+    [Tags]    Swap    provider
+    Select Provider Manually
+
+S-T-01 Top Pair Populates Swap Form
+    [Tags]    Swap    toppairs
+    Tap Top Pair Populates Form

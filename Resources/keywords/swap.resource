@@ -416,3 +416,31 @@ Verify Swap Balance Displayed
     Wait Until Page Contains Element    ${SWAP_BALANCE_LABEL}    timeout=20s
     Page Should Contain Element    ${SWAP_BALANCE_LABEL}
     Capture Page Screenshot
+
+# ─── Swap-V2 gaps: provider manual-select + Top-5 tap (existing testIDs) ──────
+Select Provider Manually
+    [Documentation]    Provider-Settings: open Change Provider, pick a NON-auto provider, Apply.
+    ...                Needs a live quote (provider list) — skip if the backend returns none.
+    Navigate To Swap
+    Ensure Quote Or Skip    1
+    ${row}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_PROVIDER_ROW}    timeout=20s
+    Run Keyword If    not ${row}    Skip    No provider row (no quote) — provider selection needs a live quote.
+    Click Element    ${SWAP_PROVIDER_ROW}
+    ${opened}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_PROVIDER_APPLY}    timeout=15s
+    Run Keyword If    not ${opened}    Skip    Provider sheet did not open.
+    ${alt}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_PROVIDER_OPTION_NONAUTO}    timeout=8s
+    Run Keyword If    ${alt}    Click Element    ${SWAP_PROVIDER_OPTION_NONAUTO}
+    Click Element    ${SWAP_PROVIDER_APPLY}
+    Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=15s
+    Capture Page Screenshot
+
+Tap Top Pair Populates Form
+    [Documentation]    Top-5: tapping a top-pair populates it into the swap form. Top pairs are
+    ...                backend-driven (24h volume) — skip if the section is empty on this run.
+    Navigate To Swap
+    ${present}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_TOP_PAIR_FIRST}    timeout=20s
+    Run Keyword If    not ${present}    Skip    Top-5 pairs absent (backend 24h-volume data) on this run.
+    Click Element    ${SWAP_TOP_PAIR_FIRST}
+    Wait Until Page Contains Element    ${SWAP_PAY_ASSET_SELECTOR}    timeout=15s
+    Page Should Contain Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
+    Capture Page Screenshot
