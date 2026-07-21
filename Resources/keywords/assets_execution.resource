@@ -38,9 +38,7 @@ Opt In Testnet Asset Executes
     ...                on-chain testnet opt-in. Success = the confirm slide disappears and we settle
     ...                back on the account overview. Idempotent: if USDC is already opted in (no
     ...                opt-in sheet appears), assert that state and pass. Single slide, no retry.
-    Open Add Asset Search
-    Input Text    ${AST_SEARCH_INPUT}    USDC
-    Wait Until Page Contains Element    ${AST_USDC_RESULT}    timeout=20s
+    Search Add Asset For USDC
     Click Element    ${AST_USDC_RESULT}
     ${sheet}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${AST_OPT_IN_CONFIRM}    timeout=12s

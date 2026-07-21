@@ -25,12 +25,26 @@ Open Add Asset Search
     Click Element    ${AST_ADD_ASSET_BUTTON}
     Wait Until Page Contains Element    ${AST_SEARCH_INPUT}    timeout=20s
 
+Search Add Asset For USDC
+    [Documentation]    Open the add-asset search and type USDC, retrying the type+wait a few times so
+    ...                a slow/empty REMOTE asset-search response (backend latency) can't flake the
+    ...                test — the result appears once the remote lookup returns.
+    Open Add Asset Search
+    FOR    ${i}    IN RANGE    4
+        Run Keyword And Ignore Error    Clear Text    ${AST_SEARCH_INPUT}
+        Input Text    ${AST_SEARCH_INPUT}    USDC
+        ${found}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${AST_USDC_RESULT}    timeout=15s
+        Exit For Loop If    ${found}
+        Sleep    2s
+    END
+    Wait Until Page Contains Element    ${AST_USDC_RESULT}    timeout=15s
+
 Add Asset Search Finds USDC
     [Documentation]    AST-01: the add-asset global search returns a result for a well-known ASA
     ...                (USDC). Fund-independent — the search is a remote asset lookup, not balance-based.
-    Open Add Asset Search
-    Input Text    ${AST_SEARCH_INPUT}    USDC
-    Wait Until Page Contains Element    ${AST_USDC_RESULT}    timeout=20s
+    ...                Retries the remote search so backend latency can't flake it.
+    Search Add Asset For USDC
     Capture Page Screenshot
     Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
 
@@ -38,9 +52,7 @@ Opt In Confirmation Sheet Shows
     [Documentation]    AST-02: selecting a searched ASA opens the opt-in CONFIRMATION sheet (fee +
     ...                slide-to-confirm). Asserts the sheet only — never slides opt_in_confirm (a real
     ...                opt-in costs the MBR and needs funds). Backs out clean.
-    Open Add Asset Search
-    Input Text    ${AST_SEARCH_INPUT}    USDC
-    Wait Until Page Contains Element    ${AST_USDC_RESULT}    timeout=20s
+    Search Add Asset For USDC
     Click Element    ${AST_USDC_RESULT}
     Wait Until Page Contains Element    ${AST_OPT_IN_CONFIRM}    timeout=20s
     Page Should Contain Element    ${AST_OPT_IN_FEE}
