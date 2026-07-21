@@ -1,0 +1,56 @@
+*** Settings ***
+Documentation     Keywords for the Assets feature — Android. Fund-independent: add-asset search + the
+...               opt-in CONFIRMATION sheet (asserted, never slid — a real opt-in needs ~0.1 ALGO MBR)
+...               + asset detail for ALGO. A freshly created (ALGO-only) wallet is enough.
+Library           AppiumLibrary
+Resource          ../locators/assets.resource
+Resource          ../keywords/common.resource
+
+*** Keywords ***
+Return To Account Home From Assets
+    [Documentation]    Test teardown — dismiss any sheet (backdrop) / pop the asset-detail screen
+    ...                (Back), and confirm the account detail (more_button) is back. No relaunch.
+    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+    Sleep    1s
+    ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${AST_MORE_BUTTON}
+    Return From Keyword If    ${home}
+    Run Keyword And Ignore Error    Press Keycode    4
+    Sleep    1s
+    Run Keyword And Ignore Error    Wait Until Page Contains Element    ${AST_MORE_BUTTON}    timeout=10s
+
+Open Add Asset Search
+    [Documentation]    Tap the "Add Asset" button on the account overview to open the add-asset
+    ...                search sheet, and wait for the search input.
+    Wait Until Page Contains Element    ${AST_ADD_ASSET_BUTTON}    timeout=30s
+    Click Element    ${AST_ADD_ASSET_BUTTON}
+    Wait Until Page Contains Element    ${AST_SEARCH_INPUT}    timeout=20s
+
+Add Asset Search Finds USDC
+    [Documentation]    AST-01: the add-asset global search returns a result for a well-known ASA
+    ...                (USDC). Fund-independent — the search is a remote asset lookup, not balance-based.
+    Open Add Asset Search
+    Input Text    ${AST_SEARCH_INPUT}    USDC
+    Wait Until Page Contains Element    ${AST_USDC_RESULT}    timeout=20s
+    Capture Page Screenshot
+    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+
+Opt In Confirmation Sheet Shows
+    [Documentation]    AST-02: selecting a searched ASA opens the opt-in CONFIRMATION sheet (fee +
+    ...                slide-to-confirm). Asserts the sheet only — never slides opt_in_confirm (a real
+    ...                opt-in costs the MBR and needs funds). Backs out clean.
+    Open Add Asset Search
+    Input Text    ${AST_SEARCH_INPUT}    USDC
+    Wait Until Page Contains Element    ${AST_USDC_RESULT}    timeout=20s
+    Click Element    ${AST_USDC_RESULT}
+    Wait Until Page Contains Element    ${AST_OPT_IN_CONFIRM}    timeout=20s
+    Page Should Contain Element    ${AST_OPT_IN_FEE}
+    Capture Page Screenshot
+    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+
+Open ALGO Asset Detail
+    [Documentation]    AST-03: tapping the ALGO row on the account overview opens the asset-detail
+    ...                screen (viewable on a 0-balance account — balance renders as 0).
+    Wait Until Page Contains Element    ${AST_ALGO_ROW}    timeout=30s
+    Click Element    ${AST_ALGO_ROW}
+    Wait Until Page Contains Element    ${AST_ASSET_DETAILS_SCREEN}    timeout=20s
+    Capture Page Screenshot
