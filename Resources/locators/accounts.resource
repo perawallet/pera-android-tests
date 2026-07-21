@@ -1,0 +1,65 @@
+*** Settings ***
+Documentation     Locators for the Accounts feature (account detail, account switcher, add-account,
+...               account-options sheet, receive, Menu tab). testIDs verified against the app
+...               (apps/mobile/src/modules/accounts + modules/menu). Account CRUD is mostly gorhom
+...               bottom-sheet content over Home — dismiss via backdrop/close, not the back key.
+Library           AppiumLibrary
+
+*** Variables ***
+# --- Account detail (Home) ---
+# NOTE: account_screen is a RAW testID on the screen container -> Android exposes it as resource-id
+# only (accessibilityLabel-override family), NOT accessibility_id. So we anchor "on Home" on
+# account_selection_button + the button-panel actions (which DO expose as accessibility_id, proven by
+# the send/receive suite), not on account_screen.
+${ACC_SELECTION_BUTTON}           accessibility_id=account_selection_button
+${ACC_HOME_TAB}                   accessibility_id=Home
+${ACC_BUTTON_PANEL}               accessibility_id=button_panel
+${ACC_SEND_BUTTON}                accessibility_id=send_button
+${ACC_RECEIVE_BUTTON}             accessibility_id=receive_button
+${ACC_MORE_BUTTON}                accessibility_id=more_button
+
+# --- Account switcher / list (bottom sheet) ---
+# add-account is a touchable -> accessibility_id works. search/close are ICON buttons -> Android
+# exposes them as resource-id ONLY (not accessibility_id), so match on resource-id.
+${ACC_MENU_ADD_BUTTON}            accessibility_id=account_menu_add_account_button
+${ACC_MENU_SEARCH_BUTTON}         xpath=//*[@resource-id='account_menu_search_button']
+${ACC_MENU_CLOSE_BUTTON}          xpath=//*[@resource-id='account_menu_close_button']
+
+# --- Add-account options screen ---
+${ACC_ADD_IMPORT_BUTTON}          accessibility_id=add_account_import_button
+${ACC_ADD_WATCH_BUTTON}           accessibility_id=add_account_watch_button
+${ACC_ADD_SEE_OTHER_BUTTON}       accessibility_id=add_account_see_other_options_button
+# close is an icon button -> resource-id only on Android
+${ACC_ADD_CLOSE_BUTTON}           xpath=//*[@resource-id='add_account_close_button']
+
+# --- Account-options sheet (more_button) ---
+${ACC_TYPE_INFO_BUTTON}           accessibility_id=account-type-info-button
+# Option rows have NO testID (app blocker) -> tapped by exact label text (en). See needs-accounts-testids.
+${ACC_OPT_REMOVE_LABEL}           xpath=//*[@text='Remove Account' or @content-desc='Remove Account']
+${ACC_OPT_RENAME_LABEL}           xpath=//*[@text='Rename Account' or @content-desc='Rename Account']
+${ACC_OPT_COPY_LABEL}             xpath=//*[@text='Copy Address' or @content-desc='Copy Address']
+# Remove-account CONFIRMATION button (this one DOES ship a testID)
+${ACC_REMOVE_CONFIRM_BUTTON}      accessibility_id=remove_account_confirm_button
+# Optional backup-warning "Continue" step before the confirm (fresh un-backed-up wallet)
+${ACC_REMOVE_CONTINUE_LABEL}      xpath=//*[@text='Continue' or @content-desc='Continue']
+
+# --- Receive QR (shared with send/receive) ---
+${ACC_RECEIVE_COPY_ADDRESS}       accessibility_id=receive_copy_address_button
+${ACC_RECEIVE_SHARE_ADDRESS}      accessibility_id=receive_share_address_button
+
+# --- Menu tab ---
+# The Menu tab is the one tab with an explicit tabBarButtonTestID='tab_menu_button' -> on Android the
+# real tappable button is resource-id=tab_menu_button. Tapping content-desc='Menu' (the label) does
+# NOT switch tabs. (Home/Discover/Swap have no testID and navigate via their content-desc label.)
+${ACC_MENU_TAB}                   xpath=//*[@resource-id='tab_menu_button']
+${ACC_MENU_SCREEN}                accessibility_id=menu_screen
+${ACC_MENU_SETTINGS_BUTTON}       accessibility_id=menu_settings_button
+${ACC_MENU_STAKING_BUTTON}        accessibility_id=menu_staking_button
+${ACC_MENU_CONTACTS_BUTTON}       accessibility_id=menu_contacts_button
+${ACC_SETTINGS_SECURITY_ITEM}     accessibility_id=settings_item_security
+
+# --- Bottom-sheet dismissal ---
+${ACC_BOTTOM_SHEET_BACKDROP}      xpath=//*[@content-desc='Bottom sheet backdrop']
+
+# --- App package (relaunch teardown recovery) ---
+${ACC_APP_PACKAGE}                com.algorand.perarn.staging
