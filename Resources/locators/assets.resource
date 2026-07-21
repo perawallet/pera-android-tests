@@ -21,10 +21,16 @@ ${AST_USDC_RESULT}                xpath=//*[@clickable='true' and .//*[@text='US
 ${AST_OPT_IN_CONFIRM}             xpath=//*[@resource-id='opt_in_confirm' or @content-desc='opt_in_confirm']
 ${AST_OPT_IN_FEE}                 xpath=//*[@resource-id='opt_in_fee' or @content-desc='opt_in_fee']
 ${AST_OPT_IN_COPY_ID}             xpath=//*[@resource-id='opt_in_copy_id' or @content-desc='opt_in_copy_id']
+# Opt-out confirmation (funded/testnet execution): slide + cancel are raw testIDs -> resource-id.
+${AST_OPT_OUT_CONFIRM}            xpath=//*[@resource-id='opt_out_confirm' or @content-desc='opt_out_confirm']
+${AST_OPT_OUT_CANCEL}             xpath=//*[@resource-id='opt_out_cancel' or @content-desc='opt_out_cancel']
+# Testnet ASA used for opt-in/opt-out execution (testnet USDC).
+${AST_TESTNET_ASSET_ID}           10458941
 # Asset detail screen — raw testID on a container -> resource-id on Android (match either).
 ${AST_ASSET_DETAILS_SCREEN}       xpath=//*[@resource-id='asset_details_screen' or @content-desc='asset_details_screen']
-# ALGO row in the account overview list — no testID; the touchable row carries an aggregated
-# content-desc ("Algo, Algo, 0.00, $ 0.00"). Tap the clickable row, not the bare 'Algo' text node.
-${AST_ALGO_ROW}                   xpath=//*[@clickable='true' and contains(@content-desc,'Algo')]
+# ALGO row in the account overview list — no testID; the touchable row's aggregated content-desc
+# STARTS WITH "Algo," (e.g. "Algo, ****, ****"). starts-with avoids matching the "Buy Algo" empty-
+# state button (which also contains 'Algo').
+${AST_ALGO_ROW}                   xpath=//*[@clickable='true' and starts-with(@content-desc,'Algo,')]
 ${AST_BOTTOM_SHEET_BACKDROP}      xpath=//*[@content-desc='Bottom sheet backdrop']
 ${AST_APP_PACKAGE}                com.algorand.perarn.staging

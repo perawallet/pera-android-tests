@@ -1,0 +1,32 @@
+*** Settings ***
+Documentation     Assets Tier-2 — REAL on-chain asset execution on a funded TESTNET account (Android).
+...               Funded KQB4 (SEND_TESTNET_MNEMONICS, ~1058 testnet ALGO) imported + switched to
+...               Testnet. Covers the funded execution the fund-free AssetsTest cannot: a REAL opt-in
+...               and a REAL opt-out (self-clean, so each run re-executes on-chain). TESTNET ALGO is
+...               free, so this costs only ~0.001 ALGO fees/run. Opt-in/opt-out are WITHIN the one
+...               account (not sends) — the send-only-between-KQB4/46BWX rule is unaffected.
+...
+...               One import + testnet switch (Suite Setup), then: opt-in -> opt-out (opt-out returns
+...               the account to a clean, not-opted-in state for the next run).
+...               Tagged testnet-exec + ExcludeFromCI (needs the funded secret + does on-chain txns) —
+...               run explicitly with `--include testnet-exec`.
+...
+...               NOTE: ALGO asset-detail is NOT here — tapping the account-list ALGO row does not
+...               navigate (the row has no testID). Tracked as needs-assets-testids (see memory /
+...               AssetsTest AST-03).
+Library           AppiumLibrary
+Resource          ../Resources/keywords/common.resource
+Resource          ../Resources/keywords/assets.resource
+Resource          ../Resources/keywords/assets_execution.resource
+Suite Setup       Reach Funded Testnet Account For Assets
+Suite Teardown    Close App
+Force Tags        Assets    Tier2    testnet-exec    ExcludeFromCI
+
+*** Test Cases ***
+AF-01 Opt In Testnet Asset Executes On Chain
+    [Tags]    critical
+    Opt In Testnet Asset Executes
+
+AF-02 Opt Out Testnet Asset Executes On Chain
+    [Tags]    critical
+    Opt Out Testnet Asset Executes
