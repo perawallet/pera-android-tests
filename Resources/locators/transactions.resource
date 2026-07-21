@@ -1,0 +1,24 @@
+*** Settings ***
+Documentation     Locators for Transactions/Activity + Notifications — Android. Fund-free surface:
+...               the account History tab empty-state, Overview/NFTs/History tab switching, and the
+...               notifications center (bell -> Messages screen). Transaction rows / detail need a
+...               funded account with history (see TransactionsExecutionTest). Android exposes
+...               container testIDs as resource-id; touchables as accessibility_id.
+Library           AppiumLibrary
+
+*** Variables ***
+${TX_ACCOUNT_SELECTION}       accessibility_id=account_selection_button
+${TX_MORE_BUTTON}             accessibility_id=more_button
+# In-screen material-top tabs on the account detail (Overview / NFTs / History) — no testID; tapped
+# by their visible label (like the bottom-nav labels). Match content-desc/text as a fallback.
+${TX_OVERVIEW_TAB}            xpath=//*[@content-desc='Overview' or @text='Overview']
+${TX_NFTS_TAB}                xpath=//*[@content-desc='NFTs' or @text='NFTs']
+${TX_HISTORY_TAB}             xpath=//*[@content-desc='History' or @text='History']
+${TX_HISTORY_EMPTY_TEXT}      xpath=//*[contains(@text,'No transactions found') or contains(@content-desc,'No transactions found')]
+# Notifications center — notifications_icon is the tappable touchable (raw testID). Messages screen
+# has an Inbox tab (inbox_screen / inbox_empty_state) + a Notifications tab (empty text).
+${TX_NOTIFICATIONS_ICON}      xpath=//*[@resource-id='notifications_icon' or @content-desc='notifications_icon']
+${TX_INBOX_SCREEN}            xpath=//*[@resource-id='inbox_screen' or @content-desc='inbox_screen']
+${TX_INBOX_EMPTY}             xpath=//*[@resource-id='inbox_empty_state' or @content-desc='inbox_empty_state']
+${TX_NOTIF_EMPTY_TEXT}        xpath=//*[contains(@text,'No current notifications') or contains(@content-desc,'No current notifications')]
+${TX_MESSAGES_ANY}            xpath=//*[@resource-id='inbox_screen' or @content-desc='inbox_screen' or contains(@text,'Notifications') or contains(@text,'Inbox')]
