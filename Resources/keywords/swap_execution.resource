@@ -24,7 +24,7 @@ Reach Funded Mainnet Account For Swap
     ...                real ALGO balance and USDC is already opted in. Retries the import once (the HD
     ...                import's post-import screens are occasionally slow on BrowserStack).
     Open Application For Onboarding
-    Wait Until Keyword Succeeds    2x    2s    Import Funded Account And Reach Home
+    Wait Until Keyword Succeeds    4x    5s    Import Funded Account And Reach Home
     Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}    timeout=30s
 
 Ensure USDC Receive Asset
