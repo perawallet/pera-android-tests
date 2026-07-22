@@ -27,3 +27,7 @@ TX-02 Account Tabs Switch Overview And History
 TX-03 Notifications Center Opens
     [Tags]    smoke
     Verify Notifications Center Opens
+
+TX-04 NFTs Tab Shows Empty State
+    [Tags]    regression
+    Verify NFTs Empty State
