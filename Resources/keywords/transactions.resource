@@ -39,6 +39,14 @@ Verify Account Tabs Switch
     Wait Until Page Contains Element    ${TX_MORE_BUTTON}    timeout=20s
     Capture Page Screenshot
 
+Verify NFTs Empty State
+    [Documentation]    TX-04: on a fresh (no-NFT) account the NFTs tab shows the "NFT Gallery" empty
+    ...                state. Tab tapped by label.
+    Wait Until Page Contains Element    ${TX_NFTS_TAB}    timeout=30s
+    Click Element    ${TX_NFTS_TAB}
+    Wait Until Page Contains Element    ${TX_NFT_EMPTY_TEXT}    timeout=20s
+    Capture Page Screenshot
+
 Open Notifications Center
     [Documentation]    Tap the notifications bell on the account detail -> the Messages screen
     ...                (Inbox / Notifications tabs).

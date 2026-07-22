@@ -15,6 +15,8 @@ ${TX_OVERVIEW_TAB}            xpath=//*[@content-desc='Overview' or @text='Overv
 ${TX_NFTS_TAB}                xpath=//*[@content-desc='NFTs' or @text='NFTs']
 ${TX_HISTORY_TAB}             xpath=//*[@content-desc='History' or @text='History']
 ${TX_HISTORY_EMPTY_TEXT}      xpath=//*[contains(@text,'No transactions found') or contains(@content-desc,'No transactions found')]
+# NFT tab empty state — body "Welcome to your NFT Gallery! ..." (distinctive; the title is just "NFTs").
+${TX_NFT_EMPTY_TEXT}          xpath=//*[contains(@text,'NFT Gallery') or contains(@content-desc,'NFT Gallery')]
 # Notifications center — notifications_icon is the tappable touchable (raw testID). Messages screen
 # has an Inbox tab (inbox_screen / inbox_empty_state) + a Notifications tab (empty text).
 ${TX_NOTIFICATIONS_ICON}      xpath=//*[@resource-id='notifications_icon' or @content-desc='notifications_icon']
