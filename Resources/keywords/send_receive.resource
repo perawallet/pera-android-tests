@@ -24,7 +24,7 @@ Reach Funded Account Overview
     ...                and waits for the funded ButtonPanel (send_button present). Retries the import
     ...                once — the HD import's post-import screens are occasionally slow on BrowserStack.
     Open Application For Onboarding
-    Wait Until Keyword Succeeds    2x    2s    Import Funded Account And Reach Home
+    Wait Until Keyword Succeeds    4x    5s    Import Funded Account And Reach Home
     Switch To Testnet Node
     # send_button only exists on the funded ButtonPanel -> definitive "funded view loaded" signal.
     Wait Until Page Contains Element    ${SR_SEND_BUTTON}    timeout=60s
