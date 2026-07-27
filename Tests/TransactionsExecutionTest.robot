@@ -1,0 +1,25 @@
+*** Settings ***
+Documentation     Transactions Tier-2 — funded TESTNET transaction DETAIL on Android. The fund-free
+...               TransactionsTest covers History empty-state + tab switching + notifications; this
+...               suite covers what needs a funded account WITH history: tapping a real
+...               transaction_row_* (PERA-4686 testID) opens the transaction_details_screen.
+...
+...               Uses the funded KQB4 account (SEND_TESTNET_MNEMONICS, ~1058 testnet ALGO) imported +
+...               switched to Testnet via the send/receive funded setup. Read-only — opens a detail
+...               screen; no on-chain transaction is sent (the send-only-between-KQB4/46BWX rule is
+...               unaffected). Tagged testnet-exec + ExcludeFromCI (needs the funded secret + a build
+...               carrying transaction_row_*). Run with `--include testnet-exec`.
+Library           AppiumLibrary
+Resource          ../Resources/keywords/common.resource
+Resource          ../Resources/keywords/send_receive.resource
+Resource          ../Resources/keywords/transactions.resource
+Suite Setup       Reach Funded Account Overview
+Suite Teardown    Close App
+Force Tags        Transactions    testnet-exec
+
+*** Test Cases ***
+TX-D1 Transaction Detail Opens From History
+    [Tags]    regression    needs-tx-testids    testnet-exec    ExcludeFromCI
+    [Documentation]    PERA-4686 + funded: History tab -> tap the first transaction_row_* -> the
+    ...                transaction_details_screen (exists in the signing module). Self-closes via Back.
+    Open First Transaction Detail
