@@ -40,8 +40,28 @@ ${ACC_OPT_RENAME_LABEL}           xpath=//*[@text='Rename Account' or @content-d
 ${ACC_OPT_COPY_LABEL}             xpath=//*[@text='Copy Address' or @content-desc='Copy Address']
 # Remove-account CONFIRMATION button (this one DOES ship a testID)
 ${ACC_REMOVE_CONFIRM_BUTTON}      accessibility_id=remove_account_confirm_button
+# --- Account-options ROWS (PERA-4686 testIDs on the touchables → accessibility_id on Android) ---
+${ACC_OPT_REMOVE}                 xpath=//*[@resource-id='account_option_remove-account']
+${ACC_OPT_RENAME}                 xpath=//*[@resource-id='account_option_rename-account']
+${ACC_OPT_VIEW_PASSPHRASE}        xpath=//*[@resource-id='account_option_view-passphrase']
+${ACC_OPT_COPY_ADDRESS}           xpath=//*[@resource-id='account_option_copy-address']
+# --- Rename sheet (PERA-4686) ---
+${ACC_RENAME_INPUT}               accessibility_id=rename_account_input
+${ACC_RENAME_SAVE}                accessibility_id=rename_account_save_button
+# --- View-passphrase flow (existing app testIDs; container may be resource-id on Android) ---
+${ACC_PASSPHRASE_ACK_SHEET}       xpath=//*[@resource-id='passphrase_acknowledge_bottom_sheet' or @content-desc='passphrase_acknowledge_bottom_sheet']
+${ACC_PASSPHRASE_ACK_REVEAL}      accessibility_id=passphrase_acknowledge_bottom_sheet_reveal
+${ACC_PASSPHRASE_ACK_CANCEL}      accessibility_id=passphrase_acknowledge_bottom_sheet_cancel
+${ACC_PASSPHRASE_ACK_ROW0}        accessibility_id=passphrase_acknowledge_bottom_sheet_row_0
+${ACC_PASSPHRASE_ACK_ROW1}        accessibility_id=passphrase_acknowledge_bottom_sheet_row_1
+${ACC_PASSPHRASE_ACK_ROW2}        accessibility_id=passphrase_acknowledge_bottom_sheet_row_2
+${ACC_PASSPHRASE_ACK_ROW3}        accessibility_id=passphrase_acknowledge_bottom_sheet_row_3
+${ACC_PASSPHRASE_GRID}            xpath=//*[@resource-id='view_passphrase_bottom_sheet_grid' or @content-desc='view_passphrase_bottom_sheet_grid']
+${ACC_PASSPHRASE_SHEET}           xpath=//*[@resource-id='view_passphrase_bottom_sheet' or @content-desc='view_passphrase_bottom_sheet']
+${ACC_RENAME_NEW_NAME}            E2E Renamed
 # Optional backup-warning "Continue" step before the confirm (fresh un-backed-up wallet)
-${ACC_REMOVE_CONTINUE_LABEL}      xpath=//*[@text='Continue' or @content-desc='Continue']
+${ACC_REMOVE_CONTINUE_LABEL}      xpath=//*[@text='Yes, continue' or @content-desc='Yes, continue']
+${ACC_REMOVE_CANCEL_LABEL}        xpath=//*[@text='No, keep account' or @content-desc='No, keep account' or @text='Cancel' or @content-desc='Cancel']
 
 # --- Receive QR (shared with send/receive) ---
 ${ACC_RECEIVE_COPY_ADDRESS}       accessibility_id=receive_copy_address_button

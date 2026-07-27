@@ -34,3 +34,12 @@ ${AST_ASSET_DETAILS_SCREEN}       xpath=//*[@resource-id='asset_details_screen' 
 ${AST_ALGO_ROW}                   xpath=//*[@clickable='true' and starts-with(@content-desc,'Algo,')]
 ${AST_BOTTOM_SHEET_BACKDROP}      xpath=//*[@content-desc='Bottom sheet backdrop']
 ${AST_APP_PACKAGE}                com.algorand.perarn.staging
+
+# --- Manage sheet + sort/filter/remove (PERA-4686 manage button + existing inner testIDs) ---
+${AST_MANAGE_BUTTON}          accessibility_id=manage_assets_button
+${AST_MANAGE_SORT}            accessibility_id=manage_assets_sort
+${AST_MANAGE_FILTER}          accessibility_id=manage_assets_filter
+${AST_MANAGE_REMOVE}          xpath=//*[@resource-id='manage_assets_remove' or @content-desc='manage_assets_remove']
+${AST_SORT_OPTION_ANY}        xpath=//*[starts-with(@resource-id,'asset_sort_option_') or starts-with(@content-desc,'asset_sort_option_')]
+${AST_FILTER_HIDE_ZERO}       accessibility_id=asset_filter_hide_zero_balance
+${AST_REMOVE_ASSETS_SCREEN}   xpath=//*[@resource-id='remove_assets_screen' or @content-desc='remove_assets_screen']

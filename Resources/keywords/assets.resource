@@ -10,12 +10,16 @@ Resource          ../keywords/common.resource
 Return To Account Home From Assets
     [Documentation]    Test teardown — dismiss any sheet (backdrop) / pop the asset-detail screen
     ...                (Back), and confirm the account detail (more_button) is back. No relaunch.
-    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
-    Sleep    1s
-    ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${AST_MORE_BUTTON}
-    Return From Keyword If    ${home}
-    Run Keyword And Ignore Error    Press Keycode    4
-    Sleep    1s
+    ...                The filter case (AST-M3) stacks manage -> filter sheets; a single backdrop
+    ...                click leaves a layer open and cascades into AST-M4, so loop until Home.
+    FOR    ${i}    IN RANGE    4
+        ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${AST_MORE_BUTTON}
+        Return From Keyword If    ${home}
+        Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+        Sleep    0.5s
+        Run Keyword And Ignore Error    Press Keycode    4
+        Sleep    0.5s
+    END
     Run Keyword And Ignore Error    Wait Until Page Contains Element    ${AST_MORE_BUTTON}    timeout=10s
 
 Open Add Asset Search
@@ -66,3 +70,60 @@ Open ALGO Asset Detail
     Click Element    ${AST_ALGO_ROW}
     Wait Until Page Contains Element    ${AST_ASSET_DETAILS_SCREEN}    timeout=20s
     Capture Page Screenshot
+
+Open Manage Assets Sheet
+    [Documentation]    PERA-4686: tap the manage (sliders) button -> the manage-assets sheet with
+    ...                sort / filter / remove entries. Self-closes via backdrop.
+    Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
+    Click Element    ${AST_MANAGE_BUTTON}
+    Wait Until Page Contains Element    ${AST_MANAGE_SORT}    timeout=15s
+    Page Should Contain Element    ${AST_MANAGE_FILTER}
+    Capture Page Screenshot
+    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+
+Verify Asset Sort Options
+    [Documentation]    PERA-4686: manage -> sort -> the asset-sort options render.
+    Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
+    Click Element    ${AST_MANAGE_BUTTON}
+    Wait Until Page Contains Element    ${AST_MANAGE_SORT}    timeout=15s
+    Click Element    ${AST_MANAGE_SORT}
+    Wait Until Page Contains Element    ${AST_SORT_OPTION_ANY}    timeout=15s
+    Capture Page Screenshot
+    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+
+Verify Asset Filter Options
+    [Documentation]    PERA-4686: manage -> filter -> the asset-filter toggles render.
+    Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
+    Click Element    ${AST_MANAGE_BUTTON}
+    Wait Until Page Contains Element    ${AST_MANAGE_FILTER}    timeout=15s
+    Click Element    ${AST_MANAGE_FILTER}
+    Wait Until Page Contains Element    ${AST_FILTER_HIDE_ZERO}    timeout=15s
+    Capture Page Screenshot
+    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+
+Scroll Manage Sheet Until Visible
+    [Documentation]    The manage-assets sheet can place the destructive 'remove' row below the fold;
+    ...                off-screen rows aren't in the a11y tree until scrolled in. Swipe up until present.
+    [Arguments]    ${locator}    ${max_swipes}=5
+    FOR    ${i}    IN RANGE    ${max_swipes}
+        ${found}=    Run Keyword And Return Status    Page Should Contain Element    ${locator}
+        Return From Keyword If    ${found}
+        common.Swipe By Percent    50    70    50    40
+        Sleep    1s
+    END
+    Wait Until Page Contains Element    ${locator}    timeout=10s
+
+Open Remove Assets Screen
+    [Documentation]    PERA-4686: manage -> remove -> the Remove Assets screen (empty state on a
+    ...                fresh ALGO-only wallet). Self-closes via Back.
+    # Clear any residual sub-sheet from the prior filter case so the manage button is tappable.
+    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+    Sleep    1s
+    Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
+    Click Element    ${AST_MANAGE_BUTTON}
+    Wait Until Page Contains Element    ${AST_MANAGE_SORT}    timeout=15s
+    Scroll Manage Sheet Until Visible    ${AST_MANAGE_REMOVE}
+    Click Element    ${AST_MANAGE_REMOVE}
+    Wait Until Page Contains Element    ${AST_REMOVE_ASSETS_SCREEN}    timeout=15s
+    Capture Page Screenshot
+    Run Keyword And Ignore Error    Press Keycode    4

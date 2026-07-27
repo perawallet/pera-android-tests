@@ -23,6 +23,8 @@ Return To Account Home
     ...                remove-confirm — dismissal is backdrop/Back only.
     ${pin}=    Run Keyword And Return Status    Page Should Contain Element    ${PIN_DONT_ASK_BUTTON}
     Run Keyword If    ${pin}    Run Keyword And Ignore Error    Click Element    ${PIN_DONT_ASK_BUTTON}
+    # A remove/backup confirm sub-view (from ACC-R1) blocks the backdrop; cancel it first.
+    Run Keyword And Ignore Error    Click Element    ${ACC_REMOVE_CANCEL_LABEL}
     Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
     Sleep    1s
     ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
@@ -126,19 +128,79 @@ Menu Navigates To Settings
     Wait Until Page Contains Element    ${ACC_SETTINGS_SECURITY_ITEM}    timeout=20s
     Capture Page Screenshot
 
+Open Account Options Panel
+    [Documentation]    PERA-4686: open the account-options sheet and LEAVE it open (unlike
+    ...                'Open Account Options Sheet', which self-closes via the backdrop for ACC-05).
+    ...                Anchors on the always-present top option (copy-address).
+    Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=40s
+    Click Element    ${ACC_MORE_BUTTON}
+    Wait Until Page Contains Element    ${ACC_OPT_COPY_ADDRESS}    timeout=20s
+    Capture Page Screenshot
+
+Scroll Options Sheet Until Visible
+    [Documentation]    The options sheet is scrollable; management rows (rename/remove) sit below the
+    ...                fold and aren't in the a11y tree until scrolled in. Swipe up until present.
+    [Arguments]    ${locator}    ${max_swipes}=6
+    FOR    ${i}    IN RANGE    ${max_swipes}
+        ${found}=    Run Keyword And Return Status    Page Should Contain Element    ${locator}
+        Return From Keyword If    ${found}
+        common.Swipe By Percent    50    75    50    35
+        Sleep    1s
+    END
+    Wait Until Page Contains Element    ${locator}    timeout=10s
+
 Remove Account Shows Confirmation
-    [Documentation]    PHASE-2 (needs-accounts-testids): opening Remove Account should surface the
-    ...                testID'd remove CONFIRMATION button (assert-only, never tapped). BLOCKED today:
-    ...                the account-options ROWS have no testID, and matching the "Remove Account" label
-    ...                is unreliable (row is off-screen / label not exposed as text). Needs an app PR
-    ...                adding a testID to the remove-account option row. Kept for activation later.
-    Open Account Options Sheet
-    Click Element    ${ACC_OPT_REMOVE_LABEL}
+    [Documentation]    PERA-4686 activation: open Remove Account via its row testID
+    ...                (account_option_remove-account), assert the testID'd remove CONFIRMATION button
+    ...                appears, then dismiss WITHOUT executing (removing the only account wipes the
+    ...                wallet). Tolerates the optional backup-warning "Continue" step first.
+    Open Account Options Panel
+    Scroll Options Sheet Until Visible    ${ACC_OPT_REMOVE}
+    Click Element    ${ACC_OPT_REMOVE}
+    # A not-yet-backed-up account shows a backup-warning sub-view first ("Yes, continue"),
+    # then the remove-confirm view with the testID'd confirm button.
     ${confirm}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ACC_REMOVE_CONFIRM_BUTTON}    timeout=8s
     IF    not ${confirm}
-        Run Keyword And Ignore Error    Click Element    ${ACC_REMOVE_CONTINUE_LABEL}
+        Wait Until Page Contains Element    ${ACC_REMOVE_CONTINUE_LABEL}    timeout=10s
+        Click Element    ${ACC_REMOVE_CONTINUE_LABEL}
         Wait Until Page Contains Element    ${ACC_REMOVE_CONFIRM_BUTTON}    timeout=10s
     END
     Page Should Contain Element    ${ACC_REMOVE_CONFIRM_BUTTON}
+    Capture Page Screenshot
+    # Cancel WITHOUT executing (removing the only account wipes the wallet) and leave the sheet clean.
+    Run Keyword And Ignore Error    Click Element    ${ACC_REMOVE_CANCEL_LABEL}
+    Sleep    1s
+    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+
+Rename Account Updates Name
+    [Documentation]    PERA-4686 activation: open Rename via account_option_rename-account, clear the
+    ...                input (rename_account_input), type a new name, Save (rename_account_save_button),
+    ...                and assert the account selector reflects the new name. Non-destructive (reversible).
+    Open Account Options Panel
+    Scroll Options Sheet Until Visible    ${ACC_OPT_RENAME}
+    Click Element    ${ACC_OPT_RENAME}
+    Wait Until Page Contains Element    ${ACC_RENAME_INPUT}    timeout=15s
+    Clear Text    ${ACC_RENAME_INPUT}
+    Input Text    ${ACC_RENAME_INPUT}    ${ACC_RENAME_NEW_NAME}
+    Click Element    ${ACC_RENAME_SAVE}
+    Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=15s
+    Page Should Contain Element    xpath=//*[contains(@text,'${ACC_RENAME_NEW_NAME}') or contains(@content-desc,'${ACC_RENAME_NEW_NAME}')]
+    Capture Page Screenshot
+
+View Passphrase Reveal
+    [Documentation]    PERA-4686 activation: account options → account_option_view-passphrase. On a
+    ...                fresh wallet no PIN is set so the PIN gate is skipped. Acknowledge all 4 rows,
+    ...                tap reveal, and assert the passphrase grid renders. Read-only — reveals the
+    ...                THROWAWAY test wallet's mnemonic only (never a funded/real account); safe.
+    Open Account Options Panel
+    Scroll Options Sheet Until Visible    ${ACC_OPT_VIEW_PASSPHRASE}
+    Click Element    ${ACC_OPT_VIEW_PASSPHRASE}
+    Wait Until Page Contains Element    ${ACC_PASSPHRASE_ACK_REVEAL}    timeout=20s
+    Click Element    ${ACC_PASSPHRASE_ACK_ROW0}
+    Click Element    ${ACC_PASSPHRASE_ACK_ROW1}
+    Click Element    ${ACC_PASSPHRASE_ACK_ROW2}
+    Click Element    ${ACC_PASSPHRASE_ACK_ROW3}
+    Click Element    ${ACC_PASSPHRASE_ACK_REVEAL}
+    Wait Until Page Contains Element    ${ACC_PASSPHRASE_GRID}    timeout=20s
     Capture Page Screenshot

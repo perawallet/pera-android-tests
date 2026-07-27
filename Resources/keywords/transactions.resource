@@ -62,3 +62,14 @@ Verify Notifications Center Opens
     ${empty}=    Run Keyword And Return Status    Page Should Contain Element    ${TX_INBOX_EMPTY}
     Run Keyword If    not (${inbox} or ${empty})    Page Should Contain Element    ${TX_MESSAGES_ANY}
     Capture Page Screenshot
+
+Open First Transaction Detail
+    [Documentation]    PERA-4686 + funded: History tab -> tap the first transaction_row_* -> the
+    ...                transaction_details_screen. Needs a funded account WITH history (KQB4 testnet on
+    ...                Android). Self-closes via Back.
+    Open History Tab
+    Wait Until Page Contains Element    ${TX_ROW_ANY}    timeout=20s
+    Click Element    ${TX_ROW_ANY}
+    Wait Until Page Contains Element    ${TX_DETAILS_SCREEN}    timeout=20s
+    Capture Page Screenshot
+    Run Keyword And Ignore Error    Press Keycode    4

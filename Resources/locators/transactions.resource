@@ -24,3 +24,7 @@ ${TX_INBOX_SCREEN}            xpath=//*[@resource-id='inbox_screen' or @content-
 ${TX_INBOX_EMPTY}             xpath=//*[@resource-id='inbox_empty_state' or @content-desc='inbox_empty_state']
 ${TX_NOTIF_EMPTY_TEXT}        xpath=//*[contains(@text,'No current notifications') or contains(@content-desc,'No current notifications')]
 ${TX_MESSAGES_ANY}            xpath=//*[@resource-id='inbox_screen' or @content-desc='inbox_screen' or contains(@text,'Notifications') or contains(@text,'Inbox')]
+
+# --- Transaction detail (PERA-4686 transaction_row_* + existing transaction_details_screen) ---
+${TX_ROW_ANY}                 xpath=//*[starts-with(@resource-id,'transaction_row_') or starts-with(@content-desc,'transaction_row_')]
+${TX_DETAILS_SCREEN}          xpath=//*[@resource-id='transaction_details_screen' or @content-desc='transaction_details_screen']

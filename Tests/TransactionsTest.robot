@@ -31,3 +31,9 @@ TX-03 Notifications Center Opens
 TX-04 NFTs Tab Shows Empty State
     [Tags]    regression
     Verify NFTs Empty State
+
+TX-D1 Transaction Detail Opens From History
+    [Tags]    regression    needs-tx-testids    needs-funded-account    ExcludeFromCI
+    [Documentation]    PERA-4686 + funded: tap a transaction_row_* on the History tab -> transaction
+    ...                detail screen. Needs the build (row testID) AND a funded account with history.
+    Open First Transaction Detail
