@@ -31,7 +31,7 @@ ${AST_ASSET_DETAILS_SCREEN}       xpath=//*[@resource-id='asset_details_screen' 
 # ALGO row in the account overview list — no testID; the touchable row's aggregated content-desc
 # STARTS WITH "Algo," (e.g. "Algo, ****, ****"). starts-with avoids matching the "Buy Algo" empty-
 # state button (which also contains 'Algo').
-${AST_ALGO_ROW}                   xpath=//*[@clickable='true' and starts-with(@content-desc,'Algo,')]
+${AST_ALGO_ROW}                   xpath=//*[@resource-id='asset_row_0']
 ${AST_BOTTOM_SHEET_BACKDROP}      xpath=//*[@content-desc='Bottom sheet backdrop']
 ${AST_APP_PACKAGE}                com.algorand.perarn.staging
 
