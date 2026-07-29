@@ -84,3 +84,5 @@ yarn.lock
 # local test secrets (never commit)
 .test-secrets.env
 .testnet_secret
+wc-harness/node_modules
+results_*/
