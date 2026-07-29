@@ -30,3 +30,10 @@ AF-01 Opt In Testnet Asset Executes On Chain
 AF-02 Opt Out Testnet Asset Executes On Chain
     [Tags]    critical
     Opt Out Testnet Asset Executes
+
+AF-03 Funded ALGO Asset Detail Opens
+    [Tags]    regression
+    [Documentation]    Closes the fund-gated AST-03: on the funded account the ALGO row is tappable
+    ...                (balance > 0) and opens the asset-detail screen. Read-only. Runs last (opt-out
+    ...                leaves a clean overview); Suite Teardown closes the app after.
+    Verify Funded ALGO Asset Detail
