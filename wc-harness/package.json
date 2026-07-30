@@ -1,2 +1,1 @@
-{ "name":"pera-wc-harness","private":true,"description":"WC v1 dApp harness for Pera E2E",
-  "dependencies": { "@walletconnect/client":"^1.8.0" } }
+{"name":"pera-wc-harness","private":true,"description":"WC v1 dApp harness for Pera E2E","dependencies":{"@walletconnect/client":"^1.8.0","algosdk":"^3.6.0"}}

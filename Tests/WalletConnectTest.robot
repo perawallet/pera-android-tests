@@ -24,6 +24,14 @@ WC-02 Reject Session From dApp
     [Tags]    regression    walletconnect    ExcludeFromCI
     Reject WC Session
 
+WC-03 Reject Transaction Sign Request
+    [Tags]    regression    walletconnect    ExcludeFromCI    wip
+    Reject Sign Request
+
+WC-04 Approve Transaction Sign Request
+    [Tags]    regression    walletconnect    ExcludeFromCI    wip
+    Approve Sign Request
+
 *** Keywords ***
 WC Suite Setup
     Start WC Harness
