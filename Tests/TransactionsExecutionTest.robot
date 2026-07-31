@@ -9,6 +9,8 @@ Documentation     Transactions Tier-2 — funded TESTNET transaction DETAIL on A
 ...               screen; no on-chain transaction is sent (the send-only-between-KQB4/46BWX rule is
 ...               unaffected). Tagged testnet-exec + ExcludeFromCI (needs the funded secret + a build
 ...               carrying transaction_row_*). Run with `--include testnet-exec`.
+...               Validated on device (BrowserStack, KQB4 testnet) against a build carrying the
+...               transaction_row_* testID (pera-react-native test/transaction-row-testid).
 Library           AppiumLibrary
 Resource          ../Resources/keywords/common.resource
 Resource          ../Resources/keywords/send_receive.resource
