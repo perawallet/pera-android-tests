@@ -28,3 +28,9 @@ ${TX_MESSAGES_ANY}            xpath=//*[@resource-id='inbox_screen' or @content-
 # --- Transaction detail (PERA-4686 transaction_row_* + existing transaction_details_screen) ---
 ${TX_ROW_ANY}                 xpath=//*[starts-with(@resource-id,'transaction_row_') or starts-with(@content-desc,'transaction_row_')]
 ${TX_DETAILS_SCREEN}          xpath=//*[@resource-id='transaction_details_screen' or @content-desc='transaction_details_screen']
+# Payment-detail field rows (testID-only, KeyValueRow/PWButton). TX-D2.
+${TX_DETAIL_AMOUNT}           xpath=//*[@resource-id='transaction_detail_amount' or @content-desc='transaction_detail_amount']
+${TX_DETAIL_FROM}             xpath=//*[@resource-id='transaction_detail_from' or @content-desc='transaction_detail_from']
+${TX_DETAIL_TO}               xpath=//*[@resource-id='transaction_detail_to' or @content-desc='transaction_detail_to']
+${TX_DETAIL_FEE}              xpath=//*[@resource-id='transaction_detail_fee' or @content-desc='transaction_detail_fee']
+${TX_DETAIL_EXPLORER}         xpath=//*[@resource-id='transaction_detail_explorer' or @content-desc='transaction_detail_explorer']

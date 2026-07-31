@@ -17,6 +17,7 @@ Resource          ../Resources/keywords/send_receive.resource
 Resource          ../Resources/keywords/transactions.resource
 Suite Setup       Reach Funded Account Overview
 Suite Teardown    Close App
+Test Teardown     Return To Account Home From Tx
 Force Tags        Transactions    testnet-exec
 
 *** Test Cases ***
@@ -25,3 +26,10 @@ TX-D1 Transaction Detail Opens From History
     [Documentation]    PERA-4686 + funded: History tab -> tap the first transaction_row_* -> the
     ...                transaction_details_screen (exists in the signing module). Self-closes via Back.
     Open First Transaction Detail
+
+TX-D2 Payment Transaction Detail Shows Fields
+    [Tags]    regression    needs-tx-testids    testnet-exec    ExcludeFromCI
+    [Documentation]    PERA-4686 + funded: open the first (payment) tx detail and assert the payment
+    ...                fields render — amount / from / to / fee + View-in-Explorer (transaction_detail_*
+    ...                testIDs). Read-only; verifies detail CONTENT, not just that the screen opens.
+    Verify Payment Transaction Detail Fields

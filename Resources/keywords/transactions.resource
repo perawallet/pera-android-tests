@@ -8,12 +8,16 @@ Resource          ../keywords/common.resource
 
 *** Keywords ***
 Return To Account Home From Tx
-    [Documentation]    Test teardown — pop the Messages screen (Back) / return to the Overview tab,
-    ...                and confirm the account detail (more_button) is back. No relaunch.
-    ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${TX_MORE_BUTTON}
-    Return From Keyword If    ${home}
-    Run Keyword And Ignore Error    Press Keycode    4
-    Sleep    1s
+    [Documentation]    Test teardown — pop any pushed screen (Messages / transaction detail) back to
+    ...                the account overview and confirm the account detail (more_button) is back.
+    ...                Loops the Back press (a pushed transaction_details_screen can take >1 pop). No
+    ...                relaunch; returns early once the overview anchor is visible.
+    FOR    ${i}    IN RANGE    3
+        ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${TX_MORE_BUTTON}
+        Return From Keyword If    ${home}
+        Run Keyword And Ignore Error    Press Keycode    4
+        Sleep    1s
+    END
     Run Keyword And Ignore Error    Wait Until Page Contains Element    ${TX_MORE_BUTTON}    timeout=10s
 
 Open History Tab
@@ -71,5 +75,29 @@ Open First Transaction Detail
     Wait Until Page Contains Element    ${TX_ROW_ANY}    timeout=20s
     Click Element    ${TX_ROW_ANY}
     Wait Until Page Contains Element    ${TX_DETAILS_SCREEN}    timeout=20s
+    Capture Page Screenshot
+    Run Keyword And Ignore Error    Press Keycode    4
+
+Verify Payment Transaction Detail Fields
+    [Documentation]    TX-D2 + funded: open the first (payment) transaction's detail and assert the
+    ...                key fields render — amount / from / to / fee (the transaction data) plus the
+    ...                View-in-Explorer action. Read-only; the transaction_detail_* testIDs are
+    ...                testID-only KeyValueRow/PWButton anchors. KQB4's history is all payments.
+    Open History Tab
+    Wait Until Page Contains Element    ${TX_ROW_ANY}    timeout=20s
+    Click Element    ${TX_ROW_ANY}
+    Wait Until Page Contains Element    ${TX_DETAILS_SCREEN}    timeout=20s
+    Page Should Contain Element    ${TX_DETAIL_AMOUNT}
+    Page Should Contain Element    ${TX_DETAIL_FROM}
+    Page Should Contain Element    ${TX_DETAIL_TO}
+    Page Should Contain Element    ${TX_DETAIL_FEE}
+    # The explorer button sits at the bottom of the detail — scroll it into the a11y tree first.
+    FOR    ${i}    IN RANGE    4
+        ${seen}=    Run Keyword And Return Status    Page Should Contain Element    ${TX_DETAIL_EXPLORER}
+        Exit For Loop If    ${seen}
+        Swipe    start_x=540    start_y=1500    end_x=540    end_y=700    duration=400
+        Sleep    1s
+    END
+    Page Should Contain Element    ${TX_DETAIL_EXPLORER}
     Capture Page Screenshot
     Run Keyword And Ignore Error    Press Keycode    4
