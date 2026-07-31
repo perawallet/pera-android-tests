@@ -11,9 +11,9 @@ Documentation     Assets Tier-2 — REAL on-chain asset execution on a funded TE
 ...               Tagged testnet-exec + ExcludeFromCI (needs the funded secret + does on-chain txns) —
 ...               run explicitly with `--include testnet-exec`.
 ...
-...               NOTE: ALGO asset-detail is NOT here — tapping the account-list ALGO row does not
-...               navigate (the row has no testID). Tracked as needs-assets-testids (see memory /
-...               AssetsTest AST-03).
+...               AF-03 also closes the fund-gated AST-03: on the funded account the ALGO row
+...               (asset_row_0) is tappable and opens the asset-detail screen. Validated on device
+...               (BrowserStack, KQB4 testnet) — the earlier "ALGO row has no testID" note was stale.
 Library           AppiumLibrary
 Resource          ../Resources/keywords/common.resource
 Resource          ../Resources/keywords/assets.resource
