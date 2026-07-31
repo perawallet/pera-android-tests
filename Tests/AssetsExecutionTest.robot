@@ -37,3 +37,8 @@ AF-03 Funded ALGO Asset Detail Opens
     ...                (balance > 0) and opens the asset-detail screen. Read-only. Runs last (opt-out
     ...                leaves a clean overview); Suite Teardown closes the app after.
     Verify Funded ALGO Asset Detail
+
+# AF-04 (funded ASA asset detail) intentionally NOT included: KQB4's opted-in ASAs are all 0-balance
+# and only one row renders (asset_row_10458941); it is clickable=true but tapping it does NOT navigate
+# to asset_details_screen (verified via source dump — screen unchanged), unlike the funded ALGO row.
+# ASA detail needs a HELD (non-zero) ASA, which can't be funded under the KQB4<->46BWX-only send rule.

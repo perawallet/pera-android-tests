@@ -78,6 +78,18 @@ Open First Transaction Detail
     Capture Page Screenshot
     Run Keyword And Ignore Error    Press Keycode    4
 
+Verify Funded History Shows Real Rows
+    [Documentation]    TX-D3 + funded: the History tab on the funded account renders REAL transaction
+    ...                rows (not the empty state) — assert >=2 transaction_row_* are present. Counts by
+    ...                the tolerant starts-with locator (robust to row index naming) and waits 45s for
+    ...                the testnet-indexer history fetch. Complements the fund-free TX-01 empty state.
+    Open History Tab
+    Wait Until Page Contains Element    ${TX_ROW_ANY}    timeout=45s
+    @{rows}=    Get WebElements    ${TX_ROW_ANY}
+    ${count}=    Get Length    ${rows}
+    Should Be True    ${count} >= 2    History should show >=2 real transaction rows (got ${count})
+    Capture Page Screenshot
+
 Verify Payment Transaction Detail Fields
     [Documentation]    TX-D2 + funded: open the first (payment) transaction's detail and assert the
     ...                key fields render — amount / from / to / fee (the transaction data) plus the
