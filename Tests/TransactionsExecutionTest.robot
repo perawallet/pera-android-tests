@@ -22,14 +22,20 @@ Force Tags        Transactions    testnet-exec
 
 *** Test Cases ***
 TX-D1 Transaction Detail Opens From History
-    [Tags]    regression    needs-tx-testids    testnet-exec    ExcludeFromCI
+    [Tags]    regression    testnet-exec    ExcludeFromCI
     [Documentation]    PERA-4686 + funded: History tab -> tap the first transaction_row_* -> the
     ...                transaction_details_screen (exists in the signing module). Self-closes via Back.
     Open First Transaction Detail
 
 TX-D2 Payment Transaction Detail Shows Fields
-    [Tags]    regression    needs-tx-testids    testnet-exec    ExcludeFromCI
+    [Tags]    regression    testnet-exec    ExcludeFromCI
     [Documentation]    PERA-4686 + funded: open the first (payment) tx detail and assert the payment
     ...                fields render — amount / from / to / fee + View-in-Explorer (transaction_detail_*
     ...                testIDs). Read-only; verifies detail CONTENT, not just that the screen opens.
     Verify Payment Transaction Detail Fields
+
+TX-D3 Funded History Shows Real Transaction Rows
+    [Tags]    regression    testnet-exec    ExcludeFromCI
+    [Documentation]    PERA-4686 + funded: the funded account's History tab renders real
+    ...                transaction_row_* rows (>=2) — the populated counterpart to TX-01's empty state.
+    Verify Funded History Shows Real Rows
