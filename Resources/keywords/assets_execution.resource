@@ -33,6 +33,17 @@ Verify Funded ALGO Asset Detail
     ...                asset-detail screen (the fund-gated fund-free AST-03 now works).
     Open ALGO Asset Detail
 
+Verify Funded Collectible Detail
+    [Documentation]    NFT-D1: funded KQB4 -> NFTs tab (tab_nfts) -> tap a collectible_row_* -> the
+    ...                collectible_detail_screen. KQB4 is opted into 3 testnet NFTs (Drizzy,
+    ...                PakTani@arc3, Algo Pixelboard). Read-only.
+    Wait Until Page Contains Element    ${AST_NFT_TAB}    timeout=30s
+    Click Element    ${AST_NFT_TAB}
+    Wait Until Page Contains Element    ${AST_COLLECTIBLE_ROW_ANY}    timeout=30s
+    Click Element    ${AST_COLLECTIBLE_ROW_ANY}
+    Wait Until Page Contains Element    ${AST_COLLECTIBLE_DETAIL}    timeout=20s
+    Capture Page Screenshot
+
 Opt In Testnet Asset Executes
     [Documentation]    AF-02: open add-asset -> search USDC -> select -> slide opt_in_confirm -> a REAL
     ...                on-chain testnet opt-in. Success = the confirm slide disappears and we settle

@@ -32,6 +32,10 @@ ${AST_ASSET_DETAILS_SCREEN}       xpath=//*[@resource-id='asset_details_screen' 
 # STARTS WITH "Algo," (e.g. "Algo, ****, ****"). starts-with avoids matching the "Buy Algo" empty-
 # state button (which also contains 'Algo').
 ${AST_ALGO_ROW}                   xpath=//*[@resource-id='asset_row_0']
+# NFTs / collectibles (KQB4 opted into 3 testnet NFTs: Drizzy, PakTani@arc3, Algo Pixelboard).
+${AST_NFT_TAB}                    xpath=//*[@resource-id='tab_nfts' or @content-desc='tab_nfts']
+${AST_COLLECTIBLE_ROW_ANY}        xpath=//*[starts-with(@resource-id,'collectible_row_') or starts-with(@content-desc,'collectible_row_')]
+${AST_COLLECTIBLE_DETAIL}         xpath=//*[@resource-id='collectible_detail_screen' or @content-desc='collectible_detail_screen']
 ${AST_BOTTOM_SHEET_BACKDROP}      xpath=//*[@content-desc='Bottom sheet backdrop']
 ${AST_APP_PACKAGE}                com.algorand.perarn.staging
 
