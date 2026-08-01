@@ -12,8 +12,8 @@ ${TX_MORE_BUTTON}             accessibility_id=more_button
 # In-screen material-top tabs on the account detail (Overview / NFTs / History) — no testID; tapped
 # by their visible label (like the bottom-nav labels). Match content-desc/text as a fallback.
 ${TX_OVERVIEW_TAB}            xpath=//*[@content-desc='Overview' or @text='Overview']
-${TX_NFTS_TAB}                xpath=//*[@content-desc='NFTs' or @text='NFTs']
-${TX_HISTORY_TAB}             xpath=//*[@content-desc='History' or @text='History']
+${TX_NFTS_TAB}                xpath=//*[@resource-id='tab_nfts' or @content-desc='tab_nfts' or @content-desc='NFTs' or @text='NFTs']
+${TX_HISTORY_TAB}             xpath=//*[@resource-id='tab_history' or @content-desc='tab_history' or @content-desc='History' or @text='History']
 ${TX_HISTORY_EMPTY_TEXT}      xpath=//*[contains(@text,'No transactions found') or contains(@content-desc,'No transactions found')]
 # NFT tab empty state — body "Welcome to your NFT Gallery! ..." (distinctive; the title is just "NFTs").
 ${TX_NFT_EMPTY_TEXT}          xpath=//*[contains(@text,'NFT Gallery') or contains(@content-desc,'NFT Gallery')]
