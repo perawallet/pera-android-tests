@@ -38,6 +38,12 @@ AF-03 Funded ALGO Asset Detail Opens
     ...                leaves a clean overview); Suite Teardown closes the app after.
     Verify Funded ALGO Asset Detail
 
+NFT-D1 Funded Collectible Detail Opens
+    [Tags]    regression    needs-assets-testids    ExcludeFromCI
+    [Documentation]    Funded KQB4 (opted into 3 testnet NFTs): NFTs tab -> tap a collectible_row_* ->
+    ...                collectible_detail_screen. Read-only. Needs a build carrying the collectible_* testIDs.
+    Verify Funded Collectible Detail
+
 # AF-04 (funded ASA asset detail) intentionally NOT included: KQB4's opted-in ASAs are all 0-balance
 # and only one row renders (asset_row_10458941); it is clickable=true but tapping it does NOT navigate
 # to asset_details_screen (verified via source dump — screen unchanged), unlike the funded ALGO row.
