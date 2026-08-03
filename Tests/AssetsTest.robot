@@ -34,34 +34,34 @@ AST-03 Asset Detail Opens For ALGO
     Open ALGO Asset Detail
 
 AST-M1 Manage Assets Sheet Opens
-    [Tags]    regression
+    [Tags]    regression    ExcludeFromCI
     [Documentation]    PERA-4686: staged until a build carries manage_assets_button. Opens the manage
     ...                sheet (sort/filter/remove entries).
     Open Manage Assets Sheet
 
 AST-M4 Remove Assets Screen Opens
-    [Tags]    regression
+    [Tags]    regression    ExcludeFromCI
     [Documentation]    Runs before the sort/filter cases: opening the manage->sort/filter nested
     ...                sub-sheets repeatedly leaves the manage sheet unable to re-render on a 4th
     ...                open in the shared session, so the destructive-remove case takes a clean slot.
     Open Remove Assets Screen
 
 AST-M2 Asset Sort Options Render
-    [Tags]    regression
+    [Tags]    regression    ExcludeFromCI
     Verify Asset Sort Options
 
 AST-M3 Asset Filter Options Render
-    [Tags]    regression
+    [Tags]    regression    ExcludeFromCI
     Verify Asset Filter Options
 
 AST-P2-1 Apply Asset Sort
-    [Tags]    regression    needs-assets-p2-testids    ExcludeFromCI
+    [Tags]    regression    ExcludeFromCI
     [Documentation]    PERA-4686 Phase-2: manage -> sort -> pick option -> Apply
     ...                (asset_sort_apply_button) -> back on the account overview. Needs the Phase-2 build.
     Apply Asset Sort
 
 AST-P2-2 Apply Asset Filter
-    [Tags]    regression    needs-assets-p2-testids    ExcludeFromCI
+    [Tags]    regression    ExcludeFromCI
     [Documentation]    PERA-4686 Phase-2: manage -> filter -> toggle -> Apply
     ...                (asset_filter_apply_button) -> back on the account overview. Needs the Phase-2 build.
     Apply Asset Filter
