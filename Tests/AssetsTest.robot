@@ -4,9 +4,10 @@ Documentation     Assets — Android. Fund-independent asset surface: add-asset 
 ...               MBR), and the ALGO asset-detail screen. One freshly created (ALGO-only) wallet
 ...               covers everything here.
 ...
-...               NOTE: the account-list header "Manage" button (sort/filter/remove) is icon-only with
-...               no testID, and opt-in/opt-out execution needs funds — those are staged under a
-...               needs-assets-testids app PR (see AssetsTest.robot excluded cases / memory).
+...               NOTE: AST-M1..M4 (manage sheet / sort / filter / remove-assets screen) are validated
+...               on device and ACTIVE (the manage_assets_* / asset_sort_* / asset_filter_* testIDs are
+...               in main). Opt-in/opt-out EXECUTION (AF-01/02) still needs funds (AssetsExecutionTest);
+...               applying a sort/filter + asset-detail action buttons are a separate Phase-2 add.
 Library           AppiumLibrary
 Resource          ../Resources/keywords/common.resource
 Resource          ../Resources/keywords/assets.resource
@@ -33,22 +34,22 @@ AST-03 Asset Detail Opens For ALGO
     Open ALGO Asset Detail
 
 AST-M1 Manage Assets Sheet Opens
-    [Tags]    regression    needs-assets-testids    ExcludeFromCI
+    [Tags]    regression
     [Documentation]    PERA-4686: staged until a build carries manage_assets_button. Opens the manage
     ...                sheet (sort/filter/remove entries).
     Open Manage Assets Sheet
 
 AST-M4 Remove Assets Screen Opens
-    [Tags]    regression    needs-assets-testids    ExcludeFromCI
+    [Tags]    regression
     [Documentation]    Runs before the sort/filter cases: opening the manage->sort/filter nested
     ...                sub-sheets repeatedly leaves the manage sheet unable to re-render on a 4th
     ...                open in the shared session, so the destructive-remove case takes a clean slot.
     Open Remove Assets Screen
 
 AST-M2 Asset Sort Options Render
-    [Tags]    regression    needs-assets-testids    ExcludeFromCI
+    [Tags]    regression
     Verify Asset Sort Options
 
 AST-M3 Asset Filter Options Render
-    [Tags]    regression    needs-assets-testids    ExcludeFromCI
+    [Tags]    regression
     Verify Asset Filter Options

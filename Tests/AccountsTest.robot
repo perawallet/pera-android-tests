@@ -49,20 +49,20 @@ ACC-08 Receive QR Opens From Button Panel
     Open Receive QR From Panel
 
 ACC-R1 Remove Account Shows Confirmation Then Cancel
-    [Tags]    regression    needs-accounts-testids    ExcludeFromCI
+    [Tags]    regression
     [Documentation]    PERA-4686: staged until a build carries the account-options-row testIDs.
     ...                Opens Remove via account_option_remove-account, asserts remove_account_confirm_button,
     ...                then dismisses WITHOUT executing (assert-only). Un-exclude once the build lands.
     Remove Account Shows Confirmation
 
 ACC-R2 Rename Account Updates Name
-    [Tags]    regression    needs-accounts-testids    ExcludeFromCI
+    [Tags]    regression
     [Documentation]    PERA-4686: rename via account_option_rename-account → rename_account_input →
     ...                rename_account_save_button; assert the new name shows. Non-destructive.
     Rename Account Updates Name
 
 ACC-R3 View Passphrase Reveal
-    [Tags]    smoke    needs-accounts-testids    ExcludeFromCI
+    [Tags]    smoke
     [Documentation]    PERA-4686: account_option_view-passphrase → acknowledge (4 rows) → reveal →
     ...                passphrase grid. Read-only; reveals the throwaway test wallet's mnemonic only.
     View Passphrase Reveal
