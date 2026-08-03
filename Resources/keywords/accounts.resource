@@ -188,6 +188,67 @@ Rename Account Updates Name
     Page Should Contain Element    xpath=//*[contains(@text,'${ACC_RENAME_NEW_NAME}') or contains(@content-desc,'${ACC_RENAME_NEW_NAME}')]
     Capture Page Screenshot
 
+Add Account To Wallet
+    [Documentation]    Phase-2 helper: create a new account inside the current wallet via the switcher
+    ...                '+' (fund-free). The new account becomes active on Home. Uses the add-account
+    ...                create path (add_account_add_button -> name_account_finish_button).
+    Open Account Switcher
+    Click Element    ${ACC_MENU_ADD_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_ADD_BUTTON}    timeout=20s
+    Click Element    ${ADD_ACCOUNT_ADD_BUTTON}
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=60s
+    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+    Wait Until Page Contains Element    ${ACC_SELECTION_BUTTON}    timeout=60s
+
+Count Switcher Rows
+    [Documentation]    Open the switcher and return the count of testID'd per-account rows
+    ...                (account_switcher_row_<address>). Closes nothing — caller manages the sheet.
+    Open Account Switcher
+    ${rows}=    Get WebElements    ${ACC_SWITCHER_ROW_ANY}
+    ${n}=    Get Length    ${rows}
+    RETURN    ${n}
+
+Switch Account Via Switcher Row
+    [Documentation]    ACC-P2-1: add a 2nd account, open the switcher, assert 2+ per-account rows
+    ...                (account_switcher_row_<address>), tap one to select it, and confirm the account
+    ...                home returns. Fund-free, non-destructive (the switcher row testID is the point).
+    Add Account To Wallet
+    Open Account Switcher
+    ${rows}=    Get WebElements    ${ACC_SWITCHER_ROW_ANY}
+    ${n}=    Get Length    ${rows}
+    Should Be True    ${n} >= 2    Expected 2+ switcher rows, found ${n}
+    Capture Page Screenshot
+    Click Element    ${ACC_SWITCHER_ROW_ANY}
+    Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=20s
+    Capture Page Screenshot
+
+Remove Account Executes
+    [Documentation]    ACC-P2-2: add an account first (so a real removal never wipes the wallet), then
+    ...                remove the active account for real: more -> account_option_remove-account ->
+    ...                backup-warning Continue (remove_account_backup_continue_button; key accounts hit
+    ...                this first) -> remove_account_confirm_button. Verify the switcher row count drops
+    ...                by exactly one. Destructive but self-contained (nets to the prior account count).
+    Add Account To Wallet
+    ${before}=    Count Switcher Rows
+    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+    Sleep    1s
+    Open Account Options Panel
+    Scroll Options Sheet Until Visible    ${ACC_OPT_REMOVE}
+    Click Element    ${ACC_OPT_REMOVE}
+    ${warn}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${ACC_REMOVE_BACKUP_CONTINUE}    timeout=8s
+    IF    ${warn}
+        Click Element    ${ACC_REMOVE_BACKUP_CONTINUE}
+    END
+    Wait Until Page Contains Element    ${ACC_REMOVE_CONFIRM_BUTTON}    timeout=15s
+    Click Element    ${ACC_REMOVE_CONFIRM_BUTTON}
+    Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=30s
+    ${after}=    Count Switcher Rows
+    Should Be True    ${after} == ${before} - 1    Removal did not drop the account count (${before} -> ${after})
+    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+    Capture Page Screenshot
+
 View Passphrase Reveal
     [Documentation]    PERA-4686 activation: account options → account_option_view-passphrase. On a
     ...                fresh wallet no PIN is set so the PIN gate is skipped. Acknowledge all 4 rows,

@@ -101,6 +101,36 @@ Verify Asset Filter Options
     Capture Page Screenshot
     Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
 
+Apply Asset Sort
+    [Documentation]    AST-P2-1: manage -> sort -> pick an option -> Apply (asset_sort_apply_button);
+    ...                the sheet closes and the account overview (ALGO asset_row_0) is back.
+    Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
+    Click Element    ${AST_MANAGE_BUTTON}
+    Wait Until Page Contains Element    ${AST_MANAGE_SORT}    timeout=15s
+    Click Element    ${AST_MANAGE_SORT}
+    Wait Until Page Contains Element    ${AST_SORT_OPTION_ANY}    timeout=15s
+    Click Element    ${AST_SORT_OPTION_ANY}
+    Wait Until Page Contains Element    ${AST_SORT_APPLY_BUTTON}    timeout=10s
+    Click Element    ${AST_SORT_APPLY_BUTTON}
+    Wait Until Page Contains Element    ${AST_ALGO_ROW}    timeout=20s
+    Capture Page Screenshot
+
+Apply Asset Filter
+    [Documentation]    AST-P2-2: manage -> filter -> toggle 'display NFTs' -> Apply
+    ...                (asset_filter_apply_button); the sheet closes and the overview is back. Uses the
+    ...                display-NFTs toggle (NOT hide-zero) because a fresh 0-ALGO wallet would hide the
+    ...                only row under hide-zero and there'd be nothing left to assert.
+    Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
+    Click Element    ${AST_MANAGE_BUTTON}
+    Wait Until Page Contains Element    ${AST_MANAGE_FILTER}    timeout=15s
+    Click Element    ${AST_MANAGE_FILTER}
+    Wait Until Page Contains Element    ${AST_FILTER_DISPLAY_NFTS}    timeout=15s
+    Click Element    ${AST_FILTER_DISPLAY_NFTS}
+    Wait Until Page Contains Element    ${AST_FILTER_APPLY_BUTTON}    timeout=10s
+    Click Element    ${AST_FILTER_APPLY_BUTTON}
+    Wait Until Page Contains Element    ${AST_ALGO_ROW}    timeout=20s
+    Capture Page Screenshot
+
 Scroll Manage Sheet Until Visible
     [Documentation]    The manage-assets sheet can place the destructive 'remove' row below the fold;
     ...                off-screen rows aren't in the a11y tree until scrolled in. Swipe up until present.

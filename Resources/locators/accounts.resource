@@ -62,6 +62,11 @@ ${ACC_RENAME_NEW_NAME}            E2E Renamed
 # Optional backup-warning "Continue" step before the confirm (fresh un-backed-up wallet)
 ${ACC_REMOVE_CONTINUE_LABEL}      xpath=//*[@text='Yes, continue' or @content-desc='Yes, continue']
 ${ACC_REMOVE_CANCEL_LABEL}        xpath=//*[@text='No, keep account' or @content-desc='No, keep account' or @text='Cancel' or @content-desc='Cancel']
+# --- Phase-2 (PERA-4686) NEW testIDs: switcher-row select + remove-execute confirmations ---
+${ACC_SWITCHER_ROW_ANY}           xpath=//*[starts-with(@resource-id,'account_switcher_row_') or starts-with(@content-desc,'account_switcher_row_')]
+${ACC_REMOVE_CANCEL_BUTTON}       accessibility_id=remove_account_cancel_button
+${ACC_REMOVE_BACKUP_CONTINUE}     accessibility_id=remove_account_backup_continue_button
+${ACC_REMOVE_BACKUP_CANCEL}       accessibility_id=remove_account_backup_cancel_button
 
 # --- Receive QR (shared with send/receive) ---
 ${ACC_RECEIVE_COPY_ADDRESS}       accessibility_id=receive_copy_address_button

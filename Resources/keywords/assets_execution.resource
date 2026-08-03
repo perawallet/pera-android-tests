@@ -33,6 +33,42 @@ Verify Funded ALGO Asset Detail
     ...                asset-detail screen (the fund-gated fund-free AST-03 now works).
     Open ALGO Asset Detail
 
+Verify Funded Remove Assets Select All
+    [Documentation]    AF-P2b: on the funded account, open Remove Assets (manage -> remove) and assert
+    ...                the Select-all header (remove_assets_select_all_button) renders. SKIP-guarded:
+    ...                the header only shows when a removable (opted-in, zero-balance, non-creator) ASA
+    ...                exists; if KQB4 has none this run, it's hidden BY DESIGN -> skip, never fail.
+    # A prior case (AF-P2 asset-detail) can leave us in the detail screen -> back out to the overview
+    # until the manage button is present.
+    FOR    ${i}    IN RANGE    3
+        ${ok}=    Run Keyword And Return Status    Page Should Contain Element    ${AST_MANAGE_BUTTON}
+        Exit For Loop If    ${ok}
+        Run Keyword And Ignore Error    Press Keycode    4
+        Sleep    1s
+    END
+    Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
+    Click Element    ${AST_MANAGE_BUTTON}
+    Wait Until Page Contains Element    ${AST_MANAGE_REMOVE}    timeout=15s
+    Click Element    ${AST_MANAGE_REMOVE}
+    Wait Until Page Contains Element    ${AST_REMOVE_ASSETS_SCREEN}    timeout=20s
+    ${present}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${AST_SELECT_ALL_BUTTON}    timeout=10s
+    IF    not ${present}
+        Skip    No removable (opted-in zero-balance non-creator) ASA on KQB4 — select-all hidden by design.
+    END
+    Capture Page Screenshot
+
+Verify Funded Asset Detail Actions
+    [Documentation]    AF-P2: on the funded SIGNABLE account (KQB4 import), open the ALGO asset-detail
+    ...                screen and assert the action buttons render via their Phase-2 testIDs. A signable
+    ...                account shows the 4-button layout (Swap / Buy / Send / Receive). Assert-only — no
+    ...                button is tapped (Send/Swap open funded flows; we only verify the buttons exist).
+    Open ALGO Asset Detail
+    Wait Until Page Contains Element    ${AST_DETAIL_RECEIVE_BUTTON}    timeout=20s
+    Page Should Contain Element    ${AST_DETAIL_SEND_BUTTON}
+    Page Should Contain Element    ${AST_DETAIL_SWAP_BUTTON}
+    Capture Page Screenshot
+
 Verify Funded Collectible Detail
     [Documentation]    NFT-D1: funded KQB4 -> NFTs tab (tab_nfts) -> tap a collectible_row_* -> the
     ...                collectible_detail_screen. KQB4 is opted into 3 testnet NFTs (Drizzy,

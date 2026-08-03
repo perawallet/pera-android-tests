@@ -46,4 +46,14 @@ ${AST_MANAGE_FILTER}          accessibility_id=manage_assets_filter
 ${AST_MANAGE_REMOVE}          xpath=//*[@resource-id='manage_assets_remove' or @content-desc='manage_assets_remove']
 ${AST_SORT_OPTION_ANY}        xpath=//*[starts-with(@resource-id,'asset_sort_option_') or starts-with(@content-desc,'asset_sort_option_')]
 ${AST_FILTER_HIDE_ZERO}       accessibility_id=asset_filter_hide_zero_balance
+${AST_FILTER_DISPLAY_NFTS}    accessibility_id=asset_filter_display_nfts
 ${AST_REMOVE_ASSETS_SCREEN}   xpath=//*[@resource-id='remove_assets_screen' or @content-desc='remove_assets_screen']
+# --- Phase-2 (PERA-4686) NEW testIDs: sort/filter Apply + asset-detail action buttons + select-all ---
+${AST_SORT_APPLY_BUTTON}      xpath=//*[@resource-id='asset_sort_apply_button' or @content-desc='asset_sort_apply_button']
+${AST_FILTER_APPLY_BUTTON}    xpath=//*[@resource-id='asset_filter_apply_button' or @content-desc='asset_filter_apply_button']
+${AST_SELECT_ALL_BUTTON}      xpath=//*[@resource-id='remove_assets_select_all_button' or @content-desc='remove_assets_select_all_button']
+${AST_DETAIL_SWAP_BUTTON}     xpath=//*[@resource-id='asset_detail_swap_button' or @content-desc='asset_detail_swap_button']
+${AST_DETAIL_SEND_BUTTON}     xpath=//*[@resource-id='asset_detail_send_button' or @content-desc='asset_detail_send_button']
+${AST_DETAIL_RECEIVE_BUTTON}  xpath=//*[@resource-id='asset_detail_receive_button' or @content-desc='asset_detail_receive_button']
+${AST_DETAIL_BUY_BUTTON}      xpath=//*[@resource-id='asset_detail_buy_button' or @content-desc='asset_detail_buy_button']
+${AST_DETAIL_COPY_BUTTON}     xpath=//*[@resource-id='asset_detail_copy_address_button' or @content-desc='asset_detail_copy_address_button']
