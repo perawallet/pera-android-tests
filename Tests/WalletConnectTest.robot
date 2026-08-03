@@ -32,6 +32,25 @@ WC-04 Approve Transaction Sign Request
     [Tags]    regression    walletconnect    ExcludeFromCI    wip
     Approve Sign Request
 
+WC-05 Active Session Appears In Settings List And Disconnects
+    [Documentation]    Session-list (management) coverage: a live session shows up under
+    ...                Settings -> WalletConnect, opens its details, the delete dialog cancels
+    ...                cleanly, then disconnects -> the list returns to the empty state.
+    ...                Self-cleaning (ends session-clean), so order-independent from WC-06.
+    [Tags]    regression    walletconnect    ExcludeFromCI
+    Reach WC Settings List With Active Session
+    Open WC Session Details
+    Cancel WC Session Delete
+    Disconnect WC Session From Details
+
+WC-06 Clear All Sessions From Settings List
+    [Documentation]    Session-list "Clear all": a live session shows up under Settings ->
+    ...                WalletConnect, then Clear All removes every session -> empty state.
+    ...                Self-cleaning (ends session-clean), so order-independent from WC-05.
+    [Tags]    regression    walletconnect    ExcludeFromCI
+    Reach WC Settings List With Active Session
+    Clear All WC Sessions
+
 *** Keywords ***
 WC Suite Setup
     Start WC Harness
