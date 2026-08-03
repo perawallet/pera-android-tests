@@ -25,11 +25,15 @@ WC-02 Reject Session From dApp
     Reject WC Session
 
 WC-03 Reject Transaction Sign Request
-    [Tags]    regression    walletconnect    ExcludeFromCI    wip
+    [Documentation]    NOT-A-BUG (2026-08-03): sheet renders reliably in manual on-device testing; the
+    ...                ~1/7 render on BrowserStack is an automation-env artifact. env-limited, not wip.
+    [Tags]    regression    walletconnect    ExcludeFromCI    env-limited
     Reject Sign Request
 
 WC-04 Approve Transaction Sign Request
-    [Tags]    regression    walletconnect    ExcludeFromCI    wip
+    [Documentation]    NOT-A-BUG (2026-08-03): sheet renders reliably in manual on-device testing; the
+    ...                ~1/7 render on BrowserStack is an automation-env artifact. env-limited, not wip.
+    [Tags]    regression    walletconnect    ExcludeFromCI    env-limited
     Approve Sign Request
 
 WC-05 Active Session Appears In Settings List And Disconnects
