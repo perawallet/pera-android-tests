@@ -9,7 +9,10 @@ ${IMPORT_WALLET_BUTTON}                     accessibility_id=onboarding_import_a
 
 # Terms & Conditions acceptance gate (PERA-4468) — bottom sheet shown after tapping
 # Create/Import on a fresh install (needsAcceptance defaults true; terms_version='1').
-${TERMS_AGREE_BUTTON}                       xpath=//*[@content-desc='terms_agree_button' or @resource-id='terms_agree_button' or @text='I Agree' or @content-desc='I Agree']
+# accessibility_id, NOT a wildcard xpath: the T&C sheet renders the whole legal document, and
+# an //*[...] scan over that tree does not resolve — the button is present and clickable but
+# never found, so the gate silently stayed up and every fresh-install suite failed after it.
+${TERMS_AGREE_BUTTON}                       accessibility_id=terms_agree_button
 
 # Account naming
 ${ACCOUNT_NAME_INPUT}                       accessibility_id=name_account_name_input
@@ -122,3 +125,21 @@ ${ALLOW_NOTIFICATION_BUTTON}                id=com.android.permissioncontroller:
 
 # Existing wallet indicator (shown when wallet already exists)
 ${EXISTING_WALLET_INDICATOR}                accessibility_id=account_selection_button
+
+# React Native LogBox (development builds only): a console.error renders a full-screen
+# overlay whose Dismiss control is label-based, not a testID.
+${LOGBOX_DISMISS}                           xpath=//*[@content-desc='Dismiss' or @text='Dismiss']
+
+# The T&C gate sheet itself (present before its agree button, which is below the fold).
+${TERMS_SHEET}                              xpath=//*[@content-desc='Bottom Sheet' or @content-desc='Bottom sheet handle']
+
+# expo-dev-launcher first-run overlays. `pm clear` wipes the dev client's own preferences too,
+# so a wiped install replays its intro screen and then the RN dev menu before the app is reached.
+# Marker unique to the dev launcher's own UI — the app has its own Continue/Close controls, so
+# the overlay handling must be gated on actually being ON the launcher, not on those words.
+${DEV_LAUNCHER_MARKER}                      xpath=//*[starts-with(@text,'Runtime version') or @text='Development Build' or @content-desc='React Native dev menu']
+${DEV_LAUNCHER_CONTINUE}                    xpath=//*[@text='Continue' or @content-desc='Continue']
+${DEV_MENU_CLOSE}                           accessibility_id=Close
+
+# Android runtime-permission dialog (a system window; the app tree is invisible behind it).
+${SYSTEM_PERMISSION_ALLOW}                  xpath=//*[@resource-id='com.android.permissioncontroller:id/permission_allow_button' or @text='Allow']

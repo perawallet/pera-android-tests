@@ -1,5 +1,6 @@
 *** Settings ***
 Library     AppiumLibrary
+Library     Process
 Resource    ../locators/onboarding.resource
 Resource    ../locators/send_receive.resource
 Resource    ../variables/common.resource
@@ -8,26 +9,54 @@ Resource    ../variables/common.resource
 *** Keywords ***
 Open Application For Tests
     [Documentation]    Opens the app and sets up a test account (create or import).
-    [Arguments]    ${account_type}=create
-    Open Application    ${BROWSERSTACK_URL}
+    ...                Routes through Launch App Session so TEST_TARGET=local reaches a connected
+    ...                device instead of BrowserStack.
+    ...
+    ...                Does NOT wipe by default, even though the suites were written against
+    ...                BrowserStack where every session began on a fresh install. Wiping locally
+    ...                means re-running first-install onboarding against a DEVELOPMENT CLIENT, and
+    ...                that path is buried under dev-only obstacles — the dev-launcher intro, the RN
+    ...                dev menu, a LogBox overlay from a bootstrap console.error, the T&C gate and
+    ...                the notification permission — each of which has to be stepped through before
+    ...                the app is even reachable. Measured: no wipe gives 53 passing tests and six
+    ...                fully green suites; wiping gives zero, blocked in onboarding.
+    ...
+    ...                Consequence: suites that assert a pristine state (Contacts' empty state,
+    ...                Assets expecting USDC to still need an opt-in) are not hermetic on a device
+    ...                that has been used before. Those need in-app cleanup, or a release build
+    ...                where reset=${True} is cheap. Pass reset=${True} once that holds.
+    [Arguments]    ${account_type}=create    ${reset}=${False}
+    Launch App Session    reset=${reset}
     Setup Test Account    ${account_type}
 
 Open Application For Onboarding
-    [Documentation]    Opens the app without account setup — for onboarding tests.
-    Open Application    ${BROWSERSTACK_URL}
+    [Documentation]    Opens the app with NO wallet — for suites that must start on the welcome
+    ...                screen. Forces a data wipe: local runs otherwise keep the wallet between
+    ...                suites, so welcome never appears and the whole suite fails in setup.
+    Launch App Session    reset=${True}
+    Wait For App Ready
     Wait For Welcome Screen
 
 Launch App Session
     [Documentation]    Opens BrowserStack by default, or a connected Android device when
-    ...                TEST_TARGET=local.
+    ...                TEST_TARGET=local. `reset` wipes app data first (onboarding suites).
+    [Arguments]    ${reset}=${False}
     IF    '${TEST_TARGET}' == 'local'
-        Open Local Session
+        Open Local Session    reset=${reset}
     ELSE
         Open Application    ${BROWSERSTACK_URL}
     END
 
 Open Local Session
-    [Documentation]    Opens a local UiAutomator2 session with app data cleared.
+    [Documentation]    Opens a local UiAutomator2 session against a connected device.
+    ...
+    ...                State is managed HERE via adb, not by Appium: an Expo development client
+    ...                boots to its launcher rather than the app unless the launch intent carries
+    ...                the Metro URL, and letting Appium reset/relaunch loses that URL. So we wipe
+    ...                (when asked), re-apply the dev-client preferences, launch on the Metro URL
+    ...                ourselves, and have Appium simply ATTACH (noReset + autoLaunch=false).
+    [Arguments]    ${reset}=${False}
+    Launch Expo Dev Client At Metro    reset=${reset}
     Open Application    ${APPIUM_SERVER_URL}
     ...    platformName=Android
     ...    automationName=UiAutomator2
@@ -35,8 +64,9 @@ Open Local Session
     ...    udid=${ANDROID_DEVICE_UDID}
     ...    appPackage=${APP_PACKAGE}
     ...    appActivity=${APP_ACTIVITY}
+    ...    autoLaunch=${EXPO_AUTO_LAUNCH}
     ...    autoGrantPermissions=${True}
-    ...    noReset=${False}
+    ...    noReset=${True}
     ...    fullReset=${False}
     ...    newCommandTimeout=${300}
     ...    adbExecTimeout=${60000}
@@ -86,14 +116,249 @@ Handle Terms Gate If Present
     [Documentation]    PERA-4468: tapping Create/Import on a fresh install opens a Terms &
     ...                Conditions bottom sheet that must be accepted before the flow proceeds.
     ...                Tolerant no-op once the current terms version is already accepted.
+    ...                The wait is generous because the sheet renders the full legal document and
+    ...                on a cold, freshly wiped install it can take well over the 8s this used to
+    ...                allow — after which the flow silently continued with the gate still up.
+    ...
     ${shown}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${TERMS_AGREE_BUTTON}    timeout=8s
-    Run Keyword If    ${shown}    Click Element    ${TERMS_AGREE_BUTTON}
-    Run Keyword If    ${shown}    Sleep    1s
+    ...    Wait Until Page Contains Element    ${TERMS_AGREE_BUTTON}    timeout=30s
+    Return From Keyword If    not ${shown}
+    # Let the sheet finish animating in before tapping. The element enters the tree while it is
+    # still sliding up, so a tap at its final coordinates lands on the BACKDROP instead — which
+    # dismisses the gate without accepting it and silently drops you back on welcome.
+    Sleep    3s
+    FOR    ${i}    IN RANGE    3
+        Run Keyword And Ignore Error    Click Element Center    ${TERMS_AGREE_BUTTON}
+        Sleep    2s
+        ${still_up}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${TERMS_AGREE_BUTTON}
+        Return From Keyword If    not ${still_up}
+        Sleep    1s
+    END
+
+Grant Runtime Permissions
+    [Documentation]    Pre-grants the runtime permissions the app asks for on a first launch.
+    ...
+    ...                appium:autoGrantPermissions only runs when the session starts; the app asks
+    ...                for POST_NOTIFICATIONS a moment later, and on a freshly wiped install the
+    ...                system dialog then sits on top of onboarding and blocks every suite. Granting
+    ...                up front removes the dialog instead of racing it. Best-effort: a permission
+    ...                the manifest doesn't declare simply fails and is ignored.
+    FOR    ${perm}    IN
+    ...    android.permission.POST_NOTIFICATIONS
+    ...    android.permission.CAMERA
+    ...    android.permission.READ_MEDIA_IMAGES
+        Run Keyword And Ignore Error    Run Process    ${ANDROID_ADB}    -s    ${ANDROID_DEVICE_UDID}
+        ...    shell    pm    grant    ${APP_PACKAGE}    ${perm}    stderr=STDOUT
+    END
+
+Hide Dev Menu Fab
+    [Documentation]    Turns off expo-dev-menu's floating "Tools" bubble.
+    ...
+    ...                The bubble is an overlay drawn above the app, and it sits exactly on top of
+    ...                the Menu tab's header gear (menu_settings_button, bounds [954,176][1017,239]
+    ...                vs the bubble's [937,209][1005,277]). Tapping the gear then opens the React
+    ...                Native dev menu instead of app Settings, so the test fails on a locator that
+    ...                is genuinely present. Writing showFab=false is possible without root because
+    ...                a dev client is debuggable, so `run-as` can reach its shared_prefs.
+    ...                Best-effort: a release build has no such prefs file and needs no fix.
+    ${prefs}=    Set Variable
+    ...    /data/data/${APP_PACKAGE}/shared_prefs/expo.modules.devmenu.sharedpreferences.xml
+    ${xml}=    Catenate    SEPARATOR=
+    ...    <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+    ...    <map>
+    ...    <boolean name="isOnboardingFinished" value="true" />
+    ...    <boolean name="showsAtLaunch" value="false" />
+    ...    <boolean name="showFab" value="false" />
+    ...    </map>
+    # After `pm clear` the data dir is empty and shared_prefs/ does not exist yet, so the write
+    # silently failed and the bubble came back on exactly the runs that needed it gone.
+    Run Keyword And Ignore Error    Run Process    ${ANDROID_ADB}    -s    ${ANDROID_DEVICE_UDID}
+    ...    shell    run-as ${APP_PACKAGE} mkdir -p /data/data/${APP_PACKAGE}/shared_prefs
+    ...    stderr=STDOUT
+    Run Keyword And Ignore Error    Run Process    ${ANDROID_ADB}    -s    ${ANDROID_DEVICE_UDID}
+    ...    shell    run-as ${APP_PACKAGE} sh -c 'cat > ${prefs}'    stdin=${xml}    stderr=STDOUT
+
+Launch Expo Dev Client At Metro
+    [Documentation]    Starts the dev client already pointed at Metro, before the Appium session.
+    ...
+    ...                This cannot be done with appium:optionalIntentArguments: Appium builds
+    ...                `am start -n <pkg>/<activity> -a MAIN -c LAUNCHER` and appends the extra
+    ...                args, so the pinned component and LAUNCHER category win and the dev-client
+    ...                VIEW url is ignored — the app opens on the launcher's project list instead.
+    ...                Launching it ourselves and attaching with autoLaunch=false is what actually
+    ...                lands in the JS app. No-op unless EXPO_DEV_CLIENT_SCHEME is set.
+    ...
+    ...                `reset` wipes app data first. That is safe here precisely because the URL is
+    ...                supplied by the intent rather than read from the client's saved state — which
+    ...                is why the wipe has to be paired with this launch and not left to Appium.
+    [Arguments]    ${reset}=${False}
+    IF    '${EXPO_DEV_CLIENT_SCHEME}' == ''    RETURN
+    Run Process    ${ANDROID_ADB}    -s    ${ANDROID_DEVICE_UDID}    shell    am    force-stop
+    ...    ${APP_PACKAGE}    stderr=STDOUT
+    IF    ${reset}
+        Run Process    ${ANDROID_ADB}    -s    ${ANDROID_DEVICE_UDID}    shell    pm    clear
+        ...    ${APP_PACKAGE}    stderr=STDOUT
+        Sleep    2s
+    END
+    # Every launch, not only after a reset: the data may have been wiped by something other than
+    # this keyword (a previous suite, or by hand), and an ungranted POST_NOTIFICATIONS puts a SYSTEM
+    # dialog in front of the app. No app locator can see past it, so the readiness wait just times
+    # out with the app apparently blank. Granting is idempotent and costs nothing.
+    Grant Runtime Permissions
+    Sleep    1s
+    # After a wipe the dev-menu preferences are gone too, so re-apply them before launching.
+    Hide Dev Menu Fab
+    Run Process    ${ANDROID_ADB}    -s    ${ANDROID_DEVICE_UDID}    shell    am    start
+    ...    -a    android.intent.action.VIEW    -d    ${EXPO_DEV_CLIENT_URL}    stderr=STDOUT
+    # The dev client fetches and evaluates the whole bundle before the first RN view exists.
+    Sleep    ${EXPO_DEV_CLIENT_BOOT_WAIT}
+
+Click Element Center
+    [Documentation]    Taps the centre of an element by coordinates.
+    ...
+    ...                Some RN nodes accept a raw tap but not AppiumLibrary's Click Element: on the
+    ...                T&C gate the agree button is a clickable ViewGroup that Click Element reports
+    ...                as clicked while nothing happens, whereas an `input tap` on the same centre
+    ...                advances the flow immediately. Use where a click is silently swallowed.
+    [Arguments]    ${locator}
+    Wait Until Page Contains Element    ${locator}    timeout=30s
+    ${loc}=    Get Element Location    ${locator}
+    ${size}=    Get Element Size    ${locator}
+    # $loc / $size (no braces) pass the Python objects into Evaluate. With ${loc}['x'] Robot does
+    # its OWN item lookup first and the key becomes the literal "'x'" including quotes, which fails
+    # with "Dictionary has no key ''x''" — silently, when wrapped in Run Keyword And Ignore Error.
+    ${x}=    Evaluate    int($loc['x']) + int($size['width']) // 2
+    ${y}=    Evaluate    int($loc['y']) + int($size['height']) // 2
+    # Tap With Positions, not Click Element At Coordinates: the latter does not exist in
+    # AppiumLibrary 3.x. Positions are passed as a single (x, y) tuple.
+    ${point}=    Evaluate    [(${x}, ${y})]
+    Tap With Positions    ${300}    @{point}
+
+Dismiss Dev Launcher Overlays If Present
+    [Documentation]    Steps past expo-dev-launcher's first-run screens.
+    ...
+    ...                `pm clear` wipes the dev client's own preferences along with the app's, so a
+    ...                wiped install replays its intro ("Continue") and then opens the React Native
+    ...                dev menu ("Close") before the app is reachable. Writing the preferences back
+    ...                does not help: the wipe happens after, and the shared_prefs directory does
+    ...                not exist until the client has run once. Stepping through the two screens is
+    ...                deterministic and needs no root. No-op on a release build.
+    ...
+    ...                Gated on a launcher-only marker: the app has its own "Continue" and "Close"
+    ...                controls, and clicking those mid-flow derails whatever screen the suite is
+    ...                actually on — which is worse than the overlay this is meant to clear.
+    FOR    ${i}    IN RANGE    3
+        ${on_launcher}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${DEV_LAUNCHER_MARKER}
+        Return From Keyword If    not ${on_launcher}
+        ${intro}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${DEV_LAUNCHER_CONTINUE}
+        IF    ${intro}
+            Run Keyword And Ignore Error    Click Element    ${DEV_LAUNCHER_CONTINUE}
+            Sleep    5s
+        END
+        ${menu}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${DEV_MENU_CLOSE}
+        IF    ${menu}
+            Run Keyword And Ignore Error    Click Element    ${DEV_MENU_CLOSE}
+            Sleep    3s
+        END
+        Return From Keyword If    not ${intro} and not ${menu}
+    END
+
+Dismiss LogBox If Present
+    [Documentation]    Closes React Native's full-screen LogBox error overlay.
+    ...
+    ...                A development build renders any console.error as a full-screen overlay, and
+    ...                a freshly wiped install reliably produces one (bootstrapPasskeyAutofill logs
+    ...                "Master key not found" when there is no keystore yet). It covers onboarding,
+    ...                so every suite fails in setup on an element that is simply behind it.
+    ...                Release builds have no LogBox and this is a no-op.
+    FOR    ${i}    IN RANGE    3
+        ${shown}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${LOGBOX_DISMISS}
+        Return From Keyword If    not ${shown}
+        Run Keyword And Ignore Error    Click Element    ${LOGBOX_DISMISS}
+        Sleep    1s
+    END
+
+Navigate To Known State
+    [Documentation]    Bounded recovery from a screen or sheet left behind by an earlier test.
+    ...                Local runs keep app data between suites (see Open Local Session), so a suite
+    ...                can otherwise start on whatever screen the previous one stranded — which
+    ...                shows up as "account_selection_button did not appear" in Suite Setup rather
+    ...                than as a failure in the suite that actually caused it.
+    ...                Android analog of the iOS keyword of the same name.
+    FOR    ${i}    IN RANGE    12
+        # Retried inside the loop, not once up front: the overlay is raised by an async bootstrap
+        # error, so it can appear a second or two AFTER the app is launched.
+        Dismiss LogBox If Present
+        ${home}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${ACCOUNT_SELECTION_BUTTON}
+        ${welcome}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${CREATE_WALLET_BUTTON}
+        IF    ${home} or ${welcome}    RETURN
+        Run Keyword And Ignore Error    Press Keycode    4
+        Sleep    1s
+    END
+
+Dismiss System Permission Dialog If Present
+    [Documentation]    Accepts an Android runtime-permission dialog if one is up.
+    ...                Backstop for Grant Runtime Permissions: a dialog raised before the grant
+    ...                landed is a SYSTEM window, so no app locator can see past it.
+    ${shown}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${SYSTEM_PERMISSION_ALLOW}
+    Return From Keyword If    not ${shown}
+    Run Keyword And Ignore Error    Click Element    ${SYSTEM_PERMISSION_ALLOW}
+    Sleep    2s
+
+Wait For Element Tolerating LogBox
+    [Documentation]    Waits for an element, clearing LogBox overlays that appear while waiting.
+    ...
+    ...                A development build turns any logger.error into a full-screen overlay, and
+    ...                the app logs HANDLED errors — a failed mainnet request during multisig
+    ...                creation, for instance. The screen transition happens behind the overlay, so
+    ...                the wait fails on an element that did in fact arrive. Release builds have no
+    ...                LogBox and this behaves like a plain wait.
+    [Arguments]    ${locator}    ${timeout}=20s    ${passes}=10
+    FOR    ${i}    IN RANGE    ${passes}
+        Dismiss LogBox If Present
+        ${found}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${locator}
+        Return From Keyword If    ${found}
+        Sleep    2s
+    END
+    Wait Until Page Contains Element    ${locator}    timeout=${timeout}
+
+Wait For App Ready
+    [Documentation]    Waits until the app is showing a state we recognise: welcome or home.
+    ...
+    ...                A fixed sleep after launch is not enough on a development client. After a
+    ...                data wipe it has no cached bundle, so the first load fetches and evaluates
+    ...                the whole thing — minutes, not the ~35s the launch step allows — and the
+    ...                welcome wait then expires before the app has painted anything. Overlays are
+    ...                cleared on every pass because the dev-launcher intro, the RN dev menu and a
+    ...                LogBox error can each appear part-way through that load.
+    [Arguments]    ${timeout_passes}=60
+    FOR    ${i}    IN RANGE    ${timeout_passes}
+        Dismiss System Permission Dialog If Present
+        Dismiss Dev Launcher Overlays If Present
+        Dismiss LogBox If Present
+        ${welcome}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${CREATE_WALLET_BUTTON}
+        ${home}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${ACCOUNT_SELECTION_BUTTON}
+        Return From Keyword If    ${welcome} or ${home}
+        Sleep    3s
+    END
+    Fail    App did not reach welcome or home within ${timeout_passes} passes
 
 Setup Test Account
     [Documentation]    Creates or imports a test account and lands on the account screen.
     [Arguments]    ${account_type}=create
+    Wait For App Ready
+    Navigate To Known State
     # Cold app launch on a loaded CI device can take >10s to render the welcome screen; a too-short
     # detect window would wrongly conclude "not on welcome" and take the else branch. 40s tolerates
     # cold start on a fresh install (welcome always appears); an already-onboarded relaunch simply
@@ -114,9 +379,19 @@ Create New Test Account
     ...                (accessible:false) — invisible to the Android accessibility tree — so we
     ...                dismiss the PIN prompt (it covers Home ~3s after creation) and confirm
     ...                Home via account_selection_button (accessible:true) instead.
-    Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
-    Click Element    ${CREATE_WALLET_BUTTON}
-    Handle Terms Gate If Present
+    # Retried as a unit: the T&C gate is animated, and a tap that lands on its backdrop dismisses
+    # it without accepting — leaving us back on welcome with nothing to wait for. Re-tapping Create
+    # re-raises the gate, so one more pass recovers instead of failing the whole suite.
+    FOR    ${attempt}    IN RANGE    3
+        Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
+        Click Element    ${CREATE_WALLET_BUTTON}
+        Handle Terms Gate If Present
+        Dismiss LogBox If Present
+        ${reached}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=25s
+        IF    ${reached}    BREAK
+        Log    Create-wallet attempt ${attempt} did not reach the name screen; retrying    WARN
+    END
     Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=30s
     Input Text    ${ACCOUNT_NAME_INPUT}    Test Account
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s

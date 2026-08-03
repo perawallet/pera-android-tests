@@ -76,7 +76,10 @@ Open Add Account From Switcher
     ...                Self-closes: close the Add Account screen, then the switcher.
     Open Account Switcher
     Click Element    ${ACC_MENU_ADD_BUTTON}
-    Wait Until Page Contains Element    ${ACC_ADD_SEE_OTHER_BUTTON}    timeout=20s
+    # Anchor on an always-present main option rather than add_account_see_other_options_button:
+    # that toggle only renders while the extra options are COLLAPSED, and the screen can open with
+    # them already expanded — the toggle is then absent although the screen is correct.
+    Wait Until Page Contains Element    ${ACC_ADD_IMPORT_BUTTON}    timeout=20s
     Capture Page Screenshot
     Run Keyword And Ignore Error    Click Element    ${ACC_ADD_CLOSE_BUTTON}
     Sleep    1s
