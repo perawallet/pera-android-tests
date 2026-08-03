@@ -39,14 +39,14 @@ AF-03 Funded ALGO Asset Detail Opens
     Verify Funded ALGO Asset Detail
 
 AF-P2 Funded Asset Detail Action Buttons Render
-    [Tags]    regression    needs-assets-p2-testids
+    [Tags]    regression
     [Documentation]    PERA-4686 Phase-2: on the funded signable account the asset-detail action buttons
     ...                (asset_detail_swap/send/receive_button) render. Assert-only (no send). Needs the
     ...                Phase-2 testID build. Inherits testnet-exec + ExcludeFromCI from the suite tags.
     Verify Funded Asset Detail Actions
 
 AF-P2b Funded Remove Assets Select All Renders
-    [Tags]    regression    needs-assets-p2-testids
+    [Tags]    regression
     [Documentation]    PERA-4686 Phase-2: on the funded account, Remove Assets shows the Select-all
     ...                header (remove_assets_select_all_button) when a removable ASA exists; SKIP-guarded
     ...                otherwise. Needs the Phase-2 build. Inherits testnet-exec + ExcludeFromCI.
