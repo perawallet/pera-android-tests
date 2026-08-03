@@ -47,6 +47,57 @@ Launch App Session
         Open Application    ${BROWSERSTACK_URL}
     END
 
+Assert Device Can Reach Pera Api
+    [Documentation]    Fails the run up front when the DEVICE cannot resolve the Pera API hosts.
+    ...
+    ...                A device on a network whose resolver does not answer for these hosts still
+    ...                looks entirely healthy: the app launches, every screen renders, and only the
+    ...                calls that need the chain fail — surfacing as a PeraNetworkError deep inside
+    ...                a test, or a panel that never leaves its loading state. That reads as a
+    ...                broken test rather than a broken device, and it cost days of chasing the
+    ...                multisig suites on a Pixel whose router answered "unknown host" for the API
+    ...                while the host machine resolved it fine. So the check has to run ON THE
+    ...                DEVICE — a host-side lookup is exactly what made this invisible.
+    ...
+    ...                Resolution is judged on POSITIVE evidence — `ping` echoes the address it
+    ...                resolved ("PING host (1.2.3.4)") before it sends anything, so requiring that
+    ...                line accepts a resolved host whose replies are dropped (ICMP is filtered on
+    ...                plenty of networks) while still catching the one fault that silently breaks
+    ...                every chain-backed suite. Matching known error strings instead would pass
+    ...                anything unexpected, which is how the first version of this quietly passed
+    ...                when adb could not reach the device at all.
+    ...
+    ...                Local runs only — a BrowserStack device is not reachable over adb.
+    IF    not ${NETWORK_PREFLIGHT}    RETURN
+    # Separate check so "device is gone" cannot be reported as a DNS fault, and so a probe that
+    # never reached the device cannot be read as a healthy one.
+    ${state}=    Run Process    ${ANDROID_ADB}    -s    ${ANDROID_DEVICE_UDID}    get-state
+    ...    stderr=STDOUT
+    IF    ${state.rc} != 0
+        ${adb_hint}=    Catenate
+        ...    adb cannot reach device '${ANDROID_DEVICE_UDID}', so the device's DNS could not be
+        ...    checked and the session is about to fail anyway. Connect the device (or fix
+        ...    ANDROID_DEVICE_UDID) and re-run. adb said: ${state.stdout}
+        Fail    ${adb_hint}
+    END
+    FOR    ${host}    IN    @{NETWORK_PREFLIGHT_HOSTS}
+        ${probe}=    Run Process    ${ANDROID_ADB}    -s    ${ANDROID_DEVICE_UDID}    shell
+        ...    ping    -c    1    -W    2    ${host}    stderr=STDOUT
+        ${resolved}=    Run Keyword And Return Status
+        ...    Should Match Regexp    ${probe.stdout}    (?im)^PING .*\\(
+        IF    not ${resolved}
+            ${hint}=    Catenate
+            ...    The device cannot resolve ${host}, so every chain-backed test will fail with a
+            ...    network error while the app still looks fine. Point the device at a working
+            ...    resolver, e.g.
+            ...    `adb shell settings put global private_dns_mode hostname` and
+            ...    `adb shell settings put global private_dns_specifier dns.google`,
+            ...    then re-run. Set NETWORK_PREFLIGHT=0 to skip this check.
+            ...    adb said: ${probe.stdout}
+            Fail    ${hint}
+        END
+    END
+
 Open Local Session
     [Documentation]    Opens a local UiAutomator2 session against a connected device.
     ...
@@ -56,6 +107,7 @@ Open Local Session
     ...                (when asked), re-apply the dev-client preferences, launch on the Metro URL
     ...                ourselves, and have Appium simply ATTACH (noReset + autoLaunch=false).
     [Arguments]    ${reset}=${False}
+    Assert Device Can Reach Pera Api
     Launch Expo Dev Client At Metro    reset=${reset}
     Open Application    ${APPIUM_SERVER_URL}
     ...    platformName=Android
