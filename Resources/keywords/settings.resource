@@ -5,6 +5,33 @@ Resource    ../keywords/common.resource
 
 
 *** Keywords ***
+Ensure On Settings Anchor
+    [Documentation]    Guarantees a test starts on the Settings list, scrolled to the top.
+    ...
+    ...                The suite documents that "each test starts from and returns to the Settings
+    ...                anchor", but enforced it only by asking every test to clean up after itself.
+    ...                One test that leaves the list scrolled — or a bottom sheet half-dismissed —
+    ...                then cascades into every test after it: four consecutive cases failed on
+    ...                items that were verifiably present in the tree, and all four pass when run
+    ...                in isolation. Restoring the anchor here makes the order-dependence
+    ...                impossible instead of merely unlikely, and costs one page check when the
+    ...                previous test did leave things tidy.
+    Run Keyword And Ignore Error    Dismiss LogBox If Present
+    FOR    ${attempt}    IN RANGE    3
+        # Scroll up first: the common case is a tidy list left scrolled somewhere else, which
+        # needs no navigation at all.
+        Run Keyword And Ignore Error    Swipe By Percent    50    30    50    80
+        Run Keyword And Ignore Error    Swipe By Percent    50    30    50    80
+        ${ok}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${SETTINGS_ITEM_SECURITY}
+        Return From Keyword If    ${ok}
+        # Not on the Settings list at all — back out of whatever is on top, then re-enter.
+        Run Keyword And Ignore Error    Press Keycode    4
+        Sleep    1s
+        Run Keyword And Ignore Error    Navigate To Settings Screen
+    END
+    Wait Until Page Contains Element    ${SETTINGS_ITEM_SECURITY}    timeout=30s
+
 Navigate To Settings Screen
     [Documentation]    Menu tab → Settings. Waits for the Security item (accessible:true);
     ...                settings_screen is a PWScreen (accessible:false) and is not used.
