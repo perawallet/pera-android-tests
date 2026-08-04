@@ -41,7 +41,7 @@ TX-D3 Funded History Shows Real Transaction Rows
     Verify Funded History Shows Real Rows
 
 TX-D4 Notification And Inbox Rows Render
-    [Tags]    regression    testnet-exec    ExcludeFromCI    needs-notification-testids
+    [Tags]    regression    testnet-exec    ExcludeFromCI
     [Documentation]    PERA-4686 Phase-2: notifications center on the funded account renders a
     ...                notification_row_<id> (Notifications tab) / asa_inbox_item (Inbox tab).
     ...                SKIP-guarded — notifications are server-driven, so a quiet account may have none.
