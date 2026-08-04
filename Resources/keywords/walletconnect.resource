@@ -23,6 +23,10 @@ ${WC_SIGN_SLIDE}           xpath=//*[@resource-id='signing-confirm-slide' or @co
 # Any signing-sheet control = the request surfaced (the sheet may be SignRequestView OR
 # SingleTransactionScreen's review + SigningActionButtons).
 ${WC_SIGN_SHEET_ANY}       xpath=//*[@resource-id='sign-request-view' or @resource-id='signing_transaction_review' or @resource-id='signing-confirm-slide' or @resource-id='signing_reject_button' or @content-desc='sign-request-view' or @content-desc='signing-confirm-slide' or @content-desc='signing_reject_button']
+# WC-07/08/09 — distinct signing surfaces via algo_signData (ARC-60 / arbitrary-data) + grouped algo_signTxn.
+${WC_ARBITRARY_SHEET}      xpath=//*[@resource-id='arbitrary-data-confirm-slide' or @content-desc='arbitrary-data-confirm-slide']
+${WC_ARC60_SHEET}          xpath=//*[@resource-id='arc60-confirm-slide' or @content-desc='arc60-confirm-slide']
+${WC_GROUP_SHEET}          xpath=//*[@resource-id='signing-confirm-slide' or @content-desc='signing-confirm-slide' or @resource-id='signing_reject_button' or @content-desc='signing_reject_button' or @resource-id='group_detail_screen' or @content-desc='group_detail_screen']
 # --- Settings -> WalletConnect session list (WC-05/06). Existing app testIDs; tolerant resource-id
 #     OR content-desc on Android. Container PWScreens (wallet_connect_screen / _details_screen) are
 #     accessible:false -> anchor on the accessible row/buttons, never the screen container. ---
@@ -103,6 +107,20 @@ Connect Then Open Sign Request
     Run    curl -s -X POST -d 'mainnet' ${WC_HARNESS}/sign
     Sleep    3s
     Wait Until Page Contains Element    ${WC_SIGN_SHEET_ANY}    timeout=45s
+    Capture Page Screenshot
+
+Connect Then Send Sign Kind
+    [Documentation]    Shared setup for WC-07/08/09: approve a session, dismiss the success sheet, then
+    ...                have the dApp (harness) send a SPECIFIC sign request and wait for that request's
+    ...                signing sheet. Same WC v1 channel as WC-03/04, so the sheet renders only
+    ...                intermittently on BrowserStack (env-limited — see the sign-sheet finding).
+    [Arguments]    ${endpoint}    ${sheet_locator}
+    Approve WC Session
+    Run Keyword And Ignore Error    Click Element    ${WC_CLOSE_TEXT}
+    Sleep    1s
+    Run    curl -s -X POST -d 'mainnet' ${WC_HARNESS}${endpoint}
+    Sleep    3s
+    Wait Until Page Contains Element    ${sheet_locator}    timeout=45s
     Capture Page Screenshot
 
 Reject Sign Request
