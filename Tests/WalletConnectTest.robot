@@ -55,6 +55,26 @@ WC-06 Clear All Sessions From Settings List
     Reach WC Settings List With Active Session
     Clear All WC Sessions
 
+WC-07 Arbitrary Data Sign Request Sheet
+    [Documentation]    dApp sends algo_signData (arbitrary-data array shape) -> the arbitrary-data
+    ...                signing sheet renders (arbitrary-data-confirm-slide). Exercises a DISTINCT
+    ...                handler path from WC-03/04's payment sign. env-limited (same ~1/7 sheet render).
+    [Tags]    regression    walletconnect    ExcludeFromCI    wip
+    Connect Then Send Sign Kind    /sign-arbitrary    ${WC_ARBITRARY_SHEET}
+
+# WC-08 ARC-60 sign — DEFERRED: the harness /sign-arc60 endpoint exists, but the request fails
+# deterministically on device (not the ~1/7 flake). The wallet's ARC-60 path needs a bare-object
+# `algo_signData` params that routes to handleArc60SignData plus a valid SIWA `data` blob; the current
+# harness payload gets rejected. Not a capability issue (a created Algo25/HD account CAN sign ARC-60).
+# Revisit with a proper SIWA payload + param-serialization check.
+
+WC-09 Group Sign Request Sheet
+    [Documentation]    dApp sends a grouped algo_signTxn (2 self amount-0 txns, shared group id) -> the
+    ...                group signing review renders (signing-confirm-slide / group_detail_screen).
+    ...                Never submitted. env-limited (same ~1/7 sheet render).
+    [Tags]    regression    walletconnect    ExcludeFromCI    wip
+    Connect Then Send Sign Kind    /sign-group    ${WC_GROUP_SHEET}
+
 *** Keywords ***
 WC Suite Setup
     Start WC Harness

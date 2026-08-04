@@ -27,18 +27,63 @@ function newSession(cb){
   connector.on('disconnect',()=>{ connected=false })
   connector.createSession({ chainId: 4160 }).then(()=>cb(connector.uri)).catch(err=>cb(null,err))
 }
+function selfTxn(network, noteStr){
+  const from = accounts[0]
+  const g = GENESIS[network] || GENESIS.mainnet
+  const sp = { fee: 1000, flatFee: true, firstValid: 1, lastValid: 1001, minFee: 1000,
+               genesisID: g.genesisID, genesisHash: new Uint8Array(Buffer.from(g.genesisHash, 'base64')) }
+  const extra = noteStr ? { note: new Uint8Array(Buffer.from(noteStr)) } : {}
+  return algosdk.makePaymentTxnWithSuggestedParamsFromObject({ sender: from, receiver: from, amount: 0, suggestedParams: sp, ...extra })
+}
+function markStart(){ signRequested=true; signDone=false; signRejected=false; signError=null }
+function markErr(e){ signDone=true; signError=(e&&e.message)||String(e); if(/reject/i.test(signError)) signRejected=true }
+
 async function sendSignRequest(network){
-  signRequested=true; signDone=false; signRejected=false; signError=null
+  markStart()
   try {
-    const from = accounts[0]
-    const g = GENESIS[network] || GENESIS.mainnet
-    const sp = { fee: 1000, flatFee: true, firstValid: 1, lastValid: 1001, minFee: 1000,
-                 genesisID: g.genesisID, genesisHash: new Uint8Array(Buffer.from(g.genesisHash, 'base64')) }
-    const txn = algosdk.makePaymentTxnWithSuggestedParamsFromObject({ sender: from, receiver: from, amount: 0, suggestedParams: sp })
-    const b64 = Buffer.from(algosdk.encodeUnsignedTransaction(txn)).toString('base64')
+    const b64 = Buffer.from(algosdk.encodeUnsignedTransaction(selfTxn(network))).toString('base64')
     await connector.sendCustomRequest({ method:'algo_signTxn', params:[[{ txn: b64 }]] })
     signDone=true
-  } catch(e){ signDone=true; signError=(e&&e.message)||String(e); if(/reject/i.test(signError)) signRejected=true }
+  } catch(e){ markErr(e) }
+}
+// Group signing: two self, amount-0 txns assigned a shared group id → algo_signTxn opens the
+// group review (TransactionListScreen). Never submitted → no on-chain effect.
+async function sendGroupRequest(network){
+  markStart()
+  try {
+    const t1 = selfTxn(network), t2 = selfTxn(network, 'g2')
+    algosdk.assignGroupID([t1, t2])
+    const b1 = Buffer.from(algosdk.encodeUnsignedTransaction(t1)).toString('base64')
+    const b2 = Buffer.from(algosdk.encodeUnsignedTransaction(t2)).toString('base64')
+    await connector.sendCustomRequest({ method:'algo_signTxn', params:[[{ txn: b1 }, { txn: b2 }]] })
+    signDone=true
+  } catch(e){ markErr(e) }
+}
+// Arbitrary-data: algo_signData with an ARRAY of PeraArbitraryDataMessage → ArbitraryDataSigningScreen.
+async function sendArbitraryRequest(){
+  markStart()
+  try {
+    const signer = accounts[0]
+    const data = Buffer.from('Pera E2E arbitrary-data test').toString('base64')
+    await connector.sendCustomRequest({ method:'algo_signData', params:[{ signer, data, message:'Pera E2E', chainId: 4160 }] })
+    signDone=true
+  } catch(e){ markErr(e) }
+}
+// ARC-60: algo_signData with a single OBJECT carrying authenticatorData + metadata.scope → Arc60SigningScreen.
+async function sendArc60Request(){
+  markStart()
+  try {
+    const signer = accounts[0]
+    const params = {
+      data: Buffer.from('{"note":"Pera E2E ARC-60"}').toString('base64'),
+      signer,
+      domain: 'perawallet.app',
+      authenticatorData: Buffer.from('pera-e2e-authenticator-data').toString('base64'),
+      metadata: { scope: 1, encoding: 'base64' },
+    }
+    await connector.sendCustomRequest({ method:'algo_signData', params })
+    signDone=true
+  } catch(e){ markErr(e) }
 }
 function readBody(req,cb){ let b=''; req.on('data',c=>b+=c); req.on('end',()=>cb(b)) }
 http.createServer((req,res)=>{
@@ -47,6 +92,15 @@ http.createServer((req,res)=>{
   else if(req.url==='/status'){ res.end(JSON.stringify({connected,accounts})) }
   else if(req.url==='/sign' && req.method==='POST'){
     readBody(req,(b)=>{ const net=(b&&b.trim())||'mainnet'; sendSignRequest(net).catch(()=>{}); res.end(JSON.stringify({pending:true})) })
+  }
+  else if(req.url==='/sign-group' && req.method==='POST'){
+    readBody(req,(b)=>{ const net=(b&&b.trim())||'mainnet'; sendGroupRequest(net).catch(()=>{}); res.end(JSON.stringify({pending:true})) })
+  }
+  else if(req.url==='/sign-arbitrary' && req.method==='POST'){
+    sendArbitraryRequest().catch(()=>{}); res.end(JSON.stringify({pending:true}))
+  }
+  else if(req.url==='/sign-arc60' && req.method==='POST'){
+    sendArc60Request().catch(()=>{}); res.end(JSON.stringify({pending:true}))
   }
   else if(req.url==='/sign-result'){ res.end(JSON.stringify({requested:signRequested, done:signDone, rejected:signRejected, error:signError})) }
   else { res.statusCode=404; res.end('{}') }
