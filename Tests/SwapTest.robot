@@ -7,6 +7,7 @@ Resource            ../Resources/keywords/swap.resource
 
 Suite Setup         Open Application For Tests
 Suite Teardown      Close App
+Test Setup          Ensure Swap Anchor
 Test Teardown       Return To Clean Swap Form
 
 
