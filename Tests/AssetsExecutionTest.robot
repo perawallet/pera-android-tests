@@ -53,7 +53,7 @@ AF-P2b Funded Remove Assets Select All Renders
     Verify Funded Remove Assets Select All
 
 NFT-D1 Funded Collectible Detail Opens
-    [Tags]    regression    needs-assets-testids    ExcludeFromCI
+    [Tags]    regression    ExcludeFromCI
     [Documentation]    Funded KQB4 (opted into 3 testnet NFTs): NFTs tab -> tap a collectible_row_* ->
     ...                collectible_detail_screen. Read-only. Needs a build carrying the collectible_* testIDs.
     Verify Funded Collectible Detail
