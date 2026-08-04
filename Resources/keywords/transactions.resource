@@ -90,6 +90,25 @@ Verify Funded History Shows Real Rows
     Should Be True    ${count} >= 2    History should show >=2 real transaction rows (got ${count})
     Capture Page Screenshot
 
+Verify Funded Notification Rows
+    [Documentation]    TX-D4 + funded (PERA-4686 Phase-2): open the notifications center on the funded
+    ...                account and, on the Notifications tab, assert a notification_row_<id> renders.
+    ...                SKIP-guarded: notifications are server-driven (announcements / activity pushes),
+    ...                so a quiet account may legitimately have none this run -> skip, never fail. Also
+    ...                checks the Inbox tab's asa_inbox_item when a pending ASA transfer exists.
+    Wait Until Page Contains Element    ${TX_NOTIFICATIONS_ICON}    timeout=30s
+    Click Element    ${TX_NOTIFICATIONS_ICON}
+    Wait Until Page Contains Element    ${TX_MESSAGES_ANY}    timeout=20s
+    Run Keyword And Ignore Error    Click Element    ${TX_NOTIFICATIONS_TAB}
+    Sleep    2s
+    ${notif}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${TX_NOTIFICATION_ROW_ANY}    timeout=12s
+    ${inbox}=    Run Keyword And Return Status    Page Should Contain Element    ${TX_ASA_INBOX_ITEM}
+    IF    not ${notif} and not ${inbox}
+        Skip    Funded KQB4 has no notifications or pending ASA-inbox items this run (server-driven, data-gated) — rows not present.
+    END
+    Capture Page Screenshot
+
 Verify Payment Transaction Detail Fields
     [Documentation]    TX-D2 + funded: open the first (payment) transaction's detail and assert the
     ...                key fields render — amount / from / to / fee (the transaction data) plus the

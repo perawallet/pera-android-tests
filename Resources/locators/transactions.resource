@@ -34,3 +34,7 @@ ${TX_DETAIL_FROM}             xpath=//*[@resource-id='transaction_detail_from' o
 ${TX_DETAIL_TO}               xpath=//*[@resource-id='transaction_detail_to' or @content-desc='transaction_detail_to']
 ${TX_DETAIL_FEE}              xpath=//*[@resource-id='transaction_detail_fee' or @content-desc='transaction_detail_fee']
 ${TX_DETAIL_EXPLORER}         xpath=//*[@resource-id='transaction_detail_explorer' or @content-desc='transaction_detail_explorer']
+# --- Notifications / Inbox rows (PERA-4686 NEW testIDs: notification_row_<id> + asa_inbox_item) ---
+${TX_NOTIFICATION_ROW_ANY}    xpath=//*[starts-with(@resource-id,'notification_row_') or starts-with(@content-desc,'notification_row_')]
+${TX_ASA_INBOX_ITEM}          xpath=//*[@resource-id='asa_inbox_item' or @content-desc='asa_inbox_item']
+${TX_NOTIFICATIONS_TAB}       xpath=//*[@text='Notifications' or @content-desc='Notifications']
