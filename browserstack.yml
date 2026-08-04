@@ -30,4 +30,5 @@ appiumLogs: true
 acceptInsecureCerts: true
 idleTimeout: 120
 aiAuthoring: true
-selfHeal: true
+# selfHeal stays off: substituting a locator at runtime can turn a broken
+# signing or threshold flow green, and a false pass is worse than a red here.
