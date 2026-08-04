@@ -39,3 +39,11 @@ TX-D3 Funded History Shows Real Transaction Rows
     [Documentation]    PERA-4686 + funded: the funded account's History tab renders real
     ...                transaction_row_* rows (>=2) — the populated counterpart to TX-01's empty state.
     Verify Funded History Shows Real Rows
+
+TX-D4 Notification And Inbox Rows Render
+    [Tags]    regression    testnet-exec    ExcludeFromCI    needs-notification-testids
+    [Documentation]    PERA-4686 Phase-2: notifications center on the funded account renders a
+    ...                notification_row_<id> (Notifications tab) / asa_inbox_item (Inbox tab).
+    ...                SKIP-guarded — notifications are server-driven, so a quiet account may have none.
+    ...                Needs a build carrying the notification_row_/asa_inbox_item testIDs.
+    Verify Funded Notification Rows
