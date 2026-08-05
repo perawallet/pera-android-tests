@@ -1,0 +1,35 @@
+# Dependabot keeps the test-automation dependencies and GitHub Actions current.
+# Grouped, low-noise (weekly) updates so the BrowserStack Robot pipeline stays reproducible.
+# A 7-day cooldown avoids proposing brand-new (possibly malicious/unstable) releases.
+version: 2
+updates:
+  # Python test dependencies (requirements.txt)
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      robotframework:
+        patterns:
+          - "robotframework*"
+      browserstack:
+        patterns:
+          - "browserstack*"
+
+  # GitHub Actions used by the CI workflow
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(ci)"
