@@ -1,0 +1,12 @@
+# CODEOWNERS — designated reviewers auto-requested on PRs touching these paths.
+# NOTE: confirm the exact GitHub team slug; @perawallet/qa is assumed to mirror the app repo's
+# @perawallet/rn-team convention. Adjust if the QA team handle differs.
+
+# Everything is owned by the QA automation team by default.
+*                       @perawallet/qa
+
+# CI, dependencies and security-sensitive config get an explicit owner too.
+/.github/               @perawallet/qa
+/browserstack.yml       @perawallet/qa
+/requirements.txt       @perawallet/qa
+/scripts/               @perawallet/qa
