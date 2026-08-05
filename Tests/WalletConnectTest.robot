@@ -57,10 +57,14 @@ WC-06 Clear All Sessions From Settings List
 
 WC-07 Arbitrary Data Sign Request Sheet
     [Documentation]    dApp sends algo_signData (arbitrary-data array shape) -> the arbitrary-data
-    ...                signing sheet renders (arbitrary-data-confirm-slide). Exercises a DISTINCT
-    ...                handler path from WC-03/04's payment sign. env-limited (same ~1/7 sheet render).
+    ...                signing sheet renders (arbitrary-data-confirm-slide) with BOTH its confirm slide
+    ...                and its reject control (arbitrary-data-reject-button). Exercises a DISTINCT handler
+    ...                path from WC-03/04's payment sign. env-limited (same ~1/7 sheet render); the reject
+    ...                assertion needs a build carrying the signing control-testIDs (app PR).
     [Tags]    regression    walletconnect    ExcludeFromCI    wip
     Connect Then Send Sign Kind    /sign-arbitrary    ${WC_ARBITRARY_SHEET}
+    Wait Until Page Contains Element    ${WC_ARBITRARY_REJECT}    timeout=10s
+    Capture Page Screenshot
 
 # WC-08 ARC-60 sign — DEFERRED: the harness /sign-arc60 endpoint exists, but the request fails
 # deterministically on device (not the ~1/7 flake). The wallet's ARC-60 path needs a bare-object
@@ -70,10 +74,17 @@ WC-07 Arbitrary Data Sign Request Sheet
 
 WC-09 Group Sign Request Sheet
     [Documentation]    dApp sends a grouped algo_signTxn (2 self amount-0 txns, shared group id) -> the
-    ...                group signing review renders (signing-confirm-slide / group_detail_screen).
-    ...                Never submitted. env-limited (same ~1/7 sheet render).
+    ...                group signing review renders with its reject control (signing_reject_button), then
+    ...                tapping the group preview row (group_preview_item) drills into the group detail
+    ...                (group_detail_screen). Never submitted. env-limited (same ~1/7 sheet render); the
+    ...                reject + drill-in need a build carrying the signing control-testIDs (app PR). The
+    ...                drill-in is tolerant (the harness's 2 txns may render as a group row or as separate
+    ...                rows depending on the signing pipeline) — the reject control is the hard assertion.
     [Tags]    regression    walletconnect    ExcludeFromCI    wip
     Connect Then Send Sign Kind    /sign-group    ${WC_GROUP_SHEET}
+    Wait Until Page Contains Element    ${WC_SIGN_REJECT}    timeout=10s
+    Run Keyword And Ignore Error    Drill Into Group Detail
+    Capture Page Screenshot
 
 *** Keywords ***
 WC Suite Setup
