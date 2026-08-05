@@ -1,55 +1,62 @@
 *** Settings ***
-Library    AppiumLibrary
-Library    Process
-Library    OperatingSystem
-Library    String
-Library    Collections
-Resource   ../keywords/common.resource
+Library     AppiumLibrary
+Library     Process
+Library     OperatingSystem
+Library     String
+Library     Collections
+Resource    ../keywords/common.resource
+
 
 *** Variables ***
-${WC_HARNESS}              http://localhost:8899
-${WC_HARNESS_DIR}          ${EXECDIR}${/}wc-harness
-${STAGING_PACKAGE}         com.algorand.perarn.staging
+${WC_HARNESS}               http://localhost:8899
+${WC_HARNESS_DIR}           ${EXECDIR}${/}wc-harness
+${STAGING_PACKAGE}          com.algorand.perarn.staging
 # #1072 + PERA-4741 testIDs (tolerant: resource-id or content-desc on Android)
-${WC_CONNECT_BUTTON}       xpath=//*[@resource-id='wc_connect_button' or @content-desc='wc_connect_button']
-${WC_REJECT_BUTTON}        xpath=//*[@resource-id='wc_reject_button' or @content-desc='wc_reject_button']
-${WC_SUCCESS}              xpath=//*[@resource-id='wc_connection_success' or @content-desc='wc_connection_success']
-${WC_ACCOUNT_ROW_ANY}      xpath=//*[starts-with(@resource-id,'wc_account_row_') or starts-with(@content-desc,'wc_account_row_')]
-${WC_CLOSE_TEXT}           xpath=//*[@text='Close' or @content-desc='Close']
+${WC_CONNECT_BUTTON}        xpath=//*[@resource-id='wc_connect_button' or @content-desc='wc_connect_button']
+${WC_REJECT_BUTTON}         xpath=//*[@resource-id='wc_reject_button' or @content-desc='wc_reject_button']
+${WC_SUCCESS}               xpath=//*[@resource-id='wc_connection_success' or @content-desc='wc_connection_success']
+${WC_ACCOUNT_ROW_ANY}       xpath=//*[starts-with(@resource-id,'wc_account_row_') or starts-with(@content-desc,'wc_account_row_')]
+${WC_CLOSE_TEXT}            xpath=//*[@text='Close' or @content-desc='Close']
 # Signing-request sheet (PERA-4740 signing_reject_button + pre-existing sign-request-view / signing-confirm-slide)
-${WC_SIGN_REQUEST}         xpath=//*[@resource-id='sign-request-view' or @content-desc='sign-request-view']
-${WC_SIGN_REJECT}          xpath=//*[@resource-id='signing_reject_button' or @content-desc='signing_reject_button']
-${WC_SIGN_SLIDE}           xpath=//*[@resource-id='signing-confirm-slide' or @content-desc='signing-confirm-slide']
+${WC_SIGN_REQUEST}          xpath=//*[@resource-id='sign-request-view' or @content-desc='sign-request-view']
+${WC_SIGN_REJECT}           xpath=//*[@resource-id='signing_reject_button' or @content-desc='signing_reject_button']
+${WC_SIGN_SLIDE}            xpath=//*[@resource-id='signing-confirm-slide' or @content-desc='signing-confirm-slide']
 # Any signing-sheet control = the request surfaced (the sheet may be SignRequestView OR
 # SingleTransactionScreen's review + SigningActionButtons).
-${WC_SIGN_SHEET_ANY}       xpath=//*[@resource-id='sign-request-view' or @resource-id='signing_transaction_review' or @resource-id='signing-confirm-slide' or @resource-id='signing_reject_button' or @content-desc='sign-request-view' or @content-desc='signing-confirm-slide' or @content-desc='signing_reject_button']
+${WC_SIGN_SHEET_ANY}        xpath=//*[@resource-id='sign-request-view' or @resource-id='signing_transaction_review' or @resource-id='signing-confirm-slide' or @resource-id='signing_reject_button' or @content-desc='sign-request-view' or @content-desc='signing-confirm-slide' or @content-desc='signing_reject_button']
 # WC-07/08/09 — distinct signing surfaces via algo_signData (ARC-60 / arbitrary-data) + grouped algo_signTxn.
-${WC_ARBITRARY_SHEET}      xpath=//*[@resource-id='arbitrary-data-confirm-slide' or @content-desc='arbitrary-data-confirm-slide']
-${WC_ARBITRARY_REJECT}     xpath=//*[@resource-id='arbitrary-data-reject-button' or @content-desc='arbitrary-data-reject-button']
-${WC_ARC60_SHEET}          xpath=//*[@resource-id='arc60-confirm-slide' or @content-desc='arc60-confirm-slide']
-${WC_GROUP_SHEET}          xpath=//*[@resource-id='signing-confirm-slide' or @content-desc='signing-confirm-slide' or @resource-id='signing_reject_button' or @content-desc='signing_reject_button' or @resource-id='group_detail_screen' or @content-desc='group_detail_screen']
-${WC_GROUP_ROW}            xpath=//*[@resource-id='group_preview_item' or @content-desc='group_preview_item']
-${WC_GROUP_DETAIL}         xpath=//*[@resource-id='group_detail_screen' or @content-desc='group_detail_screen']
+${WC_ARBITRARY_SHEET}       xpath=//*[@resource-id='arbitrary-data-confirm-slide' or @content-desc='arbitrary-data-confirm-slide']
+${WC_ARBITRARY_REJECT}      xpath=//*[@resource-id='arbitrary-data-reject-button' or @content-desc='arbitrary-data-reject-button']
+${WC_ARC60_SHEET}           xpath=//*[@resource-id='arc60-confirm-slide' or @content-desc='arc60-confirm-slide']
+${WC_GROUP_SHEET}           xpath=//*[@resource-id='signing-confirm-slide' or @content-desc='signing-confirm-slide' or @resource-id='signing_reject_button' or @content-desc='signing_reject_button' or @resource-id='group_detail_screen' or @content-desc='group_detail_screen']
+${WC_GROUP_ROW}             xpath=//*[@resource-id='group_preview_item' or @content-desc='group_preview_item']
+${WC_GROUP_DETAIL}          xpath=//*[@resource-id='group_detail_screen' or @content-desc='group_detail_screen']
 # --- Settings -> WalletConnect session list (WC-05/06). Existing app testIDs; tolerant resource-id
-#     OR content-desc on Android. Container PWScreens (wallet_connect_screen / _details_screen) are
-#     accessible:false -> anchor on the accessible row/buttons, never the screen container. ---
-${WC_MENU_TAB}             accessibility_id=Menu
-${WC_MENU_SETTINGS}        accessibility_id=menu_settings_button
-${WC_SETTINGS_ITEM}        accessibility_id=settings_item_walletconnect_sessions
-${WC_SESSION_ITEM}         xpath=//*[@resource-id='wallet_connect_session_item' or @content-desc='wallet_connect_session_item']
-${WC_EMPTY_CONNECT}        xpath=//*[@resource-id='wallet_connect_connect_button' or @content-desc='wallet_connect_connect_button']
-${WC_CLEAR_ALL}           xpath=//*[@resource-id='wallet_connect_clear_all_button' or @content-desc='wallet_connect_clear_all_button']
-${WC_DETAILS_DELETE}      xpath=//*[@resource-id='wallet_connect_details_delete_button' or @content-desc='wallet_connect_details_delete_button']
-${WC_DETAILS_CONFIRM}     xpath=//*[@resource-id='wallet_connect_details_confirm_delete_button' or @content-desc='wallet_connect_details_confirm_delete_button']
-${WC_DETAILS_CANCEL}      xpath=//*[@resource-id='wallet_connect_details_cancel_button' or @content-desc='wallet_connect_details_cancel_button']
+#    OR content-desc on Android. Container PWScreens (wallet_connect_screen / _details_screen) are
+#    accessible:false -> anchor on the accessible row/buttons, never the screen container. ---
+${WC_MENU_TAB}              accessibility_id=Menu
+${WC_MENU_SETTINGS}         accessibility_id=menu_settings_button
+${WC_SETTINGS_ITEM}         accessibility_id=settings_item_walletconnect_sessions
+${WC_SESSION_ITEM}          xpath=//*[@resource-id='wallet_connect_session_item' or @content-desc='wallet_connect_session_item']
+${WC_EMPTY_CONNECT}         xpath=//*[@resource-id='wallet_connect_connect_button' or @content-desc='wallet_connect_connect_button']
+${WC_CLEAR_ALL}             xpath=//*[@resource-id='wallet_connect_clear_all_button' or @content-desc='wallet_connect_clear_all_button']
+${WC_DETAILS_DELETE}        xpath=//*[@resource-id='wallet_connect_details_delete_button' or @content-desc='wallet_connect_details_delete_button']
+${WC_DETAILS_CONFIRM}       xpath=//*[@resource-id='wallet_connect_details_confirm_delete_button' or @content-desc='wallet_connect_details_confirm_delete_button']
+${WC_DETAILS_CANCEL}        xpath=//*[@resource-id='wallet_connect_details_cancel_button' or @content-desc='wallet_connect_details_cancel_button']
 # The clear-all (delete all) confirm dialog is a native @rneui Dialog.Button with NO testID -> match label.
-${WC_DELETE_ALL_CONFIRM}  xpath=//*[@text='Delete' or @content-desc='Delete']
+${WC_DELETE_ALL_CONFIRM}    xpath=//*[@text='Delete' or @content-desc='Delete']
+
 
 *** Keywords ***
 Start WC Harness
     [Documentation]    Launch the host-side WC v1 dApp harness (localhost:8899) that opens sessions on
     ...                Pera's bridge. Waits until the HTTP surface answers.
-    ${proc}=    Start Process    node    harness.cjs    cwd=${WC_HARNESS_DIR}    stdout=/tmp/wc_harness_run.log    stderr=STDOUT
+    ${proc}=    Start Process
+    ...    node
+    ...    harness.cjs
+    ...    cwd=${WC_HARNESS_DIR}
+    ...    stdout=/tmp/wc_harness_run.log
+    ...    stderr=STDOUT
     Set Suite Variable    ${WC_HARNESS_PROC}    ${proc}
     Wait Until Keyword Succeeds    15s    1s    Harness Answers
 
@@ -157,10 +164,10 @@ Approve Sign Request
 Drag WC Sign Slide
     [Documentation]    Drag the PWSlideToConfirm thumb left -> right (a tap does nothing).
     ${loc}=    Get Element Location    ${WC_SIGN_SLIDE}
-    ${size}=   Get Element Size    ${WC_SIGN_SLIDE}
-    ${y}=      Evaluate    int(${loc}[y] + ${size}[height] / 2)
-    ${x1}=     Evaluate    int(${loc}[x] + ${size}[width] * 0.10)
-    ${x2}=     Evaluate    int(${loc}[x] + ${size}[width] * 0.95)
+    ${size}=    Get Element Size    ${WC_SIGN_SLIDE}
+    ${y}=    Evaluate    int(${loc}[y] + ${size}[height] / 2)
+    ${x1}=    Evaluate    int(${loc}[x] + ${size}[width] * 0.10)
+    ${x2}=    Evaluate    int(${loc}[x] + ${size}[width] * 0.95)
     Swipe    start_x=${x1}    start_y=${y}    end_x=${x2}    end_y=${y}    duration=1500
 
 Harness Sign Rejected

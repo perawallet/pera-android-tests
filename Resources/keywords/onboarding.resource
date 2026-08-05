@@ -1,10 +1,11 @@
 *** Settings ***
-Library       AppiumLibrary
-Library       OperatingSystem
-Library       RequestsLibrary
-Library       String
-Resource      ../locators/onboarding.resource
-Resource      ../variables/common.resource
+Library     AppiumLibrary
+Library     OperatingSystem
+Library     RequestsLibrary
+Library     String
+Resource    ../locators/onboarding.resource
+Resource    ../variables/common.resource
+
 
 *** Keywords ***
 UI Should Prompt To Create Or Import Wallet
@@ -226,7 +227,7 @@ Change Node To Testnet And Restore Mainnet
     # Developer Settings sits near the bottom of the settings list — scroll it into view.
     FOR    ${i}    IN RANGE    5
         ${vis}=    Run Keyword And Return Status    Element Should Be Visible    ${ONB_SETTINGS_DEVELOPER}
-        Exit For Loop If    ${vis}
+        IF    ${vis}    BREAK
         Scroll Settings List Down
         Sleep    1s
     END
@@ -272,7 +273,9 @@ Rescan For Rekeyed Accounts From Home
         Dismiss PIN Prompt If Showing
     END
     ${has_more2}=    Run Keyword And Return Status    Wait Until Element Is Visible    ${MORE_BUTTON}    timeout=25s
-    Run Keyword If    not ${has_more2}    Skip
+    Run Keyword If
+    ...    not ${has_more2}
+    ...    Skip
     ...    Rescan entry (account-options / more_button) is not reachable on this Home state on Android — the wallet opens to the multi-account overview without it (confirmed via page-source: no more_button and no selectable account row in the menu). The scan-after-import test covers the rescan-detection path; this skip-then-rescan variant is a known Android limitation.
     Click Element    ${MORE_BUTTON}
     Wait Until Page Contains Element    ${SEE_WALLET_STRUCTURE_BUTTON}    timeout=30s

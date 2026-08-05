@@ -1,13 +1,16 @@
 *** Settings ***
-Documentation     Staking screen test suite (Android) — parity with iOS (6 cases).
-...               Suite Setup opens the app once, creates a fresh wallet, and navigates to the
-...               Staking screen. Tests share the session so disclaimer acceptance in the 5th
-...               test persists into the 6th (which verifies the disclaimer is skipped on a
-...               repeat tap). Each test starts from the staking-screen anchor.
-Resource          ../Resources/keywords/common.resource
-Resource          ../Resources/keywords/stake.resource
-Suite Setup       Staking Suite Setup
-Suite Teardown    Close App
+Documentation       Staking screen test suite (Android) — parity with iOS (6 cases).
+...                 Suite Setup opens the app once, creates a fresh wallet, and navigates to the
+...                 Staking screen. Tests share the session so disclaimer acceptance in the 5th
+...                 test persists into the 6th (which verifies the disclaimer is skipped on a
+...                 repeat tap). Each test starts from the staking-screen anchor.
+
+Resource            ../Resources/keywords/common.resource
+Resource            ../Resources/keywords/stake.resource
+
+Suite Setup         Staking Suite Setup
+Suite Teardown      Close App
+
 
 *** Test Cases ***
 User Can Navigate To Staking Screen And Verify All Sections
@@ -54,6 +57,7 @@ User Can Open Staking Project Directly After Disclaimer Accepted
     Wait Until Page Contains Element    ${STAKING_BACK_BUTTON}    timeout=30s
     Capture Page Screenshot
     Go Back To Staking Screen
+
 
 *** Keywords ***
 Staking Suite Setup

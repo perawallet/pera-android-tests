@@ -1,18 +1,22 @@
 *** Settings ***
-Documentation     Contacts section test suite — full lifecycle coverage (Android).
-...               Suite Setup opens the app once, creates a fresh wallet, dismisses the PIN
-...               prompt, and navigates to the Contacts screen (empty state). Tests run in
-...               order and share state: early tests verify the empty state, a contact is
-...               added mid-suite, later tests operate on it, and the final test deletes it.
-Resource          ../Resources/keywords/common.resource
-Resource          ../Resources/keywords/contacts.resource
-Suite Setup       Contacts Suite Setup
-Suite Teardown    Close App
+Documentation       Contacts section test suite — full lifecycle coverage (Android).
+...                 Suite Setup opens the app once, creates a fresh wallet, dismisses the PIN
+...                 prompt, and navigates to the Contacts screen (empty state). Tests run in
+...                 order and share state: early tests verify the empty state, a contact is
+...                 added mid-suite, later tests operate on it, and the final test deletes it.
+
+Resource            ../Resources/keywords/common.resource
+Resource            ../Resources/keywords/contacts.resource
+
+Suite Setup         Contacts Suite Setup
+Suite Teardown      Close App
+
 
 *** Variables ***
-${TEST_CONTACT_NAME}          AutoTestContact
-${TEST_CONTACT_NAME_EDITED}   AutoTestEdited
-${TEST_CONTACT_ADDRESS}       CBLWUBRWCWNKZ2Y2Q5HFKN7XISNBVAN47422MZOKH5OGCZ3H5JYLTDPLOA
+${TEST_CONTACT_NAME}            AutoTestContact
+${TEST_CONTACT_NAME_EDITED}     AutoTestEdited
+${TEST_CONTACT_ADDRESS}         CBLWUBRWCWNKZ2Y2Q5HFKN7XISNBVAN47422MZOKH5OGCZ3H5JYLTDPLOA
+
 
 *** Test Cases ***
 User Should See Empty State When No Contacts Exist
@@ -101,6 +105,7 @@ User Can Delete A Contact
     Confirm Delete Contact
     Verify Contacts Empty State
     Capture Page Screenshot
+
 
 *** Keywords ***
 Contacts Suite Setup

@@ -1,7 +1,8 @@
 *** Settings ***
-Library       AppiumLibrary
-Resource      ../locators/settings.resource
-Resource      ../keywords/common.resource
+Library     AppiumLibrary
+Resource    ../locators/settings.resource
+Resource    ../keywords/common.resource
+
 
 *** Keywords ***
 Navigate To Settings Screen

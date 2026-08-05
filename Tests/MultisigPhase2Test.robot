@@ -1,12 +1,15 @@
 *** Settings ***
-Documentation     Multisig Phase 2 — Android: account management (Group E) + creation variants (Group F).
-...               Suite Setup creates one shared account (P1+P3+P4) used by the account-management
-...               tests; the creation-variant tests build their own accounts.
-Resource          ../Resources/keywords/common.resource
-Resource          ../Resources/keywords/multisig.resource
-Suite Setup       Setup Multisig Phase2 Test Suite
-Suite Teardown    Close App
-Test Teardown     Navigate Back To Home
+Documentation       Multisig Phase 2 — Android: account management (Group E) + creation variants (Group F).
+...                 Suite Setup creates one shared account (P1+P3+P4) used by the account-management
+...                 tests; the creation-variant tests build their own accounts.
+
+Resource            ../Resources/keywords/common.resource
+Resource            ../Resources/keywords/multisig.resource
+
+Suite Setup         Setup Multisig Phase2 Test Suite
+Suite Teardown      Close App
+Test Teardown       Navigate Back To Home
+
 
 *** Test Cases ***
 E-01 Shared Account Visible And Selectable In Account Menu

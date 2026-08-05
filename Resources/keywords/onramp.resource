@@ -1,7 +1,8 @@
 *** Settings ***
-Library    AppiumLibrary
-Resource   ../locators/onramp.resource
-Resource   ../keywords/common.resource
+Library     AppiumLibrary
+Resource    ../locators/onramp.resource
+Resource    ../keywords/common.resource
+
 
 *** Keywords ***
 Dismiss Onramp Age Gate If Present

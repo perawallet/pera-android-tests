@@ -1,21 +1,24 @@
 *** Settings ***
-Documentation     Swap Tier-2 — REAL on-chain execution keywords (funded MAINNET account).
-...               A swap trades ALGO -> USDC WITHIN the one funded account via the DEX (Hay Router et al.),
-...               so it is NOT a send to another account. It runs on MAINNET because Pera's dex-swap
-...               backend serves no assets/liquidity on testnet (verified: empty available-assets).
-...               Account = KQB4 (SEND_TESTNET_MNEMONICS — same mnemonic controls the same address on
-...               mainnet); it is topped up with a few real ALGO and already opted into USDC (31566704).
-...               Amounts are the bare minimum (0.1 ALGO) so the funds last many runs.
-Library           AppiumLibrary
-Library           String
-Resource          ../locators/swap.resource
-Resource          ../keywords/common.resource
-Resource          ../keywords/swap.resource
-Resource          ../keywords/send_receive.resource
+Documentation       Swap Tier-2 — REAL on-chain execution keywords (funded MAINNET account).
+...                 A swap trades ALGO -> USDC WITHIN the one funded account via the DEX (Hay Router et al.),
+...                 so it is NOT a send to another account. It runs on MAINNET because Pera's dex-swap
+...                 backend serves no assets/liquidity on testnet (verified: empty available-assets).
+...                 Account = KQB4 (SEND_TESTNET_MNEMONICS — same mnemonic controls the same address on
+...                 mainnet); it is topped up with a few real ALGO and already opted into USDC (31566704).
+...                 Amounts are the bare minimum (0.1 ALGO) so the funds last many runs.
+
+Library             AppiumLibrary
+Library             String
+Resource            ../locators/swap.resource
+Resource            ../keywords/common.resource
+Resource            ../keywords/swap.resource
+Resource            ../keywords/send_receive.resource
+
 
 *** Variables ***
 # Bare-minimum pay amount that still returns a quote (probed: 0.1 ALGO quotes via Hay Router).
-${SWAP_EXEC_AMOUNT}       0.1
+${SWAP_EXEC_AMOUNT}     0.1
+
 
 *** Keywords ***
 Reach Funded Mainnet Account For Swap
@@ -59,10 +62,10 @@ Drag Swap Slide
     [Documentation]    Drag the slide-to-confirm thumb left -> right across the slide track (a
     ...                gesture-handler pan — a tap does nothing).
     ${loc}=    Get Element Location    ${SWAP_CONFIRM_SLIDE}
-    ${size}=   Get Element Size    ${SWAP_CONFIRM_SLIDE}
-    ${y}=      Evaluate    int(${loc}[y] + ${size}[height] / 2)
-    ${x1}=     Evaluate    int(${loc}[x] + ${size}[width] * 0.10)
-    ${x2}=     Evaluate    int(${loc}[x] + ${size}[width] * 0.95)
+    ${size}=    Get Element Size    ${SWAP_CONFIRM_SLIDE}
+    ${y}=    Evaluate    int(${loc}[y] + ${size}[height] / 2)
+    ${x1}=    Evaluate    int(${loc}[x] + ${size}[width] * 0.10)
+    ${x2}=    Evaluate    int(${loc}[x] + ${size}[width] * 0.95)
     Swipe    start_x=${x1}    start_y=${y}    end_x=${x2}    end_y=${y}    duration=1500
 
 Execute Swap Via Slide

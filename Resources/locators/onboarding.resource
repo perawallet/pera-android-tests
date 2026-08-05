@@ -1,124 +1,124 @@
 *** Settings ***
-Library    AppiumLibrary
+Library     AppiumLibrary
+
 
 *** Variables ***
-
 # Onboarding welcome screen
-${CREATE_WALLET_BUTTON}                  accessibility_id=onboarding_create_wallet_button
-${IMPORT_WALLET_BUTTON}                  accessibility_id=onboarding_import_account_button
+${CREATE_WALLET_BUTTON}                     accessibility_id=onboarding_create_wallet_button
+${IMPORT_WALLET_BUTTON}                     accessibility_id=onboarding_import_account_button
 
 # Terms & Conditions acceptance gate (PERA-4468) — bottom sheet shown after tapping
 # Create/Import on a fresh install (needsAcceptance defaults true; terms_version='1').
-${TERMS_AGREE_BUTTON}                    xpath=//*[@content-desc='terms_agree_button' or @resource-id='terms_agree_button' or @text='I Agree' or @content-desc='I Agree']
+${TERMS_AGREE_BUTTON}                       xpath=//*[@content-desc='terms_agree_button' or @resource-id='terms_agree_button' or @text='I Agree' or @content-desc='I Agree']
 
 # Account naming
-${ACCOUNT_NAME_INPUT}                    accessibility_id=name_account_name_input
-${ACCOUNT_NAME_FINISH_BUTTON}            accessibility_id=name_account_finish_button
-${TEST_ACCOUNT_NAME}                     Ashish
+${ACCOUNT_NAME_INPUT}                       accessibility_id=name_account_name_input
+${ACCOUNT_NAME_FINISH_BUTTON}               accessibility_id=name_account_finish_button
+${TEST_ACCOUNT_NAME}                        Ashish
 
 # Wallet creation confirmation
-${CONFETTI_ANIMATION}                    accessibility_id=confetti_animation
+${CONFETTI_ANIMATION}                       accessibility_id=confetti_animation
 
 # Account home / menu
-${ADD_ACCOUNT_BUTTON}                    accessibility_id=account_menu_add_account_button
-${ACCOUNT_SCREEN}                        accessibility_id=account_screen
-${ACCOUNT_SELECTION_BUTTON}              accessibility_id=account_selection_button
+${ADD_ACCOUNT_BUTTON}                       accessibility_id=account_menu_add_account_button
+${ACCOUNT_SCREEN}                           accessibility_id=account_screen
+${ACCOUNT_SELECTION_BUTTON}                 accessibility_id=account_selection_button
 
 # PIN security prompt (appears ~3s after wallet creation, covers Home)
-${STAGING_BUNDLE_ID}                     com.algorand.perarn.staging
-${PIN_DONT_ASK_BUTTON}                   accessibility_id=pin_security_prompt_dont_ask_button
+${STAGING_BUNDLE_ID}                        com.algorand.perarn.staging
+${PIN_DONT_ASK_BUTTON}                      accessibility_id=pin_security_prompt_dont_ask_button
 
 # Import options
-${IMPORT_OPTIONS_HD_WALLET_BUTTON}       accessibility_id=import_options_hd_wallet_button
-${IMPORT_OPTIONS_ALGO25_BUTTON}          accessibility_id=import_options_algo25_button
-${IMPORT_INFO_RECOVER_BUTTON}            accessibility_id=import_info_recover_button
+${IMPORT_OPTIONS_HD_WALLET_BUTTON}          accessibility_id=import_options_hd_wallet_button
+${IMPORT_OPTIONS_ALGO25_BUTTON}             accessibility_id=import_options_algo25_button
+${IMPORT_INFO_RECOVER_BUTTON}               accessibility_id=import_info_recover_button
 
 # Import-account options screen (recovery methods) — testIDs confirmed in RN source
-${IMPORT_OPTION_RECOVER_WALLET}          accessibility_id=import_account_options_recover_wallet_button
-${IMPORT_OPTION_RECOVER_QR}              accessibility_id=import_account_options_recover_qr_button
-${IMPORT_OPTION_PAIR_LEDGER}             accessibility_id=import_account_options_pair_ledger_button
-${IMPORT_OPTION_PERA_WEB}                accessibility_id=import_account_options_pera_web_button
-${IMPORT_OPTION_ASB}                     accessibility_id=import_account_options_asb_button
+${IMPORT_OPTION_RECOVER_WALLET}             accessibility_id=import_account_options_recover_wallet_button
+${IMPORT_OPTION_RECOVER_QR}                 accessibility_id=import_account_options_recover_qr_button
+${IMPORT_OPTION_PAIR_LEDGER}                accessibility_id=import_account_options_pair_ledger_button
+${IMPORT_OPTION_PERA_WEB}                   accessibility_id=import_account_options_pera_web_button
+${IMPORT_OPTION_ASB}                        accessibility_id=import_account_options_asb_button
 
 # AddAccount screen (full screen reached from account menu → Add Account). Android exposes:
 # add / create_multisig / import / pera_card / see_other_options, and watch after See Other Options.
 # There is NO algo25 option and NO close button on Android (close via native back-key).
-${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}  accessibility_id=add_account_see_other_options_button
-${ADD_ACCOUNT_WATCH_BUTTON}              accessibility_id=add_account_watch_button
-${ADD_ACCOUNT_ADD_BUTTON}                accessibility_id=add_account_add_button
-${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    accessibility_id=add_account_create_multisig_button
+${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}     accessibility_id=add_account_see_other_options_button
+${ADD_ACCOUNT_WATCH_BUTTON}                 accessibility_id=add_account_watch_button
+${ADD_ACCOUNT_ADD_BUTTON}                   accessibility_id=add_account_add_button
+${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}       accessibility_id=add_account_create_multisig_button
 
 # Watch-account import (add_account_watch_button → info screen → address input → submit). The address
 # field is an AddressEntryField → PWInput → react-native-elements Input; its EditText resource-id
 # varies, so match the single EditText on the WatchAccountScreen.
-${WATCH_ADDRESS_INPUT}                   xpath=//android.widget.EditText
-${WATCH_ADDRESS_SUBMIT}                  accessibility_id=watch_account_submit_button
+${WATCH_ADDRESS_INPUT}                      xpath=//android.widget.EditText
+${WATCH_ADDRESS_SUBMIT}                     accessibility_id=watch_account_submit_button
 # Intermediate info screen after tapping Watch — button has no testID, matched by label (clickable).
-${CREATE_WATCH_ACCOUNT_BUTTON}           xpath=//*[(@content-desc='Create a Watch Account' or @text='Create a Watch Account') and @clickable='true']
-${WATCH_ACCOUNT_ADDRESS}                 UUZB34HTTJ6GM2XB44YSL333AWASFH7K3HSAK7R2AOJ4POGUXQSZIUM5XM
+${CREATE_WATCH_ACCOUNT_BUTTON}              xpath=//*[(@content-desc='Create a Watch Account' or @text='Create a Watch Account') and @clickable='true']
+${WATCH_ACCOUNT_ADDRESS}                    UUZB34HTTJ6GM2XB44YSL333AWASFH7K3HSAK7R2AOJ4POGUXQSZIUM5XM
 
 # Settings → Developer → Node (developer settings is a visible item; NO version-unlock needed)
-${ONB_MENU_TAB}                          accessibility_id=Menu
-${ONB_MENU_SETTINGS}                     accessibility_id=menu_settings_button
-${ONB_SETTINGS_DEVELOPER}                accessibility_id=settings_item_developer_settings
-${ONB_DEV_NODE_ITEM}                     accessibility_id=developer_settings_node_item
-${ONB_NODE_TESTNET_RADIO}                accessibility_id=node_settings_testnet_radio
-${ONB_NODE_MAINNET_RADIO}                accessibility_id=node_settings_mainnet_radio
+${ONB_MENU_TAB}                             accessibility_id=Menu
+${ONB_MENU_SETTINGS}                        accessibility_id=menu_settings_button
+${ONB_SETTINGS_DEVELOPER}                   accessibility_id=settings_item_developer_settings
+${ONB_DEV_NODE_ITEM}                        accessibility_id=developer_settings_node_item
+${ONB_NODE_TESTNET_RADIO}                   accessibility_id=node_settings_testnet_radio
+${ONB_NODE_MAINNET_RADIO}                   accessibility_id=node_settings_mainnet_radio
 
 # Passphrase inputs (0-indexed, app auto-distributes from input 0)
-${PASSPHRASE_INPUT_0}                    accessibility_id=import_account_word_input_0
-${PASSPHRASE_INPUT_1}                    accessibility_id=import_account_word_input_1
-${PASSPHRASE_INPUT_2}                    accessibility_id=import_account_word_input_2
-${PASSPHRASE_INPUT_3}                    accessibility_id=import_account_word_input_3
-${PASSPHRASE_INPUT_4}                    accessibility_id=import_account_word_input_4
-${PASSPHRASE_INPUT_5}                    accessibility_id=import_account_word_input_5
-${PASSPHRASE_INPUT_6}                    accessibility_id=import_account_word_input_6
-${PASSPHRASE_INPUT_7}                    accessibility_id=import_account_word_input_7
-${PASSPHRASE_INPUT_8}                    accessibility_id=import_account_word_input_8
-${PASSPHRASE_INPUT_9}                    accessibility_id=import_account_word_input_9
-${PASSPHRASE_INPUT_10}                   accessibility_id=import_account_word_input_10
-${PASSPHRASE_INPUT_11}                   accessibility_id=import_account_word_input_11
-${PASSPHRASE_INPUT_12}                   accessibility_id=import_account_word_input_12
-${PASSPHRASE_INPUT_13}                   accessibility_id=import_account_word_input_13
-${PASSPHRASE_INPUT_14}                   accessibility_id=import_account_word_input_14
-${PASSPHRASE_INPUT_15}                   accessibility_id=import_account_word_input_15
-${PASSPHRASE_INPUT_16}                   accessibility_id=import_account_word_input_16
-${PASSPHRASE_INPUT_17}                   accessibility_id=import_account_word_input_17
-${PASSPHRASE_INPUT_18}                   accessibility_id=import_account_word_input_18
-${PASSPHRASE_INPUT_19}                   accessibility_id=import_account_word_input_19
-${PASSPHRASE_INPUT_20}                   accessibility_id=import_account_word_input_20
-${PASSPHRASE_INPUT_21}                   accessibility_id=import_account_word_input_21
-${PASSPHRASE_INPUT_22}                   accessibility_id=import_account_word_input_22
-${PASSPHRASE_INPUT_23}                   accessibility_id=import_account_word_input_23
-${PASSPHRASE_INPUT_24}                   accessibility_id=import_account_word_input_24
+${PASSPHRASE_INPUT_0}                       accessibility_id=import_account_word_input_0
+${PASSPHRASE_INPUT_1}                       accessibility_id=import_account_word_input_1
+${PASSPHRASE_INPUT_2}                       accessibility_id=import_account_word_input_2
+${PASSPHRASE_INPUT_3}                       accessibility_id=import_account_word_input_3
+${PASSPHRASE_INPUT_4}                       accessibility_id=import_account_word_input_4
+${PASSPHRASE_INPUT_5}                       accessibility_id=import_account_word_input_5
+${PASSPHRASE_INPUT_6}                       accessibility_id=import_account_word_input_6
+${PASSPHRASE_INPUT_7}                       accessibility_id=import_account_word_input_7
+${PASSPHRASE_INPUT_8}                       accessibility_id=import_account_word_input_8
+${PASSPHRASE_INPUT_9}                       accessibility_id=import_account_word_input_9
+${PASSPHRASE_INPUT_10}                      accessibility_id=import_account_word_input_10
+${PASSPHRASE_INPUT_11}                      accessibility_id=import_account_word_input_11
+${PASSPHRASE_INPUT_12}                      accessibility_id=import_account_word_input_12
+${PASSPHRASE_INPUT_13}                      accessibility_id=import_account_word_input_13
+${PASSPHRASE_INPUT_14}                      accessibility_id=import_account_word_input_14
+${PASSPHRASE_INPUT_15}                      accessibility_id=import_account_word_input_15
+${PASSPHRASE_INPUT_16}                      accessibility_id=import_account_word_input_16
+${PASSPHRASE_INPUT_17}                      accessibility_id=import_account_word_input_17
+${PASSPHRASE_INPUT_18}                      accessibility_id=import_account_word_input_18
+${PASSPHRASE_INPUT_19}                      accessibility_id=import_account_word_input_19
+${PASSPHRASE_INPUT_20}                      accessibility_id=import_account_word_input_20
+${PASSPHRASE_INPUT_21}                      accessibility_id=import_account_word_input_21
+${PASSPHRASE_INPUT_22}                      accessibility_id=import_account_word_input_22
+${PASSPHRASE_INPUT_23}                      accessibility_id=import_account_word_input_23
+${PASSPHRASE_INPUT_24}                      accessibility_id=import_account_word_input_24
 
-${IMPORT_BUTTON}                         accessibility_id=import_account_import_button
+${IMPORT_BUTTON}                            accessibility_id=import_account_import_button
 
 # Rekeyed accounts
-${REKEYED_ADDRESS_SCREEN}                accessibility_id=import_rekeyed_addresses_screen
-${REKEYED_ACCOUNT_ITEM}                  accessibility_id=import_rekeyed_addresses_item
-${REKEYED_ACCOUNT_CHECKBOX}              accessibility_id=import_rekeyed_addresses_item_checkbox
-${REKEYED_CONTINUE_BUTTON}               accessibility_id=import_rekeyed_addresses_continue_button
-${REKEYED_SKIP_BUTTON}                   accessibility_id=import_rekeyed_addresses_skip_button
+${REKEYED_ADDRESS_SCREEN}                   accessibility_id=import_rekeyed_addresses_screen
+${REKEYED_ACCOUNT_ITEM}                     accessibility_id=import_rekeyed_addresses_item
+${REKEYED_ACCOUNT_CHECKBOX}                 accessibility_id=import_rekeyed_addresses_item_checkbox
+${REKEYED_CONTINUE_BUTTON}                  accessibility_id=import_rekeyed_addresses_continue_button
+${REKEYED_SKIP_BUTTON}                      accessibility_id=import_rekeyed_addresses_skip_button
 # Per-rekeyed-account checkbox (selecting it enables Continue, like the select-addresses screen).
-${REKEYED_ITEM_CHECKBOX_ANY}             xpath=//*[contains(@content-desc,'import_rekeyed_addresses_item_checkbox_') or contains(@name,'import_rekeyed_addresses_item_checkbox_')]
+${REKEYED_ITEM_CHECKBOX_ANY}                xpath=//*[contains(@content-desc,'import_rekeyed_addresses_item_checkbox_') or contains(@name,'import_rekeyed_addresses_item_checkbox_')]
 
 # Rescan-for-rekeyed flow (account options → See wallet structure → Scan new addresses). These are
 # label-based on both platforms (not getTestProps testIDs).
-${MORE_BUTTON}                           accessibility_id=more_button
-${SEE_WALLET_STRUCTURE_BUTTON}           xpath=//*[@content-desc='See wallet structure' or @text='See wallet structure']
-${SCAN_NEW_ADDRESSES_BUTTON}             xpath=//*[@content-desc='Scan new addresses' or @text='Scan new addresses']
-${ADD_ACCOUNT_IMPORT_BUTTON}             accessibility_id=add_account_import_button
+${MORE_BUTTON}                              accessibility_id=more_button
+${SEE_WALLET_STRUCTURE_BUTTON}              xpath=//*[@content-desc='See wallet structure' or @text='See wallet structure']
+${SCAN_NEW_ADDRESSES_BUTTON}                xpath=//*[@content-desc='Scan new addresses' or @text='Scan new addresses']
+${ADD_ACCOUNT_IMPORT_BUTTON}                accessibility_id=add_account_import_button
 
 # Algorand Secure Backup import
-${BACKUP_FILE_UPLOAD_BUTTON}             xpath=//android.view.ViewGroup[@resource-id="com.algorand.android:id/fileUploadView"]
-${SELECT_ALL_CHECKBOX}                   accessibility_id=import_select_addresses_select_all_checkbox
-${IMPORT_SELECT_CONTINUE_BUTTON}         accessibility_id=import_select_addresses_continue_button
+${BACKUP_FILE_UPLOAD_BUTTON}                xpath=//android.view.ViewGroup[@resource-id="com.algorand.android:id/fileUploadView"]
+${SELECT_ALL_CHECKBOX}                      accessibility_id=import_select_addresses_select_all_checkbox
+${IMPORT_SELECT_CONTINUE_BUTTON}            accessibility_id=import_select_addresses_continue_button
 # Per-address checkbox on the "Select addresses to add" screen (selecting it enables Continue).
-${IMPORT_SELECT_ITEM_CHECKBOX_ANY}       xpath=//*[contains(@content-desc,'import_select_addresses_item_checkbox_') or contains(@name,'import_select_addresses_item_checkbox_')]
+${IMPORT_SELECT_ITEM_CHECKBOX_ANY}          xpath=//*[contains(@content-desc,'import_select_addresses_item_checkbox_') or contains(@name,'import_select_addresses_item_checkbox_')]
 
 # Permission dialogs
-${ALLOW_NOTIFICATION_BUTTON}             id=com.android.permissioncontroller:id/permission_allow_button
+${ALLOW_NOTIFICATION_BUTTON}                id=com.android.permissioncontroller:id/permission_allow_button
 
 # Existing wallet indicator (shown when wallet already exists)
-${EXISTING_WALLET_INDICATOR}             accessibility_id=account_selection_button
+${EXISTING_WALLET_INDICATOR}                accessibility_id=account_selection_button

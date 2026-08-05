@@ -1,12 +1,14 @@
 *** Settings ***
-Documentation     Keywords for the Rekey feature — Android. Fund-free: reach the rekey-to-standard
-...               confirm screen and assert the underfunded/blocked state on a zero-balance source
-...               (executing the rekey is an on-chain fee → funded, out of scope), plus open the
-...               rescan-rekeyed screen. Reuses the account-options + add-account keywords.
-Library           AppiumLibrary
-Resource          ../locators/rekey.resource
-Resource          ../keywords/common.resource
-Resource          ../keywords/accounts.resource
+Documentation       Keywords for the Rekey feature — Android. Fund-free: reach the rekey-to-standard
+...                 confirm screen and assert the underfunded/blocked state on a zero-balance source
+...                 (executing the rekey is an on-chain fee → funded, out of scope), plus open the
+...                 rescan-rekeyed screen. Reuses the account-options + add-account keywords.
+
+Library             AppiumLibrary
+Resource            ../locators/rekey.resource
+Resource            ../keywords/common.resource
+Resource            ../keywords/accounts.resource
+
 
 *** Keywords ***
 Return To Account Home From Rekey

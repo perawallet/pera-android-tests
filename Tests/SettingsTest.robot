@@ -1,12 +1,15 @@
 *** Settings ***
-Documentation     Settings screen test suite (Android) — parity with iOS (20 cases).
-...               Suite Setup opens the app once, creates a fresh wallet (PIN prompt dismissed),
-...               and navigates to the Settings screen. Each test starts from and returns to the
-...               Settings anchor so the next test begins from the same point.
-Resource          ../Resources/keywords/common.resource
-Resource          ../Resources/keywords/settings.resource
-Suite Setup       Settings Suite Setup
-Suite Teardown    Close App
+Documentation       Settings screen test suite (Android) — parity with iOS (20 cases).
+...                 Suite Setup opens the app once, creates a fresh wallet (PIN prompt dismissed),
+...                 and navigates to the Settings screen. Each test starts from and returns to the
+...                 Settings anchor so the next test begins from the same point.
+
+Resource            ../Resources/keywords/common.resource
+Resource            ../Resources/keywords/settings.resource
+
+Suite Setup         Settings Suite Setup
+Suite Teardown      Close App
+
 
 *** Test Cases ***
 User Can Navigate To Settings And Verify All Sections
@@ -133,6 +136,7 @@ User Can Open The Privacy Policy Webview
     [Tags]    Settings    Support
     Open Privacy Policy
     Close WebView
+
 
 *** Keywords ***
 Settings Suite Setup

@@ -1,0 +1,43 @@
+# Robocop 8.x — linter + formatter config for the Robot Framework suite.
+# Philosophy: enforce correctness, spacing, and non-deprecated syntax; keep the gate GREEN today by
+# muting the noisiest purely-stylistic rules, and tighten over time.
+
+[tool.robocop]
+exclude = [".venv", "env", "wc-harness", "scripts", "results", "log"]
+
+[tool.robocop.lint]
+# Muted (intentional): keyword/test doc-presence and cosmetic ordering/length rules that would flag
+# hundreds of legitimate lines (long xpaths/locators, suite-level docs instead of per-keyword).
+ignore = [
+    # --- Cosmetic / opinionated (permanent) ---
+    "DOC01",  # missing-keyword-doc
+    "DOC02",  # missing-test-doc (suites are documented at suite level)
+    "DOC03",  # missing-suite-doc (some resource files need none)
+    "DOC04",  # missing-keyword-doc variants
+    "LEN08",  # too-long-line (xpaths/locators are legitimately long)
+    "LEN03",  # too-long keyword/test name (descriptive case names are intentional)
+    "ORD01",  # section/keyword order (cosmetic)
+    "MISC09", # misc style
+    "VAR02",  # unused ${i} FOR-loop counters are idiomatic
+    # --- Deferred to the RF-construct modernization pass (logic rewrites; need device validation) ---
+    "DEPR05", # Set Variable -> VAR
+    "DEPR08", # Run Keyword If -> IF
+    "DEPR10", # Return From Keyword If -> IF + RETURN
+    # --- Deferred to the classification pass (W1.3 tag cleanup) ---
+    "DEPR07", # Force Tags -> Test Tags
+    "TAG05",  # tag casing/format
+    "TAG06",  # tag already set by Force Tags (redundant)
+    # --- Cosmetic structural (permanent) ---
+    "IMP01",  # BuiltIn library import ordering
+    "IMP02",  # BuiltIn library import ordering
+    "VAR05",  # suite-scope variable (intentional for shared test state)
+    "LEN28",  # file-too-many-lines (large keyword resources are fine)
+]
+
+[tool.robocop.format]
+# Disable ReplaceRunKeywordIf: keep the existing `Run Keyword If` style; the IF/END modernization is a
+# separate, device-validated change (it rewrites logic structure, not just whitespace). All remaining
+# formatters are whitespace/alignment/normalization only.
+# ReplaceRunKeywordIf: keep `Run Keyword If` (IF/END modernization is a separate device-validated pass).
+# NormalizeTags: leave tag casing/values to the deliberate classification pass, not the formatter.
+configure = ["ReplaceRunKeywordIf.enabled=False", "NormalizeTags.enabled=False"]

@@ -1,7 +1,8 @@
 *** Settings ***
-Library       AppiumLibrary
-Resource      ../locators/swap.resource
-Resource      ../keywords/common.resource
+Library     AppiumLibrary
+Resource    ../locators/swap.resource
+Resource    ../keywords/common.resource
+
 
 *** Keywords ***
 Dismiss Swap Age Gate If Present
@@ -42,6 +43,7 @@ Ensure Quote Or Skip
     ...    No live swap quote returned for ${amount} on this run (backend / liquidity — not an app defect).
 
 # ─── S-A Entry ───────────────────────────────────────────────────────────────
+
 Swap Screen Loads With Form
     [Documentation]    S-A-01: Swap tab opens the swap form (pay-amount input present). The Swap
     ...                CTA only renders once a valid amount/quote exists, so it's not asserted here.
@@ -50,6 +52,7 @@ Swap Screen Loads With Form
     Capture Page Screenshot
 
 # ─── S-B Form & amount ───────────────────────────────────────────────────────
+
 Enter Pay Amount Produces A Quote
     [Documentation]    S-B-01: entering a pay amount fetches a quote and populates the receive
     ...                amount (read-only). Quote is read-only — no funds required.
@@ -77,7 +80,13 @@ Return To Clean Swap Form
         ${cx}=    Evaluate    int(${w} / 2)
         ${sy}=    Evaluate    int(${h} * 0.12)
         ${ey}=    Evaluate    int(${h} * 0.92)
-        Run Keyword And Ignore Error    Swipe    start_x=${cx}    start_y=${sy}    end_x=${cx}    end_y=${ey}    duration=600
+        Run Keyword And Ignore Error
+        ...    Swipe
+        ...    start_x=${cx}
+        ...    start_y=${sy}
+        ...    end_x=${cx}
+        ...    end_y=${ey}
+        ...    duration=600
         Sleep    1s
     END
     ${ok}=    Run Keyword And Return Status
@@ -132,6 +141,7 @@ Invalid Amount Shows No Swap CTA
     Capture Page Screenshot
 
 # ─── S-C Asset selection ─────────────────────────────────────────────────────
+
 Reset Swap App By Relaunch
     [Documentation]    Test teardown for tests that MUTATE persistent swap-form state (asset selection,
     ...                flip, config presets) — a relaunch guarantees the next test starts from a pristine
@@ -152,7 +162,13 @@ Dismiss Asset Picker
     ${cx}=    Evaluate    int(${w} / 2)
     ${sy}=    Evaluate    int(${h} * 0.18)
     ${ey}=    Evaluate    int(${h} * 0.92)
-    Run Keyword And Ignore Error    Swipe    start_x=${cx}    start_y=${sy}    end_x=${cx}    end_y=${ey}    duration=600
+    Run Keyword And Ignore Error
+    ...    Swipe
+    ...    start_x=${cx}
+    ...    start_y=${sy}
+    ...    end_x=${cx}
+    ...    end_y=${ey}
+    ...    duration=600
     Sleep    1s
 
 Open Pay Asset Selector
@@ -240,6 +256,7 @@ Flip Direction Swaps Pay And Receive
     Capture Page Screenshot
 
 # ─── S-D Configuration & slippage ────────────────────────────────────────────
+
 Open Swap Configuration Sheet
     [Documentation]    Opens the configuration sheet from the form (gear/configure button).
     Navigate To Swap
@@ -302,6 +319,7 @@ Configuration Valid Custom Slippage Is Accepted
     Capture Page Screenshot
 
 # ─── S-E Provider selection ──────────────────────────────────────────────────
+
 Provider Row Shown With Quote
     [Documentation]    S-E-01: after a quote, the provider row (auto-selected best) is shown.
     Navigate To Swap
@@ -322,6 +340,7 @@ Open Provider Sheet And Apply Auto
     Capture Page Screenshot
 
 # ─── S-F Quote details & price impact ────────────────────────────────────────
+
 Swap Button Opens Confirmation Sheet
     [Documentation]    S-F-01: the Swap button opens the confirmation sheet with the slide-to-confirm
     ...                control (the quote details render in the same sheet). The 'swap-confirm'
@@ -337,7 +356,9 @@ Swap Button Opens Confirmation Sheet
     # 'enabled' flag is unreliable here), so treat "didn't open" as the Tier-2 skip signal.
     ${opened}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SWAP_CONFIRM_SLIDE}    timeout=20s
-    Run Keyword If    not ${opened}    Skip
+    Run Keyword If
+    ...    not ${opened}
+    ...    Skip
     ...    Swap CTA did not open the confirmation — opening it requires a funded account (Tier-2). Tier-1 covers the form/quote/config/provider up to this point.
     Capture Page Screenshot
 
@@ -350,17 +371,30 @@ High Price Impact Warning For Large Amount
     Input Text    ${SWAP_PAY_INPUT}    1000000
     Sleep    3s
     ${q}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
-    Run Keyword If    not ${q}    Skip    No quote for a very large amount (pair liquidity/limits) — can't assert price impact.
+    Run Keyword If
+    ...    not ${q}
+    ...    Skip
+    ...    No quote for a very large amount (pair liquidity/limits) — can't assert price impact.
     ${enabled}=    Run Keyword And Return Status    Element Should Be Enabled    ${SWAP_BUTTON}
-    Run Keyword If    not ${enabled}    Skip    Swap CTA disabled (no funds) — confirmation/price-impact needs a funded account (Tier-2).
+    Run Keyword If
+    ...    not ${enabled}
+    ...    Skip
+    ...    Swap CTA disabled (no funds) — confirmation/price-impact needs a funded account (Tier-2).
     Click Element    ${SWAP_BUTTON}
-    ${opened}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_CONFIRM_SLIDE}    timeout=20s
+    ${opened}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element
+    ...    ${SWAP_CONFIRM_SLIDE}
+    ...    timeout=20s
     Run Keyword If    not ${opened}    Skip    Confirmation did not open for the large amount (quote rejected).
-    ${warn}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_CONFIRM_WARNING}    timeout=8s
+    ${warn}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element
+    ...    ${SWAP_CONFIRM_WARNING}
+    ...    timeout=8s
     Run Keyword If    not ${warn}    Skip    Price impact below the warning threshold for this pair/amount.
     Capture Page Screenshot
 
 # ─── S-H History & pairs ─────────────────────────────────────────────────────
+
 Recent Pairs Widget Renders
     [Documentation]    S-H-01: the recent-pairs widget renders. Recent pairs need prior swap
     ...                history, so on a fresh (never-swapped) account it may be absent — skip then.
@@ -393,6 +427,7 @@ Top Pairs Render On Form
     Capture Page Screenshot
 
 # ─── PERA-3065 Main Swap UI ───────────────────────────────────────────────────
+
 Open Swap Info Support
     [Documentation]    S-A-02 (PERA-3065 / Main-Swap-UI #3): the info icon opens the Pera swap support
     ...                article as a WebView OVERLAY (pushWebView) on top of the form — assert the
@@ -419,6 +454,7 @@ Verify Swap Balance Displayed
     Capture Page Screenshot
 
 # ─── Swap-V2 gaps: provider manual-select + Top-5 tap (existing testIDs) ──────
+
 Select Provider Manually
     [Documentation]    Provider-Settings: open Change Provider, pick a NON-auto provider, Apply.
     ...                Needs a live quote (provider list) — skip if the backend returns none.
@@ -427,9 +463,15 @@ Select Provider Manually
     ${row}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_PROVIDER_ROW}    timeout=20s
     Run Keyword If    not ${row}    Skip    No provider row (no quote) — provider selection needs a live quote.
     Click Element    ${SWAP_PROVIDER_ROW}
-    ${opened}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_PROVIDER_APPLY}    timeout=15s
+    ${opened}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element
+    ...    ${SWAP_PROVIDER_APPLY}
+    ...    timeout=15s
     Run Keyword If    not ${opened}    Skip    Provider sheet did not open.
-    ${alt}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_PROVIDER_OPTION_NONAUTO}    timeout=8s
+    ${alt}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element
+    ...    ${SWAP_PROVIDER_OPTION_NONAUTO}
+    ...    timeout=8s
     Run Keyword If    ${alt}    Click Element    ${SWAP_PROVIDER_OPTION_NONAUTO}
     Click Element    ${SWAP_PROVIDER_APPLY}
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=15s
@@ -439,7 +481,10 @@ Tap Top Pair Populates Form
     [Documentation]    Top-5: tapping a top-pair populates it into the swap form. Top pairs are
     ...                backend-driven (24h volume) — skip if the section is empty on this run.
     Navigate To Swap
-    ${present}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_TOP_PAIR_FIRST}    timeout=20s
+    ${present}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element
+    ...    ${SWAP_TOP_PAIR_FIRST}
+    ...    timeout=20s
     Run Keyword If    not ${present}    Skip    Top-5 pairs absent (backend 24h-volume data) on this run.
     Click Element    ${SWAP_TOP_PAIR_FIRST}
     Wait Until Page Contains Element    ${SWAP_PAY_ASSET_SELECTOR}    timeout=15s
@@ -447,6 +492,7 @@ Tap Top Pair Populates Form
     Capture Page Screenshot
 
 # ─── Swap-V2 Batch-2: local-currency / quote-error (need app testIDs) ───
+
 Toggle Use Local Currency
     [Documentation]    Swap-Settings: open configuration, toggle USE LOCAL CURRENCY, assert it flips.
     Navigate To Swap
@@ -464,7 +510,10 @@ Invalid Amount Shows Quote Error
     Run Keyword And Ignore Error    Clear Text    ${SWAP_PAY_INPUT}
     Input Text    ${SWAP_PAY_INPUT}    999999999
     ${err}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_QUOTE_ERROR}    timeout=30s
-    Run Keyword If    not ${err}    Skip    No quote-error surfaced for the large amount on this run (backend returned a quote).
+    Run Keyword If
+    ...    not ${err}
+    ...    Skip
+    ...    No quote-error surfaced for the large amount on this run (backend returned a quote).
     Page Should Contain Element    ${SWAP_QUOTE_ERROR}
     Capture Page Screenshot
 
@@ -472,7 +521,13 @@ Verify Choose An Asset Empty State
     [Documentation]    Main-Swap-UI #12: with no receive asset selected, the selector shows
     ...                "Choose an asset". Skip if this account already has a default pair seeded.
     Navigate To Swap
-    ${empty}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_CHOOSE_ASSET}    timeout=15s
-    Run Keyword If    not ${empty}    Skip    Receive asset pre-selected on this account (no empty "Choose an asset" state).
+    ${empty}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element
+    ...    ${SWAP_CHOOSE_ASSET}
+    ...    timeout=15s
+    Run Keyword If
+    ...    not ${empty}
+    ...    Skip
+    ...    Receive asset pre-selected on this account (no empty "Choose an asset" state).
     Page Should Contain Element    ${SWAP_CHOOSE_ASSET}
     Capture Page Screenshot

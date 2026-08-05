@@ -1,9 +1,11 @@
 *** Settings ***
-Documentation     Locators for the Accounts feature (account detail, account switcher, add-account,
-...               account-options sheet, receive, Menu tab). testIDs verified against the app
-...               (apps/mobile/src/modules/accounts + modules/menu). Account CRUD is mostly gorhom
-...               bottom-sheet content over Home — dismiss via backdrop/close, not the back key.
-Library           AppiumLibrary
+Documentation       Locators for the Accounts feature (account detail, account switcher, add-account,
+...                 account-options sheet, receive, Menu tab). testIDs verified against the app
+...                 (apps/mobile/src/modules/accounts + modules/menu). Account CRUD is mostly gorhom
+...                 bottom-sheet content over Home — dismiss via backdrop/close, not the back key.
+
+Library             AppiumLibrary
+
 
 *** Variables ***
 # --- Account detail (Home) ---
@@ -11,80 +13,80 @@ Library           AppiumLibrary
 # only (accessibilityLabel-override family), NOT accessibility_id. So we anchor "on Home" on
 # account_selection_button + the button-panel actions (which DO expose as accessibility_id, proven by
 # the send/receive suite), not on account_screen.
-${ACC_SELECTION_BUTTON}           accessibility_id=account_selection_button
-${ACC_HOME_TAB}                   accessibility_id=Home
-${ACC_BUTTON_PANEL}               accessibility_id=button_panel
-${ACC_SEND_BUTTON}                accessibility_id=send_button
-${ACC_RECEIVE_BUTTON}             accessibility_id=receive_button
-${ACC_MORE_BUTTON}                accessibility_id=more_button
+${ACC_SELECTION_BUTTON}             accessibility_id=account_selection_button
+${ACC_HOME_TAB}                     accessibility_id=Home
+${ACC_BUTTON_PANEL}                 accessibility_id=button_panel
+${ACC_SEND_BUTTON}                  accessibility_id=send_button
+${ACC_RECEIVE_BUTTON}               accessibility_id=receive_button
+${ACC_MORE_BUTTON}                  accessibility_id=more_button
 
 # --- Account switcher / list (bottom sheet) ---
 # add-account is a touchable -> accessibility_id works. search/close are ICON buttons -> Android
 # exposes them as resource-id ONLY (not accessibility_id), so match on resource-id.
-${ACC_MENU_ADD_BUTTON}            accessibility_id=account_menu_add_account_button
-${ACC_MENU_SEARCH_BUTTON}         xpath=//*[@resource-id='account_menu_search_button']
-${ACC_MENU_CLOSE_BUTTON}          xpath=//*[@resource-id='account_menu_close_button']
+${ACC_MENU_ADD_BUTTON}              accessibility_id=account_menu_add_account_button
+${ACC_MENU_SEARCH_BUTTON}           xpath=//*[@resource-id='account_menu_search_button']
+${ACC_MENU_CLOSE_BUTTON}            xpath=//*[@resource-id='account_menu_close_button']
 
 # --- Add-account options screen ---
-${ACC_ADD_IMPORT_BUTTON}          accessibility_id=add_account_import_button
-${ACC_ADD_WATCH_BUTTON}           accessibility_id=add_account_watch_button
-${ACC_ADD_SEE_OTHER_BUTTON}       accessibility_id=add_account_see_other_options_button
+${ACC_ADD_IMPORT_BUTTON}            accessibility_id=add_account_import_button
+${ACC_ADD_WATCH_BUTTON}             accessibility_id=add_account_watch_button
+${ACC_ADD_SEE_OTHER_BUTTON}         accessibility_id=add_account_see_other_options_button
 # close is an icon button -> resource-id only on Android
-${ACC_ADD_CLOSE_BUTTON}           xpath=//*[@resource-id='add_account_close_button']
+${ACC_ADD_CLOSE_BUTTON}             xpath=//*[@resource-id='add_account_close_button']
 
 # --- Account-options sheet (more_button) ---
-${ACC_TYPE_INFO_BUTTON}           accessibility_id=account-type-info-button
+${ACC_TYPE_INFO_BUTTON}             accessibility_id=account-type-info-button
 # Option rows have NO testID (app blocker) -> tapped by exact label text (en). See needs-accounts-testids.
-${ACC_OPT_REMOVE_LABEL}           xpath=//*[@text='Remove Account' or @content-desc='Remove Account']
-${ACC_OPT_RENAME_LABEL}           xpath=//*[@text='Rename Account' or @content-desc='Rename Account']
-${ACC_OPT_COPY_LABEL}             xpath=//*[@text='Copy Address' or @content-desc='Copy Address']
+${ACC_OPT_REMOVE_LABEL}             xpath=//*[@text='Remove Account' or @content-desc='Remove Account']
+${ACC_OPT_RENAME_LABEL}             xpath=//*[@text='Rename Account' or @content-desc='Rename Account']
+${ACC_OPT_COPY_LABEL}               xpath=//*[@text='Copy Address' or @content-desc='Copy Address']
 # Remove-account CONFIRMATION button (this one DOES ship a testID)
-${ACC_REMOVE_CONFIRM_BUTTON}      accessibility_id=remove_account_confirm_button
+${ACC_REMOVE_CONFIRM_BUTTON}        accessibility_id=remove_account_confirm_button
 # --- Account-options ROWS (PERA-4686 testIDs on the touchables → accessibility_id on Android) ---
-${ACC_OPT_REMOVE}                 xpath=//*[@resource-id='account_option_remove-account']
-${ACC_OPT_RENAME}                 xpath=//*[@resource-id='account_option_rename-account']
-${ACC_OPT_VIEW_PASSPHRASE}        xpath=//*[@resource-id='account_option_view-passphrase']
-${ACC_OPT_COPY_ADDRESS}           xpath=//*[@resource-id='account_option_copy-address']
+${ACC_OPT_REMOVE}                   xpath=//*[@resource-id='account_option_remove-account']
+${ACC_OPT_RENAME}                   xpath=//*[@resource-id='account_option_rename-account']
+${ACC_OPT_VIEW_PASSPHRASE}          xpath=//*[@resource-id='account_option_view-passphrase']
+${ACC_OPT_COPY_ADDRESS}             xpath=//*[@resource-id='account_option_copy-address']
 # --- Rename sheet (PERA-4686) ---
-${ACC_RENAME_INPUT}               accessibility_id=rename_account_input
-${ACC_RENAME_SAVE}                accessibility_id=rename_account_save_button
+${ACC_RENAME_INPUT}                 accessibility_id=rename_account_input
+${ACC_RENAME_SAVE}                  accessibility_id=rename_account_save_button
 # --- View-passphrase flow (existing app testIDs; container may be resource-id on Android) ---
-${ACC_PASSPHRASE_ACK_SHEET}       xpath=//*[@resource-id='passphrase_acknowledge_bottom_sheet' or @content-desc='passphrase_acknowledge_bottom_sheet']
-${ACC_PASSPHRASE_ACK_REVEAL}      accessibility_id=passphrase_acknowledge_bottom_sheet_reveal
-${ACC_PASSPHRASE_ACK_CANCEL}      accessibility_id=passphrase_acknowledge_bottom_sheet_cancel
-${ACC_PASSPHRASE_ACK_ROW0}        accessibility_id=passphrase_acknowledge_bottom_sheet_row_0
-${ACC_PASSPHRASE_ACK_ROW1}        accessibility_id=passphrase_acknowledge_bottom_sheet_row_1
-${ACC_PASSPHRASE_ACK_ROW2}        accessibility_id=passphrase_acknowledge_bottom_sheet_row_2
-${ACC_PASSPHRASE_ACK_ROW3}        accessibility_id=passphrase_acknowledge_bottom_sheet_row_3
-${ACC_PASSPHRASE_GRID}            xpath=//*[@resource-id='view_passphrase_bottom_sheet_grid' or @content-desc='view_passphrase_bottom_sheet_grid']
-${ACC_PASSPHRASE_SHEET}           xpath=//*[@resource-id='view_passphrase_bottom_sheet' or @content-desc='view_passphrase_bottom_sheet']
-${ACC_RENAME_NEW_NAME}            E2E Renamed
+${ACC_PASSPHRASE_ACK_SHEET}         xpath=//*[@resource-id='passphrase_acknowledge_bottom_sheet' or @content-desc='passphrase_acknowledge_bottom_sheet']
+${ACC_PASSPHRASE_ACK_REVEAL}        accessibility_id=passphrase_acknowledge_bottom_sheet_reveal
+${ACC_PASSPHRASE_ACK_CANCEL}        accessibility_id=passphrase_acknowledge_bottom_sheet_cancel
+${ACC_PASSPHRASE_ACK_ROW0}          accessibility_id=passphrase_acknowledge_bottom_sheet_row_0
+${ACC_PASSPHRASE_ACK_ROW1}          accessibility_id=passphrase_acknowledge_bottom_sheet_row_1
+${ACC_PASSPHRASE_ACK_ROW2}          accessibility_id=passphrase_acknowledge_bottom_sheet_row_2
+${ACC_PASSPHRASE_ACK_ROW3}          accessibility_id=passphrase_acknowledge_bottom_sheet_row_3
+${ACC_PASSPHRASE_GRID}              xpath=//*[@resource-id='view_passphrase_bottom_sheet_grid' or @content-desc='view_passphrase_bottom_sheet_grid']
+${ACC_PASSPHRASE_SHEET}             xpath=//*[@resource-id='view_passphrase_bottom_sheet' or @content-desc='view_passphrase_bottom_sheet']
+${ACC_RENAME_NEW_NAME}              E2E Renamed
 # Optional backup-warning "Continue" step before the confirm (fresh un-backed-up wallet)
-${ACC_REMOVE_CONTINUE_LABEL}      xpath=//*[@text='Yes, continue' or @content-desc='Yes, continue']
-${ACC_REMOVE_CANCEL_LABEL}        xpath=//*[@text='No, keep account' or @content-desc='No, keep account' or @text='Cancel' or @content-desc='Cancel']
+${ACC_REMOVE_CONTINUE_LABEL}        xpath=//*[@text='Yes, continue' or @content-desc='Yes, continue']
+${ACC_REMOVE_CANCEL_LABEL}          xpath=//*[@text='No, keep account' or @content-desc='No, keep account' or @text='Cancel' or @content-desc='Cancel']
 # --- Phase-2 (PERA-4686) NEW testIDs: switcher-row select + remove-execute confirmations ---
-${ACC_SWITCHER_ROW_ANY}           xpath=//*[starts-with(@resource-id,'account_switcher_row_') or starts-with(@content-desc,'account_switcher_row_')]
-${ACC_REMOVE_CANCEL_BUTTON}       accessibility_id=remove_account_cancel_button
-${ACC_REMOVE_BACKUP_CONTINUE}     accessibility_id=remove_account_backup_continue_button
-${ACC_REMOVE_BACKUP_CANCEL}       accessibility_id=remove_account_backup_cancel_button
+${ACC_SWITCHER_ROW_ANY}             xpath=//*[starts-with(@resource-id,'account_switcher_row_') or starts-with(@content-desc,'account_switcher_row_')]
+${ACC_REMOVE_CANCEL_BUTTON}         accessibility_id=remove_account_cancel_button
+${ACC_REMOVE_BACKUP_CONTINUE}       accessibility_id=remove_account_backup_continue_button
+${ACC_REMOVE_BACKUP_CANCEL}         accessibility_id=remove_account_backup_cancel_button
 
 # --- Receive QR (shared with send/receive) ---
-${ACC_RECEIVE_COPY_ADDRESS}       accessibility_id=receive_copy_address_button
-${ACC_RECEIVE_SHARE_ADDRESS}      accessibility_id=receive_share_address_button
+${ACC_RECEIVE_COPY_ADDRESS}         accessibility_id=receive_copy_address_button
+${ACC_RECEIVE_SHARE_ADDRESS}        accessibility_id=receive_share_address_button
 
 # --- Menu tab ---
 # The Menu tab is the one tab with an explicit tabBarButtonTestID='tab_menu_button' -> on Android the
 # real tappable button is resource-id=tab_menu_button. Tapping content-desc='Menu' (the label) does
 # NOT switch tabs. (Home/Discover/Swap have no testID and navigate via their content-desc label.)
-${ACC_MENU_TAB}                   xpath=//*[@resource-id='tab_menu_button']
-${ACC_MENU_SCREEN}                accessibility_id=menu_screen
-${ACC_MENU_SETTINGS_BUTTON}       accessibility_id=menu_settings_button
-${ACC_MENU_STAKING_BUTTON}        accessibility_id=menu_staking_button
-${ACC_MENU_CONTACTS_BUTTON}       accessibility_id=menu_contacts_button
-${ACC_SETTINGS_SECURITY_ITEM}     accessibility_id=settings_item_security
+${ACC_MENU_TAB}                     xpath=//*[@resource-id='tab_menu_button']
+${ACC_MENU_SCREEN}                  accessibility_id=menu_screen
+${ACC_MENU_SETTINGS_BUTTON}         accessibility_id=menu_settings_button
+${ACC_MENU_STAKING_BUTTON}          accessibility_id=menu_staking_button
+${ACC_MENU_CONTACTS_BUTTON}         accessibility_id=menu_contacts_button
+${ACC_SETTINGS_SECURITY_ITEM}       accessibility_id=settings_item_security
 
 # --- Bottom-sheet dismissal ---
-${ACC_BOTTOM_SHEET_BACKDROP}      xpath=//*[@content-desc='Bottom sheet backdrop']
+${ACC_BOTTOM_SHEET_BACKDROP}        xpath=//*[@content-desc='Bottom sheet backdrop']
 
 # --- App package (relaunch teardown recovery) ---
-${ACC_APP_PACKAGE}                com.algorand.perarn.staging
+${ACC_APP_PACKAGE}                  com.algorand.perarn.staging

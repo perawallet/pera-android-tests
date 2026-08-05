@@ -1,10 +1,12 @@
 *** Settings ***
-Documentation     Keywords for the Assets feature — Android. Fund-independent: add-asset search + the
-...               opt-in CONFIRMATION sheet (asserted, never slid — a real opt-in needs ~0.1 ALGO MBR)
-...               + asset detail for ALGO. A freshly created (ALGO-only) wallet is enough.
-Library           AppiumLibrary
-Resource          ../locators/assets.resource
-Resource          ../keywords/common.resource
+Documentation       Keywords for the Assets feature — Android. Fund-independent: add-asset search + the
+...                 opt-in CONFIRMATION sheet (asserted, never slid — a real opt-in needs ~0.1 ALGO MBR)
+...                 + asset detail for ALGO. A freshly created (ALGO-only) wallet is enough.
+
+Library             AppiumLibrary
+Resource            ../locators/assets.resource
+Resource            ../keywords/common.resource
+
 
 *** Keywords ***
 Return To Account Home From Assets
@@ -39,7 +41,7 @@ Search Add Asset For USDC
         Input Text    ${AST_SEARCH_INPUT}    USDC
         ${found}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${AST_USDC_RESULT}    timeout=15s
-        Exit For Loop If    ${found}
+        IF    ${found}    BREAK
         Sleep    2s
     END
     Wait Until Page Contains Element    ${AST_USDC_RESULT}    timeout=15s

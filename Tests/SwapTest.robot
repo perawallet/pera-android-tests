@@ -1,11 +1,14 @@
 *** Settings ***
-Documentation     Swap (Tier 1 — no funds / no on-chain execution) — Android.
-...               Covers the pre-execution surface: entry, form, quotes, config, providers, history.
-Resource          ../Resources/keywords/common.resource
-Resource          ../Resources/keywords/swap.resource
-Suite Setup       Open Application For Tests
-Suite Teardown    Close App
-Test Teardown     Return To Clean Swap Form
+Documentation       Swap (Tier 1 — no funds / no on-chain execution) — Android.
+...                 Covers the pre-execution surface: entry, form, quotes, config, providers, history.
+
+Resource            ../Resources/keywords/common.resource
+Resource            ../Resources/keywords/swap.resource
+
+Suite Setup         Open Application For Tests
+Suite Teardown      Close App
+Test Teardown       Return To Clean Swap Form
+
 
 *** Test Cases ***
 S-A-01 Swap Screen Loads With Form

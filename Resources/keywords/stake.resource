@@ -1,10 +1,12 @@
 *** Settings ***
-Library       AppiumLibrary
-Resource      ../locators/stake.resource
-Resource      ../keywords/common.resource
+Library     AppiumLibrary
+Resource    ../locators/stake.resource
+Resource    ../keywords/common.resource
+
 
 *** Variables ***
 ${STAKING_AVAILABLE}    True
+
 
 *** Keywords ***
 Handle Notification Permission If Present
@@ -12,7 +14,9 @@ Handle Notification Permission If Present
     ...                notification dialog reappears over the splash. Grant it if present
     ...                (resource-id first, then text fallback) so onboarding can proceed.
     ${by_id}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    id=com.android.permissioncontroller:id/permission_allow_button    timeout=12s
+    ...    Wait Until Page Contains Element
+    ...    id=com.android.permissioncontroller:id/permission_allow_button
+    ...    timeout=12s
     IF    ${by_id}
         Click Element    id=com.android.permissioncontroller:id/permission_allow_button
         Sleep    1s
