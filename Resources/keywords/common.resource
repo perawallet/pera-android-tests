@@ -1,8 +1,9 @@
 *** Settings ***
-Library       AppiumLibrary
-Resource      ../locators/onboarding.resource
-Resource      ../locators/send_receive.resource
-Resource      ../variables/common.resource
+Library     AppiumLibrary
+Resource    ../locators/onboarding.resource
+Resource    ../locators/send_receive.resource
+Resource    ../variables/common.resource
+
 
 *** Keywords ***
 Open Application For Tests
@@ -93,9 +94,7 @@ Import Test Account
     # screen. Tolerant: click it if shown, else proceed straight to the passphrase fields.
     ${info_shown}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${IMPORT_INFO_RECOVER_BUTTON}    timeout=15s
-    IF    ${info_shown}
-        Click Element    ${IMPORT_INFO_RECOVER_BUTTON}
-    END
+    IF    ${info_shown}    Click Element    ${IMPORT_INFO_RECOVER_BUTTON}
     Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
     Input Text    ${PASSPHRASE_INPUT_0}    ${MNEMONIC_25_WORD}
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
@@ -122,10 +121,10 @@ Swipe By Percent
     [Arguments]    ${start_x_pct}    ${start_y_pct}    ${end_x_pct}    ${end_y_pct}    ${duration}=800
     ${w}=    Get Window Width
     ${h}=    Get Window Height
-    ${sx}=   Evaluate    int(${w} * ${start_x_pct} / 100)
-    ${sy}=   Evaluate    int(${h} * ${start_y_pct} / 100)
-    ${ex}=   Evaluate    int(${w} * ${end_x_pct} / 100)
-    ${ey}=   Evaluate    int(${h} * ${end_y_pct} / 100)
+    ${sx}=    Evaluate    int(${w} * ${start_x_pct} / 100)
+    ${sy}=    Evaluate    int(${h} * ${start_y_pct} / 100)
+    ${ex}=    Evaluate    int(${w} * ${end_x_pct} / 100)
+    ${ey}=    Evaluate    int(${h} * ${end_y_pct} / 100)
     Swipe    start_x=${sx}    start_y=${sy}    end_x=${ex}    end_y=${ey}    duration=${duration}
 
 Close App

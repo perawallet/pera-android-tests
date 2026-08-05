@@ -1,40 +1,42 @@
 *** Settings ***
-Documentation     Locators for Transactions/Activity + Notifications — Android. Fund-free surface:
-...               the account History tab empty-state, Overview/NFTs/History tab switching, and the
-...               notifications center (bell -> Messages screen). Transaction rows / detail need a
-...               funded account with history (see TransactionsExecutionTest). Android exposes
-...               container testIDs as resource-id; touchables as accessibility_id.
-Library           AppiumLibrary
+Documentation       Locators for Transactions/Activity + Notifications — Android. Fund-free surface:
+...                 the account History tab empty-state, Overview/NFTs/History tab switching, and the
+...                 notifications center (bell -> Messages screen). Transaction rows / detail need a
+...                 funded account with history (see TransactionsExecutionTest). Android exposes
+...                 container testIDs as resource-id; touchables as accessibility_id.
+
+Library             AppiumLibrary
+
 
 *** Variables ***
-${TX_ACCOUNT_SELECTION}       accessibility_id=account_selection_button
-${TX_MORE_BUTTON}             accessibility_id=more_button
+${TX_ACCOUNT_SELECTION}         accessibility_id=account_selection_button
+${TX_MORE_BUTTON}               accessibility_id=more_button
 # In-screen material-top tabs on the account detail (Overview / NFTs / History) — no testID; tapped
 # by their visible label (like the bottom-nav labels). Match content-desc/text as a fallback.
-${TX_OVERVIEW_TAB}            xpath=//*[@content-desc='Overview' or @text='Overview']
-${TX_NFTS_TAB}                xpath=//*[@resource-id='tab_nfts' or @content-desc='tab_nfts' or @content-desc='NFTs' or @text='NFTs']
-${TX_HISTORY_TAB}             xpath=//*[@resource-id='tab_history' or @content-desc='tab_history' or @content-desc='History' or @text='History']
-${TX_HISTORY_EMPTY_TEXT}      xpath=//*[contains(@text,'No transactions found') or contains(@content-desc,'No transactions found')]
+${TX_OVERVIEW_TAB}              xpath=//*[@content-desc='Overview' or @text='Overview']
+${TX_NFTS_TAB}                  xpath=//*[@resource-id='tab_nfts' or @content-desc='tab_nfts' or @content-desc='NFTs' or @text='NFTs']
+${TX_HISTORY_TAB}               xpath=//*[@resource-id='tab_history' or @content-desc='tab_history' or @content-desc='History' or @text='History']
+${TX_HISTORY_EMPTY_TEXT}        xpath=//*[contains(@text,'No transactions found') or contains(@content-desc,'No transactions found')]
 # NFT tab empty state — body "Welcome to your NFT Gallery! ..." (distinctive; the title is just "NFTs").
-${TX_NFT_EMPTY_TEXT}          xpath=//*[contains(@text,'NFT Gallery') or contains(@content-desc,'NFT Gallery')]
+${TX_NFT_EMPTY_TEXT}            xpath=//*[contains(@text,'NFT Gallery') or contains(@content-desc,'NFT Gallery')]
 # Notifications center — notifications_icon is the tappable touchable (raw testID). Messages screen
 # has an Inbox tab (inbox_screen / inbox_empty_state) + a Notifications tab (empty text).
-${TX_NOTIFICATIONS_ICON}      xpath=//*[@resource-id='notifications_icon' or @content-desc='notifications_icon']
-${TX_INBOX_SCREEN}            xpath=//*[@resource-id='inbox_screen' or @content-desc='inbox_screen']
-${TX_INBOX_EMPTY}             xpath=//*[@resource-id='inbox_empty_state' or @content-desc='inbox_empty_state']
-${TX_NOTIF_EMPTY_TEXT}        xpath=//*[contains(@text,'No current notifications') or contains(@content-desc,'No current notifications')]
-${TX_MESSAGES_ANY}            xpath=//*[@resource-id='inbox_screen' or @content-desc='inbox_screen' or contains(@text,'Notifications') or contains(@text,'Inbox')]
+${TX_NOTIFICATIONS_ICON}        xpath=//*[@resource-id='notifications_icon' or @content-desc='notifications_icon']
+${TX_INBOX_SCREEN}              xpath=//*[@resource-id='inbox_screen' or @content-desc='inbox_screen']
+${TX_INBOX_EMPTY}               xpath=//*[@resource-id='inbox_empty_state' or @content-desc='inbox_empty_state']
+${TX_NOTIF_EMPTY_TEXT}          xpath=//*[contains(@text,'No current notifications') or contains(@content-desc,'No current notifications')]
+${TX_MESSAGES_ANY}              xpath=//*[@resource-id='inbox_screen' or @content-desc='inbox_screen' or contains(@text,'Notifications') or contains(@text,'Inbox')]
 
 # --- Transaction detail (PERA-4686 transaction_row_* + existing transaction_details_screen) ---
-${TX_ROW_ANY}                 xpath=//*[starts-with(@resource-id,'transaction_row_') or starts-with(@content-desc,'transaction_row_')]
-${TX_DETAILS_SCREEN}          xpath=//*[@resource-id='transaction_details_screen' or @content-desc='transaction_details_screen']
+${TX_ROW_ANY}                   xpath=//*[starts-with(@resource-id,'transaction_row_') or starts-with(@content-desc,'transaction_row_')]
+${TX_DETAILS_SCREEN}            xpath=//*[@resource-id='transaction_details_screen' or @content-desc='transaction_details_screen']
 # Payment-detail field rows (testID-only, KeyValueRow/PWButton). TX-D2.
-${TX_DETAIL_AMOUNT}           xpath=//*[@resource-id='transaction_detail_amount' or @content-desc='transaction_detail_amount']
-${TX_DETAIL_FROM}             xpath=//*[@resource-id='transaction_detail_from' or @content-desc='transaction_detail_from']
-${TX_DETAIL_TO}               xpath=//*[@resource-id='transaction_detail_to' or @content-desc='transaction_detail_to']
-${TX_DETAIL_FEE}              xpath=//*[@resource-id='transaction_detail_fee' or @content-desc='transaction_detail_fee']
-${TX_DETAIL_EXPLORER}         xpath=//*[@resource-id='transaction_detail_explorer' or @content-desc='transaction_detail_explorer']
+${TX_DETAIL_AMOUNT}             xpath=//*[@resource-id='transaction_detail_amount' or @content-desc='transaction_detail_amount']
+${TX_DETAIL_FROM}               xpath=//*[@resource-id='transaction_detail_from' or @content-desc='transaction_detail_from']
+${TX_DETAIL_TO}                 xpath=//*[@resource-id='transaction_detail_to' or @content-desc='transaction_detail_to']
+${TX_DETAIL_FEE}                xpath=//*[@resource-id='transaction_detail_fee' or @content-desc='transaction_detail_fee']
+${TX_DETAIL_EXPLORER}           xpath=//*[@resource-id='transaction_detail_explorer' or @content-desc='transaction_detail_explorer']
 # --- Notifications / Inbox rows (PERA-4686 NEW testIDs: notification_row_<id> + asa_inbox_item) ---
-${TX_NOTIFICATION_ROW_ANY}    xpath=//*[starts-with(@resource-id,'notification_row_') or starts-with(@content-desc,'notification_row_')]
-${TX_ASA_INBOX_ITEM}          xpath=//*[@resource-id='asa_inbox_item' or @content-desc='asa_inbox_item']
-${TX_NOTIFICATIONS_TAB}       xpath=//*[@text='Notifications' or @content-desc='Notifications']
+${TX_NOTIFICATION_ROW_ANY}      xpath=//*[starts-with(@resource-id,'notification_row_') or starts-with(@content-desc,'notification_row_')]
+${TX_ASA_INBOX_ITEM}            xpath=//*[@resource-id='asa_inbox_item' or @content-desc='asa_inbox_item']
+${TX_NOTIFICATIONS_TAB}         xpath=//*[@text='Notifications' or @content-desc='Notifications']

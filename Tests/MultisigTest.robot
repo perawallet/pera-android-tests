@@ -1,11 +1,14 @@
 *** Settings ***
-Documentation     Multisig (Shared Account) creation suite — Android, Group A.
-...               Shared Suite Setup (wallet + Home anchor); each test returns to Home.
-Resource          ../Resources/keywords/common.resource
-Resource          ../Resources/keywords/multisig.resource
-Suite Setup       Open Application For Tests
-Suite Teardown    Close App
-Test Teardown     Navigate Back To Home
+Documentation       Multisig (Shared Account) creation suite — Android, Group A.
+...                 Shared Suite Setup (wallet + Home anchor); each test returns to Home.
+
+Resource            ../Resources/keywords/common.resource
+Resource            ../Resources/keywords/multisig.resource
+
+Suite Setup         Open Application For Tests
+Suite Teardown      Close App
+Test Teardown       Navigate Back To Home
+
 
 *** Test Cases ***
 A-01 Happy Path Create 2 Of 2 Shared Account

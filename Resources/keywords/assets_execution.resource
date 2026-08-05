@@ -1,15 +1,17 @@
 *** Settings ***
-Documentation     Assets Tier-2 — REAL on-chain asset execution on a funded TESTNET account (Android).
-...               Uses the funded KQB4 account (SEND_TESTNET_MNEMONICS, ~1058 testnet ALGO) imported
-...               and switched to Testnet via the send/receive setup. TESTNET ALGO is free (faucet),
-...               so opt-in/opt-out cost only the ~0.001 ALGO fee and the account is reused endlessly.
-...               Opt-in/opt-out are WITHIN the one account (not sends) — [[feedback_send_only_two_accounts]]
-...               is unaffected. The suite self-cleans (opts back out) so each run starts fresh.
-Library           AppiumLibrary
-Resource          ../locators/assets.resource
-Resource          ../keywords/common.resource
-Resource          ../keywords/assets.resource
-Resource          ../keywords/send_receive.resource
+Documentation       Assets Tier-2 — REAL on-chain asset execution on a funded TESTNET account (Android).
+...                 Uses the funded KQB4 account (SEND_TESTNET_MNEMONICS, ~1058 testnet ALGO) imported
+...                 and switched to Testnet via the send/receive setup. TESTNET ALGO is free (faucet),
+...                 so opt-in/opt-out cost only the ~0.001 ALGO fee and the account is reused endlessly.
+...                 Opt-in/opt-out are WITHIN the one account (not sends) — [[feedback_send_only_two_accounts]]
+...                 is unaffected. The suite self-cleans (opts back out) so each run starts fresh.
+
+Library             AppiumLibrary
+Resource            ../locators/assets.resource
+Resource            ../keywords/common.resource
+Resource            ../keywords/assets.resource
+Resource            ../keywords/send_receive.resource
+
 
 *** Keywords ***
 Reach Funded Testnet Account For Assets
@@ -22,10 +24,10 @@ Drag Slide To Confirm
     ...                pan — a tap does nothing). Mirrors the swap slide.
     [Arguments]    ${slide}
     ${loc}=    Get Element Location    ${slide}
-    ${size}=   Get Element Size    ${slide}
-    ${y}=      Evaluate    int(${loc}[y] + ${size}[height] / 2)
-    ${x1}=     Evaluate    int(${loc}[x] + ${size}[width] * 0.10)
-    ${x2}=     Evaluate    int(${loc}[x] + ${size}[width] * 0.95)
+    ${size}=    Get Element Size    ${slide}
+    ${y}=    Evaluate    int(${loc}[y] + ${size}[height] / 2)
+    ${x1}=    Evaluate    int(${loc}[x] + ${size}[width] * 0.10)
+    ${x2}=    Evaluate    int(${loc}[x] + ${size}[width] * 0.95)
     Swipe    start_x=${x1}    start_y=${y}    end_x=${x2}    end_y=${y}    duration=1500
 
 Verify Funded ALGO Asset Detail
@@ -42,7 +44,7 @@ Verify Funded Remove Assets Select All
     # until the manage button is present.
     FOR    ${i}    IN RANGE    3
         ${ok}=    Run Keyword And Return Status    Page Should Contain Element    ${AST_MANAGE_BUTTON}
-        Exit For Loop If    ${ok}
+        IF    ${ok}    BREAK
         Run Keyword And Ignore Error    Press Keycode    4
         Sleep    1s
     END
@@ -116,17 +118,18 @@ Opt Out Testnet Asset Executes
     Run Keyword And Ignore Error    Wait Until Page Contains Element    ${AST_MORE_BUTTON}    timeout=15s
     # Account-list opted-in USDC row carries a $ value ("U, USDC, USDC 0.00, $ 0.00"); search-result
     # rows instead read "USDC - <id>". Require the $ to avoid swiping a stale search result.
-    ${row}=    Set Variable    xpath=//*[@clickable='true' and starts-with(@content-desc,'U, USDC,') and contains(@content-desc,'$')]
+    ${row}=    Set Variable
+    ...    xpath=//*[@clickable='true' and starts-with(@content-desc,'U, USDC,') and contains(@content-desc,'$')]
     ${present}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${row}    timeout=15s
     IF    not ${present}
         Skip    Opt-out UI not reachable (add-asset sheet won't close / no account-row testID) — needs-assets-testids.
     END
     ${loc}=    Get Element Location    ${row}
-    ${size}=   Get Element Size    ${row}
-    ${y}=      Evaluate    int(${loc}[y] + ${size}[height] / 2)
-    ${x1}=     Evaluate    int(${loc}[x] + ${size}[width] * 0.90)
-    ${x2}=     Evaluate    int(${loc}[x] + ${size}[width] * 0.10)
+    ${size}=    Get Element Size    ${row}
+    ${y}=    Evaluate    int(${loc}[y] + ${size}[height] / 2)
+    ${x1}=    Evaluate    int(${loc}[x] + ${size}[width] * 0.90)
+    ${x2}=    Evaluate    int(${loc}[x] + ${size}[width] * 0.10)
     Swipe    start_x=${x1}    start_y=${y}    end_x=${x2}    end_y=${y}    duration=800
     ${revealed}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${AST_OPT_OUT_CONFIRM}    timeout=15s

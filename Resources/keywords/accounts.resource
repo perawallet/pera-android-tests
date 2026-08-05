@@ -1,17 +1,19 @@
 *** Settings ***
-Documentation     Keywords for the Accounts feature — account detail, account switcher, add-account
-...               entry, account-options sheet, receive QR, and the Menu tab. Fund-independent: a
-...               freshly created wallet is enough for everything here.
+Documentation       Keywords for the Accounts feature — account detail, account switcher, add-account
+...                 entry, account-options sheet, receive QR, and the Menu tab. Fund-independent: a
+...                 freshly created wallet is enough for everything here.
 ...
-...               Android testID exposure: touchable buttons (account_selection_button,
-...               account_menu_add_account_button, more_button, receive_button, menu_*_button) expose
-...               as accessibility_id; ICON/CONTAINER testIDs (account_screen, menu_screen, the
-...               menu search/close icons, add-account close icon) expose as resource-id ONLY — those
-...               are matched via xpath=resource-id in the locators. Each case self-closes what it
-...               opens so the teardown never has to relaunch (a relaunch re-triggers the PIN prompt).
-Library           AppiumLibrary
-Resource          ../locators/accounts.resource
-Resource          ../keywords/common.resource
+...                 Android testID exposure: touchable buttons (account_selection_button,
+...                 account_menu_add_account_button, more_button, receive_button, menu_*_button) expose
+...                 as accessibility_id; ICON/CONTAINER testIDs (account_screen, menu_screen, the
+...                 menu search/close icons, add-account close icon) expose as resource-id ONLY — those
+...                 are matched via xpath=resource-id in the locators. Each case self-closes what it
+...                 opens so the teardown never has to relaunch (a relaunch re-triggers the PIN prompt).
+
+Library             AppiumLibrary
+Resource            ../locators/accounts.resource
+Resource            ../keywords/common.resource
+
 
 *** Keywords ***
 Return To Account Home
@@ -185,7 +187,8 @@ Rename Account Updates Name
     Input Text    ${ACC_RENAME_INPUT}    ${ACC_RENAME_NEW_NAME}
     Click Element    ${ACC_RENAME_SAVE}
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=15s
-    Page Should Contain Element    xpath=//*[contains(@text,'${ACC_RENAME_NEW_NAME}') or contains(@content-desc,'${ACC_RENAME_NEW_NAME}')]
+    Page Should Contain Element
+    ...    xpath=//*[contains(@text,'${ACC_RENAME_NEW_NAME}') or contains(@content-desc,'${ACC_RENAME_NEW_NAME}')]
     Capture Page Screenshot
 
 Add Account To Wallet
@@ -238,9 +241,7 @@ Remove Account Executes
     Click Element    ${ACC_OPT_REMOVE}
     ${warn}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ACC_REMOVE_BACKUP_CONTINUE}    timeout=8s
-    IF    ${warn}
-        Click Element    ${ACC_REMOVE_BACKUP_CONTINUE}
-    END
+    IF    ${warn}    Click Element    ${ACC_REMOVE_BACKUP_CONTINUE}
     Wait Until Page Contains Element    ${ACC_REMOVE_CONFIRM_BUTTON}    timeout=15s
     Click Element    ${ACC_REMOVE_CONFIRM_BUTTON}
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=30s

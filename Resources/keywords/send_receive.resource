@@ -1,19 +1,21 @@
 *** Settings ***
-Library       AppiumLibrary
-Library       String
-Resource      ../locators/send_receive.resource
-Resource      ../locators/onboarding.resource
-Resource      ../keywords/common.resource
-Resource      ../keywords/onboarding.resource
+Library     AppiumLibrary
+Library     String
+Resource    ../locators/send_receive.resource
+Resource    ../locators/onboarding.resource
+Resource    ../keywords/common.resource
+Resource    ../keywords/onboarding.resource
+
 
 *** Variables ***
 # Funded testnet account for send/receive. SEND_TESTNET_MNEMONICS is a 24-word Universal (HD) wallet
 # secret (GitHub Actions secret + local .test-secrets.env); its primary address is SR_SELF_ADDRESS
 # (~1058 testnet ALGO). Send flows self-send the bare-minimum amount to this same address (already
 # funded, so no recipient-below-MBR block, only the ~0.001 ALGO fee is spent). Testnet only.
-${SR_SEND_AMOUNT}            0.001
-${SR_SELF_ADDRESS}           KQB4IQTGUEICQYGBTUGCROPYEG5JPK25ACFUJUKWFPWFS3FUUZGCVHACII
-${SEND_TESTNET_MNEMONICS}    %{SEND_TESTNET_MNEMONICS=}
+${SR_SEND_AMOUNT}               0.001
+${SR_SELF_ADDRESS}              KQB4IQTGUEICQYGBTUGCROPYEG5JPK25ACFUJUKWFPWFS3FUUZGCVHACII
+${SEND_TESTNET_MNEMONICS}       %{SEND_TESTNET_MNEMONICS=}
+
 
 *** Keywords ***
 # ─── Entry (account overview ButtonPanel — account is funded so send_button shows) ──
@@ -63,7 +65,7 @@ Switch To Testnet Node
     Click Element    ${ONB_MENU_SETTINGS}
     FOR    ${i}    IN RANGE    6
         ${vis}=    Run Keyword And Return Status    Page Should Contain Element    ${ONB_SETTINGS_DEVELOPER}
-        Exit For Loop If    ${vis}
+        IF    ${vis}    BREAK
         common.Swipe By Percent    50    70    50    30
         Sleep    1s
     END
@@ -79,12 +81,12 @@ Switch To Testnet Node
     # the account overview shows or the Home tab becomes tappable.
     FOR    ${i}    IN RANGE    6
         ${on_home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACCOUNT_SELECTION_BUTTON}
-        Exit For Loop If    ${on_home}
+        IF    ${on_home}    BREAK
         ${home_tab}=    Run Keyword And Return Status    Page Should Contain Element    accessibility_id=Home
         IF    ${home_tab}
             Click Element    accessibility_id=Home
             Sleep    1s
-            Exit For Loop
+            BREAK
         END
         Run Keyword And Ignore Error    Press Keycode    4
         Sleep    1s
@@ -92,6 +94,7 @@ Switch To Testnet Node
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
 
 # ─── RECEIVE ─────────────────────────────────────────────────────────────────
+
 Open Receive Flow
     [Documentation]    Taps Receive on the account overview -> Receive QR view. Entering from a
     ...                menu can show an account-selection step first (canSelectAccount); tolerant of
@@ -101,9 +104,7 @@ Open Receive Flow
     Click Element    ${SR_RECEIVE_BUTTON}
     ${on_account_sel}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SR_RECEIVE_ACCOUNT_ROW_ANY}    timeout=8s
-    IF    ${on_account_sel}
-        Click Element    ${SR_RECEIVE_ACCOUNT_ROW_ANY}
-    END
+    IF    ${on_account_sel}    Click Element    ${SR_RECEIVE_ACCOUNT_ROW_ANY}
     Wait Until Page Contains Element    ${SR_RECEIVE_COPY_ADDRESS}    timeout=20s
 
 Verify Receive QR Displayed
@@ -131,6 +132,7 @@ Share Receive Address
     Run Keyword And Ignore Error    Press Keycode    4
 
 # ─── SEND ────────────────────────────────────────────────────────────────────
+
 Open Send Flow
     [Documentation]    Taps Send on the account overview. Generic send opens the asset-selection
     ...                bottom sheet. Let the sheet's slide-up animation settle before any tap so a
@@ -149,14 +151,12 @@ Select First Send Asset
     FOR    ${attempt}    IN RANGE    3
         ${on_sheet}=    Run Keyword And Return Status
         ...    Wait Until Element Is Visible    ${SR_ASSET_ROW_ANY}    timeout=10s
-        IF    not ${on_sheet}
-            Open Send Flow
-        END
+        IF    not ${on_sheet}    Open Send Flow
         Sleep    1s
         Tap    ${SR_ASSET_ROW_ANY}
         ${reached}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${SR_INPUT_NEXT_BUTTON}    timeout=12s
-        Exit For Loop If    ${reached}
+        IF    ${reached}    BREAK
     END
     Wait Until Page Contains Element    ${SR_INPUT_NEXT_BUTTON}    timeout=15s
     Dismiss Send Info Sheet
@@ -180,7 +180,10 @@ Enter Amount On Numpad
     Dismiss Send Info Sheet
     @{chars}=    Split String To Characters    ${amount}
     FOR    ${c}    IN    @{chars}
-        ${loc}=    Set Variable If    '${c}' == '.'    accessibility_id=numpad_key_decimal    accessibility_id=numpad_key_${c}
+        ${loc}=    Set Variable If
+        ...    '${c}' == '.'
+        ...    accessibility_id=numpad_key_decimal
+        ...    accessibility_id=numpad_key_${c}
         Wait Until Page Contains Element    ${loc}    timeout=10s
         Click Element    ${loc}
         Sleep    0.2s

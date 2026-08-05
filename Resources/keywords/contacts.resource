@@ -1,7 +1,8 @@
 *** Settings ***
-Library       AppiumLibrary
-Resource      ../locators/contacts.resource
-Resource      ../variables/common.resource
+Library     AppiumLibrary
+Resource    ../locators/contacts.resource
+Resource    ../variables/common.resource
+
 
 *** Keywords ***
 Navigate To Contacts Screen
@@ -117,8 +118,8 @@ Close Contact QR Sheet
     ${w}=    Get Window Width
     ${h}=    Get Window Height
     ${x}=    Evaluate    int(${w} * 0.5)
-    ${y1}=   Evaluate    int(${h} * 0.4)
-    ${y2}=   Evaluate    int(${h} * 0.9)
+    ${y1}=    Evaluate    int(${h} * 0.4)
+    ${y2}=    Evaluate    int(${h} * 0.9)
     Swipe    start_x=${x}    start_y=${y1}    end_x=${x}    end_y=${y2}    duration=800
     Sleep    1s
 

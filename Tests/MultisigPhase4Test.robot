@@ -1,12 +1,15 @@
 *** Settings ***
-Documentation     Multisig Phase 4 — Android: import a shared account via deeplink (Group B + F).
-...               Fires perawallet://app/shared-account-import/?address= and exercises the
-...               ImportSharedAccountScreen. B-02 (save) runs before F-04 (duplicate check).
-Resource          ../Resources/keywords/common.resource
-Resource          ../Resources/keywords/multisig.resource
-Suite Setup       Open Application For Tests
-Suite Teardown    Close App
-Test Teardown     Navigate Back To Home Phase4
+Documentation       Multisig Phase 4 — Android: import a shared account via deeplink (Group B + F).
+...                 Fires perawallet://app/shared-account-import/?address= and exercises the
+...                 ImportSharedAccountScreen. B-02 (save) runs before F-04 (duplicate check).
+
+Resource            ../Resources/keywords/common.resource
+Resource            ../Resources/keywords/multisig.resource
+
+Suite Setup         Open Application For Tests
+Suite Teardown      Close App
+Test Teardown       Navigate Back To Home Phase4
+
 
 *** Test Cases ***
 B-04 Invalid Shared Account Deeplink Shows Error State

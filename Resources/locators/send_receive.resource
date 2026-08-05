@@ -1,5 +1,6 @@
 *** Settings ***
-Library    AppiumLibrary
+Library     AppiumLibrary
+
 
 *** Variables ***
 # Locators verified against the app source (modules/transactions/{send,receive}-funds) +
@@ -7,50 +8,50 @@ Library    AppiumLibrary
 # (address_input / amount_input / asset_selector / transaction_confirm_button) did NOT exist.
 
 # ─── Account overview entry (ButtonPanel funded / NoFundsButtonPanel unfunded) ───
-${SR_SEND_BUTTON}                    accessibility_id=send_button
-${SR_RECEIVE_BUTTON}                 accessibility_id=receive_button
-${SR_MORE_BUTTON}                    accessibility_id=more_button
-${SR_SHOW_QR_BUTTON}                 accessibility_id=show_qr_button
+${SR_SEND_BUTTON}                       accessibility_id=send_button
+${SR_RECEIVE_BUTTON}                    accessibility_id=receive_button
+${SR_MORE_BUTTON}                       accessibility_id=more_button
+${SR_SHOW_QR_BUTTON}                    accessibility_id=show_qr_button
 
 # ─── Receive flow ────────────────────────────────────────────────────────────
-${SR_RECEIVE_QR_CODE}                accessibility_id=receive_qr_code
-${SR_RECEIVE_COPY_ADDRESS}           accessibility_id=receive_copy_address_button
-${SR_RECEIVE_SHARE_ADDRESS}          accessibility_id=receive_share_address_button
+${SR_RECEIVE_QR_CODE}                   accessibility_id=receive_qr_code
+${SR_RECEIVE_COPY_ADDRESS}              accessibility_id=receive_copy_address_button
+${SR_RECEIVE_SHARE_ADDRESS}             accessibility_id=receive_share_address_button
 # Receive account-selection rows (only when canSelectAccount, e.g. from Menu receive)
-${SR_RECEIVE_ACCOUNT_ROW_ANY}        xpath=//*[starts-with(@content-desc,'receive_account_row-') or starts-with(@resource-id,'receive_account_row-')]
+${SR_RECEIVE_ACCOUNT_ROW_ANY}           xpath=//*[starts-with(@content-desc,'receive_account_row-') or starts-with(@resource-id,'receive_account_row-')]
 
 # ─── Send: asset selection ───────────────────────────────────────────────────
-${SR_ASSET_ROW_ANY}                  xpath=//*[starts-with(@content-desc,'asset-list-item-')]
+${SR_ASSET_ROW_ANY}                     xpath=//*[starts-with(@content-desc,'asset-list-item-')]
 
 # ─── Send: amount entry (NumberPad — no free-text field) ─────────────────────
 # Auto-opened transaction-info sheet that covers the NumberPad. No testID -> match by visible text.
-${SR_SEND_INFO_UNDERSTAND}           xpath=//*[@text='I Understand']
-${SR_INPUT_NEXT_BUTTON}              accessibility_id=send_input_next_button
-${SR_INPUT_MAX_BUTTON}               accessibility_id=send_input_max_button
-${SR_INPUT_NOTE_BUTTON}              accessibility_id=send_input_note_button
+${SR_SEND_INFO_UNDERSTAND}              xpath=//*[@text='I Understand']
+${SR_INPUT_NEXT_BUTTON}                 accessibility_id=send_input_next_button
+${SR_INPUT_MAX_BUTTON}                  accessibility_id=send_input_max_button
+${SR_INPUT_NOTE_BUTTON}                 accessibility_id=send_input_note_button
 # NumberPad keys: accessibility_id=numpad_key_<digit> | numpad_key_decimal | numpad_key_delete
 
 # ─── Send: destination ───────────────────────────────────────────────────────
-${SR_ADDRESS_SEARCH_INPUT}           accessibility_id=address_search_input
-${SR_ADDRESS_ADD_ICON}               accessibility_id=address-search-add-icon
-${SR_ACCOUNT_RESULT_ROW_ANY}         xpath=//*[starts-with(@content-desc,'account_result_row_')]
+${SR_ADDRESS_SEARCH_INPUT}              accessibility_id=address_search_input
+${SR_ADDRESS_ADD_ICON}                  accessibility_id=address-search-add-icon
+${SR_ACCOUNT_RESULT_ROW_ANY}            xpath=//*[starts-with(@content-desc,'account_result_row_')]
 
 # ─── Send: confirmation ──────────────────────────────────────────────────────
-${SR_SEND_CONFIRM_SLIDE}             accessibility_id=send_confirm_button
-${SR_ARC59_CONFIRM_SLIDE}            accessibility_id=arc59_send_confirm_slide
-${SR_ARC59_GO_BACK}                  accessibility_id=arc59_go_back_button
-${SR_CLOSE_ACCOUNT_WARNING}          accessibility_id=close_account_warning
-${SR_RECIPIENT_BELOW_MBR_WARNING}    accessibility_id=recipient_below_mbr_warning
+${SR_SEND_CONFIRM_SLIDE}                accessibility_id=send_confirm_button
+${SR_ARC59_CONFIRM_SLIDE}               accessibility_id=arc59_send_confirm_slide
+${SR_ARC59_GO_BACK}                     accessibility_id=arc59_go_back_button
+${SR_CLOSE_ACCOUNT_WARNING}             accessibility_id=close_account_warning
+${SR_RECIPIENT_BELOW_MBR_WARNING}       accessibility_id=recipient_below_mbr_warning
 
 # ─── Send: add-note sheet ────────────────────────────────────────────────────
-${SR_ADD_NOTE_INPUT}                 accessibility_id=add_note_input
-${SR_ADD_NOTE_DONE}                  accessibility_id=add_note_done_button
+${SR_ADD_NOTE_INPUT}                    accessibility_id=add_note_input
+${SR_ADD_NOTE_DONE}                     accessibility_id=add_note_done_button
 
 # ─── Send: express (local unopted asset) ─────────────────────────────────────
-${SR_EXPRESS_CONTINUE}               accessibility_id=express_continue_button
-${SR_EXPRESS_DONT_SHOW}              accessibility_id=express_dont_show_button
+${SR_EXPRESS_CONTINUE}                  accessibility_id=express_continue_button
+${SR_EXPRESS_DONT_SHOW}                 accessibility_id=express_dont_show_button
 
 # ─── Send: terminal screens (PWResultView -> <testID>-primary / -link) ───────
-${SR_SUCCESS_DONE}                   accessibility_id=send_success-primary
-${SR_SUCCESS_EXPLORER}               accessibility_id=send_success-link
-${SR_INSUFFICIENT_DONE}              accessibility_id=send_insufficient_balance-primary
+${SR_SUCCESS_DONE}                      accessibility_id=send_success-primary
+${SR_SUCCESS_EXPLORER}                  accessibility_id=send_success-link
+${SR_INSUFFICIENT_DONE}                 accessibility_id=send_insufficient_balance-primary

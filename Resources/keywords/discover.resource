@@ -1,7 +1,8 @@
 *** Settings ***
-Library    AppiumLibrary
-Resource   ../locators/discover.resource
-Resource   ../keywords/common.resource
+Library     AppiumLibrary
+Resource    ../locators/discover.resource
+Resource    ../keywords/common.resource
+
 
 *** Keywords ***
 Dismiss Discover Age Gate If Present
@@ -19,7 +20,6 @@ Open Discover Tab
     Wait Until Page Contains Element    ${DISCOVER_TAB}    timeout=40s
     Click Element    ${DISCOVER_TAB}
     Dismiss Discover Age Gate If Present
-
 
 Verify Discover WebView Loaded
     [Documentation]    D-01: the Discover tab mounts the full-screen WebView (remote Pera discover site).

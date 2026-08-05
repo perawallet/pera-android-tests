@@ -1,69 +1,73 @@
 *** Settings ***
-Documentation     Send / Receive funds — genuine end-to-end journeys on a funded testnet account.
-...               Recipient for send flows is the account's OWN address (self-send): bare-minimum
-...               testnet spend (~fee only), no recipient-below-MBR block. testnet only.
+Documentation       Send / Receive funds — genuine end-to-end journeys on a funded testnet account.
+...                 Recipient for send flows is the account's OWN address (self-send): bare-minimum
+...                 testnet spend (~fee only), no recipient-below-MBR block. testnet only.
 ...
-...               Full journey incl. real testnet execution: Receive (QR/copy/share) and Send
-...               (asset -> amount -> destination -> confirm -> slide-to-confirm -> Success). The
-...               amount screen auto-opens a "transaction info" sheet that covers the NumberPad;
-...               keywords dismiss it ("I Understand") so the numpad/MAX/Next Click by testID works,
-...               and the slide-to-confirm is driven by a swipe. No app changes required.
-Library           AppiumLibrary
-Resource          ../Resources/keywords/common.resource
-Resource          ../Resources/keywords/send_receive.resource
-Test Setup        Reach Funded Account Overview
-Test Teardown     Close App
+...                 Full journey incl. real testnet execution: Receive (QR/copy/share) and Send
+...                 (asset -> amount -> destination -> confirm -> slide-to-confirm -> Success). The
+...                 amount screen auto-opens a "transaction info" sheet that covers the NumberPad;
+...                 keywords dismiss it ("I Understand") so the numpad/MAX/Next Click by testID works,
+...                 and the slide-to-confirm is driven by a swipe. No app changes required.
+
+Library             AppiumLibrary
+Resource            ../Resources/keywords/common.resource
+Resource            ../Resources/keywords/send_receive.resource
+
+Test Setup          Reach Funded Account Overview
+Test Teardown       Close App
+
 
 *** Test Cases ***
 # ─── RECEIVE ──────────────────────────────────────────────────────────────────
 Receive Flow Opens QR View
-    [Tags]    SendReceive    receive    smoke
     [Documentation]    Tapping Receive on the funded account overview opens the QR view.
+    [Tags]    SendReceive    receive    smoke
     Open Receive Flow
     Verify Receive QR Displayed
 
 Receive Address Can Be Copied
-    [Tags]    SendReceive    receive    regression
     [Documentation]    The copy-address action on the receive QR view is usable.
+    [Tags]    SendReceive    receive    regression
     Open Receive Flow
     Copy Receive Address
 
 Receive Address Can Be Shared
-    [Tags]    SendReceive    receive    regression
     [Documentation]    The share-address action opens the OS share sheet from the receive QR view.
+    [Tags]    SendReceive    receive    regression
     Open Receive Flow
     Share Receive Address
 
 # ─── SEND ─────────────────────────────────────────────────────────────────────
+
 Send Flow Opens Asset Selection
-    [Tags]    SendReceive    send    smoke
     [Documentation]    Tapping Send on the funded account overview opens the asset-selection list.
+    [Tags]    SendReceive    send    smoke
     Open Send Flow
 
 Send Asset Selection Opens Amount Entry
-    [Tags]    SendReceive    send    regression
     [Documentation]    Selecting an asset advances to the amount-entry (NumberPad) screen.
+    [Tags]    SendReceive    send    regression
     Open Send Flow
     Select First Send Asset
 
 Send Amount Entry Reaches Destination
-    [Tags]    SendReceive    send    regression
     [Documentation]    Enter a bare-minimum amount on the numpad and proceed to the destination search.
+    [Tags]    SendReceive    send    regression
     Open Send Flow
     Select First Send Asset
     Enter Amount On Numpad    ${SR_SEND_AMOUNT}
     Proceed To Destination
 
 Send Max Button Populates Amount
-    [Tags]    SendReceive    send    regression
     [Documentation]    The Max button fills the send amount from the available balance (Next enables).
+    [Tags]    SendReceive    send    regression
     Open Send Flow
     Select First Send Asset
     Tap Max Amount
 
 Send Recipient Search Shows Own Account
-    [Tags]    SendReceive    send    regression
     [Documentation]    Typing the account's own address surfaces it as a selectable result row.
+    [Tags]    SendReceive    send    regression
     Open Send Flow
     Select First Send Asset
     Enter Amount On Numpad    ${SR_SEND_AMOUNT}
@@ -71,8 +75,8 @@ Send Recipient Search Shows Own Account
     Select Own Account As Recipient
 
 Send Reaches Confirmation Screen
-    [Tags]    SendReceive    send    regression
     [Documentation]    Full send journey to the slide-to-confirm screen (self-send, bare-minimum).
+    [Tags]    SendReceive    send    regression
     Open Send Flow
     Select First Send Asset
     Enter Amount On Numpad    ${SR_SEND_AMOUNT}
@@ -81,9 +85,9 @@ Send Reaches Confirmation Screen
     Reach Send Confirmation
 
 Send Money Executes On Testnet
-    [Tags]    SendReceive    send    critical
     [Documentation]    Complete send-money E2E: amount -> destination -> confirm -> slide-to-confirm
     ...                -> a real testnet transaction -> Success screen. Bare-minimum self-send.
+    [Tags]    SendReceive    send    critical
     Open Send Flow
     Select First Send Asset
     Enter Amount On Numpad    ${SR_SEND_AMOUNT}

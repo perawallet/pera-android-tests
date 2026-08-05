@@ -1,7 +1,8 @@
 *** Settings ***
-Library       AppiumLibrary
-Resource      ../locators/multisig.resource
-Resource      ../keywords/common.resource
+Library     AppiumLibrary
+Resource    ../locators/multisig.resource
+Resource    ../keywords/common.resource
+
 
 *** Keywords ***
 Navigate To Multisig Introduction Dialog
@@ -45,7 +46,7 @@ Open Participant Search
         Click Element    ${ADD_PARTICIPANT_BUTTON}
         ${opened}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=12s
-        Exit For Loop If    ${opened}
+        IF    ${opened}    BREAK
         Sleep    1s
     END
     Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=10s
@@ -59,7 +60,8 @@ Add Participant By Address
     Input Text    ${ADDRESS_SEARCH_INPUT}    ${address}
     Sleep    2s
     Capture Page Screenshot
-    ${row}=    Set Variable    xpath=//*[contains(@content-desc,'account_result_row_${address}') or contains(@name,'account_result_row_${address}')]
+    ${row}=    Set Variable
+    ...    xpath=//*[contains(@content-desc,'account_result_row_${address}') or contains(@name,'account_result_row_${address}')]
     ${icon}=    Run Keyword And Return Status    Element Should Be Visible    ${ADDRESS_SEARCH_ADD_ICON}
     IF    ${icon}
         Click Element    ${ADDRESS_SEARCH_ADD_ICON}
@@ -123,6 +125,7 @@ Navigate Back To Home
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=20s
 
 # ─── Group A creation test keywords ──────────────────────────────────────────
+
 Create Shared Account 2 Of 2 Happy Path
     [Documentation]    A-01: create a 2-of-2 shared account end-to-end.
     Navigate To Create Multisig Screen
@@ -156,6 +159,7 @@ Complete Creation With Custom Name
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
 
 # ─── Group A test keywords (A-03..A-18 high-confidence batch) ────────────────
+
 Verify Introduction Dialog Appears And Return
     [Documentation]    A-03: the intro dialog shows every time Create Shared Account is tapped.
     Navigate To Multisig Introduction Dialog
@@ -224,7 +228,7 @@ Threshold Increment Disabled At Max Test
     FOR    ${i}    IN RANGE    16
         ${enabled}=    Run Keyword And Return Status
         ...    Element Should Be Enabled    ${THRESHOLD_INCREMENT_BUTTON}
-        Exit For Loop If    not ${enabled}
+        IF    not ${enabled}    BREAK
         Click Element    ${THRESHOLD_INCREMENT_BUTTON}
         Sleep    0.3s
     END
@@ -310,7 +314,8 @@ Shared Account Cannot Be Added As Participant
     Open Participant Search
     Input Text    ${ADDRESS_SEARCH_INPUT}    ${KNOWN_MAINNET_MULTISIG_ADDRESS}
     Sleep    3s
-    ${row}=    Set Variable    xpath=//*[contains(@content-desc,'account_result_row_${KNOWN_MAINNET_MULTISIG_ADDRESS}')]
+    ${row}=    Set Variable
+    ...    xpath=//*[contains(@content-desc,'account_result_row_${KNOWN_MAINNET_MULTISIG_ADDRESS}')]
     Run Keyword And Ignore Error    Click Element    ${row}
     Sleep    3s
     Page Should Not Contain Element    ${PARTICIPANT_ITEM_FIRST}
@@ -374,6 +379,7 @@ Default Threshold Equals Participant Count Test
     Navigate Back To Home
 
 # ─── Phase 2: account management + creation variants ─────────────────────────
+
 Setup Multisig Phase2 Test Suite
     [Documentation]    Opens app, ensures a wallet, then creates the Phase 2 setup shared account
     ...                (P1+P3+P4, named ${PHASE2_SETUP_ACCOUNT_NAME}) used by the account-management
@@ -416,7 +422,7 @@ Close Any Open Bottom Sheet
     FOR    ${i}    IN RANGE    6
         ${open}=    Run Keyword And Return Status
         ...    Page Should Contain Element    ${BOTTOM_SHEET_BACKDROP}
-        Exit For Loop If    not ${open}
+        IF    not ${open}    BREAK
         # Pan DOWN from the handle's actual position (varies per sheet height; backdrop-press is
         # disabled on the export/share sheet, so only pan-to-close works universally).
         ${loc}=    Get Element Location    ${BOTTOM_SHEET_HANDLE}
@@ -431,7 +437,8 @@ Shared Account Visible And Selectable Test
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
     Wait Until Page Contains    ${PHASE2_SETUP_ACCOUNT_NAME}    timeout=10s
-    Click Element    xpath=//*[contains(@text,'${PHASE2_SETUP_ACCOUNT_NAME}') or contains(@content-desc,'${PHASE2_SETUP_ACCOUNT_NAME}')]
+    Click Element
+    ...    xpath=//*[contains(@text,'${PHASE2_SETUP_ACCOUNT_NAME}') or contains(@content-desc,'${PHASE2_SETUP_ACCOUNT_NAME}')]
     Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=20s
     Capture Page Screenshot
 
@@ -465,7 +472,7 @@ Create Shared Account 1 Of 8 Test
     FOR    ${i}    IN RANGE    16
         ${enabled}=    Run Keyword And Return Status
         ...    Element Should Be Enabled    ${THRESHOLD_DECREMENT_BUTTON}
-        Exit For Loop If    not ${enabled}
+        IF    not ${enabled}    BREAK
         Click Element    ${THRESHOLD_DECREMENT_BUTTON}
         Sleep    0.3s
     END
@@ -475,6 +482,7 @@ Create Shared Account 1 Of 8 Test
     Complete Creation With Default Name
 
 # ─── Phase 2 batch 2: account-options sheet (Group E + D) ────────────────────
+
 Open Account Options For Account
     [Documentation]    Selects the account then taps more_button to open the account-options sheet.
     ...                Waits for the 'Shared Account Detail' option row to confirm the sheet is open.
@@ -486,7 +494,8 @@ Open Account Options For Account
 
 Navigate To Shared Account Details
     [Documentation]    Taps the 'Shared Account Detail' option row, waits for the details sheet.
-    Click Element    xpath=//*[contains(@text,'Shared Account Detail') or contains(@content-desc,'Shared Account Detail')]
+    Click Element
+    ...    xpath=//*[contains(@text,'Shared Account Detail') or contains(@content-desc,'Shared Account Detail')]
     Wait Until Page Contains Element    ${SHARED_ACCOUNT_THRESHOLD}    timeout=15s
 
 Dismiss Account Options Sheet
@@ -573,6 +582,7 @@ Remove Shared Account Test
     Capture Page Screenshot
 
 # ─── Phase 4: import shared account via deeplink (Group B + F) ────────────────
+
 Open Import Shared Account Via Deeplink
     [Documentation]    Fires the perawallet://app/shared-account-import/?address= deeplink (Android
     ...                uses mobile:deepLink with `package`) and waits for the import screen. The
@@ -695,7 +705,8 @@ Watch Account Cannot Be Added As Participant Test
     Input Text    ${ADDRESS_SEARCH_INPUT}    ${WATCH_ACCOUNT_ADDRESS}
     Sleep    3s
     Capture Page Screenshot
-    ${row}=    Set Variable    xpath=//*[contains(@content-desc,'account_result_row_${WATCH_ACCOUNT_ADDRESS}') or contains(@name,'account_result_row_${WATCH_ACCOUNT_ADDRESS}')]
+    ${row}=    Set Variable
+    ...    xpath=//*[contains(@content-desc,'account_result_row_${WATCH_ACCOUNT_ADDRESS}') or contains(@name,'account_result_row_${WATCH_ACCOUNT_ADDRESS}')]
     Run Keyword And Ignore Error    Click Element    ${row}
     Sleep    2s
     Page Should Not Contain Element    ${PARTICIPANT_ITEM_FIRST}
@@ -715,15 +726,18 @@ No Standard Rekey Options For Shared Account Test
     Complete Creation With Custom Name    D04Shared
     Open Account Options For Account    D04Shared
     # 'Rekey to Shared Account' may sit lower in the options sheet — scroll it into view.
-    ${rekey_shared}=    Set Variable    xpath=//*[contains(@text,'Rekey to Shared') or contains(@content-desc,'Rekey to Shared')]
+    ${rekey_shared}=    Set Variable
+    ...    xpath=//*[contains(@text,'Rekey to Shared') or contains(@content-desc,'Rekey to Shared')]
     ${visible}=    Run Keyword And Return Status    Element Should Be Visible    ${rekey_shared}
     IF    not ${visible}
         Swipe By Percent    50    80    50    30
         Sleep    1s
     END
     Wait Until Page Contains Element    ${rekey_shared}    timeout=10s
-    Page Should Not Contain Element    xpath=//*[contains(@text,'Rekey to Ledger') or contains(@content-desc,'Rekey to Ledger')]
-    Page Should Not Contain Element    xpath=//*[contains(@text,'Rekey to Standard') or contains(@content-desc,'Rekey to Standard')]
+    Page Should Not Contain Element
+    ...    xpath=//*[contains(@text,'Rekey to Ledger') or contains(@content-desc,'Rekey to Ledger')]
+    Page Should Not Contain Element
+    ...    xpath=//*[contains(@text,'Rekey to Standard') or contains(@content-desc,'Rekey to Standard')]
     Capture Page Screenshot
     Dismiss Account Options Sheet
 

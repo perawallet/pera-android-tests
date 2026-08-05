@@ -1,10 +1,12 @@
 *** Settings ***
-Documentation     Keywords for Transactions/Activity + Notifications — Android. Fund-free: a freshly
-...               created wallet renders the History empty-state and an empty notifications center.
-...               Real transaction rows + detail need a funded account (TransactionsExecutionTest).
-Library           AppiumLibrary
-Resource          ../locators/transactions.resource
-Resource          ../keywords/common.resource
+Documentation       Keywords for Transactions/Activity + Notifications — Android. Fund-free: a freshly
+...                 created wallet renders the History empty-state and an empty notifications center.
+...                 Real transaction rows + detail need a funded account (TransactionsExecutionTest).
+
+Library             AppiumLibrary
+Resource            ../locators/transactions.resource
+Resource            ../keywords/common.resource
+
 
 *** Keywords ***
 Return To Account Home From Tx
@@ -105,7 +107,8 @@ Verify Funded Notification Rows
     ...    Wait Until Page Contains Element    ${TX_NOTIFICATION_ROW_ANY}    timeout=12s
     ${inbox}=    Run Keyword And Return Status    Page Should Contain Element    ${TX_ASA_INBOX_ITEM}
     IF    not ${notif} and not ${inbox}
-        Skip    Funded KQB4 has no notifications or pending ASA-inbox items this run (server-driven, data-gated) — rows not present.
+        Skip
+        ...    Funded KQB4 has no notifications or pending ASA-inbox items this run (server-driven, data-gated) — rows not present.
     END
     Capture Page Screenshot
 
@@ -125,7 +128,7 @@ Verify Payment Transaction Detail Fields
     # The explorer button sits at the bottom of the detail — scroll it into the a11y tree first.
     FOR    ${i}    IN RANGE    4
         ${seen}=    Run Keyword And Return Status    Page Should Contain Element    ${TX_DETAIL_EXPLORER}
-        Exit For Loop If    ${seen}
+        IF    ${seen}    BREAK
         Swipe    start_x=540    start_y=1500    end_x=540    end_y=700    duration=400
         Sleep    1s
     END
