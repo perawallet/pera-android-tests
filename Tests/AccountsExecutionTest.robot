@@ -27,7 +27,13 @@ PORT-01 Funded Account Shows Portfolio Value
     [Documentation]    On the funded account overview the portfolio headline (account_portfolio) renders
     ...                and its primary value (portfolio_primary_value) shows a NON-ZERO balance (KQB4
     ...                holds ~1058 testnet ALGO). Read-only.
-    [Tags]    regression    testnet-exec    ExcludeFromCI
+    [Tags]    regression
+    ...    testnet-exec
+    ...    ExcludeFromCI
+    ...    p0
+    ...    severity:blocker
+    ...    reliability:stable
+    ...    needs-funded
     Verify Funded Portfolio Value
 
 

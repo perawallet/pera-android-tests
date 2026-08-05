@@ -33,7 +33,7 @@ S-G-02 Confirmation Sheet Shows Quote Details
     ...                account and assert the quote breakdown renders (Confirm header, Rate, Minimum
     ...                Received, Pera Fee, slide control), then back out — no on-chain spend. Runs first
     ...                so the sheet is verified before any real swap is executed.
-    [Tags]    regression
+    [Tags]    regression    p0    severity:blocker    reliability:stable
     Navigate To Swap
     Ensure USDC Receive Asset
     Enter Swap Pay Amount And Get Quote    ${SWAP_EXEC_AMOUNT}
@@ -46,7 +46,7 @@ S-G-01 Execute Real ALGO To USDC Swap On Mainnet
     ...                slide-to-confirm -> a REAL on-chain mainnet swap -> success (slide check icon +
     ...                confirmation sheet dismisses). Spends the minimum (~0.1 ALGO into USDC; only fees
     ...                + spread are actually lost).
-    [Tags]    critical
+    [Tags]    critical    p0    severity:blocker    reliability:stable
     Navigate To Swap
     Ensure USDC Receive Asset
     Enter Swap Pay Amount And Get Quote    ${SWAP_EXEC_AMOUNT}

@@ -14,26 +14,26 @@ Suite Teardown      Close App
 
 *** Test Cases ***
 User Can Navigate To Staking Screen And Verify All Sections
-    [Tags]    Staking
+    [Tags]    Staking    p2    severity:minor    reliability:stable
     [Setup]    Skip If Staking Unavailable
     Verify Staking Screen Elements
     Verify Staking Projects Loaded
 
 User Can See First Project Card On The Staking Screen
-    [Tags]    Staking
+    [Tags]    Staking    p2    severity:minor    reliability:stable
     [Setup]    Skip If Staking Unavailable
     Wait Until Page Contains Element    ${STAKING_FIRST_PROJECT_CARD}    timeout=30s
     Capture Page Screenshot
 
 User Can Open Staking Help Sheet And Verify Content
-    [Tags]    Staking    Help
+    [Tags]    Staking    Help    p2    severity:minor    reliability:stable
     [Setup]    Skip If Staking Unavailable
     Open Staking Help Sheet
     Verify Staking Help Sheet Elements
     Dismiss Staking Help Sheet
 
 User Sees Disclaimer On First Project Tap And Accept Requires Scroll
-    [Tags]    Staking    Disclaimer
+    [Tags]    Staking    Disclaimer    p1    severity:major    reliability:stable
     [Setup]    Skip If Staking Unavailable
     Tap First Staking Project Card
     Verify Staking Disclaimer Appears
@@ -43,7 +43,7 @@ User Sees Disclaimer On First Project Tap And Accept Requires Scroll
     Dismiss Staking Disclaimer Without Accepting
 
 User Can Accept Staking Disclaimer And Open Project
-    [Tags]    Staking    Disclaimer
+    [Tags]    Staking    Disclaimer    p2    severity:minor    reliability:stable
     [Setup]    Skip If Staking Unavailable
     Tap First Staking Project Card
     Verify Staking Disclaimer Appears
@@ -51,7 +51,7 @@ User Can Accept Staking Disclaimer And Open Project
     Go Back To Staking Screen
 
 User Can Open Staking Project Directly After Disclaimer Accepted
-    [Tags]    Staking    Disclaimer
+    [Tags]    Staking    Disclaimer    p2    severity:minor    reliability:stable
     [Setup]    Skip If Staking Unavailable
     Tap First Staking Project Card
     Wait Until Page Contains Element    ${STAKING_BACK_BUTTON}    timeout=30s

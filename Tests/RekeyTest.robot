@@ -19,9 +19,9 @@ Force Tags          Rekey
 
 *** Test Cases ***
 REK-01 Rekey To Standard Reaches Underfunded Confirm
-    [Tags]    regression    rekey
+    [Tags]    regression    rekey    p1    severity:blocker    reliability:stable
     Rekey To Standard Reaches Underfunded Confirm
 
 REK-02 Rescan Rekeyed Screen Opens
-    [Tags]    regression    rekey
+    [Tags]    regression    rekey    p1    severity:blocker    reliability:stable
     Rescan Rekeyed Screen Opens

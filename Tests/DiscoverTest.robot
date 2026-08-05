@@ -16,13 +16,13 @@ Suite Teardown      Close App
 
 *** Test Cases ***
 D-01 Discover Tab Loads Web Content
-    [Tags]    Discover    smoke
+    [Tags]    Discover    smoke    p0    severity:critical    reliability:stable    rc
     Verify Discover WebView Loaded
 
 D-02 Age Gate Declaration Accept
-    [Tags]    Discover    regression
+    [Tags]    Discover    regression    p1    severity:major    reliability:stable
     Verify Discover Age Declaration Flow
 
 D-03 Discover Reloads After Tab Switch
-    [Tags]    Discover    regression
+    [Tags]    Discover    regression    p1    severity:major    reliability:stable
     Verify Discover Reloads After Tab Switch

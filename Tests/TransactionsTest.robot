@@ -21,17 +21,17 @@ Force Tags          Transactions
 
 *** Test Cases ***
 TX-01 History Tab Shows Empty State
-    [Tags]    smoke
+    [Tags]    smoke    p0    severity:critical    reliability:stable    rc
     Verify History Empty State
 
 TX-02 Account Tabs Switch Overview And History
-    [Tags]    regression
+    [Tags]    regression    p1    severity:major    reliability:stable
     Verify Account Tabs Switch
 
 TX-03 Notifications Center Opens
-    [Tags]    smoke
+    [Tags]    smoke    p0    severity:critical    reliability:stable    rc
     Verify Notifications Center Opens
 
 TX-04 NFTs Tab Shows Empty State
-    [Tags]    regression
+    [Tags]    regression    p1    severity:major    reliability:stable
     Verify NFTs Empty State
