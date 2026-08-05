@@ -20,11 +20,11 @@ ${TEST_CONTACT_ADDRESS}         CBLWUBRWCWNKZ2Y2Q5HFKN7XISNBVAN47422MZOKH5OGCZ3H
 
 *** Test Cases ***
 User Should See Empty State When No Contacts Exist
-    [Tags]    Contacts    EmptyState
+    [Tags]    Contacts    EmptyState    p2    severity:minor    reliability:stable
     Verify Contacts Empty State
 
 User Can Navigate To Add Contact Screen From Empty State
-    [Tags]    Contacts    AddContact
+    [Tags]    Contacts    AddContact    p2    severity:minor    reliability:stable
     Navigate To Add Contact Screen From Empty State
     Wait Until Page Contains Element    ${CONTACT_NAME_INPUT}    timeout=15s
     Wait Until Page Contains Element    ${CONTACT_ADDRESS_INPUT}    timeout=10s
@@ -32,7 +32,7 @@ User Can Navigate To Add Contact Screen From Empty State
     Verify Contacts Empty State
 
 User Can Add A New Contact
-    [Tags]    Contacts    AddContact
+    [Tags]    Contacts    AddContact    p1    severity:major    reliability:stable
     Navigate To Add Contact Screen From Empty State
     Fill Contact Form    ${TEST_CONTACT_NAME}    ${TEST_CONTACT_ADDRESS}
     Save Contact
@@ -40,29 +40,29 @@ User Can Add A New Contact
     Capture Page Screenshot
 
 User Should See The Contact In The Contacts List
-    [Tags]    Contacts    ContactList
+    [Tags]    Contacts    ContactList    p2    severity:minor    reliability:stable
     Wait Until Page Contains Element    accessibility_id=contact_row_${TEST_CONTACT_ADDRESS}    timeout=15s
     Capture Page Screenshot
 
 User Can Search For A Contact
-    [Tags]    Contacts    Search
+    [Tags]    Contacts    Search    p1    severity:major    reliability:stable
     Search Contacts    ${TEST_CONTACT_NAME}
     Wait Until Page Contains Element    accessibility_id=contact_row_${TEST_CONTACT_ADDRESS}    timeout=15s
     Capture Page Screenshot
 
 User Can Clear Search And See Full List
-    [Tags]    Contacts    Search
+    [Tags]    Contacts    Search    p2    severity:minor    reliability:stable
     Clear Contact Search
     Wait Until Page Contains Element    accessibility_id=contact_row_${TEST_CONTACT_ADDRESS}    timeout=15s
     Capture Page Screenshot
 
 User Can Open View Contact Screen By Tapping A Row
-    [Tags]    Contacts    ViewContact
+    [Tags]    Contacts    ViewContact    p2    severity:blocker    reliability:stable
     Tap Contact Row    ${TEST_CONTACT_ADDRESS}
     Verify View Contact Screen
 
 User Can Open QR Sheet From View Contact Screen
-    [Tags]    Contacts    QR
+    [Tags]    Contacts    QR    p2    severity:minor    reliability:stable
     Wait Until Page Contains Element    ${VIEW_CONTACT_QR_BUTTON}    timeout=10s
     Click Element    ${VIEW_CONTACT_QR_BUTTON}
     Verify Contact QR Sheet
@@ -70,7 +70,7 @@ User Can Open QR Sheet From View Contact Screen
     Wait Until Page Contains Element    ${VIEW_CONTACT_SHARE_BUTTON}    timeout=15s
 
 User Can Open QR Sheet From The Contacts List Row
-    [Tags]    Contacts    QR
+    [Tags]    Contacts    QR    p2    severity:minor    reliability:stable
     Click Element    ${CONTACTS_BACK_BUTTON}
     Verify Contacts List Screen
     Tap Contact QR Button In Row    ${TEST_CONTACT_ADDRESS}
@@ -79,14 +79,14 @@ User Can Open QR Sheet From The Contacts List Row
     Verify Contacts List Screen
 
 User Can Navigate To Edit Contact Screen
-    [Tags]    Contacts    EditContact
+    [Tags]    Contacts    EditContact    p2    severity:minor    reliability:stable
     Tap Contact Row    ${TEST_CONTACT_ADDRESS}
     Navigate To Edit Contact Screen
     Wait Until Page Contains Element    ${EDIT_CONTACT_DELETE_BUTTON}    timeout=10s
     Capture Page Screenshot
 
 User Can Edit A Contact Name And Save
-    [Tags]    Contacts    EditContact
+    [Tags]    Contacts    EditContact    p1    severity:major    reliability:stable
     Wait Until Page Contains Element    ${CONTACT_NAME_INPUT}    timeout=10s
     Clear Text    ${CONTACT_NAME_INPUT}
     Input Text    ${CONTACT_NAME_INPUT}    ${TEST_CONTACT_NAME_EDITED}
@@ -94,13 +94,13 @@ User Can Edit A Contact Name And Save
     Capture Page Screenshot
 
 User Can Cancel Contact Deletion
-    [Tags]    Contacts    DeleteContact
+    [Tags]    Contacts    DeleteContact    p1    severity:major    reliability:stable
     Navigate To Edit Contact Screen
     Open Delete Contact Confirmation
     Cancel Delete Contact
 
 User Can Delete A Contact
-    [Tags]    Contacts    DeleteContact
+    [Tags]    Contacts    DeleteContact    p1    severity:major    reliability:stable
     Open Delete Contact Confirmation
     Confirm Delete Contact
     Verify Contacts Empty State

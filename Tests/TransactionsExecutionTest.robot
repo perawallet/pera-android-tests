@@ -28,20 +28,38 @@ Force Tags          Transactions    testnet-exec
 TX-D1 Transaction Detail Opens From History
     [Documentation]    PERA-4686 + funded: History tab -> tap the first transaction_row_* -> the
     ...                transaction_details_screen (exists in the signing module). Self-closes via Back.
-    [Tags]    regression    testnet-exec    ExcludeFromCI
+    [Tags]    regression
+    ...    testnet-exec
+    ...    ExcludeFromCI
+    ...    p0
+    ...    severity:blocker
+    ...    reliability:stable
+    ...    needs-funded
     Open First Transaction Detail
 
 TX-D2 Payment Transaction Detail Shows Fields
     [Documentation]    PERA-4686 + funded: open the first (payment) tx detail and assert the payment
     ...                fields render — amount / from / to / fee + View-in-Explorer (transaction_detail_*
     ...                testIDs). Read-only; verifies detail CONTENT, not just that the screen opens.
-    [Tags]    regression    testnet-exec    ExcludeFromCI
+    [Tags]    regression
+    ...    testnet-exec
+    ...    ExcludeFromCI
+    ...    p0
+    ...    severity:blocker
+    ...    reliability:stable
+    ...    needs-funded
     Verify Payment Transaction Detail Fields
 
 TX-D3 Funded History Shows Real Transaction Rows
     [Documentation]    PERA-4686 + funded: the funded account's History tab renders real
     ...                transaction_row_* rows (>=2) — the populated counterpart to TX-01's empty state.
-    [Tags]    regression    testnet-exec    ExcludeFromCI
+    [Tags]    regression
+    ...    testnet-exec
+    ...    ExcludeFromCI
+    ...    p0
+    ...    severity:blocker
+    ...    reliability:stable
+    ...    needs-funded
     Verify Funded History Shows Real Rows
 
 TX-D4 Notification And Inbox Rows Render
@@ -49,5 +67,11 @@ TX-D4 Notification And Inbox Rows Render
     ...                notification_row_<id> (Notifications tab) / asa_inbox_item (Inbox tab).
     ...                SKIP-guarded — notifications are server-driven, so a quiet account may have none.
     ...                Needs a build carrying the notification_row_/asa_inbox_item testIDs.
-    [Tags]    regression    testnet-exec    ExcludeFromCI
+    [Tags]    regression
+    ...    testnet-exec
+    ...    ExcludeFromCI
+    ...    p0
+    ...    severity:blocker
+    ...    reliability:stable
+    ...    needs-funded
     Verify Funded Notification Rows

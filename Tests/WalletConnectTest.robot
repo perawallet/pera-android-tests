@@ -21,23 +21,41 @@ Force Tags          WalletConnect
 
 *** Test Cases ***
 WC-01 Approve Session From dApp
-    [Tags]    smoke    walletconnect    ExcludeFromCI
+    [Tags]    smoke    walletconnect    ExcludeFromCI    p0    severity:critical    reliability:stable    needs-harness
     Approve WC Session
 
 WC-02 Reject Session From dApp
-    [Tags]    regression    walletconnect    ExcludeFromCI
+    [Tags]    regression
+    ...    walletconnect
+    ...    ExcludeFromCI
+    ...    p1
+    ...    severity:major
+    ...    reliability:stable
+    ...    needs-harness
     Reject WC Session
 
 WC-03 Reject Transaction Sign Request
     [Documentation]    NOT-A-BUG (2026-08-03): sheet renders reliably in manual on-device testing; the
     ...                ~1/7 render on BrowserStack is an automation-env artifact. env-limited, not wip.
-    [Tags]    regression    walletconnect    ExcludeFromCI    env-limited
+    [Tags]    regression
+    ...    walletconnect
+    ...    ExcludeFromCI
+    ...    env-limited
+    ...    p1
+    ...    severity:major
+    ...    reliability:env-limited
     Reject Sign Request
 
 WC-04 Approve Transaction Sign Request
     [Documentation]    NOT-A-BUG (2026-08-03): sheet renders reliably in manual on-device testing; the
     ...                ~1/7 render on BrowserStack is an automation-env artifact. env-limited, not wip.
-    [Tags]    regression    walletconnect    ExcludeFromCI    env-limited
+    [Tags]    regression
+    ...    walletconnect
+    ...    ExcludeFromCI
+    ...    env-limited
+    ...    p1
+    ...    severity:major
+    ...    reliability:env-limited
     Approve Sign Request
 
 WC-05 Active Session Appears In Settings List And Disconnects
@@ -45,7 +63,13 @@ WC-05 Active Session Appears In Settings List And Disconnects
     ...                Settings -> WalletConnect, opens its details, the delete dialog cancels
     ...                cleanly, then disconnects -> the list returns to the empty state.
     ...                Self-cleaning (ends session-clean), so order-independent from WC-06.
-    [Tags]    regression    walletconnect    ExcludeFromCI
+    [Tags]    regression
+    ...    walletconnect
+    ...    ExcludeFromCI
+    ...    p1
+    ...    severity:major
+    ...    reliability:stable
+    ...    needs-harness
     Reach WC Settings List With Active Session
     Open WC Session Details
     Cancel WC Session Delete
@@ -55,7 +79,13 @@ WC-06 Clear All Sessions From Settings List
     [Documentation]    Session-list "Clear all": a live session shows up under Settings ->
     ...                WalletConnect, then Clear All removes every session -> empty state.
     ...                Self-cleaning (ends session-clean), so order-independent from WC-05.
-    [Tags]    regression    walletconnect    ExcludeFromCI
+    [Tags]    regression
+    ...    walletconnect
+    ...    ExcludeFromCI
+    ...    p1
+    ...    severity:major
+    ...    reliability:stable
+    ...    needs-harness
     Reach WC Settings List With Active Session
     Clear All WC Sessions
 
@@ -65,7 +95,7 @@ WC-07 Arbitrary Data Sign Request Sheet
     ...                and its reject control (arbitrary-data-reject-button). Exercises a DISTINCT handler
     ...                path from WC-03/04's payment sign. env-limited (same ~1/7 sheet render); the reject
     ...                assertion needs a build carrying the signing control-testIDs (app PR).
-    [Tags]    regression    walletconnect    ExcludeFromCI    wip
+    [Tags]    regression    walletconnect    ExcludeFromCI    wip    p1    severity:major    reliability:stable
     Connect Then Send Sign Kind    /sign-arbitrary    ${WC_ARBITRARY_SHEET}
     Wait Until Page Contains Element    ${WC_ARBITRARY_REJECT}    timeout=10s
     Capture Page Screenshot
@@ -84,7 +114,7 @@ WC-09 Group Sign Request Sheet
     ...                reject + drill-in need a build carrying the signing control-testIDs (app PR). The
     ...                drill-in is tolerant (the harness's 2 txns may render as a group row or as separate
     ...                rows depending on the signing pipeline) — the reject control is the hard assertion.
-    [Tags]    regression    walletconnect    ExcludeFromCI    wip
+    [Tags]    regression    walletconnect    ExcludeFromCI    wip    p1    severity:major    reliability:stable
     Connect Then Send Sign Kind    /sign-group    ${WC_GROUP_SHEET}
     Wait Until Page Contains Element    ${WC_SIGN_REJECT}    timeout=10s
     Run Keyword And Ignore Error    Drill Into Group Detail

@@ -28,38 +28,38 @@ Force Tags          Assets    Tier2    testnet-exec    ExcludeFromCI
 
 *** Test Cases ***
 AF-01 Opt In Testnet Asset Executes On Chain
-    [Tags]    critical
+    [Tags]    critical    p0    severity:blocker    reliability:stable
     Opt In Testnet Asset Executes
 
 AF-02 Opt Out Testnet Asset Executes On Chain
-    [Tags]    critical
+    [Tags]    critical    p0    severity:blocker    reliability:stable
     Opt Out Testnet Asset Executes
 
 AF-03 Funded ALGO Asset Detail Opens
     [Documentation]    Closes the fund-gated AST-03: on the funded account the ALGO row is tappable
     ...                (balance > 0) and opens the asset-detail screen. Read-only. Runs last (opt-out
     ...                leaves a clean overview); Suite Teardown closes the app after.
-    [Tags]    regression
+    [Tags]    regression    p0    severity:blocker    reliability:stable
     Verify Funded ALGO Asset Detail
 
 AF-P2 Funded Asset Detail Action Buttons Render
     [Documentation]    PERA-4686 Phase-2: on the funded signable account the asset-detail action buttons
     ...                (asset_detail_swap/send/receive_button) render. Assert-only (no send). Needs the
     ...                Phase-2 testID build. Inherits testnet-exec + ExcludeFromCI from the suite tags.
-    [Tags]    regression
+    [Tags]    regression    p0    severity:blocker    reliability:stable
     Verify Funded Asset Detail Actions
 
 AF-P2b Funded Remove Assets Select All Renders
     [Documentation]    PERA-4686 Phase-2: on the funded account, Remove Assets shows the Select-all
     ...                header (remove_assets_select_all_button) when a removable ASA exists; SKIP-guarded
     ...                otherwise. Needs the Phase-2 build. Inherits testnet-exec + ExcludeFromCI.
-    [Tags]    regression
+    [Tags]    regression    p0    severity:blocker    reliability:stable
     Verify Funded Remove Assets Select All
 
 NFT-D1 Funded Collectible Detail Opens
     [Documentation]    Funded KQB4 (opted into 3 testnet NFTs): NFTs tab -> tap a collectible_row_* ->
     ...                collectible_detail_screen. Read-only. Needs a build carrying the collectible_* testIDs.
-    [Tags]    regression    ExcludeFromCI
+    [Tags]    regression    ExcludeFromCI    p0    severity:blocker    reliability:stable    needs-funded
     Verify Funded Collectible Detail
 
 # AF-04 (funded ASA asset detail) intentionally NOT included: KQB4's opted-in ASAs are all 0-balance

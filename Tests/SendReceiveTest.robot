@@ -21,19 +21,19 @@ Test Teardown       Close App
 # ─── RECEIVE ──────────────────────────────────────────────────────────────────
 Receive Flow Opens QR View
     [Documentation]    Tapping Receive on the funded account overview opens the QR view.
-    [Tags]    SendReceive    receive    smoke
+    [Tags]    SendReceive    receive    smoke    p0    severity:critical    reliability:stable    rc
     Open Receive Flow
     Verify Receive QR Displayed
 
 Receive Address Can Be Copied
     [Documentation]    The copy-address action on the receive QR view is usable.
-    [Tags]    SendReceive    receive    regression
+    [Tags]    SendReceive    receive    regression    p1    severity:major    reliability:stable
     Open Receive Flow
     Copy Receive Address
 
 Receive Address Can Be Shared
     [Documentation]    The share-address action opens the OS share sheet from the receive QR view.
-    [Tags]    SendReceive    receive    regression
+    [Tags]    SendReceive    receive    regression    p1    severity:major    reliability:stable
     Open Receive Flow
     Share Receive Address
 
@@ -41,18 +41,18 @@ Receive Address Can Be Shared
 
 Send Flow Opens Asset Selection
     [Documentation]    Tapping Send on the funded account overview opens the asset-selection list.
-    [Tags]    SendReceive    send    smoke
+    [Tags]    SendReceive    send    smoke    p0    severity:critical    reliability:stable    rc
     Open Send Flow
 
 Send Asset Selection Opens Amount Entry
     [Documentation]    Selecting an asset advances to the amount-entry (NumberPad) screen.
-    [Tags]    SendReceive    send    regression
+    [Tags]    SendReceive    send    regression    p1    severity:major    reliability:stable
     Open Send Flow
     Select First Send Asset
 
 Send Amount Entry Reaches Destination
     [Documentation]    Enter a bare-minimum amount on the numpad and proceed to the destination search.
-    [Tags]    SendReceive    send    regression
+    [Tags]    SendReceive    send    regression    p1    severity:major    reliability:stable
     Open Send Flow
     Select First Send Asset
     Enter Amount On Numpad    ${SR_SEND_AMOUNT}
@@ -60,14 +60,14 @@ Send Amount Entry Reaches Destination
 
 Send Max Button Populates Amount
     [Documentation]    The Max button fills the send amount from the available balance (Next enables).
-    [Tags]    SendReceive    send    regression
+    [Tags]    SendReceive    send    regression    p1    severity:major    reliability:stable
     Open Send Flow
     Select First Send Asset
     Tap Max Amount
 
 Send Recipient Search Shows Own Account
     [Documentation]    Typing the account's own address surfaces it as a selectable result row.
-    [Tags]    SendReceive    send    regression
+    [Tags]    SendReceive    send    regression    p1    severity:major    reliability:stable
     Open Send Flow
     Select First Send Asset
     Enter Amount On Numpad    ${SR_SEND_AMOUNT}
@@ -76,7 +76,7 @@ Send Recipient Search Shows Own Account
 
 Send Reaches Confirmation Screen
     [Documentation]    Full send journey to the slide-to-confirm screen (self-send, bare-minimum).
-    [Tags]    SendReceive    send    regression
+    [Tags]    SendReceive    send    regression    p1    severity:major    reliability:stable
     Open Send Flow
     Select First Send Asset
     Enter Amount On Numpad    ${SR_SEND_AMOUNT}
@@ -87,7 +87,7 @@ Send Reaches Confirmation Screen
 Send Money Executes On Testnet
     [Documentation]    Complete send-money E2E: amount -> destination -> confirm -> slide-to-confirm
     ...                -> a real testnet transaction -> Success screen. Bare-minimum self-send.
-    [Tags]    SendReceive    send    critical
+    [Tags]    SendReceive    send    critical    p0    severity:critical    reliability:stable
     Open Send Flow
     Select First Send Asset
     Enter Amount On Numpad    ${SR_SEND_AMOUNT}

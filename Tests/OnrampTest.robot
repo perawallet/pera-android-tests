@@ -21,15 +21,15 @@ Force Tags          Onramp
 
 *** Test Cases ***
 ONR-01 Fund Tab Opens The Buy Screen
-    [Tags]    smoke
+    [Tags]    smoke    p0    severity:critical    reliability:stable    rc
     Verify Onramp Buy Screen Loads
 
 ONR-02 Buy Screen Switches Fund And History Tabs
-    [Tags]    regression
+    [Tags]    regression    p1    severity:major    reliability:stable
     Verify Onramp Buy Screen Loads
     Verify Onramp Header Tabs Switch
 
 ONR-03 Buy Screen Shows Region Chip
-    [Tags]    regression
+    [Tags]    regression    p1    severity:major    reliability:stable
     Verify Onramp Buy Screen Loads
     Verify Onramp Region Chip Shown
