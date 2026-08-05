@@ -1,0 +1,20 @@
+# Pre-commit gates. Setup:  pip install -r requirements-dev.txt && pre-commit install
+# Runs on every commit: Robot Framework formatting must be clean, and the send-address security
+# gate must pass (on-chain sends may only target the two known accounts).
+repos:
+  - repo: local
+    hooks:
+      - id: robocop-format
+        name: robocop format (Robot Framework)
+        entry: robocop format --check
+        language: python
+        additional_dependencies: ["robotframework-robocop==8.5.0"]
+        files: '\.(robot|resource)$'
+        pass_filenames: false
+
+      - id: send-address-gate
+        name: send-address gate (sends only between KQB4 / 46BWX)
+        entry: python3 scripts/check_send_addresses.py
+        language: system
+        files: '\.(robot|resource|py)$'
+        pass_filenames: false
