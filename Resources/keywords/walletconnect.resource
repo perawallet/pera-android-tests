@@ -25,8 +25,11 @@ ${WC_SIGN_SLIDE}           xpath=//*[@resource-id='signing-confirm-slide' or @co
 ${WC_SIGN_SHEET_ANY}       xpath=//*[@resource-id='sign-request-view' or @resource-id='signing_transaction_review' or @resource-id='signing-confirm-slide' or @resource-id='signing_reject_button' or @content-desc='sign-request-view' or @content-desc='signing-confirm-slide' or @content-desc='signing_reject_button']
 # WC-07/08/09 — distinct signing surfaces via algo_signData (ARC-60 / arbitrary-data) + grouped algo_signTxn.
 ${WC_ARBITRARY_SHEET}      xpath=//*[@resource-id='arbitrary-data-confirm-slide' or @content-desc='arbitrary-data-confirm-slide']
+${WC_ARBITRARY_REJECT}     xpath=//*[@resource-id='arbitrary-data-reject-button' or @content-desc='arbitrary-data-reject-button']
 ${WC_ARC60_SHEET}          xpath=//*[@resource-id='arc60-confirm-slide' or @content-desc='arc60-confirm-slide']
 ${WC_GROUP_SHEET}          xpath=//*[@resource-id='signing-confirm-slide' or @content-desc='signing-confirm-slide' or @resource-id='signing_reject_button' or @content-desc='signing_reject_button' or @resource-id='group_detail_screen' or @content-desc='group_detail_screen']
+${WC_GROUP_ROW}            xpath=//*[@resource-id='group_preview_item' or @content-desc='group_preview_item']
+${WC_GROUP_DETAIL}         xpath=//*[@resource-id='group_detail_screen' or @content-desc='group_detail_screen']
 # --- Settings -> WalletConnect session list (WC-05/06). Existing app testIDs; tolerant resource-id
 #     OR content-desc on Android. Container PWScreens (wallet_connect_screen / _details_screen) are
 #     accessible:false -> anchor on the accessible row/buttons, never the screen container. ---
@@ -122,6 +125,15 @@ Connect Then Send Sign Kind
     Sleep    3s
     Wait Until Page Contains Element    ${sheet_locator}    timeout=45s
     Capture Page Screenshot
+
+Drill Into Group Detail
+    [Documentation]    WC-09 drill-in: tap the group preview row (group_preview_item) and confirm it
+    ...                navigates to the group detail screen (group_detail_screen). Tolerant caller:
+    ...                the harness's 2 grouped txns may render as one group row or as separate rows
+    ...                depending on the signing pipeline, so callers wrap this in Run Keyword And Ignore Error.
+    Wait Until Page Contains Element    ${WC_GROUP_ROW}    timeout=8s
+    Click Element    ${WC_GROUP_ROW}
+    Wait Until Page Contains Element    ${WC_GROUP_DETAIL}    timeout=15s
 
 Reject Sign Request
     [Documentation]    WC-03: dApp requests a signature -> signing sheet -> Reject -> harness sees the
