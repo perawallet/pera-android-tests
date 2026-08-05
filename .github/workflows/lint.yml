@@ -1,0 +1,39 @@
+name: Lint
+
+# Fast, BrowserStack-free gate on every push/PR: formatting must be clean and the send-address
+# security rule must hold. Robocop lint findings are reported but non-blocking for now (tightened
+# over time as the existing debt is paid down).
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Robocop + send-address gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Robocop
+        run: |
+          python -m pip install --upgrade pip
+          pip install robotframework robotframework-robocop==8.5.0
+
+      - name: Format check (blocking)
+        run: robocop format --check Tests/ Resources/
+
+      - name: Lint (report-only)
+        run: robocop check Tests/ Resources/ || true
+
+      - name: Send-address security gate (blocking)
+        run: python3 scripts/check_send_addresses.py
