@@ -14,7 +14,9 @@ on:
           - full
           - rc
   # RN CI (or a person) can fire the RC mandatory suite on an RC build via a repository_dispatch
-  # of type "rc-build". No client_payload is interpolated into any run step (injection-safe).
+  # of type "rc-build". client_payload.app is the only field read, and it reaches the shell as an
+  # env var validated against a strict bs:// pattern by scripts/apply-browserstack-app.sh — no
+  # client_payload is ever interpolated into a run body (injection-safe).
   repository_dispatch:
     types: [rc-build]
 
@@ -62,6 +64,14 @@ jobs:
             echo "robot_args=--exclude ExcludeFromCI" >> "$GITHUB_OUTPUT"
             echo "label=Full regression" >> "$GITHUB_OUTPUT"
           fi
+
+      # Without this the suite always runs the build pinned in browserstack.yml,
+      # which is a manual upload and goes stale silently — a green scheduled run
+      # can be reporting on a binary weeks older than main.
+      - name: Point BrowserStack at the dispatched build
+        env:
+          BROWSERSTACK_APP: ${{ github.event.client_payload.app }}
+        run: ./scripts/apply-browserstack-app.sh
 
       - name: Run tests on BrowserStack
         id: run1
