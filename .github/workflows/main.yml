@@ -103,6 +103,7 @@ jobs:
         if: always()
         env:
           RUN_LABEL: ${{ steps.select.outputs.label }}
+          PLATFORM: Android
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/report_summary.py" md >> "$GITHUB_STEP_SUMMARY"
 

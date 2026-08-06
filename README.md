@@ -24,7 +24,7 @@ BrowserStack App Automate. **20 suites / ~190 cases.** (iOS lives in `pera-ios-t
 │   ├── CODEOWNERS · PULL_REQUEST_TEMPLATE.md · ISSUE_TEMPLATE/
 ├── Tests/                         # 20 test suites (*.robot) — see docs/COVERAGE.md
 ├── Resources/
-│   ├── keywords/                  # 19 reusable keyword files (.resource)
+│   ├── keywords/                  # 17 reusable keyword files (.resource)
 │   ├── locators/                  # 13 element-locator files (accessibility_id first)
 │   └── variables/                 # common.resource (timeouts/env) + config.py
 ├── wc-harness/                    # host-side WalletConnect v1 dApp harness (Node) for WC tests
