@@ -14,8 +14,19 @@ UI Should Prompt User To Create Or Import Wallet
 
 User Should Be Able To Create A New Wallet And Name It
     [Documentation]    User creates a new wallet and assigns a name.
-    [Tags]    Onboarding    smoke    p0    severity:blocker    reliability:stable    rc
+    # release-gate: the single case the RN release pipeline blocks on. Keep it
+    # the only one carrying that tag — a gate with more than one reason to be
+    # red stops being read as "the app is broken". `smoke` is deliberately not
+    # reused for that: it also covers UI-inventory cases that say nothing about
+    # whether the app launches.
+    [Tags]    Onboarding    release-gate    smoke    p0    severity:blocker    reliability:stable    rc
     User Should Be Able To Create A New Wallet
+    # The keyword above ends on the Finish tap and a screenshot, and that tap is
+    # where the wallet is actually committed to the keystore. Without landing
+    # Home explicitly, a crash or keystore failure at commit time still passes —
+    # which would make the release gate green for the one thing it exists to catch.
+    Dismiss PIN Prompt If Showing
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
 
 Confetti Animation Should Appear After Wallet Creation
     [Documentation]    Confetti animation is shown after successful wallet creation.
