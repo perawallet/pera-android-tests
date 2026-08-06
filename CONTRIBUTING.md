@@ -1,0 +1,44 @@
+# Contributing
+
+## Setup
+```bash
+python3 -m venv .venv && source .venv/bin/activate   # iOS: python3.9
+pip install -r requirements.txt -r requirements-dev.txt
+pre-commit install
+```
+
+## Adding or changing a test
+
+1. **Locators** live in `Resources/locators/*.resource` — prefer `accessibility_id` (works cross-platform);
+   fall back to `xpath=resource-id` (Android) / name/label (iOS) only when a testID isn't exposed as one.
+2. **Keywords** live in `Resources/keywords/*.resource`; keep test cases thin and put logic in a keyword.
+3. **Tag every case** on all four axes (see [`docs/CLASSIFICATION.md`](docs/CLASSIFICATION.md)):
+   - a **module** tag, a **priority** (`p0`/`p1`/`p2`), a **severity** (`severity:*`), a **reliability**
+     (`reliability:stable` | `reliability:env-limited`);
+   - if it can't run in CI, add `ExcludeFromCI` **and** a reason tag (`needs-testid` / `needs-harness` /
+     `needs-funded` / `env-limited` / `wip`);
+   - add `rc` only for a stable `p0` happy-path that must gate every RC build.
+4. **Assert real outcomes**, not just presence — for money paths assert amounts/balances/quotes where possible,
+   and add negative/validation cases. Avoid wrapping the *only* assertion of a keyword in
+   `Run Keyword And Ignore Error` (that makes it un-failable).
+
+## Before you push
+
+```bash
+robot --dryrun Tests/            # must pass (keyword/variable resolution)
+robocop check Tests/ Resources/  # lint (format-check is enforced in CI + pre-commit)
+robocop format Tests/ Resources/ # apply formatting
+python3 scripts/check_send_addresses.py   # send-address gate
+```
+- **Device-validate** any test-logic change on BrowserStack and link the session in the PR — or state why
+  not (e.g. needs a build carrying new testIDs) and how it was otherwise verified.
+- If a change can affect ordering/teardown, run the affected suite **like CI** (`--exclude ExcludeFromCI`).
+
+## Safety (non-negotiable)
+On-chain sends may only target the two known accounts (**KQB4 ↔ 46BWX**) — never a third address; the
+send-address gate enforces this. Never commit mnemonics, wallet backups, or QR-recover images.
+
+## Bugs found by automation
+If a failure is a real **app** defect (reproduces manually, not a BrowserStack artifact), file it in Jira on
+the app board with the BrowserStack session (video + logs), repro steps, and build hash — and open a linked
+GitHub issue using the "App bug found" template.
