@@ -35,7 +35,6 @@ AST-03 Asset Detail Opens For ALGO
     ...                there is nothing to open. Runs only against a funded account (e.g. KQB4 on
     ...                Android). Excluded from the default/CI run.
     [Tags]    regression
-    ...    needs-funded-account
     ...    ExcludeFromCI
     ...    p0
     ...    severity:blocker
