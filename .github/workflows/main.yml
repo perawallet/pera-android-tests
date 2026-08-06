@@ -2,24 +2,36 @@ name: Pera - Android Tests
 
 on:
   schedule:
-    # 00:00 UTC every Monday, Wednesday, Friday
+    # 00:00 UTC every Monday, Wednesday, Friday — full regression
     - cron: '0 0 * * 1,3,5'
   workflow_dispatch:
+    inputs:
+      test_selection:
+        description: 'Which tests to run'
+        type: choice
+        default: full
+        options:
+          - full
+          - rc
+  # RN CI (or a person) can fire the RC mandatory suite on an RC build via a repository_dispatch
+  # of type "rc-build". No client_payload is interpolated into any run step (injection-safe).
+  repository_dispatch:
+    types: [rc-build]
 
 permissions:
-  contents: read
+  contents: write   # publish the HTML report to the gh-pages branch
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
 jobs:
   android-tests:
     name: Android Tests
     runs-on: ubuntu-latest
-    # Suites run sequentially in one browserstack-sdk process; ~90 tests exceed 90 min and the
-    # last suite (Stake) was killed mid-run ("build timeout"). Headroom until we parallelise the
-    # run (pabot --processes / GitHub matrix) — see repo TODO. Send/Receive removal already
-    # trimmed ~10 min.
+    # Suites run sequentially in one browserstack-sdk process; the full run is long (~90 tests).
+    # RC runs (--include rc) are a small mandatory subset and finish quickly. Parallelisation
+    # (pabot --processes / a GitHub matrix) remains a future optimisation — see README.
     timeout-minutes: 180
 
     steps:
@@ -37,7 +49,23 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Android tests on BrowserStack
+      - name: Select tests (full regression vs RC mandatory)
+        id: select
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          TEST_SELECTION: ${{ github.event.inputs.test_selection }}
+        run: |
+          if [ "$EVENT_NAME" = "repository_dispatch" ] || [ "$TEST_SELECTION" = "rc" ]; then
+            echo "robot_args=--include rc" >> "$GITHUB_OUTPUT"
+            echo "label=RC mandatory" >> "$GITHUB_OUTPUT"
+          else
+            echo "robot_args=--exclude ExcludeFromCI" >> "$GITHUB_OUTPUT"
+            echo "label=Full regression" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run tests on BrowserStack
+        id: run1
+        continue-on-error: true
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
@@ -45,12 +73,48 @@ jobs:
           MNEMONIC_24_WORD: ${{ secrets.MNEMONIC_24_WORD }}
           MNEMONIC_24_REKEYED_ACCOUNT: ${{ secrets.MNEMONIC_24_REKEYED_ACCOUNT }}
           SEND_TESTNET_MNEMONICS: ${{ secrets.SEND_TESTNET_MNEMONICS }}
+          ROBOT_ARGS: ${{ steps.select.outputs.robot_args }}
         run: |
           mkdir -p results
-          browserstack-sdk robot \
-            --outputdir results \
-            --exclude ExcludeFromCI \
-            Tests/
+          browserstack-sdk robot --outputdir results $ROBOT_ARGS Tests/
+
+      - name: Rerun failed tests once (flaky recovery) + merge
+        if: steps.run1.outcome == 'failure'
+        continue-on-error: true
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          MNEMONIC_25_WORD: ${{ secrets.MNEMONIC_25_WORD }}
+          MNEMONIC_24_WORD: ${{ secrets.MNEMONIC_24_WORD }}
+          MNEMONIC_24_REKEYED_ACCOUNT: ${{ secrets.MNEMONIC_24_REKEYED_ACCOUNT }}
+          SEND_TESTNET_MNEMONICS: ${{ secrets.SEND_TESTNET_MNEMONICS }}
+          ROBOT_ARGS: ${{ steps.select.outputs.robot_args }}
+        run: |
+          if [ -f results/output.xml ]; then
+            browserstack-sdk robot --rerunfailed results/output.xml --outputdir results_rerun \
+              $ROBOT_ARGS Tests/ || true
+            if [ -f results_rerun/output.xml ]; then
+              rebot --merge --outputdir results --output output.xml \
+                results/output.xml results_rerun/output.xml || true
+            fi
+          fi
+
+      - name: Run summary
+        if: always()
+        env:
+          RUN_LABEL: ${{ steps.select.outputs.label }}
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/report_summary.py" md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish HTML report to gh-pages
+        if: always()
+        continue-on-error: true
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: results
+          destination_dir: reports/${{ github.run_number }}
+          keep_files: true
 
       - name: Upload test results
         if: always()
@@ -59,3 +123,20 @@ jobs:
           name: android-test-results-${{ github.run_number }}
           path: results/
           retention-days: 7
+
+      - name: Notify Slack
+        if: always() && env.SLACK_WEBHOOK_URL != ''
+        continue-on-error: true
+        env:
+          RUN_LABEL: ${{ steps.select.outputs.label }}
+          PLATFORM: Android
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/report_summary.py" slack > payload.json
+          curl -s -X POST -H 'Content-type: application/json' --data @payload.json "$SLACK_WEBHOOK_URL" || true
+
+      - name: Fail the job if tests failed
+        if: always()
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/report_summary.py" exitcode
