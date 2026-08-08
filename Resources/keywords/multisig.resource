@@ -590,6 +590,14 @@ Open Import Shared Account Via Deeplink
     ...                Add button instead of the container.
     [Arguments]    ${address}
     ${url}=    Set Variable    perawallet://app/shared-account-import/?address=${address}
+    # mobile:deepLink intermittently returns "Error attempting to start URI" / "Cannot activate" on
+    # BrowserStack when the app isn't the foreground activity yet. Foreground it first, and retry the
+    # fire+settle a few times so a transient URI-start flake can't fail the case.
+    Run Keyword And Ignore Error    Activate Application    ${STAGING_BUNDLE_ID}
+    Wait Until Keyword Succeeds    3x    3s    Fire Shared Account Deeplink And Settle    ${url}
+
+Fire Shared Account Deeplink And Settle
+    [Arguments]    ${url}
     Execute Script    mobile: deepLink    url=${url}    package=${STAGING_BUNDLE_ID}
     Sleep    2s
     Dismiss PIN Prompt If Present
