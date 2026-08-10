@@ -22,6 +22,30 @@ Verify Settings Screen Elements
     Wait Until Page Contains Element    ${SETTINGS_ITEM_THEME}    timeout=30s
     Capture Page Screenshot
 
+Return To Settings Root
+    [Documentation]    Cascade guard (see reference_full_suite_cascade): after EVERY case, hard-reset to
+    ...                the Settings root so a mid-case failure can't leave a sub-screen, sheet, or webview
+    ...                open and knock out the following cases. Unconditional relaunch — a presence check
+    ...                can't be trusted here (Android keeps settings_item_security in the page source even
+    ...                on sub-screens, so it false-positives). The wallet persists across the relaunch.
+    Run Keyword And Ignore Error    Terminate Application    com.algorand.perarn.staging
+    Sleep    2s
+    Run Keyword And Ignore Error    Activate Application    com.algorand.perarn.staging
+    Sleep    3s
+    Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+    # A relaunch can RESUME a pushed sub-screen (Currency/Security/webview) where the Menu tab is
+    # hidden, so Navigate To Settings Screen can't find it. Step Back until a tabbed screen (Menu tab
+    # visible) is reached, then go to Settings. Visibility check (not presence) so it stops on the
+    # real tabbed screen and never Back-presses off Home (which would exit the app).
+    FOR    ${i}    IN RANGE    3
+        ${tabbed}=    Run Keyword And Return Status
+        ...    Wait Until Element Is Visible    ${MENU_TAB}    timeout=3s
+        Exit For Loop If    ${tabbed}
+        Run Keyword And Ignore Error    Press Keycode    4
+        Sleep    1s
+    END
+    Run Keyword And Ignore Error    Navigate To Settings Screen
+
 Go Back To Settings Screen
     [Documentation]    Back one level; scroll list to top so the Security item is rendered.
     Wait Until Page Contains Element    ${SETTINGS_BACK_BUTTON}    timeout=30s
@@ -54,8 +78,23 @@ Toggle PIN Security And Dismiss
 
 Expand Advanced Security Panel
     Wait Until Page Contains Element    ${SETTINGS_SECURITY_ADVANCED_PANEL_HEADER}    timeout=30s
-    Click Element    ${SETTINGS_SECURITY_ADVANCED_PANEL_HEADER}
-    Sleep    0.5s
+    # The panel defaults to EXPANDED (startExpanded when advanced security is enabled), so the toggles
+    # are usually already on screen. Tapping the header when it's already open COLLAPSES it and hides
+    # the toggles (this was the real failure — not a missing testID). Only tap to expand when the rekey
+    # toggle is not already present, and scroll it into view if it lands below the fold.
+    ${already}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${SETTINGS_SECURITY_REKEY_TOGGLE}
+    IF    not ${already}
+        Click Element    ${SETTINGS_SECURITY_ADVANCED_PANEL_HEADER}
+        Sleep    1.5s
+        FOR    ${i}    IN RANGE    4
+            ${seen}=    Run Keyword And Return Status
+            ...    Page Should Contain Element    ${SETTINGS_SECURITY_REKEY_TOGGLE}
+            Exit For Loop If    ${seen}
+            Run Keyword And Ignore Error    Swipe By Percent    50    75    50    35
+            Sleep    0.5s
+        END
+    END
     Capture Page Screenshot
 
 Toggle Rekey Support And Restore
