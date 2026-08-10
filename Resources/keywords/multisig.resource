@@ -594,10 +594,16 @@ Open Import Shared Account Via Deeplink
     # BrowserStack when the app isn't the foreground activity yet. Foreground it first, and retry the
     # fire+settle a few times so a transient URI-start flake can't fail the case.
     Run Keyword And Ignore Error    Activate Application    ${STAGING_BUNDLE_ID}
-    Wait Until Keyword Succeeds    3x    3s    Fire Shared Account Deeplink And Settle    ${url}
+    Sleep    1s
+    # More attempts with a longer gap — mobile:deepLink goes through adb on BrowserStack and can throw a
+    # transient "Error executing adbExec" / "Error attempting to start URI"; each attempt re-foregrounds
+    # the app first. (A whole-session adb failure still needs the CI rerun in a fresh session.)
+    Wait Until Keyword Succeeds    5x    5s    Fire Shared Account Deeplink And Settle    ${url}
 
 Fire Shared Account Deeplink And Settle
     [Arguments]    ${url}
+    Run Keyword And Ignore Error    Activate Application    ${STAGING_BUNDLE_ID}
+    Sleep    1s
     Execute Script    mobile: deepLink    url=${url}    package=${STAGING_BUNDLE_ID}
     Sleep    2s
     Dismiss PIN Prompt If Present
