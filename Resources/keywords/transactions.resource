@@ -52,7 +52,9 @@ Verify NFTs Empty State
     ...                state. Tab tapped by label.
     Wait Until Page Contains Element    ${TX_NFTS_TAB}    timeout=30s
     Click Element    ${TX_NFTS_TAB}
-    Wait Until Page Contains Element    ${TX_NFT_EMPTY_TEXT}    timeout=20s
+    # NFTs is a lazy tab that renders a LoadingView spinner before the empty state settles; allow a
+    # longer wait to poll through it (same gating as the History empty state, TX-01).
+    Wait Until Page Contains Element    ${TX_NFT_EMPTY_TEXT}    timeout=45s
     Capture Page Screenshot
 
 Open Notifications Center
