@@ -437,8 +437,11 @@ Shared Account Visible And Selectable Test
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
     Wait Until Page Contains    ${PHASE2_SETUP_ACCOUNT_NAME}    timeout=10s
+    # The account NAME TextView is clickable=false; the tappable element is the switcher ROW, exposed
+    # as content-desc=account_switcher_row_<address>. Tap the row that CONTAINS the account name
+    # (tapping the bare text no-ops, so the account never becomes active and more_button never shows).
     Click Element
-    ...    xpath=//*[contains(@text,'${PHASE2_SETUP_ACCOUNT_NAME}') or contains(@content-desc,'${PHASE2_SETUP_ACCOUNT_NAME}')]
+    ...    xpath=//*[starts-with(@content-desc,'account_switcher_row_')][.//*[contains(@text,'${PHASE2_SETUP_ACCOUNT_NAME}')]]
     Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=20s
     Capture Page Screenshot
 
