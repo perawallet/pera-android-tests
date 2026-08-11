@@ -85,6 +85,7 @@ Finish Import And Reach Home
     ...    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=8s
     Run Keyword If    ${named}    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
     Dismiss PIN Prompt If Showing
+    Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
 
 Enter Mnemonic Words
@@ -181,6 +182,14 @@ Verify All Import Account Options Accessible
     Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
     Page Should Contain Element    ${IMPORT_OPTION_RECOVER_QR}
     Page Should Contain Element    ${IMPORT_OPTION_PAIR_LEDGER}
+    # v7.0.2 added a "Pair Ledger via USB" option, pushing Pera Web below the fold; scroll it into view
+    # before asserting so the presence check doesn't fail on a below-the-fold (unrendered) row.
+    FOR    ${i}    IN RANGE    4
+        ${seen}=    Run Keyword And Return Status    Page Should Contain Element    ${IMPORT_OPTION_PERA_WEB}
+        Exit For Loop If    ${seen}
+        Run Keyword And Ignore Error    Swipe By Percent    50    70    50    30
+        Sleep    0.5s
+    END
     Page Should Contain Element    ${IMPORT_OPTION_PERA_WEB}
     Capture Page Screenshot
 
