@@ -26,6 +26,7 @@ User Should Be Able To Create A New Wallet And Name It
     # Home explicitly, a crash or keystore failure at commit time still passes —
     # which would make the release gate green for the one thing it exists to catch.
     Dismiss PIN Prompt If Showing
+    Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
 
 Confetti Animation Should Appear After Wallet Creation
