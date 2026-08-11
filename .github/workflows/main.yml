@@ -4,6 +4,9 @@ on:
   schedule:
     # 00:00 UTC every Monday, Wednesday, Friday — full regression
     - cron: '0 0 * * 1,3,5'
+    # 02:00 UTC nightly — Tier-2 funded TESTNET execution (real on-chain, non-gate).
+    # Needs SEND_TESTNET_MNEMONICS (KQB4). Excludes mainnet-exec (real money) by tag.
+    - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:
       test_selection:
@@ -13,6 +16,7 @@ on:
         options:
           - full
           - rc
+          - testnet-exec
   # RN CI (or a person) can fire the RC mandatory suite on an RC build via a repository_dispatch
   # of type "rc-build". client_payload.app is the only field read, and it reaches the shell as an
   # env var validated against a strict bs:// pattern by scripts/apply-browserstack-app.sh — no
@@ -56,10 +60,16 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           TEST_SELECTION: ${{ github.event.inputs.test_selection }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
           if [ "$EVENT_NAME" = "repository_dispatch" ] || [ "$TEST_SELECTION" = "rc" ]; then
             echo "robot_args=--include rc" >> "$GITHUB_OUTPUT"
             echo "label=RC mandatory" >> "$GITHUB_OUTPUT"
+          elif [ "$TEST_SELECTION" = "testnet-exec" ] || [ "$SCHEDULE" = "0 2 * * *" ]; then
+            # Tier-2 funded testnet execution — real on-chain (opt-in/out, tx detail) on KQB4.
+            # Non-gate: runs nightly + on demand, tracked but does not block a release.
+            echo "robot_args=--include testnet-exec" >> "$GITHUB_OUTPUT"
+            echo "label=Testnet execution (Tier-2, funded)" >> "$GITHUB_OUTPUT"
           else
             echo "robot_args=--exclude ExcludeFromCI" >> "$GITHUB_OUTPUT"
             echo "label=Full regression" >> "$GITHUB_OUTPUT"
