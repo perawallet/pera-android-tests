@@ -56,6 +56,7 @@ Setup Test Account
         Import Test Account
     ELSE
         Dismiss PIN Prompt If Present
+        Dismiss Banners Carousel Modal If Present
         Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     END
 
@@ -72,6 +73,7 @@ Create New Test Account
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
     Dismiss PIN Prompt If Present
+    Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
 
 Import Test Account
@@ -102,6 +104,7 @@ Import Test Account
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
     Dismiss PIN Prompt If Present
+    Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
 
 Dismiss PIN Prompt If Present
@@ -112,6 +115,18 @@ Dismiss PIN Prompt If Present
     ...    Wait Until Page Contains Element    ${PIN_DONT_ASK_BUTTON}    timeout=20s
     IF    ${shown}
         Click Element    ${PIN_DONT_ASK_BUTTON}
+        Sleep    1s
+    END
+
+Dismiss Banners Carousel Modal If Present
+    [Documentation]    v7.0.2+ pops a full-screen promo "banners carousel" modal over Home after the
+    ...                first wallet creation (remote-config announcement, e.g. "This is a test"). It
+    ...                covers account_selection_button, so the Home wait times out unless it is closed.
+    ...                Tap the X if present; no-op when absent (later launches / suppressed).
+    ${shown}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${BANNERS_CAROUSEL_MODAL_CLOSE}    timeout=8s
+    IF    ${shown}
+        Click Element    ${BANNERS_CAROUSEL_MODAL_CLOSE}
         Sleep    1s
     END
 
