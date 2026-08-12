@@ -149,6 +149,7 @@ Create Wallet And Open Add Account Screen
     ...                account menu. Ends with the "See Other Options" button visible.
     User Should Be Able To Create A New Wallet
     Dismiss PIN Prompt If Showing
+    Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ADD_ACCOUNT_BUTTON}    timeout=15s
@@ -229,6 +230,7 @@ Change Node To Testnet And Restore Mainnet
     ...                Settings is a normal visible settings item — NO hidden version-unlock used.
     User Should Be Able To Create A New Wallet
     Dismiss PIN Prompt If Showing
+    Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Click Element    ${ONB_MENU_TAB}
     Wait Until Page Contains Element    ${ONB_MENU_SETTINGS}    timeout=20s
