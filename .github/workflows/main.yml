@@ -4,9 +4,12 @@ on:
   schedule:
     # 00:00 UTC every Monday, Wednesday, Friday — full regression
     - cron: '0 0 * * 1,3,5'
-    # 02:00 UTC nightly — Tier-2 funded TESTNET execution (real on-chain, non-gate).
-    # Needs SEND_TESTNET_MNEMONICS (KQB4). Excludes mainnet-exec (real money) by tag.
-    - cron: '0 2 * * *'
+    # NOTE: the Tier-2 funded TESTNET execution tier is intentionally NOT on an unattended cron.
+    # It needs BOTH (a) the SEND_TESTNET_MNEMONICS (KQB4) secret and (b) a CURRENT build — a
+    # `schedule` event has no dispatched build, so it would run against the possibly-stale build
+    # pinned in browserstack.yml, where the newer execution testIDs may not exist. Run it
+    # operator-initiated via workflow_dispatch (test_selection: testnet-exec) once a current build
+    # is pinned/dispatched. See the secret-gate in the Select step below.
   workflow_dispatch:
     inputs:
       test_selection:
@@ -61,15 +64,27 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           TEST_SELECTION: ${{ github.event.inputs.test_selection }}
           SCHEDULE: ${{ github.event.schedule }}
+          # true only when the funded-testnet mnemonic secret is actually configured on the repo.
+          HAS_TESTNET_SECRET: ${{ secrets.SEND_TESTNET_MNEMONICS != '' }}
         run: |
           if [ "$EVENT_NAME" = "repository_dispatch" ] || [ "$TEST_SELECTION" = "rc" ]; then
             echo "robot_args=--include rc" >> "$GITHUB_OUTPUT"
             echo "label=RC mandatory" >> "$GITHUB_OUTPUT"
-          elif [ "$TEST_SELECTION" = "testnet-exec" ] || [ "$SCHEDULE" = "0 2 * * *" ]; then
+          elif [ "$TEST_SELECTION" = "testnet-exec" ]; then
             # Tier-2 funded testnet execution — real on-chain (opt-in/out, tx detail) on KQB4.
             # Non-gate: runs nightly + on demand, tracked but does not block a release.
-            echo "robot_args=--include testnet-exec" >> "$GITHUB_OUTPUT"
-            echo "label=Testnet execution (Tier-2, funded)" >> "$GITHUB_OUTPUT"
+            # Every funded case imports KQB4 from SEND_TESTNET_MNEMONICS; without that secret the
+            # whole tier can only fail at setup (0/N). So if the secret is absent, SKIP the tier
+            # cleanly with an honest reason instead of emitting a red 0/N wipe every night. Add the
+            # SEND_TESTNET_MNEMONICS repo secret to enable it.
+            if [ "$HAS_TESTNET_SECRET" != "true" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "robot_args=" >> "$GITHUB_OUTPUT"
+              echo "label=Testnet execution SKIPPED — SEND_TESTNET_MNEMONICS not configured" >> "$GITHUB_OUTPUT"
+            else
+              echo "robot_args=--include testnet-exec" >> "$GITHUB_OUTPUT"
+              echo "label=Testnet execution (Tier-2, funded)" >> "$GITHUB_OUTPUT"
+            fi
           else
             echo "robot_args=--exclude ExcludeFromCI" >> "$GITHUB_OUTPUT"
             echo "label=Full regression" >> "$GITHUB_OUTPUT"
@@ -85,6 +100,7 @@ jobs:
 
       - name: Run tests on BrowserStack
         id: run1
+        if: steps.select.outputs.skip != 'true'
         continue-on-error: true
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
@@ -99,7 +115,7 @@ jobs:
           browserstack-sdk robot --outputdir results $ROBOT_ARGS Tests/
 
       - name: Rerun failed tests once (flaky recovery) + merge
-        if: steps.run1.outcome == 'failure'
+        if: steps.run1.outcome == 'failure' && steps.select.outputs.skip != 'true'
         continue-on-error: true
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
@@ -125,7 +141,14 @@ jobs:
           RUN_LABEL: ${{ steps.select.outputs.label }}
           PLATFORM: Android
         run: |
-          python3 "$GITHUB_WORKSPACE/scripts/report_summary.py" md >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.select.outputs.skip }}" = "true" ]; then
+            echo "## Android — $RUN_LABEL" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "Funded testnet tier skipped: the \`SEND_TESTNET_MNEMONICS\` repo secret is not configured." >> "$GITHUB_STEP_SUMMARY"
+            echo "Add it in repo Settings → Secrets and variables → Actions to enable this tier." >> "$GITHUB_STEP_SUMMARY"
+          else
+            python3 "$GITHUB_WORKSPACE/scripts/report_summary.py" md >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Publish HTML report to gh-pages
         if: always()
@@ -146,7 +169,7 @@ jobs:
           retention-days: 7
 
       - name: Notify Slack
-        if: always() && env.SLACK_WEBHOOK_URL != ''
+        if: always() && env.SLACK_WEBHOOK_URL != '' && steps.select.outputs.skip != 'true'
         continue-on-error: true
         env:
           RUN_LABEL: ${{ steps.select.outputs.label }}
@@ -158,6 +181,6 @@ jobs:
           curl -s -X POST -H 'Content-type: application/json' --data @payload.json "$SLACK_WEBHOOK_URL" || true
 
       - name: Fail the job if tests failed
-        if: always()
+        if: always() && steps.select.outputs.skip != 'true'
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/report_summary.py" exitcode
