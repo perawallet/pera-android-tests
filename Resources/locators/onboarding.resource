@@ -25,7 +25,7 @@ ${ACCOUNT_SCREEN}                           accessibility_id=account_screen
 ${ACCOUNT_SELECTION_BUTTON}                 accessibility_id=account_selection_button
 
 # PIN security prompt (appears ~3s after wallet creation, covers Home)
-${STAGING_BUNDLE_ID}                        com.algorand.perarn.staging
+${STAGING_BUNDLE_ID}                        %{APP_PACKAGE=com.algorand.perarn.staging}
 ${PIN_DONT_ASK_BUTTON}                      accessibility_id=pin_security_prompt_dont_ask_button
 # Promo "banners carousel" modal — a remote-config announcement that pops full-screen over Home
 # after the first wallet creation (v7.0.2+). Covers account_selection_button, so the Home wait times
