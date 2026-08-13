@@ -8,7 +8,7 @@ ${SWAP_BOTTOM_SHEET_BACKDROP}       xpath=//*[@content-desc='Bottom sheet backdr
 ${SWAP_BOTTOM_SHEET_HANDLE}         xpath=//*[@content-desc='Bottom sheet handle']
 
 # ── Entry / navigation ───────────────────────────────────────────────────────
-${SWAP_STAGING_BUNDLE_ID}           com.algorand.perarn.staging
+${SWAP_STAGING_BUNDLE_ID}           %{APP_PACKAGE=com.algorand.perarn.staging}
 ${SWAP_TAB}                         accessibility_id=Swap
 ${SWAP_AGE_GATE_CONFIRM}            xpath=//*[@text='I am 18 or older' or @content-desc='I am 18 or older']
 ${SWAP_ACCOUNT_SELECTION_BUTTON}    accessibility_id=account_selection_button

@@ -99,7 +99,7 @@ ${WATCH_ACCOUNT_ADDRESS}                    UUZB34HTTJ6GM2XB44YSL333AWASFH7K3HSA
 ${PIN_DONT_ASK_BUTTON}                      accessibility_id=pin_security_prompt_dont_ask_button
 
 # ── App / test data ─────────────────────────────────────────────────────────
-${STAGING_BUNDLE_ID}                        com.algorand.perarn.staging
+${STAGING_BUNDLE_ID}                        %{APP_PACKAGE=com.algorand.perarn.staging}
 ${PHASE2_SETUP_ACCOUNT_NAME}                Phase2ShAccount
 ${PARTICIPANT_1}                            YMSZFDG4DBNPTTQUYH6WIQ7YEPJGVDGGBHII6JW3C6BAWUN7ENHOAP5BTY
 ${PARTICIPANT_2}                            O7Y6N65VUJPLIXG6ZHJDY2GBOR3JFDHSGMNYZKQYZHO32MIHBYGLZC2HC4
