@@ -187,7 +187,7 @@ Verify All Import Account Options Accessible
     # before asserting so the presence check doesn't fail on a below-the-fold (unrendered) row.
     FOR    ${i}    IN RANGE    4
         ${seen}=    Run Keyword And Return Status    Page Should Contain Element    ${IMPORT_OPTION_PERA_WEB}
-        Exit For Loop If    ${seen}
+        IF    ${seen}    BREAK
         Run Keyword And Ignore Error    Swipe By Percent    50    70    50    30
         Sleep    0.5s
     END

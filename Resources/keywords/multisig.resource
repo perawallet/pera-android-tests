@@ -403,7 +403,8 @@ Select Account From Menu
     # v7.0.2: the account-name PWText is clickable=false; the tappable element is the switcher ROW
     # (content-desc=account_switcher_row_<address>). Tap the row that contains the name — tapping the
     # bare text no-ops, so the account never activates and more_button never shows.
-    Click Element    xpath=//*[starts-with(@content-desc,'account_switcher_row_')][.//*[contains(@text,'${account_name}')]]
+    Click Element
+    ...    xpath=//*[starts-with(@content-desc,'account_switcher_row_')][.//*[contains(@text,'${account_name}')]]
     Sleep    2s
     # The account menu is a bottom sheet. A normal selection auto-closes it; selecting an
     # already-active account is a no-op that leaves it open. Either way, ensure it's closed
