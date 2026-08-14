@@ -40,7 +40,7 @@ Return To Settings Root
     FOR    ${i}    IN RANGE    3
         ${tabbed}=    Run Keyword And Return Status
         ...    Wait Until Element Is Visible    ${MENU_TAB}    timeout=3s
-        Exit For Loop If    ${tabbed}
+        IF    ${tabbed}    BREAK
         Run Keyword And Ignore Error    Press Keycode    4
         Sleep    1s
     END
@@ -90,7 +90,7 @@ Expand Advanced Security Panel
         FOR    ${i}    IN RANGE    4
             ${seen}=    Run Keyword And Return Status
             ...    Page Should Contain Element    ${SETTINGS_SECURITY_REKEY_TOGGLE}
-            Exit For Loop If    ${seen}
+            IF    ${seen}    BREAK
             Run Keyword And Ignore Error    Swipe By Percent    50    75    50    35
             Sleep    0.5s
         END
