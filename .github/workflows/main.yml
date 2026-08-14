@@ -166,13 +166,29 @@ jobs:
             python3 "$GITHUB_WORKSPACE/scripts/report_summary.py" md >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      # A long/failing run merges into a large output.xml (the iOS full run has hit 207MB), and
+      # GitHub rejects any file >100MB — which fails the gh-pages push. Publish only the
+      # human-viewable report from a trimmed copy: drop the raw output.xml (it is machine data,
+      # kept in the uploaded artifact below) and, as a backstop, any remaining file near the
+      # limit. The push can then never fail on file size; dropped files are logged.
+      - name: Prepare gh-pages payload (guard the 100MB file limit)
+        if: always()
+        run: |
+          rm -rf gh_publish && mkdir -p gh_publish
+          cp -a results/. gh_publish/ 2>/dev/null || true
+          rm -f gh_publish/output.xml gh_publish/results_rerun/output.xml
+          find gh_publish -type f -size +95M | while read -r f; do
+            echo "dropped oversized (>95MB, kept in artifact): $f"
+            rm -f "$f"
+          done
+
       - name: Publish HTML report to gh-pages
         if: always()
         continue-on-error: true
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: results
+          publish_dir: gh_publish
           destination_dir: reports/${{ github.run_number }}
           keep_files: true
 
