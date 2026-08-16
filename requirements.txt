@@ -8,4 +8,4 @@ robotframework-requests==0.9.7
 robotframework-browserstack==0.1.1
 
 # --- BrowserStack SDK ---
-browserstack-sdk==1.46.0
+browserstack-sdk==1.51.2
