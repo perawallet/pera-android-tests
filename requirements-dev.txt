@@ -1,4 +1,4 @@
 # Dev-only tooling (lint / format / pre-commit). NOT installed by the CI test run (requirements.txt).
 # Install:  pip install -r requirements-dev.txt && pre-commit install
 robotframework-robocop==8.5.0
-pre-commit>=3.7
+pre-commit>=4.6.1
