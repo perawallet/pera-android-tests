@@ -17,7 +17,7 @@ Return To Account Home From Tx
     FOR    ${i}    IN RANGE    3
         ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${TX_MORE_BUTTON}
         Return From Keyword If    ${home}
-        Run Keyword And Ignore Error    Press Keycode    4
+        Run Keyword And Ignore Error    common.Robust Back
         Sleep    1s
     END
     Run Keyword And Ignore Error    Wait Until Page Contains Element    ${TX_MORE_BUTTON}    timeout=10s
@@ -89,7 +89,7 @@ Open First Transaction Detail
     Click Element    ${TX_ROW_ANY}
     Wait Until Page Contains Element    ${TX_DETAILS_SCREEN}    timeout=20s
     Capture Page Screenshot
-    Run Keyword And Ignore Error    Press Keycode    4
+    Run Keyword And Ignore Error    common.Robust Back
 
 Verify Funded History Shows Real Rows
     [Documentation]    TX-D3 + funded: the History tab on the funded account renders REAL transaction
@@ -145,4 +145,4 @@ Verify Payment Transaction Detail Fields
     END
     Page Should Contain Element    ${TX_DETAIL_EXPLORER}
     Capture Page Screenshot
-    Run Keyword And Ignore Error    Press Keycode    4
+    Run Keyword And Ignore Error    common.Robust Back

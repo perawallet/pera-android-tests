@@ -88,9 +88,12 @@ Switch To Testnet Node
             Sleep    1s
             BREAK
         END
-        Run Keyword And Ignore Error    Press Keycode    4
+        Run Keyword And Ignore Error    common.Robust Back
         Sleep    1s
     END
+    # The node switch re-renders Home with the funded balance; the v7.0.x banners-carousel can
+    # re-pop over the account selector on that re-render, so clear it before the Home assertion.
+    Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
 
 # ─── RECEIVE ─────────────────────────────────────────────────────────────────
@@ -129,7 +132,7 @@ Share Receive Address
     Sleep    2s
     Capture Page Screenshot
     # Dismiss the OS share sheet (back) so teardown returns cleanly.
-    Run Keyword And Ignore Error    Press Keycode    4
+    Run Keyword And Ignore Error    common.Robust Back
 
 # ─── SEND ────────────────────────────────────────────────────────────────────
 

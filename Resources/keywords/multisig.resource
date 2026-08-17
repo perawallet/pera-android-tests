@@ -111,7 +111,7 @@ Navigate Back To Home
     Sleep    0.5s
     Run Keyword And Ignore Error    Click Element    ${MULTISIG_BACK_BUTTON}
     Sleep    0.5s
-    Run Keyword And Ignore Error    Press Keycode    4
+    Run Keyword And Ignore Error    common.Robust Back
     Sleep    0.5s
     ${home2}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=5s
@@ -171,7 +171,7 @@ Dismiss Introduction Dialog Via Backdrop And Return
     Navigate To Multisig Introduction Dialog
     Wait Until Page Contains Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=10s
     # Android: hardware Back dismisses the dialog (equivalent to a backdrop press).
-    Press Keycode    4
+    common.Robust Back
     Wait Until Page Does Not Contain Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=10s
     Navigate Back To Home
 
@@ -261,7 +261,7 @@ Custom Name Persists On Home Screen Test
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
     Wait Until Page Contains    TestSharedA17    timeout=15s
-    Press Keycode    4
+    common.Robust Back
 
 Default Name Is Shared Account Test
     [Documentation]    A-18: the default shared-account name contains "Shared Account"
@@ -279,7 +279,7 @@ Default Name Is Shared Account Test
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
     Wait Until Page Contains    Shared Account    timeout=15s
-    Press Keycode    4
+    common.Robust Back
 
 Add Own Wallet Account As Participant
     [Documentation]    Opens participant search without typing — the wallet's own account is listed

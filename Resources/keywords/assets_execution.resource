@@ -45,7 +45,7 @@ Verify Funded Remove Assets Select All
     FOR    ${i}    IN RANGE    3
         ${ok}=    Run Keyword And Return Status    Page Should Contain Element    ${AST_MANAGE_BUTTON}
         IF    ${ok}    BREAK
-        Run Keyword And Ignore Error    Press Keycode    4
+        Run Keyword And Ignore Error    common.Robust Back
         Sleep    1s
     END
     Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
@@ -101,7 +101,7 @@ Opt In Testnet Asset Executes
     # (so the follow-on opt-out swipes the real account-list row, not a search result).
     Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
     Sleep    1s
-    Run Keyword And Ignore Error    Press Keycode    4
+    Run Keyword And Ignore Error    common.Robust Back
     Wait Until Page Contains Element    ${AST_MORE_BUTTON}    timeout=30s
     Capture Page Screenshot
 

@@ -31,7 +31,7 @@ Return To Account Home
     Sleep    1s
     ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
     Return From Keyword If    ${home}
-    Run Keyword And Ignore Error    Press Keycode    4
+    Run Keyword And Ignore Error    common.Robust Back
     Sleep    1s
     ${home_tab}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_HOME_TAB}
     Run Keyword If    ${home_tab}    Run Keyword And Ignore Error    Click Element    ${ACC_HOME_TAB}
@@ -101,7 +101,7 @@ Open Receive QR From Panel
     Wait Until Page Contains Element    ${ACC_RECEIVE_COPY_ADDRESS}    timeout=20s
     Page Should Contain Element    ${ACC_RECEIVE_SHARE_ADDRESS}
     Capture Page Screenshot
-    Run Keyword And Ignore Error    Press Keycode    4
+    Run Keyword And Ignore Error    common.Robust Back
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=15s
 
 Open Menu Tab
