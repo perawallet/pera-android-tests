@@ -146,7 +146,7 @@ Prepare Expo Dev Client If Present
     ...    Wait Until Page Contains    Continue    timeout=15s
     Run Keyword If    ${continue}    Click Element    xpath=//*[@text='Continue']
     Run Keyword If    ${continue}    Sleep    2s
-    Press Keycode    4
+    Robust Back
     Sleep    3s
 
 Wait For Welcome Screen
@@ -351,7 +351,7 @@ Navigate To Known State
         ${welcome}=    Run Keyword And Return Status
         ...    Page Should Contain Element    ${CREATE_WALLET_BUTTON}
         IF    ${home} or ${welcome}    RETURN
-        Run Keyword And Ignore Error    Press Keycode    4
+        Run Keyword And Ignore Error    Robust Back
         Sleep    1s
     END
 
