@@ -1,12 +1,22 @@
 *** Settings ***
 Documentation       Multisig (Shared Account) creation suite — Android, Group A.
-...                 Shared Suite Setup (wallet + Home anchor); each test returns to Home.
+...                 Shared Suite Setup (wallet + Home anchor).
+...
+...                 Test Setup re-establishes the Home anchor as well as Test Teardown returning to
+...                 it. Teardown alone is not enough: a test that fails mid-flow usually fails its
+...                 own teardown too ("Also teardown failed"), and then every later test dies on
+...                 account_selection_button. That is how one genuine failure turned into 16 — all of
+...                 which pass when run individually.
+...
+...                 Setup uses `Ensure Multisig Home Anchor` — see that keyword for why it is neither
+...                 the strict teardown keyword nor the generic Back-only recovery.
 
 Resource            ../Resources/keywords/common.resource
 Resource            ../Resources/keywords/multisig.resource
 
 Suite Setup         Open Application For Tests
 Suite Teardown      Close App
+Test Setup          Ensure Multisig Home Anchor
 Test Teardown       Navigate Back To Home
 
 

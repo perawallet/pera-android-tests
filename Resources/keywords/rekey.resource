@@ -11,6 +11,95 @@ Resource            ../keywords/accounts.resource
 
 
 *** Keywords ***
+Open Rekey Option
+    [Documentation]    Opens the account-options sheet and taps a rekey entry, scrolling the sheet
+    ...                because the rekey rows sit below the fold.
+    ...
+    ...                Which rekey entries exist depends on the wallet: rekey-to-shared is only
+    ...                offered when a shared (multisig) account exists, and rekey-to-ledger needs a
+    ...                paired device. Skip rather than fail when the entry the case needs is not
+    ...                offered — the absence is correct app behaviour, not a regression.
+    [Arguments]    ${option_locator}
+    Open Account Options Panel
+    ${available}=    Run Keyword And Return Status
+    ...    Scroll Options Sheet Until Visible    ${option_locator}
+    Skip If    not ${available}
+    ...    msg=Account options do not offer ${option_locator} for this wallet composition
+    Click Element    ${option_locator}
+
+Verify Rekey Intro Screen
+    [Documentation]    The intro screen explains what rekeying does and offers the start CTA.
+    [Arguments]    ${screen_locator}    ${start_locator}
+    Wait Until Page Contains Element    ${screen_locator}    timeout=20s
+    Page Should Contain Element    ${start_locator}
+    Capture Page Screenshot
+
+Start Rekey From Intro
+    [Documentation]    Taps the intro CTA and waits for the target-selection screen.
+    [Arguments]    ${start_locator}    ${target_screen_locator}
+    Click Element    ${start_locator}
+    Wait Until Page Contains Element    ${target_screen_locator}    timeout=20s
+    Capture Page Screenshot
+
+Verify Rekey Select Target Screen
+    [Documentation]    The target picker lists the accounts this account may be rekeyed to.
+    [Arguments]    ${screen_locator}
+    Wait Until Page Contains Element    ${screen_locator}    timeout=20s
+    Capture Page Screenshot
+
+Leave Rekey Flow
+    [Documentation]    Returns to the account home from anywhere in a rekey flow. Rekey screens are
+    ...                pushed, so pop with the system back button until Home is back.
+    FOR    ${i}    IN RANGE    4
+        ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
+        Return From Keyword If    ${home}
+        Run Keyword And Ignore Error    Go Back
+        Sleep    1s
+    END
+    Run Keyword And Ignore Error    Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=10s
+
+Open Rescan Rekeyed Flow
+    [Documentation]    Opens "Scan for rekeyed accounts" from the account options sheet. The result
+    ...                is data-dependent: a select list, an empty state, or an error — accept any,
+    ...                because a fresh wallet legitimately has nothing to discover.
+    Open Rekey Option    ${RK_OPT_SCAN_REKEYED}
+    ${found}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${RK_SCAN_SELECT_SCREEN}    timeout=25s
+    IF    not ${found}
+        ${empty}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${RK_SCAN_EMPTY}
+        ${error}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${RK_SCAN_ERROR}
+        Should Be True    ${empty} or ${error}
+        ...    msg=Rescan produced neither a select list, an empty state, nor an error state
+    END
+    Capture Page Screenshot
+
+Verify Rescan Select Controls
+    [Documentation]    The select list offers select-all plus the add/skip actions.
+    ...                Requires discovery to have found something; on a wallet with nothing rekeyed
+    ...                to it the empty state is correct, so skip instead of failing.
+    ${found}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${RK_SCAN_SELECT_SCREEN}
+    Skip If    not ${found}    msg=No rekeyed accounts discovered for this wallet
+    Wait Until Page Contains Element    ${RK_SCAN_SELECT_SCREEN}    timeout=20s
+    Page Should Contain Element    ${RK_SCAN_SELECT_ALL}
+    Page Should Contain Element    ${RK_SCAN_ADD}
+    Page Should Contain Element    ${RK_SCAN_SKIP}
+    Capture Page Screenshot
+
+Skip Rescan Rekeyed
+    [Documentation]    Dismisses the rescan flow via Skip and confirms Home is back.
+    ...                Only reachable when discovery returned a select list — see above.
+    ${found}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${RK_SCAN_SKIP}
+    Skip If    not ${found}    msg=No rekeyed accounts discovered for this wallet
+    Wait Until Page Contains Element    ${RK_SCAN_SKIP}    timeout=20s
+    Click Element    ${RK_SCAN_SKIP}
+    Leave Rekey Flow
+
+# ── Upstream fund-free slice (REK-*) — no name overlap with the keywords above ──
+
 Return To Account Home From Rekey
     [Documentation]    Test teardown — the rekey/rescan screens are PUSHED (not sheets), so the native
     ...                back key pops them; clear any residual account-options backdrop, then confirm the

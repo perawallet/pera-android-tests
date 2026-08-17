@@ -17,12 +17,18 @@ ${AST_ADD_ASSET_BUTTON}             xpath=//*[@text='Add Asset' or @content-desc
 ${AST_SEARCH_INPUT}                 accessibility_id=searchable-list-search-input
 # Add-asset result rows have no testID -> tap the CLICKABLE ancestor of the USDC text (tapping the
 # bare text node does not trigger the row's onPress).
-${AST_USDC_RESULT}                  xpath=//*[@clickable='true' and .//*[@text='USDC']]
-# Opt-in confirmation sheet: opt_in_confirm is a PWSlideToConfirm raw testID -> Android resource-id
-# only (accessibilityLabel-override family, same as the swap slide); opt_in_fee likewise.
-${AST_OPT_IN_CONFIRM}               xpath=//*[@resource-id='opt_in_confirm' or @content-desc='opt_in_confirm']
-${AST_OPT_IN_FEE}                   xpath=//*[@resource-id='opt_in_fee' or @content-desc='opt_in_fee']
-${AST_OPT_IN_COPY_ID}               xpath=//*[@resource-id='opt_in_copy_id' or @content-desc='opt_in_copy_id']
+# AssetItemView renders testID `asset_row_<assetId>` on the pressable row, so target that
+# rather than guessing at a clickable ancestor containing the text 'USDC' — that heuristic
+# matched a CONTAINER, and tapping it did nothing, so the opt-in sheet never opened.
+# First row after a USDC search. Tapping the row is what requests the opt-in confirmation.
+${AST_USDC_RESULT}                  xpath=(//*[starts-with(@content-desc,'asset_row_')])[1]
+# Opt-in confirmation sheet. PWSlideToConfirm routes its testID through getTestProps, which sets
+# accessibilityLabel too, so these ARE reachable as accessibility_id — the earlier comment claiming
+# resource-id only was wrong. That matters: a wildcard //*[...] xpath does not resolve on these
+# asset screens (same failure as the T&C gate), so the native strategy is the reliable one.
+${AST_OPT_IN_CONFIRM}               accessibility_id=opt_in_confirm
+${AST_OPT_IN_FEE}                   accessibility_id=opt_in_fee
+${AST_OPT_IN_COPY_ID}               accessibility_id=opt_in_copy_id
 # Opt-out confirmation (funded/testnet execution): slide + cancel are raw testIDs -> resource-id.
 ${AST_OPT_OUT_CONFIRM}              xpath=//*[@resource-id='opt_out_confirm' or @content-desc='opt_out_confirm']
 ${AST_OPT_OUT_CANCEL}               xpath=//*[@resource-id='opt_out_cancel' or @content-desc='opt_out_cancel']

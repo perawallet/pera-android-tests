@@ -62,6 +62,37 @@ robot --dryrun Tests/
 > Tags are **case-insensitive** in Robot Framework. `robotframework-pabot` is installed for optional
 > local parallel runs; CI runs sequentially (matrix/pabot parallelisation is a future optimisation).
 
+### Connected Android device
+
+Start Appium with the UiAutomator2 driver, connect the device with `adb`, and run:
+
+```bash
+TEST_TARGET=local \
+ANDROID_DEVICE_UDID=<adb-serial> \
+SKIP_APPIUM_INIT=0 \
+robot --outputdir results Tests/
+```
+
+After the first session installs the Appium helpers, omit `SKIP_APPIUM_INIT=0`.
+The app package and activity default to `com.algorand.perarn` and
+`com.algorand.perarn.MainActivity`; override `APP_PACKAGE` or `APP_ACTIVITY` when needed.
+
+Local runs use isolated sessions by default. For faster iteration, reuse one session and account:
+
+```bash
+TEST_TARGET=local SESSION_MODE=shared robot --output shared.xml Tests/
+TEST_TARGET=local SESSION_MODE=clean robot --rerunfailed shared.xml --output clean.xml Tests/
+rebot --merge shared.xml clean.xml
+```
+
+### Syntax validation
+
+Resolve suite imports, keyword names, and argument counts without starting a device session:
+
+```bash
+python -m robot --dryrun --output NONE --report NONE --log NONE Tests/
+```
+
 ## Test classification & tags
 
 Every case is tagged on four axes — **module**, **priority** (`p0`/`p1`/`p2`), **severity**
