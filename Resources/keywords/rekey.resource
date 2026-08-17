@@ -107,7 +107,7 @@ Return To Account Home From Rekey
     FOR    ${i}    IN RANGE    5
         ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
         Return From Keyword If    ${home}
-        Run Keyword And Ignore Error    Press Keycode    4
+        Run Keyword And Ignore Error    common.Robust Back
         Sleep    1s
         Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
     END

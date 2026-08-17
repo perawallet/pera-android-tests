@@ -130,7 +130,7 @@ Navigate Back To Home
     Sleep    0.5s
     Run Keyword And Ignore Error    Click Element    ${MULTISIG_BACK_BUTTON}
     Sleep    0.5s
-    Run Keyword And Ignore Error    Press Keycode    4
+    Run Keyword And Ignore Error    common.Robust Back
     Sleep    0.5s
     ${home2}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=5s
@@ -190,7 +190,7 @@ Dismiss Introduction Dialog Via Backdrop And Return
     Navigate To Multisig Introduction Dialog
     Wait Until Page Contains Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=10s
     # Android: hardware Back dismisses the dialog (equivalent to a backdrop press).
-    Press Keycode    4
+    common.Robust Back
     Wait Until Page Does Not Contain Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=10s
     Navigate Back To Home
 
@@ -280,7 +280,7 @@ Custom Name Persists On Home Screen Test
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
     Wait Until Page Contains    TestSharedA17    timeout=15s
-    Press Keycode    4
+    common.Robust Back
 
 Default Name Is Shared Account Test
     [Documentation]    A-18: the default shared-account name contains "Shared Account"
@@ -298,7 +298,7 @@ Default Name Is Shared Account Test
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
     Wait Until Page Contains    Shared Account    timeout=15s
-    Press Keycode    4
+    common.Robust Back
 
 Add Own Wallet Account As Participant
     [Documentation]    Opens participant search without typing — the wallet's own account is listed
@@ -419,7 +419,11 @@ Select Account From Menu
     [Arguments]    ${account_name}
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=20s
-    Click Element    xpath=//*[contains(@text,'${account_name}') or contains(@content-desc,'${account_name}')]
+    # v7.0.2: the account-name PWText is clickable=false; the tappable element is the switcher ROW
+    # (content-desc=account_switcher_row_<address>). Tap the row that contains the name — tapping the
+    # bare text no-ops, so the account never activates and more_button never shows.
+    Click Element
+    ...    xpath=//*[starts-with(@content-desc,'account_switcher_row_')][.//*[contains(@text,'${account_name}')]]
     Sleep    2s
     # The account menu is a bottom sheet. A normal selection auto-closes it; selecting an
     # already-active account is a no-op that leaves it open. Either way, ensure it's closed
@@ -456,8 +460,11 @@ Shared Account Visible And Selectable Test
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
     Wait Until Page Contains    ${PHASE2_SETUP_ACCOUNT_NAME}    timeout=10s
+    # The account NAME TextView is clickable=false; the tappable element is the switcher ROW, exposed
+    # as content-desc=account_switcher_row_<address>. Tap the row that CONTAINS the account name
+    # (tapping the bare text no-ops, so the account never becomes active and more_button never shows).
     Click Element
-    ...    xpath=//*[contains(@text,'${PHASE2_SETUP_ACCOUNT_NAME}') or contains(@content-desc,'${PHASE2_SETUP_ACCOUNT_NAME}')]
+    ...    xpath=//*[starts-with(@content-desc,'account_switcher_row_')][.//*[contains(@text,'${PHASE2_SETUP_ACCOUNT_NAME}')]]
     Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=20s
     Capture Page Screenshot
 
@@ -609,6 +616,20 @@ Open Import Shared Account Via Deeplink
     ...                Add button instead of the container.
     [Arguments]    ${address}
     ${url}=    Set Variable    perawallet://app/shared-account-import/?address=${address}
+    # mobile:deepLink intermittently returns "Error attempting to start URI" / "Cannot activate" on
+    # BrowserStack when the app isn't the foreground activity yet. Foreground it first, and retry the
+    # fire+settle a few times so a transient URI-start flake can't fail the case.
+    Run Keyword And Ignore Error    Activate Application    ${STAGING_BUNDLE_ID}
+    Sleep    1s
+    # More attempts with a longer gap — mobile:deepLink goes through adb on BrowserStack and can throw a
+    # transient "Error executing adbExec" / "Error attempting to start URI"; each attempt re-foregrounds
+    # the app first. (A whole-session adb failure still needs the CI rerun in a fresh session.)
+    Wait Until Keyword Succeeds    5x    5s    Fire Shared Account Deeplink And Settle    ${url}
+
+Fire Shared Account Deeplink And Settle
+    [Arguments]    ${url}
+    Run Keyword And Ignore Error    Activate Application    ${STAGING_BUNDLE_ID}
+    Sleep    1s
     Execute Script    mobile: deepLink    url=${url}    package=${STAGING_BUNDLE_ID}
     Sleep    2s
     Dismiss PIN Prompt If Present

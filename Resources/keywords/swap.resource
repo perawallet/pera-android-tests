@@ -510,6 +510,18 @@ Toggle Use Local Currency
     Navigate To Swap
     Wait Until Page Contains Element    ${SWAP_CONFIGURE_BUTTON}    timeout=20s
     Click Element    ${SWAP_CONFIGURE_BUTTON}
+    # Let the configuration bottom sheet finish its open animation before scrolling — starting the
+    # reveal mid-animation is what let the toggle occasionally miss the scroll window (rare flake on
+    # an otherwise-stable case).
+    Sleep    1s
+    # The USE-LOCAL-CURRENCY toggle sits near the bottom of the configuration sheet (below the
+    # slippage/balance presets); scroll it into view before asserting so the wait doesn't time out.
+    FOR    ${i}    IN RANGE    6
+        ${seen}=    Run Keyword And Return Status    Page Should Contain Element    ${SWAP_LOCAL_CURRENCY_TOGGLE}
+        IF    ${seen}    BREAK
+        Run Keyword And Ignore Error    Swipe By Percent    50    70    50    30
+        Sleep    0.5s
+    END
     Wait Until Page Contains Element    ${SWAP_LOCAL_CURRENCY_TOGGLE}    timeout=15s
     Click Element    ${SWAP_LOCAL_CURRENCY_TOGGLE}
     Sleep    1s

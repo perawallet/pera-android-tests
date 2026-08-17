@@ -10,7 +10,7 @@ Resource    ../keywords/common.resource
 *** Variables ***
 ${WC_HARNESS}               http://localhost:8899
 ${WC_HARNESS_DIR}           ${EXECDIR}${/}wc-harness
-${STAGING_PACKAGE}          com.algorand.perarn.staging
+${STAGING_PACKAGE}          %{APP_PACKAGE=com.algorand.perarn.staging}
 # #1072 + PERA-4741 testIDs (tolerant: resource-id or content-desc on Android)
 ${WC_CONNECT_BUTTON}        xpath=//*[@resource-id='wc_connect_button' or @content-desc='wc_connect_button']
 ${WC_REJECT_BUTTON}         xpath=//*[@resource-id='wc_reject_button' or @content-desc='wc_reject_button']
@@ -186,9 +186,9 @@ Reset WC State
     Run Keyword And Ignore Error    Click Element    xpath=//*[@text='Close' or @content-desc='Close']
     Sleep    1s
     Run Keyword And Ignore Error    Click Element    ${WC_REJECT_BUTTON}
-    Run Keyword And Ignore Error    Press Keycode    4
+    Run Keyword And Ignore Error    common.Robust Back
     Sleep    1s
-    Run Keyword And Ignore Error    Press Keycode    4
+    Run Keyword And Ignore Error    common.Robust Back
 
 Reach WC Settings List With Active Session
     [Documentation]    WC-05/06 setup: approve a live WC session, dismiss the success sheet, then

@@ -12,6 +12,7 @@ Resource            ../Resources/keywords/settings.resource
 Suite Setup         Settings Suite Setup
 Suite Teardown      Close App
 Test Setup          Ensure On Settings Anchor
+Test Teardown       Return To Settings Root
 
 
 *** Test Cases ***

@@ -26,6 +26,7 @@ User Should Be Able To Create A New Wallet And Name It
     # Home explicitly, a crash or keystore failure at commit time still passes —
     # which would make the release gate green for the one thing it exists to catch.
     Dismiss PIN Prompt If Showing
+    Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
 
 Confetti Animation Should Appear After Wallet Creation
@@ -46,6 +47,7 @@ Existing Wallet Indicator Should Show With Add Account Option
     # Dismiss the PIN prompt (covers Home ~3s after creation) and confirm Home before opening the
     # menu — the add-account button only exists once the account menu is open.
     Dismiss PIN Prompt If Showing
+    Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Existing Wallet Indicator Should Be Shown With Add Account Option
 

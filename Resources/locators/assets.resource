@@ -45,7 +45,7 @@ ${AST_NFT_TAB}                      xpath=//*[@resource-id='tab_nfts' or @conten
 ${AST_COLLECTIBLE_ROW_ANY}          xpath=//*[starts-with(@resource-id,'collectible_row_') or starts-with(@content-desc,'collectible_row_')]
 ${AST_COLLECTIBLE_DETAIL}           xpath=//*[@resource-id='collectible_detail_screen' or @content-desc='collectible_detail_screen']
 ${AST_BOTTOM_SHEET_BACKDROP}        xpath=//*[@content-desc='Bottom sheet backdrop']
-${AST_APP_PACKAGE}                  com.algorand.perarn.staging
+${AST_APP_PACKAGE}                  %{APP_PACKAGE=com.algorand.perarn.staging}
 
 # --- Manage sheet + sort/filter/remove (PERA-4686 manage button + existing inner testIDs) ---
 ${AST_MANAGE_BUTTON}                accessibility_id=manage_assets_button

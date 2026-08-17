@@ -85,6 +85,7 @@ Finish Import And Reach Home
     ...    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=8s
     Run Keyword If    ${named}    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
     Dismiss PIN Prompt If Showing
+    Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
 
 Enter Mnemonic Words
@@ -148,6 +149,7 @@ Create Wallet And Open Add Account Screen
     ...                account menu. Ends with the "See Other Options" button visible.
     User Should Be Able To Create A New Wallet
     Dismiss PIN Prompt If Showing
+    Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ADD_ACCOUNT_BUTTON}    timeout=15s
@@ -167,7 +169,7 @@ Close Add Account Screen Returns To Home
     [Documentation]    AddAccount is a full screen (no close button on Android) — the native back
     ...                key returns to Home.
     Create Wallet And Open Add Account Screen
-    Press Keycode    4
+    common.Robust Back
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Capture Page Screenshot
 
@@ -181,6 +183,14 @@ Verify All Import Account Options Accessible
     Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
     Page Should Contain Element    ${IMPORT_OPTION_RECOVER_QR}
     Page Should Contain Element    ${IMPORT_OPTION_PAIR_LEDGER}
+    # v7.0.2 added a "Pair Ledger via USB" option, pushing Pera Web below the fold; scroll it into view
+    # before asserting so the presence check doesn't fail on a below-the-fold (unrendered) row.
+    FOR    ${i}    IN RANGE    4
+        ${seen}=    Run Keyword And Return Status    Page Should Contain Element    ${IMPORT_OPTION_PERA_WEB}
+        IF    ${seen}    BREAK
+        Run Keyword And Ignore Error    Swipe By Percent    50    70    50    30
+        Sleep    0.5s
+    END
     Page Should Contain Element    ${IMPORT_OPTION_PERA_WEB}
     Capture Page Screenshot
 
@@ -220,6 +230,7 @@ Change Node To Testnet And Restore Mainnet
     ...                Settings is a normal visible settings item — NO hidden version-unlock used.
     User Should Be Able To Create A New Wallet
     Dismiss PIN Prompt If Showing
+    Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Click Element    ${ONB_MENU_TAB}
     Wait Until Page Contains Element    ${ONB_MENU_SETTINGS}    timeout=20s

@@ -21,6 +21,17 @@ label = os.environ.get("RUN_LABEL", "Test run")
 platform = os.environ.get("PLATFORM", "")
 run_url = os.environ.get("RUN_URL", "")
 run_number = os.environ.get("RUN_NUMBER", "")
+build_label = os.environ.get("BUILD_LABEL", "")  # e.g. "v7.0.2-RC.2 (10331)"; set from the dispatch payload
+
+# "start" mode runs BEFORE the suite, so there is no output.xml yet — emit the
+# kickoff Slack payload from the environment and exit before counts().
+if mode == "start":
+    text = f":arrow_forward:  *{platform} — {label}* started"
+    if build_label:
+        text += f"  ·  `{build_label}`"
+    text += f"  ·  <{run_url}|run>"
+    json.dump({"text": text}, sys.stdout)
+    sys.exit(0)
 
 
 def counts():
@@ -48,8 +59,11 @@ if mode == "exitcode":
 
 if mode == "slack":
     icon = ":white_check_mark:" if not fails else ":x:"
+    header = f"{icon}  *{platform} — {label}*"
+    if build_label:
+        header += f"  ·  `{build_label}`"
     lines = [
-        f"{icon}  *{platform} — {label}*",
+        header,
         f"Passed {passed}  ·  Failed {len(fails)}  ·  Skipped {nskip}  ·  Total {total}",
         f"<{run_url}|Run> · report: gh-pages/reports/{run_number}",
     ]
