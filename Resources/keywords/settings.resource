@@ -41,7 +41,7 @@ Return To Settings Root
         ${tabbed}=    Run Keyword And Return Status
         ...    Wait Until Element Is Visible    ${MENU_TAB}    timeout=3s
         IF    ${tabbed}    BREAK
-        Run Keyword And Ignore Error    Press Keycode    4
+        Run Keyword And Ignore Error    common.Robust Back
         Sleep    1s
     END
     Run Keyword And Ignore Error    Navigate To Settings Screen

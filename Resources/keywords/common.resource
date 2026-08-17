@@ -130,6 +130,19 @@ Dismiss Banners Carousel Modal If Present
         Sleep    1s
     END
 
+Robust Back
+    [Documentation]    Android back navigation that survives BrowserStack's Appium-node variance.
+    ...                AppiumLibrary's `Press Keycode 4` now routes through `mobile: pressKey`, which
+    ...                older uiautomator2 driver nodes don't expose -> intermittent
+    ...                `UnknownMethodException: Unknown mobile command "pressKey"` (a real CI flake:
+    ...                back-nav in setups/teardowns silently no-ops, so the next Home-surface wait
+    ...                times out and the whole shared-session suite cascades). `Go Back` uses
+    ...                driver.back() (the always-supported endpoint). Try it first; only if it errors
+    ...                fall back to Press Keycode 4 — so this is a strict superset of the old behaviour
+    ...                (never worse, and fixes the flake wherever Go Back is available).
+    ${ok}=    Run Keyword And Return Status    Go Back
+    Run Keyword If    not ${ok}    Run Keyword And Ignore Error    Press Keycode    4
+
 Swipe By Percent
     [Documentation]    Swipes between two points expressed as % of screen width/height —
     ...                device-independent. AppiumLibrary 3.x Swipe uses keyword-only args.

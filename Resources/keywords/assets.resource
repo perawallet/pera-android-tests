@@ -19,7 +19,7 @@ Return To Account Home From Assets
         Return From Keyword If    ${home}
         Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
         Sleep    0.5s
-        Run Keyword And Ignore Error    Press Keycode    4
+        Run Keyword And Ignore Error    common.Robust Back
         Sleep    0.5s
     END
     Run Keyword And Ignore Error    Wait Until Page Contains Element    ${AST_MORE_BUTTON}    timeout=10s
@@ -158,4 +158,4 @@ Open Remove Assets Screen
     Click Element    ${AST_MANAGE_REMOVE}
     Wait Until Page Contains Element    ${AST_REMOVE_ASSETS_SCREEN}    timeout=15s
     Capture Page Screenshot
-    Run Keyword And Ignore Error    Press Keycode    4
+    Run Keyword And Ignore Error    common.Robust Back

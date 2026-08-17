@@ -186,9 +186,9 @@ Reset WC State
     Run Keyword And Ignore Error    Click Element    xpath=//*[@text='Close' or @content-desc='Close']
     Sleep    1s
     Run Keyword And Ignore Error    Click Element    ${WC_REJECT_BUTTON}
-    Run Keyword And Ignore Error    Press Keycode    4
+    Run Keyword And Ignore Error    common.Robust Back
     Sleep    1s
-    Run Keyword And Ignore Error    Press Keycode    4
+    Run Keyword And Ignore Error    common.Robust Back
 
 Reach WC Settings List With Active Session
     [Documentation]    WC-05/06 setup: approve a live WC session, dismiss the success sheet, then

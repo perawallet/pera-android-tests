@@ -169,7 +169,7 @@ Close Add Account Screen Returns To Home
     [Documentation]    AddAccount is a full screen (no close button on Android) — the native back
     ...                key returns to Home.
     Create Wallet And Open Add Account Screen
-    Press Keycode    4
+    common.Robust Back
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Capture Page Screenshot
 
