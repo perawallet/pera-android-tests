@@ -20,15 +20,14 @@ Return To Account Home
     [Documentation]    Test teardown — deterministic navigation back to the account detail (Home),
     ...                NO app relaunch (Terminate is unreliable on this device — "still running after
     ...                500ms" — and a relaunch re-triggers the PIN prompt, which cascades). Order:
-    ...                clear a stray PIN prompt, dismiss any bottom sheet (backdrop), and if not on
+    ...                clear a stray PIN prompt, dismiss every open bottom sheet, and if not on
     ...                Home yet, pop a pushed screen with Back and/or tap the Home tab. Never taps a
     ...                remove-confirm — dismissal is backdrop/Back only.
     ${pin}=    Run Keyword And Return Status    Page Should Contain Element    ${PIN_DONT_ASK_BUTTON}
     Run Keyword If    ${pin}    Run Keyword And Ignore Error    Click Element    ${PIN_DONT_ASK_BUTTON}
     # A remove/backup confirm sub-view (from ACC-R1) blocks the backdrop; cancel it first.
     Run Keyword And Ignore Error    Click Element    ${ACC_REMOVE_CANCEL_LABEL}
-    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
-    Sleep    1s
+    Peel Open Bottom Sheets
     ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
     Return From Keyword If    ${home}
     Run Keyword And Ignore Error    common.Robust Back
@@ -37,6 +36,27 @@ Return To Account Home
     Run Keyword If    ${home_tab}    Run Keyword And Ignore Error    Click Element    ${ACC_HOME_TAB}
     Sleep    1s
     Run Keyword And Ignore Error    Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=10s
+
+Peel Open Bottom Sheets
+    [Documentation]    Dismiss every stacked bottom sheet, keyed on the backdrop being GONE.
+    ...
+    ...                more_button stays in the a11y tree while a sheet covers it, so presence of
+    ...                Home controls does NOT mean the sheet closed — the old single backdrop tap
+    ...                plus a more_button check returned "already Home" with a sheet still up, the
+    ...                next tap landed on the backdrop instead of the account selector, and both
+    ...                ACC-P2-1 and ACC-P2-2 died on account_menu_add_account_button. ACC-R3 stacks
+    ...                two layers (options -> passphrase), so one tap can never be enough.
+    ...
+    ...                multisig.resource has a pan-based `Close Any Open Bottom Sheet` that also
+    ...                handles sheets with backdrop-press disabled; consolidating the two into
+    ...                common.resource is a follow-up.
+    FOR    ${i}    IN RANGE    4
+        ${open}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+        IF    not ${open}    BREAK
+        Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+        Sleep    1s
+    END
 
 Verify Account Detail Screen
     [Documentation]    ACC-01: the account detail (Home) renders with the account selector + action
@@ -76,7 +96,10 @@ Open Add Account From Switcher
     ...                Self-closes: close the Add Account screen, then the switcher.
     Open Account Switcher
     Click Element    ${ACC_MENU_ADD_BUTTON}
-    Wait Until Page Contains Element    ${ACC_ADD_SEE_OTHER_BUTTON}    timeout=20s
+    # Anchor on an always-present main option rather than add_account_see_other_options_button:
+    # that toggle only renders while the extra options are COLLAPSED, and the screen can open with
+    # them already expanded — the toggle is then absent although the screen is correct.
+    Wait Until Page Contains Element    ${ACC_ADD_IMPORT_BUTTON}    timeout=20s
     Capture Page Screenshot
     Run Keyword And Ignore Error    Click Element    ${ACC_ADD_CLOSE_BUTTON}
     Sleep    1s
@@ -266,3 +289,6 @@ View Passphrase Reveal
     Click Element    ${ACC_PASSPHRASE_ACK_REVEAL}
     Wait Until Page Contains Element    ${ACC_PASSPHRASE_GRID}    timeout=20s
     Capture Page Screenshot
+    # Self-close like every other sheet case in this suite; this one stacks two layers, and
+    # leaving them up is what sank ACC-P2-1 and ACC-P2-2.
+    Peel Open Bottom Sheets

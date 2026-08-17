@@ -112,5 +112,8 @@ Contacts Suite Setup
     [Documentation]    Open app once, create a fresh wallet (Open Application For Tests now
     ...                dismisses the PIN prompt + lands on Home), then navigate to the Contacts
     ...                screen (empty state). Runs once before all tests.
-    Open Application For Tests
+    ...                reset=True: the first case asserts the EMPTY state, and contacts written by
+    ...                an earlier run survive on a local device, so the suite is not idempotent
+    ...                without a wipe.
+    Open Application For Tests    reset=${True}
     Navigate To Contacts Screen

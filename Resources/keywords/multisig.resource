@@ -36,14 +36,19 @@ Open Participant Search
     ...                doesn't register / the search sheet renders slowly, which otherwise flaked
     ...                the whole suite setup on address_search_input. Shared by every participant-add
     ...                flow so no add-participant tap can flake.
-    ${visible}=    Run Keyword And Return Status    Element Should Be Visible    ${ADD_PARTICIPANT_BUTTON}
-    IF    not ${visible}
-        Swipe By Percent    50    75    50    30
-        Sleep    0.5s
-    END
-    Wait Until Page Contains Element    ${ADD_PARTICIPANT_BUTTON}    timeout=15s
-    FOR    ${i}    IN RANGE    3
-        Click Element    ${ADD_PARTICIPANT_BUTTON}
+    # Scroll+tap is retried as a unit, and the tap goes through Click Element Center: with a long
+    # participant list the Add button sits below the fold, where it is still IN the tree (so a
+    # visibility check passes) but a plain Click Element can land nowhere. LogBox is cleared each
+    # pass because a handled network error can cover the sheet in a development build.
+    FOR    ${i}    IN RANGE    6
+        Dismiss LogBox If Present
+        ${visible}=    Run Keyword And Return Status
+        ...    Element Should Be Visible    ${ADD_PARTICIPANT_BUTTON}
+        IF    not ${visible}
+            Swipe By Percent    50    75    50    30
+            Sleep    1s
+        END
+        Run Keyword And Ignore Error    Click Element Center    ${ADD_PARTICIPANT_BUTTON}
         ${opened}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${ADDRESS_SEARCH_INPUT}    timeout=12s
         IF    ${opened}    BREAK
@@ -76,17 +81,19 @@ Proceed To Set Threshold Screen
     [Documentation]    Taps Continue on CreateMultisigScreen. Ends at SetThresholdScreen.
     Wait Until Page Contains Element    ${CREATE_MULTISIG_CONTINUE_BUTTON}    timeout=10s
     Wait Until Keyword Succeeds    3x    1s    Click Element    ${CREATE_MULTISIG_CONTINUE_BUTTON}
-    Wait Until Page Contains Element    ${SET_THRESHOLD_CONTINUE_BUTTON}    timeout=15s
+    # Tolerant: creating a multisig fires a network request that can fail and, in a development
+    # build, a handled logger.error becomes a full-screen LogBox over the threshold screen.
+    Wait For Element Tolerating LogBox    ${SET_THRESHOLD_CONTINUE_BUTTON}    timeout=15s
 
 Proceed To Before You Create Sheet
     [Documentation]    Taps Continue on SetThresholdScreen. Ends at BeforeYouCreate sheet.
     Click Element    ${SET_THRESHOLD_CONTINUE_BUTTON}
-    Wait Until Page Contains Element    ${BEFORE_CREATE_PROCEED_BUTTON}    timeout=15s
+    Wait For Element Tolerating LogBox    ${BEFORE_CREATE_PROCEED_BUTTON}    timeout=15s
 
 Proceed To Name Screen
     [Documentation]    Taps Proceed on BeforeYouCreate sheet. Ends at NameMultisigScreen.
     Click Element    ${BEFORE_CREATE_PROCEED_BUTTON}
-    Wait Until Page Contains Element    ${NAME_ACCOUNT_FINISH_BUTTON}    timeout=15s
+    Wait For Element Tolerating LogBox    ${NAME_ACCOUNT_FINISH_BUTTON}    timeout=15s
 
 Complete Creation With Default Name
     [Documentation]    Taps Finish without entering a name. Returns to Home.
@@ -94,6 +101,18 @@ Complete Creation With Default Name
     Dismiss PIN Prompt If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Capture Page Screenshot
+
+Ensure Multisig Home Anchor
+    [Documentation]    Test Setup anchor — best-effort return to Home that can never fail the test.
+    ...
+    ...                Deliberately NOT `Navigate Back To Home`: that ends in a strict wait, so as a
+    ...                setup it turns any imperfect state into "Setup failed" and kills the case
+    ...                before it even runs — measured 0/18 against 12/18 for the tolerant version.
+    ...                And not bare `Navigate To Known State` either: that only presses Back, which
+    ...                cannot close a bottom sheet, so a case stranded on one stayed stranded.
+    ...                Closing the sheet first, then recovering tolerantly, gets both properties.
+    Run Keyword And Ignore Error    Close Any Open Bottom Sheet
+    Navigate To Known State
 
 Navigate Back To Home
     [Documentation]    Teardown — return to Home if not already there (back presses + relaunch

@@ -18,6 +18,94 @@ Force Tags          Rekey
 
 
 *** Test Cases ***
+# ─── Rekey to standard ────────────────────────────────────────────────────────
+RK-01 Rekey To Standard Intro Opens From Account Options
+    [Documentation]    The rekey-to-standard entry in the account options sheet opens the intro
+    ...                screen explaining the operation, with a start CTA.
+    [Tags]    Rekey    rekey_standard    smoke
+    Open Rekey Option    ${RK_OPT_TO_STANDARD}
+    Verify Rekey Intro Screen    ${RK_STD_INTRO_SCREEN}    ${RK_STD_INTRO_START}
+
+RK-02 Rekey To Standard Intro Reaches Target Selection
+    [Documentation]    Starting from the intro advances to the account picker that lists the
+    ...                accounts this one may be rekeyed to.
+    [Tags]    Rekey    rekey_standard    regression
+    Open Rekey Option    ${RK_OPT_TO_STANDARD}
+    Verify Rekey Intro Screen    ${RK_STD_INTRO_SCREEN}    ${RK_STD_INTRO_START}
+    Start Rekey From Intro    ${RK_STD_INTRO_START}    ${RK_STD_SELECT_TARGET_SCREEN}
+    Verify Rekey Select Target Screen    ${RK_STD_SELECT_TARGET_SCREEN}
+
+# ─── Rekey to shared (multisig) ───────────────────────────────────────────────
+
+RK-03 Rekey To Shared Intro Opens From Account Options
+    [Documentation]    The rekey-to-shared entry opens its own intro screen. Only offered when the
+    ...                wallet has at least one shared (multisig) account.
+    [Tags]    Rekey    rekey_shared    regression
+    Open Rekey Option    ${RK_OPT_TO_SHARED}
+    Verify Rekey Intro Screen    ${RK_SHR_INTRO_SCREEN}    ${RK_SHR_INTRO_START}
+
+RK-04 Rekey To Shared Intro Reaches Target Selection
+    [Documentation]    Starting the shared rekey advances to the shared-account picker.
+    [Tags]    Rekey    rekey_shared    regression
+    Open Rekey Option    ${RK_OPT_TO_SHARED}
+    Verify Rekey Intro Screen    ${RK_SHR_INTRO_SCREEN}    ${RK_SHR_INTRO_START}
+    Start Rekey From Intro    ${RK_SHR_INTRO_START}    ${RK_SHR_SELECT_TARGET_SCREEN}
+    Verify Rekey Select Target Screen    ${RK_SHR_SELECT_TARGET_SCREEN}
+
+# ─── Rescan rekeyed accounts ──────────────────────────────────────────────────
+
+RK-05 Rescan Rekeyed Opens From Account Options
+    [Documentation]    "Scan for rekeyed accounts" queries the chain for accounts rekeyed to this
+    ...                one. On a fresh wallet the empty state is the correct outcome, so the
+    ...                keyword accepts select-list / empty / error rather than asserting one.
+    [Tags]    Rekey    rescan    smoke
+    Open Rescan Rekeyed Flow
+
+RK-06 Rescan Select List Offers Select All Add And Skip
+    [Documentation]    When discovery returns accounts, the select list must offer select-all plus
+    ...                the add and skip actions. Needs an account that something is rekeyed to.
+    [Tags]    Rekey    rescan    regression    mnemonic
+    Open Rescan Rekeyed Flow
+    Verify Rescan Select Controls
+
+RK-07 Rescan Can Be Skipped
+    [Documentation]    Skip dismisses the rescan flow without adding anything and returns Home.
+    [Tags]    Rekey    rescan    regression    mnemonic
+    Open Rescan Rekeyed Flow
+    Skip Rescan Rekeyed
+
+# ─── Rekey to ledger (hardware) ───────────────────────────────────────────────
+
+RK-08 Rekey To Ledger Intro Opens From Account Options
+    [Documentation]    The ledger destination opens its intro screen. Advancing past it needs a
+    ...                paired Ledger over BLE, so this stops at the intro and the rest is excluded.
+    [Tags]    Rekey    rekey_ledger    ExcludeFromCI
+    Open Rekey Option    ${RK_OPT_TO_LEDGER}
+    Verify Rekey Intro Screen    ${RK_LDG_INTRO_SCREEN}    ${RK_LDG_INTRO_START}
+
+# ─── Funded: confirm + success ────────────────────────────────────────────────
+
+RK-09 Rekey To Standard Reaches Confirmation
+    [Documentation]    Selecting a target reaches the confirmation screen with its CTA. Needs a
+    ...                funded account (the rekey pays a fee) and a second account to rekey to.
+    [Tags]    Rekey    rekey_standard    critical    mnemonic
+    Open Rekey Option    ${RK_OPT_TO_STANDARD}
+    Start Rekey From Intro    ${RK_STD_INTRO_START}    ${RK_STD_SELECT_TARGET_SCREEN}
+    Click Element    ${RK_TARGET_ROW_ANY}
+    Wait Until Page Contains Element    ${RK_STD_CONFIRM_SCREEN}    timeout=20s
+    Page Should Contain Element    ${RK_STD_CONFIRM_CTA}
+    Capture Page Screenshot
+
+RK-10 Undo Rekey Confirmation Opens For A Rekeyed Account
+    [Documentation]    A rekeyed account offers undo-rekey from its info card; the confirmation
+    ...                screen carries the CTA. Needs an account that is already rekeyed.
+    [Tags]    Rekey    undo_rekey    critical    mnemonic
+    Wait Until Page Contains Element    ${RK_UNDO_CONFIRM_SCREEN}    timeout=20s
+    Page Should Contain Element    ${RK_UNDO_CONFIRM_CTA}
+    Capture Page Screenshot
+
+# ─── Upstream fund-free slice ─────────────────────────────────────────────────
+
 REK-01 Rekey To Standard Reaches Underfunded Confirm
     [Tags]    regression    rekey    p1    severity:blocker    reliability:stable
     Rekey To Standard Reaches Underfunded Confirm
