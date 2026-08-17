@@ -26,7 +26,7 @@ Ensure On Settings Anchor
         ...    Page Should Contain Element    ${SETTINGS_ITEM_SECURITY}
         Return From Keyword If    ${ok}
         # Not on the Settings list at all — back out of whatever is on top, then re-enter.
-        Run Keyword And Ignore Error    Press Keycode    4
+        Run Keyword And Ignore Error    common.Robust Back
         Sleep    1s
         Run Keyword And Ignore Error    Navigate To Settings Screen
     END
