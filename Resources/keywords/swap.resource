@@ -68,6 +68,18 @@ Swap Button Appears With Valid Quote
     Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
     Capture Page Screenshot
 
+Ensure Swap Anchor
+    [Documentation]    Test Setup anchor — best-effort recovery that can never fail the case itself.
+    ...
+    ...                The suite already recovers in teardown, but teardown-only is not enough: a
+    ...                case that fails mid-flow generally fails its own teardown too, and then every
+    ...                later case dies on account_selection_button. That is how 31 of 33 failed off
+    ...                two genuine problems. Wrapped in Ignore Error because a setup that can fail
+    ...                converts an imperfect state into "Setup failed" and skips the case entirely —
+    ...                strictly worse (measured on the multisig suite: 0/18 against 12/18).
+    Run Keyword And Ignore Error    Return To Clean Swap Form
+    Navigate To Known State
+
 Return To Clean Swap Form
     [Documentation]    Test teardown — keeps sequential tests isolated AND resilient to a transient
     ...                BrowserStack blip wedging the session: close any open sheet, then ensure

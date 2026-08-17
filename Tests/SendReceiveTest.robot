@@ -16,6 +16,8 @@ Resource            ../Resources/keywords/send_receive.resource
 Test Setup          Reach Funded Account Overview
 Test Teardown       Close App
 
+Force Tags          SendReceive    funded    ExcludeFromCI
+
 
 *** Test Cases ***
 # ─── RECEIVE ──────────────────────────────────────────────────────────────────

@@ -102,6 +102,18 @@ Complete Creation With Default Name
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Capture Page Screenshot
 
+Ensure Multisig Home Anchor
+    [Documentation]    Test Setup anchor — best-effort return to Home that can never fail the test.
+    ...
+    ...                Deliberately NOT `Navigate Back To Home`: that ends in a strict wait, so as a
+    ...                setup it turns any imperfect state into "Setup failed" and kills the case
+    ...                before it even runs — measured 0/18 against 12/18 for the tolerant version.
+    ...                And not bare `Navigate To Known State` either: that only presses Back, which
+    ...                cannot close a bottom sheet, so a case stranded on one stayed stranded.
+    ...                Closing the sheet first, then recovering tolerantly, gets both properties.
+    Run Keyword And Ignore Error    Close Any Open Bottom Sheet
+    Navigate To Known State
+
 Navigate Back To Home
     [Documentation]    Teardown — return to Home if not already there (back presses + relaunch
     ...                fallback). account_selection_button is the accessible Home signal.

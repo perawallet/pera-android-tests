@@ -6,7 +6,16 @@ Documentation       WalletConnect (v1) session flows — Android. A host-side WC
 ...
 ...                 WC-01 approve + WC-02 reject are fund-free (a created wallet is enough). Sign-request
 ...                 cases (WC-03 reject / WC-04 funded sign) are added once the /sign path is wired.
-...                 Tagged ExcludeFromCI: needs the host harness + a build carrying the WC testIDs.
+...
+...                 CURRENTLY UNPASSABLE — protocol mismatch, not an app defect. The harness is a
+...                 WalletConnect **v1** dApp (`@walletconnect/client@^1.8.0`) talking to Pera's
+...                 self-hosted v1 bridge, but the app carries no `@walletconnect/*` dependency and
+...                 is v2-era (cf. PERA-4671, which ratifies v2 sessions as non-migratable). So no
+...                 session request ever reaches the wallet and every case dies waiting for
+...                 `wc_connect_button` — a testID that does exist (ConnectionView.tsx:175), which is
+...                 how we know the locators are fine and the transport is not. Re-enabling these
+...                 means porting wc-harness/ to WC v2; until then they are excluded rather than left
+...                 as six permanent reds.
 
 Library             AppiumLibrary
 Resource            ../Resources/keywords/common.resource
@@ -16,7 +25,7 @@ Suite Setup         WC Suite Setup
 Suite Teardown      WC Suite Teardown
 Test Teardown       Reset WC State
 
-Force Tags          WalletConnect
+Force Tags          WalletConnect    ExcludeFromCI
 
 
 *** Test Cases ***
