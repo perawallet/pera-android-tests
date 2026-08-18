@@ -40,13 +40,18 @@ RK-02 Rekey To Standard Intro Reaches Target Selection
 RK-03 Rekey To Shared Intro Opens From Account Options
     [Documentation]    The rekey-to-shared entry opens its own intro screen. Only offered when the
     ...                wallet has at least one shared (multisig) account.
-    [Tags]    Rekey    rekey_shared    regression
+    ...                ExcludeFromCI: the CI wallet has no shared/multisig account, so the entry is
+    ...                never offered and the case can only Skip. Skipping mid-flow (after the options
+    ...                sheet is open) is fragile and can cascade into the next case, so exclude it
+    ...                until a fixture with a multisig account exists — same tier as RK-08/09/10.
+    [Tags]    Rekey    rekey_shared    regression    ExcludeFromCI
     Open Rekey Option    ${RK_OPT_TO_SHARED}
     Verify Rekey Intro Screen    ${RK_SHR_INTRO_SCREEN}    ${RK_SHR_INTRO_START}
 
 RK-04 Rekey To Shared Intro Reaches Target Selection
     [Documentation]    Starting the shared rekey advances to the shared-account picker.
-    [Tags]    Rekey    rekey_shared    regression
+    ...                ExcludeFromCI: needs a shared/multisig account (see RK-03).
+    [Tags]    Rekey    rekey_shared    regression    ExcludeFromCI
     Open Rekey Option    ${RK_OPT_TO_SHARED}
     Verify Rekey Intro Screen    ${RK_SHR_INTRO_SCREEN}    ${RK_SHR_INTRO_START}
     Start Rekey From Intro    ${RK_SHR_INTRO_START}    ${RK_SHR_SELECT_TARGET_SCREEN}
