@@ -104,12 +104,19 @@ Return To Account Home From Rekey
     [Documentation]    Test teardown — the rekey/rescan screens are PUSHED (not sheets), so the native
     ...                back key pops them; clear any residual account-options backdrop, then confirm the
     ...                account detail (more_button) is back.
-    FOR    ${i}    IN RANGE    5
+    FOR    ${i}    IN RANGE    6
+        ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
+        Return From Keyword If    ${home}
+        # Close an OPEN bottom sheet first (a case that Skip-ped inside Open Rekey Option leaves the
+        # scrolled account-options sheet up; Robust Back alone doesn't reliably dismiss it and the
+        # next case's Open Account Options Panel then fails at the copy-address anchor). Backdrop
+        # dismiss → recheck Home → only then pop a pushed rekey/rescan screen with Back.
+        Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+        Sleep    0.5s
         ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
         Return From Keyword If    ${home}
         Run Keyword And Ignore Error    common.Robust Back
         Sleep    1s
-        Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
     END
     Run Keyword And Ignore Error    Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=10s
 

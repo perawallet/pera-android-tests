@@ -88,7 +88,11 @@ RK-08 Rekey To Ledger Intro Opens From Account Options
 RK-09 Rekey To Standard Reaches Confirmation
     [Documentation]    Selecting a target reaches the confirmation screen with its CTA. Needs a
     ...                funded account (the rekey pays a fee) and a second account to rekey to.
-    [Tags]    Rekey    rekey_standard    critical    mnemonic
+    ...                ExcludeFromCI: the CI wallet is a single unfunded account, so the target
+    ...                picker is empty and the fee-bearing confirm can't be reached — this belongs to
+    ...                the funded execution tier (cf. REK-01, which asserts the underfunded guard
+    ...                instead). Run it once a funded 2-account fixture exists.
+    [Tags]    Rekey    rekey_standard    critical    mnemonic    ExcludeFromCI
     Open Rekey Option    ${RK_OPT_TO_STANDARD}
     Start Rekey From Intro    ${RK_STD_INTRO_START}    ${RK_STD_SELECT_TARGET_SCREEN}
     Click Element    ${RK_TARGET_ROW_ANY}
@@ -99,7 +103,11 @@ RK-09 Rekey To Standard Reaches Confirmation
 RK-10 Undo Rekey Confirmation Opens For A Rekeyed Account
     [Documentation]    A rekeyed account offers undo-rekey from its info card; the confirmation
     ...                screen carries the CTA. Needs an account that is already rekeyed.
-    [Tags]    Rekey    undo_rekey    critical    mnemonic
+    ...                ExcludeFromCI: this needs a pre-rekeyed account in the wallet (import via
+    ...                MNEMONIC_24_REKEYED_ACCOUNT) AND still needs its own navigation authored — the
+    ...                body only waits for the undo-confirm screen without opening it. Excluded until
+    ...                the fixture + the navigation to the account info card → undo-rekey are added.
+    [Tags]    Rekey    undo_rekey    critical    mnemonic    ExcludeFromCI
     Wait Until Page Contains Element    ${RK_UNDO_CONFIRM_SCREEN}    timeout=20s
     Page Should Contain Element    ${RK_UNDO_CONFIRM_CTA}
     Capture Page Screenshot
