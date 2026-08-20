@@ -34,6 +34,12 @@ ${PIN_DONT_ASK_BUTTON}                      accessibility_id=pin_security_prompt
 # after the first wallet creation (v7.0.2+). Covers account_selection_button, so the Home wait times
 # out unless it is closed. Dismiss via the X (banners_carousel_modal_close).
 ${BANNERS_CAROUSEL_MODAL_CLOSE}             xpath=//*[@resource-id='banners_carousel_modal_close' or @content-desc='banners_carousel_modal_close']
+# v7.1.0-rc.2 adds an in-page banner strip on Home (home_banners_strip) carrying a
+# prompt and/or a card, each with its own dismiss control. They sit over
+# account_selection_button, so leaving them up makes the account switcher appear to
+# do nothing - 25 failures in the 2026-08-20 rc.2 run traced to exactly this.
+${BANNER_PROMPT_CLOSE}                      xpath=//*[@resource-id='banner_prompt_close' or @content-desc='banner_prompt_close']
+${BANNER_CARD_DISMISS}                      xpath=//*[@resource-id='banner_card_dismiss' or @content-desc='banner_card_dismiss']
 
 # Import options
 ${IMPORT_OPTIONS_HD_WALLET_BUTTON}          accessibility_id=import_options_hd_wallet_button
@@ -65,7 +71,11 @@ ${CREATE_WATCH_ACCOUNT_BUTTON}              xpath=//*[(@content-desc='Create a W
 ${WATCH_ACCOUNT_ADDRESS}                    UUZB34HTTJ6GM2XB44YSL333AWASFH7K3HSAK7R2AOJ4POGUXQSZIUM5XM
 
 # Settings → Developer → Node (developer settings is a visible item; NO version-unlock needed)
-${ONB_MENU_TAB}                             accessibility_id=Menu
+# The Menu tab's tappable button is resource-id=tab_menu_button (tabBarButtonTestID).
+# The label 'Menu' (content-desc / TextView) is NOT the touch target - tapping it
+# reports success but never navigates, which silently killed this whole suite on
+# v7.1.0-rc.2. Mirrors ${ACC_MENU_TAB} in accounts.resource.
+${ONB_MENU_TAB}                             xpath=//*[@resource-id='tab_menu_button']
 ${ONB_MENU_SETTINGS}                        accessibility_id=menu_settings_button
 ${ONB_SETTINGS_DEVELOPER}                   accessibility_id=settings_item_developer_settings
 ${ONB_DEV_NODE_ITEM}                        accessibility_id=developer_settings_node_item

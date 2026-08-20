@@ -506,6 +506,20 @@ Dismiss Banners Carousel Modal If Present
         Click Element    ${BANNERS_CAROUSEL_MODAL_CLOSE}
         Sleep    1s
     END
+    # v7.1.0-rc.2 replaced/【supplemented】 the carousel with an in-page banner strip on Home:
+    # home_banners_strip -> banner_card (banner_card_dismiss) and banner_prompt
+    # (banner_prompt_close). Neither matches the old carousel close id, so nothing was
+    # dismissed and the strip sat over account_selection_button - the account switcher then
+    # never opened and account_menu_add_account_button timed out. That single gap accounted
+    # for 25 failures in the 2026-08-20 rc.2 run. Dismiss each if present; no-op otherwise.
+    FOR    ${closer}    IN    ${BANNER_PROMPT_CLOSE}    ${BANNER_CARD_DISMISS}
+        ${present}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${closer}    timeout=5s
+        IF    ${present}
+            Run Keyword And Ignore Error    Click Element    ${closer}
+            Sleep    1s
+        END
+    END
 
 Robust Back
     [Documentation]    Android back navigation that survives BrowserStack's Appium-node variance.

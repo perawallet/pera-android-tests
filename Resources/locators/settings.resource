@@ -4,7 +4,11 @@ Library     AppiumLibrary
 
 *** Variables ***
 # ── Menu / navigation ───────────────────────────────────────────────────────
-${MENU_TAB}                                     accessibility_id=Menu
+# The Menu tab's tappable button is resource-id=tab_menu_button (tabBarButtonTestID).
+# The label 'Menu' (content-desc / TextView) is NOT the touch target - tapping it
+# reports success but never navigates, which silently killed this whole suite on
+# v7.1.0-rc.2. Mirrors ${ACC_MENU_TAB} in accounts.resource.
+${MENU_TAB}                                     xpath=//*[@resource-id='tab_menu_button']
 ${MENU_SETTINGS_BUTTON}                         accessibility_id=menu_settings_button
 # Uniquely named to avoid collision with common/onboarding ${BACK_BUTTON} (native "Navigate up")
 ${SETTINGS_BACK_BUTTON}                         accessibility_id=navigation_back_button
