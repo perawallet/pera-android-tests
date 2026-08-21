@@ -138,10 +138,15 @@ Navigate Back To Home
         Terminate Application    ${STAGING_BUNDLE_ID}
         Sleep    2s
         Activate Application    ${STAGING_BUNDLE_ID}
-        Sleep    2s
+        # A cold relaunch on a loaded BrowserStack device needs longer than 2s to render
+        # Home, and v7.1.0-rc.2 raises the home banner strip on the way in. Without both
+        # of these the 20s wait below expired and the teardown failed - reported against
+        # the NEXT test rather than the one that stranded the app.
+        Sleep    6s
         Dismiss PIN Prompt If Present
+        Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
     END
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=20s
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=45s
 
 # ─── Group A creation test keywords ──────────────────────────────────────────
 

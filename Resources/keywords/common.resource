@@ -354,6 +354,26 @@ Navigate To Known State
         Run Keyword And Ignore Error    Robust Back
         Sleep    1s
     END
+    # Back-stepping alone is not enough: if the previous suite stranded the app somewhere
+    # Back cannot leave (a stuck full-screen layer, a crashed JS bundle), 12 presses
+    # change nothing and this keyword used to return quietly - the caller then failed 30s
+    # later with "account_selection_button did not appear", blaming the innocent suite.
+    # That is exactly how SwapTest lost all 33 tests to one Suite Setup on 2026-08-20.
+    # Relaunching is the one recovery that always yields a known state.
+    Log    Navigate To Known State: back-stepping failed; relaunching the app    level=WARN
+    Run Keyword And Ignore Error    Terminate Application    ${STAGING_BUNDLE_ID}
+    Sleep    2s
+    Run Keyword And Ignore Error    Activate Application    ${STAGING_BUNDLE_ID}
+    Sleep    5s
+    Run Keyword And Ignore Error    Dismiss LogBox If Present
+    FOR    ${j}    IN RANGE    8
+        ${home2}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${ACCOUNT_SELECTION_BUTTON}
+        ${welcome2}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${CREATE_WALLET_BUTTON}
+        IF    ${home2} or ${welcome2}    RETURN
+        Sleep    3s
+    END
 
 Dismiss System Permission Dialog If Present
     [Documentation]    Accepts an Android runtime-permission dialog if one is up.
