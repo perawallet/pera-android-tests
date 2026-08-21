@@ -27,7 +27,15 @@ B-04 Invalid Shared Account Deeplink Shows Error State
     Invalid Deeplink Import Shows Error Test
 
 B-01 Import Shared Account Screen Loads
-    [Tags]    Multisig    Import    smoke    p0    severity:critical    reliability:stable    rc    ExcludeFromCI    env-limited:deeplink
+    [Tags]    Multisig
+    ...       Import
+    ...       smoke
+    ...       p0
+    ...       severity:critical
+    ...       reliability:stable
+    ...       rc
+    ...       ExcludeFromCI
+    ...       env-limited:deeplink
     Import Shared Account Screen Loads Test
 
 B-08 Import Screen Lists All Participants
