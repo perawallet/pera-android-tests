@@ -582,3 +582,26 @@ Safe Screenshot
     ...                a suite that passes 13/13 standalone. A diagnostic aid must never decide
     ...                whether a test passes.
     Run Keyword And Ignore Error    Capture Page Screenshot
+
+Tap Until Element Appears
+    [Documentation]    Tap ${locator} and VERIFY ${expected} actually appears, retrying the pair.
+    ...
+    ...                A single unverified Click Element is the most common cause of a confusing
+    ...                failure in this suite: the tap is reported as successful, nothing happens,
+    ...                and the test then dies on a bare "did not appear" for an element that was
+    ...                never going to arrive. Scrolls between attempts because several lists
+    ...                (AddAccount's other-options) render the target below the fold.
+    [Arguments]    ${locator}    ${expected}    ${attempts}=3    ${timeout}=10s
+    Wait Until Page Contains Element    ${locator}    timeout=30s
+    FOR    ${i}    IN RANGE    ${attempts}
+        Run Keyword And Ignore Error    Click Element    ${locator}
+        ${ok}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${expected}    timeout=${timeout}
+        IF    ${ok}    RETURN
+        Log    Tap ${i} on ${locator} did not reveal ${expected}; scrolling and retrying    level=WARN
+        Run Keyword And Ignore Error    Swipe By Percent    50    70    50    40
+        Sleep    1s
+    END
+    Safe Screenshot
+    Fail
+    ...    Tapped ${locator} ${attempts}x and ${expected} never appeared - not a bare timeout: the tap is landing but the UI is not responding, or ${expected} is genuinely absent on this build.
