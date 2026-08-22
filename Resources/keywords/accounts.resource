@@ -64,7 +64,7 @@ Verify Account Detail Screen
     Wait Until Page Contains Element    ${ACC_SELECTION_BUTTON}    timeout=30s
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=20s
     Page Should Contain Element    ${ACC_RECEIVE_BUTTON}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open Account Switcher
     [Documentation]    Tap the top-left account selector to open the account menu bottom sheet.
@@ -79,7 +79,7 @@ Verify Account Switcher Controls
     Page Should Contain Element    ${ACC_MENU_ADD_BUTTON}
     Page Should Contain Element    ${ACC_MENU_SEARCH_BUTTON}
     Page Should Contain Element    ${ACC_MENU_CLOSE_BUTTON}
-    Capture Page Screenshot
+    Safe Screenshot
     Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
 
 Close Account Switcher Returns Home
@@ -89,7 +89,7 @@ Close Account Switcher Returns Home
     Click Element    ${ACC_MENU_CLOSE_BUTTON}
     Wait Until Page Does Not Contain Element    ${ACC_MENU_ADD_BUTTON}    timeout=15s
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open Add Account From Switcher
     [Documentation]    ACC-04: the switcher "+" opens the Add Account options (create / import / watch).
@@ -100,7 +100,7 @@ Open Add Account From Switcher
     # that toggle only renders while the extra options are COLLAPSED, and the screen can open with
     # them already expanded — the toggle is then absent although the screen is correct.
     Wait Until Page Contains Element    ${ACC_ADD_IMPORT_BUTTON}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
     Run Keyword And Ignore Error    Click Element    ${ACC_ADD_CLOSE_BUTTON}
     Sleep    1s
     Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
@@ -111,7 +111,7 @@ Open Account Options Sheet
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=30s
     Click Element    ${ACC_MORE_BUTTON}
     Wait Until Page Contains Element    ${ACC_TYPE_INFO_BUTTON}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
     Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
 
 Open Receive QR From Panel
@@ -123,7 +123,7 @@ Open Receive QR From Panel
     Click Element    ${ACC_RECEIVE_BUTTON}
     Wait Until Page Contains Element    ${ACC_RECEIVE_COPY_ADDRESS}    timeout=20s
     Page Should Contain Element    ${ACC_RECEIVE_SHARE_ADDRESS}
-    Capture Page Screenshot
+    Safe Screenshot
     Run Keyword And Ignore Error    common.Robust Back
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=15s
 
@@ -144,14 +144,14 @@ Verify Menu Tab Entries
     Page Should Contain Element    ${ACC_MENU_SETTINGS_BUTTON}
     Page Should Contain Element    ${ACC_MENU_STAKING_BUTTON}
     Page Should Contain Element    ${ACC_MENU_CONTACTS_BUTTON}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Menu Navigates To Settings
     [Documentation]    ACC-08: Menu -> Settings reaches the Settings screen (Security item).
     Open Menu Tab
     Click Element    ${ACC_MENU_SETTINGS_BUTTON}
     Wait Until Page Contains Element    ${ACC_SETTINGS_SECURITY_ITEM}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open Account Options Panel
     [Documentation]    PERA-4686: open the account-options sheet and LEAVE it open (unlike
@@ -160,7 +160,7 @@ Open Account Options Panel
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=40s
     Click Element    ${ACC_MORE_BUTTON}
     Wait Until Page Contains Element    ${ACC_OPT_COPY_ADDRESS}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Scroll Options Sheet Until Visible
     [Documentation]    The options sheet is scrollable; management rows (rename/remove) sit below the
@@ -192,7 +192,7 @@ Remove Account Shows Confirmation
         Wait Until Page Contains Element    ${ACC_REMOVE_CONFIRM_BUTTON}    timeout=10s
     END
     Page Should Contain Element    ${ACC_REMOVE_CONFIRM_BUTTON}
-    Capture Page Screenshot
+    Safe Screenshot
     # Cancel WITHOUT executing (removing the only account wipes the wallet) and leave the sheet clean.
     Run Keyword And Ignore Error    Click Element    ${ACC_REMOVE_CANCEL_LABEL}
     Sleep    1s
@@ -212,7 +212,7 @@ Rename Account Updates Name
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=15s
     Page Should Contain Element
     ...    xpath=//*[contains(@text,'${ACC_RENAME_NEW_NAME}') or contains(@content-desc,'${ACC_RENAME_NEW_NAME}')]
-    Capture Page Screenshot
+    Safe Screenshot
 
 Add Account To Wallet
     [Documentation]    Phase-2 helper: create a new account inside the current wallet via the switcher
@@ -244,10 +244,10 @@ Switch Account Via Switcher Row
     ${rows}=    Get WebElements    ${ACC_SWITCHER_ROW_ANY}
     ${n}=    Get Length    ${rows}
     Should Be True    ${n} >= 2    Expected 2+ switcher rows, found ${n}
-    Capture Page Screenshot
+    Safe Screenshot
     Click Element    ${ACC_SWITCHER_ROW_ANY}
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Remove Account Executes
     [Documentation]    ACC-P2-2: add an account first (so a real removal never wipes the wallet), then
@@ -271,7 +271,7 @@ Remove Account Executes
     ${after}=    Count Switcher Rows
     Should Be True    ${after} == ${before} - 1    Removal did not drop the account count (${before} -> ${after})
     Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
-    Capture Page Screenshot
+    Safe Screenshot
 
 View Passphrase Reveal
     [Documentation]    PERA-4686 activation: account options → account_option_view-passphrase. On a
@@ -288,7 +288,7 @@ View Passphrase Reveal
     Click Element    ${ACC_PASSPHRASE_ACK_ROW3}
     Click Element    ${ACC_PASSPHRASE_ACK_REVEAL}
     Wait Until Page Contains Element    ${ACC_PASSPHRASE_GRID}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
     # Self-close like every other sheet case in this suite; this one stacks two layers, and
     # leaving them up is what sank ACC-P2-1 and ACC-P2-2.
     Peel Open Bottom Sheets

@@ -32,20 +32,20 @@ Verify Rekey Intro Screen
     [Arguments]    ${screen_locator}    ${start_locator}
     Wait Until Page Contains Element    ${screen_locator}    timeout=20s
     Page Should Contain Element    ${start_locator}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Start Rekey From Intro
     [Documentation]    Taps the intro CTA and waits for the target-selection screen.
     [Arguments]    ${start_locator}    ${target_screen_locator}
     Click Element    ${start_locator}
     Wait Until Page Contains Element    ${target_screen_locator}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Rekey Select Target Screen
     [Documentation]    The target picker lists the accounts this account may be rekeyed to.
     [Arguments]    ${screen_locator}
     Wait Until Page Contains Element    ${screen_locator}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Leave Rekey Flow
     [Documentation]    Returns to the account home from anywhere in a rekey flow. Rekey screens are
@@ -73,7 +73,7 @@ Open Rescan Rekeyed Flow
         Should Be True    ${empty} or ${error}
         ...    msg=Rescan produced neither a select list, an empty state, nor an error state
     END
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Rescan Select Controls
     [Documentation]    The select list offers select-all plus the add/skip actions.
@@ -86,7 +86,7 @@ Verify Rescan Select Controls
     Page Should Contain Element    ${RK_SCAN_SELECT_ALL}
     Page Should Contain Element    ${RK_SCAN_ADD}
     Page Should Contain Element    ${RK_SCAN_SKIP}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Skip Rescan Rekeyed
     [Documentation]    Dismisses the rescan flow via Skip and confirms Home is back.
@@ -138,7 +138,7 @@ Rekey To Standard Reaches Underfunded Confirm
     Wait Until Page Contains Element    ${REK_UNDERFUNDED_NOTICE}    timeout=15s
     ${enabled}=    Get Element Attribute    ${REK_CONFIRM_CTA}    enabled
     Should Be Equal    ${enabled}    false    Confirm CTA should be disabled on a zero-balance (underfunded) source
-    Capture Page Screenshot
+    Safe Screenshot
 
 Rescan Rekeyed Screen Opens
     [Documentation]    REK-02: open the active account's options → account_option_scan-rekeyed → the
@@ -148,4 +148,4 @@ Rescan Rekeyed Screen Opens
     Scroll Options Sheet Until Visible    ${REK_OPT_SCAN_REKEYED}
     Click Element    ${REK_OPT_SCAN_REKEYED}
     Wait Until Page Contains Element    ${REK_RESCAN_ANY}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot

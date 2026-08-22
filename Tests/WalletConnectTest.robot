@@ -107,8 +107,7 @@ WC-07 Arbitrary Data Sign Request Sheet
     [Tags]    regression    walletconnect    ExcludeFromCI    wip    p1    severity:major    reliability:stable
     Connect Then Send Sign Kind    /sign-arbitrary    ${WC_ARBITRARY_SHEET}
     Wait Until Page Contains Element    ${WC_ARBITRARY_REJECT}    timeout=10s
-    Capture Page Screenshot
-
+    Safe Screenshot
 # WC-08 ARC-60 sign — DEFERRED: the harness /sign-arc60 endpoint exists, but the request fails
 # deterministically on device (not the ~1/7 flake). The wallet's ARC-60 path needs a bare-object
 # `algo_signData` params that routes to handleArc60SignData plus a valid SIWA `data` blob; the current
@@ -127,7 +126,7 @@ WC-09 Group Sign Request Sheet
     Connect Then Send Sign Kind    /sign-group    ${WC_GROUP_SHEET}
     Wait Until Page Contains Element    ${WC_SIGN_REJECT}    timeout=10s
     Run Keyword And Ignore Error    Drill Into Group Detail
-    Capture Page Screenshot
+    Safe Screenshot
 
 
 *** Keywords ***

@@ -23,7 +23,7 @@ User Can See First Project Card On The Staking Screen
     [Tags]    Staking    p2    severity:minor    reliability:stable
     [Setup]    Skip If Staking Unavailable
     Wait Until Page Contains Element    ${STAKING_FIRST_PROJECT_CARD}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 User Can Open Staking Help Sheet And Verify Content
     [Tags]    Staking    Help    p2    severity:minor    reliability:stable
@@ -55,7 +55,7 @@ User Can Open Staking Project Directly After Disclaimer Accepted
     [Setup]    Skip If Staking Unavailable
     Tap First Staking Project Card
     Wait Until Page Contains Element    ${STAKING_BACK_BUTTON}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
     Go Back To Staking Screen
 
 

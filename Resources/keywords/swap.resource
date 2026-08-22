@@ -27,7 +27,7 @@ Navigate To Swap
     Dismiss Swap Age Gate If Present
     Dismiss Swap Introduction If Present
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Ensure Quote Or Skip
     [Documentation]    Enter a pay amount and wait generously for a live quote (receive amount). On a
@@ -49,8 +49,7 @@ Swap Screen Loads With Form
     ...                CTA only renders once a valid amount/quote exists, so it's not asserted here.
     Navigate To Swap
     Page Should Contain Element    ${SWAP_PAY_INPUT}
-    Capture Page Screenshot
-
+    Safe Screenshot
 # ─── S-B Form & amount ───────────────────────────────────────────────────────
 
 Enter Pay Amount Produces A Quote
@@ -59,14 +58,14 @@ Enter Pay Amount Produces A Quote
     Navigate To Swap
     Ensure Quote Or Skip    1
     Page Should Contain Element    ${SWAP_RECEIVE_AMOUNT}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Swap Button Appears With Valid Quote
     [Documentation]    S-B-07: once a quote is present, the Swap CTA renders/enables.
     Navigate To Swap
     Ensure Quote Or Skip    1
     Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Ensure Swap Anchor
     [Documentation]    Test Setup anchor — best-effort recovery that can never fail the case itself.
@@ -121,7 +120,7 @@ Max Button Is Interactive
     Click Element    ${SWAP_MAX_BUTTON}
     Sleep    2s
     Page Should Contain Element    ${SWAP_PAY_INPUT}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Zero Amount Shows No Swap CTA
     [Documentation]    S-B-04: entering 0 yields no quote and the Swap CTA is not shown.
@@ -130,7 +129,7 @@ Zero Amount Shows No Swap CTA
     Input Text    ${SWAP_PAY_INPUT}    0
     Sleep    3s
     Page Should Not Contain Element    ${SWAP_BUTTON}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Clearing Amount Clears Quote
     [Documentation]    S-B-05: after a quote, clearing the pay amount removes the quote/Swap CTA.
@@ -140,7 +139,7 @@ Clearing Amount Clears Quote
     Clear Text    ${SWAP_PAY_INPUT}
     Sleep    2s
     Page Should Not Contain Element    ${SWAP_BUTTON}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Invalid Amount Shows No Swap CTA
     [Documentation]    S-B-02: a non-numeric / malformed pay amount produces no quote, so the Swap CTA
@@ -150,8 +149,7 @@ Invalid Amount Shows No Swap CTA
     Input Text    ${SWAP_PAY_INPUT}    abc
     Sleep    3s
     Page Should Not Contain Element    ${SWAP_BUTTON}
-    Capture Page Screenshot
-
+    Safe Screenshot
 # ─── S-C Asset selection ─────────────────────────────────────────────────────
 
 Reset Swap App By Relaunch
@@ -190,7 +188,7 @@ Open Pay Asset Selector
     Click Element    ${SWAP_PAY_ASSET_SELECTOR}
     Wait Until Page Contains Element    ${SWAP_ASSET_SEARCH}    timeout=15s
     Wait Until Page Contains Element    ${SWAP_PAY_ASSET_ROW_ANY}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
     Dismiss Asset Picker
 
 Open Receive Asset Selector
@@ -203,7 +201,7 @@ Open Receive Asset Selector
     Wait Until Page Contains Element    ${SWAP_ASSET_SEARCH}    timeout=15s
     ${rows}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SWAP_RECEIVE_ASSET_ROW_ANY}    timeout=35s
-    Capture Page Screenshot
+    Safe Screenshot
     Dismiss Asset Picker
     Run Keyword If    not ${rows}    Skip    Receive (DEX) asset list did not populate on this run (backend-driven).
 
@@ -221,7 +219,7 @@ Asset Search Filters The List
     ...    Dismiss Asset Picker    AND    Skip    Receive asset list empty on this run (backend-driven).
     Input Text    ${SWAP_ASSET_SEARCH}    ZZQXNOMATCH9999
     Wait Until Page Does Not Contain Element    ${SWAP_RECEIVE_ASSET_ROW_ANY}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
     Dismiss Asset Picker
 
 Select Receive Asset Updates Form
@@ -238,7 +236,7 @@ Select Receive Asset Updates Form
     Click Element    ${SWAP_RECEIVE_ASSET_ROW_ANY}
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
     Page Should Contain Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Select Pay Asset Updates Form
     [Documentation]    S-C-05: picking an asset from the pay picker closes it and returns to the form.
@@ -253,7 +251,7 @@ Select Pay Asset Updates Form
     Click Element    ${SWAP_PAY_ASSET_ROW_ANY}
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
     Page Should Contain Element    ${SWAP_PAY_ASSET_SELECTOR}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Flip Direction Swaps Pay And Receive
     [Documentation]    S-C-06: the flip button swaps the pay and receive sides; the form stays intact
@@ -265,8 +263,7 @@ Flip Direction Swaps Pay And Receive
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
     Page Should Contain Element    ${SWAP_PAY_ASSET_SELECTOR}
     Page Should Contain Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
-    Capture Page Screenshot
-
+    Safe Screenshot
 # ─── S-D Configuration & slippage ────────────────────────────────────────────
 
 Open Swap Configuration Sheet
@@ -275,7 +272,7 @@ Open Swap Configuration Sheet
     Wait Until Page Contains Element    ${SWAP_CONFIGURE_BUTTON}    timeout=20s
     Click Element    ${SWAP_CONFIGURE_BUTTON}
     Wait Until Page Contains Element    ${SWAP_CONFIG_APPLY}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Configuration Slippage Preset Applies
     [Documentation]    S-D-02: a slippage preset chip is selectable and Apply closes the sheet.
@@ -285,7 +282,7 @@ Configuration Slippage Preset Applies
     Sleep    1s
     Click Element    ${SWAP_CONFIG_APPLY}
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Configuration Balance Preset Applies
     [Documentation]    S-D-04: a balance-% preset chip is selectable; Apply closes the sheet.
@@ -295,7 +292,7 @@ Configuration Balance Preset Applies
     Sleep    1s
     Click Element    ${SWAP_CONFIG_APPLY}
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Configuration Custom Slippage Out Of Range Shows Error
     [Documentation]    S-D-03: a custom slippage value out of range is rejected (Apply guarded or
@@ -306,7 +303,7 @@ Configuration Custom Slippage Out Of Range Shows Error
     Input Text    ${SWAP_CONFIG_SLIPPAGE_INPUT}    99
     Sleep    1s
     Element Should Be Disabled    ${SWAP_CONFIG_APPLY}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Configuration Shows Slippage Presets
     [Documentation]    S-D-01: the configuration sheet opens in a valid default state — the slippage
@@ -315,7 +312,7 @@ Configuration Shows Slippage Presets
     Wait Until Page Contains Element    accessibility_id=swap-config-slippage-chip-1    timeout=10s
     Page Should Contain Element    ${SWAP_CONFIG_SLIPPAGE_CUSTOM}
     Page Should Contain Element    ${SWAP_CONFIG_APPLY}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Configuration Valid Custom Slippage Is Accepted
     [Documentation]    S-D-05: a custom slippage value within range is accepted — Apply stays enabled and
@@ -328,8 +325,7 @@ Configuration Valid Custom Slippage Is Accepted
     Element Should Be Enabled    ${SWAP_CONFIG_APPLY}
     Click Element    ${SWAP_CONFIG_APPLY}
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
-    Capture Page Screenshot
-
+    Safe Screenshot
 # ─── S-E Provider selection ──────────────────────────────────────────────────
 
 Provider Row Shown With Quote
@@ -337,7 +333,7 @@ Provider Row Shown With Quote
     Navigate To Swap
     Ensure Quote Or Skip    1
     Wait Until Page Contains Element    ${SWAP_PROVIDER_ROW}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open Provider Sheet And Apply Auto
     [Documentation]    S-E-02/E-03: open provider sheet, choose Auto, apply.
@@ -349,8 +345,7 @@ Open Provider Sheet And Apply Auto
     Click Element    ${SWAP_PROVIDER_OPTION_AUTO}
     Click Element    ${SWAP_PROVIDER_APPLY}
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
-    Capture Page Screenshot
-
+    Safe Screenshot
 # ─── S-F Quote details & price impact ────────────────────────────────────────
 
 Swap Button Opens Confirmation Sheet
@@ -372,7 +367,7 @@ Swap Button Opens Confirmation Sheet
     ...    not ${opened}
     ...    Skip
     ...    Swap CTA did not open the confirmation — opening it requires a funded account (Tier-2). Tier-1 covers the form/quote/config/provider up to this point.
-    Capture Page Screenshot
+    Safe Screenshot
 
 High Price Impact Warning For Large Amount
     [Documentation]    S-F-02: a large pay amount should surface the high price-impact warning on
@@ -403,8 +398,7 @@ High Price Impact Warning For Large Amount
     ...    ${SWAP_CONFIRM_WARNING}
     ...    timeout=8s
     Run Keyword If    not ${warn}    Skip    Price impact below the warning threshold for this pair/amount.
-    Capture Page Screenshot
-
+    Safe Screenshot
 # ─── S-H History & pairs ─────────────────────────────────────────────────────
 
 Recent Pairs Widget Renders
@@ -414,7 +408,7 @@ Recent Pairs Widget Renders
     ${present}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SWAP_PAIR_HISTORY_WIDGET}    timeout=15s
     Run Keyword If    not ${present}    Skip    Recent-pairs widget absent (no swap history on a fresh account).
-    Capture Page Screenshot
+    Safe Screenshot
 
 Swap History Opens From See All
     [Documentation]    S-H-02: "See All" opens the swap history list. Needs prior history (See-All
@@ -425,7 +419,7 @@ Swap History Opens From See All
     Run Keyword If    not ${seeall}    Skip    "See All" absent (no swap history on a fresh account).
     Click Element    ${SWAP_PAIR_HISTORY_SEE_ALL}
     Wait Until Page Contains Element    ${SWAP_HISTORY_LIST}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Top Pairs Render On Form
     [Documentation]    S-H-03: the trending/top-pairs section renders on the swap form. Trending
@@ -436,8 +430,7 @@ Top Pairs Render On Form
     ...    Wait Until Page Contains Element    ${SWAP_TOP_PAIRS}    timeout=20s
     Run Keyword If    not ${present}    Skip
     ...    Top/trending pairs not available here (backend-driven, can be empty on this network/account).
-    Capture Page Screenshot
-
+    Safe Screenshot
 # ─── PERA-3065 Main Swap UI ───────────────────────────────────────────────────
 
 Open Swap Info Support
@@ -448,7 +441,7 @@ Open Swap Info Support
     Wait Until Page Contains Element    ${SWAP_INFO_BUTTON}    timeout=20s
     Click Element    ${SWAP_INFO_BUTTON}
     Wait Until Page Contains Element    xpath=//android.webkit.WebView    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open Swap Account Dropdown
     [Documentation]    S-A-03 (PERA-3065): tapping the account selector opens the account list/sheet.
@@ -456,15 +449,14 @@ Open Swap Account Dropdown
     Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}    timeout=20s
     Click Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECT_TITLE}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Swap Balance Displayed
     [Documentation]    S-A-04 (PERA-3065): the selected asset balance is shown on the swap form.
     Navigate To Swap
     Wait Until Page Contains Element    ${SWAP_BALANCE_LABEL}    timeout=20s
     Page Should Contain Element    ${SWAP_BALANCE_LABEL}
-    Capture Page Screenshot
-
+    Safe Screenshot
 # ─── Swap-V2 gaps: provider manual-select + Top-5 tap (existing testIDs) ──────
 
 Select Provider Manually
@@ -487,7 +479,7 @@ Select Provider Manually
     Run Keyword If    ${alt}    Click Element    ${SWAP_PROVIDER_OPTION_NONAUTO}
     Click Element    ${SWAP_PROVIDER_APPLY}
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Tap Top Pair Populates Form
     [Documentation]    Top-5: tapping a top-pair populates it into the swap form. Top pairs are
@@ -501,8 +493,7 @@ Tap Top Pair Populates Form
     Click Element    ${SWAP_TOP_PAIR_FIRST}
     Wait Until Page Contains Element    ${SWAP_PAY_ASSET_SELECTOR}    timeout=15s
     Page Should Contain Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
-    Capture Page Screenshot
-
+    Safe Screenshot
 # ─── Swap-V2 Batch-2: local-currency / quote-error (need app testIDs) ───
 
 Toggle Use Local Currency
@@ -525,7 +516,7 @@ Toggle Use Local Currency
     Wait Until Page Contains Element    ${SWAP_LOCAL_CURRENCY_TOGGLE}    timeout=15s
     Click Element    ${SWAP_LOCAL_CURRENCY_TOGGLE}
     Sleep    1s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Invalid Amount Shows Quote Error
     [Documentation]    Entering-Amounts #4: an amount exceeding balance / invalid surfaces a readable
@@ -539,7 +530,7 @@ Invalid Amount Shows Quote Error
     ...    Skip
     ...    No quote-error surfaced for the large amount on this run (backend returned a quote).
     Page Should Contain Element    ${SWAP_QUOTE_ERROR}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Choose An Asset Empty State
     [Documentation]    Main-Swap-UI #12: with no receive asset selected, the selector shows
@@ -554,4 +545,4 @@ Verify Choose An Asset Empty State
     ...    Skip
     ...    Receive asset pre-selected on this account (no empty "Choose an asset" state).
     Page Should Contain Element    ${SWAP_CHOOSE_ASSET}
-    Capture Page Screenshot
+    Safe Screenshot

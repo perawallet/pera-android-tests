@@ -37,24 +37,24 @@ User Can Add A New Contact
     Fill Contact Form    ${TEST_CONTACT_NAME}    ${TEST_CONTACT_ADDRESS}
     Save Contact
     Wait Until Page Contains Element    ${CONTACTS_SEARCH_INPUT}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 User Should See The Contact In The Contacts List
     [Tags]    Contacts    ContactList    p2    severity:minor    reliability:stable
     Wait Until Page Contains Element    accessibility_id=contact_row_${TEST_CONTACT_ADDRESS}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 User Can Search For A Contact
     [Tags]    Contacts    Search    p1    severity:major    reliability:stable
     Search Contacts    ${TEST_CONTACT_NAME}
     Wait Until Page Contains Element    accessibility_id=contact_row_${TEST_CONTACT_ADDRESS}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 User Can Clear Search And See Full List
     [Tags]    Contacts    Search    p2    severity:minor    reliability:stable
     Clear Contact Search
     Wait Until Page Contains Element    accessibility_id=contact_row_${TEST_CONTACT_ADDRESS}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 User Can Open View Contact Screen By Tapping A Row
     [Tags]    Contacts    ViewContact    p2    severity:blocker    reliability:stable
@@ -83,7 +83,7 @@ User Can Navigate To Edit Contact Screen
     Tap Contact Row    ${TEST_CONTACT_ADDRESS}
     Navigate To Edit Contact Screen
     Wait Until Page Contains Element    ${EDIT_CONTACT_DELETE_BUTTON}    timeout=10s
-    Capture Page Screenshot
+    Safe Screenshot
 
 User Can Edit A Contact Name And Save
     [Tags]    Contacts    EditContact    p1    severity:major    reliability:stable
@@ -91,7 +91,7 @@ User Can Edit A Contact Name And Save
     Clear Text    ${CONTACT_NAME_INPUT}
     Input Text    ${CONTACT_NAME_INPUT}    ${TEST_CONTACT_NAME_EDITED}
     Save Edited Contact
-    Capture Page Screenshot
+    Safe Screenshot
 
 User Can Cancel Contact Deletion
     [Tags]    Contacts    DeleteContact    p1    severity:major    reliability:stable
@@ -104,7 +104,7 @@ User Can Delete A Contact
     Open Delete Contact Confirmation
     Confirm Delete Contact
     Verify Contacts Empty State
-    Capture Page Screenshot
+    Safe Screenshot
 
 
 *** Keywords ***

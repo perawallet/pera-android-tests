@@ -103,7 +103,7 @@ RK-09 Rekey To Standard Reaches Confirmation
     Click Element    ${RK_TARGET_ROW_ANY}
     Wait Until Page Contains Element    ${RK_STD_CONFIRM_SCREEN}    timeout=20s
     Page Should Contain Element    ${RK_STD_CONFIRM_CTA}
-    Capture Page Screenshot
+    Safe Screenshot
 
 RK-10 Undo Rekey Confirmation Opens For A Rekeyed Account
     [Documentation]    A rekeyed account offers undo-rekey from its info card; the confirmation
@@ -115,8 +115,7 @@ RK-10 Undo Rekey Confirmation Opens For A Rekeyed Account
     [Tags]    Rekey    undo_rekey    critical    mnemonic    ExcludeFromCI
     Wait Until Page Contains Element    ${RK_UNDO_CONFIRM_SCREEN}    timeout=20s
     Page Should Contain Element    ${RK_UNDO_CONFIRM_CTA}
-    Capture Page Screenshot
-
+    Safe Screenshot
 # ─── Upstream fund-free slice ─────────────────────────────────────────────────
 
 REK-01 Rekey To Standard Reaches Underfunded Confirm

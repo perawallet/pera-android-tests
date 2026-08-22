@@ -40,14 +40,14 @@ Navigate To Settings Screen
     Wait Until Page Contains Element    ${MENU_SETTINGS_BUTTON}    timeout=30s
     Click Element    ${MENU_SETTINGS_BUTTON}
     Wait Until Page Contains Element    ${SETTINGS_ITEM_SECURITY}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Settings Screen Elements
     [Documentation]    Section containers are accessible:false — verify via accessible items.
     Wait Until Page Contains Element    ${SETTINGS_ITEM_SECURITY}    timeout=30s
     Wait Until Page Contains Element    ${SETTINGS_ITEM_NOTIFICATIONS}    timeout=30s
     Wait Until Page Contains Element    ${SETTINGS_ITEM_THEME}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Return To Settings Root
     [Documentation]    Cascade guard (see reference_full_suite_cascade): after EVERY case, hard-reset to
@@ -81,17 +81,17 @@ Go Back To Settings Screen
     Swipe By Percent    50    30    50    80
     Swipe By Percent    50    30    50    80
     Wait Until Page Contains Element    ${SETTINGS_ITEM_SECURITY}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Navigate To Security Settings
     Wait Until Page Contains Element    ${SETTINGS_ITEM_SECURITY}    timeout=30s
     Click Element    ${SETTINGS_ITEM_SECURITY}
     Wait Until Page Contains Element    ${SETTINGS_SECURITY_PIN_TOGGLE}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Security Settings Elements
     Wait Until Page Contains Element    ${SETTINGS_SECURITY_PIN_TOGGLE}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Toggle PIN Security And Dismiss
     [Documentation]    Tap PIN toggle → opens PIN setup sheet → dismiss via close (X) button
@@ -101,7 +101,7 @@ Toggle PIN Security And Dismiss
     Wait Until Page Contains Element    ${SETTINGS_SECURITY_PIN_EDIT_CLOSE}    timeout=30s
     Click Element    ${SETTINGS_SECURITY_PIN_EDIT_CLOSE}
     Wait Until Page Contains Element    ${SETTINGS_SECURITY_PIN_TOGGLE}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Expand Advanced Security Panel
     Wait Until Page Contains Element    ${SETTINGS_SECURITY_ADVANCED_PANEL_HEADER}    timeout=30s
@@ -122,85 +122,85 @@ Expand Advanced Security Panel
             Sleep    0.5s
         END
     END
-    Capture Page Screenshot
+    Safe Screenshot
 
 Toggle Rekey Support And Restore
     Wait Until Page Contains Element    ${SETTINGS_SECURITY_REKEY_TOGGLE}    timeout=15s
     Click Element    ${SETTINGS_SECURITY_REKEY_TOGGLE}
-    Capture Page Screenshot
+    Safe Screenshot
     Click Element    ${SETTINGS_SECURITY_REKEY_TOGGLE}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Toggle Asset Freeze Support And Restore
     Wait Until Page Contains Element    ${SETTINGS_SECURITY_ASSET_FREEZE_TOGGLE}    timeout=15s
     Click Element    ${SETTINGS_SECURITY_ASSET_FREEZE_TOGGLE}
-    Capture Page Screenshot
+    Safe Screenshot
     Click Element    ${SETTINGS_SECURITY_ASSET_FREEZE_TOGGLE}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Navigate To Theme Settings
     Wait Until Page Contains Element    ${SETTINGS_ITEM_THEME}    timeout=30s
     Click Element    ${SETTINGS_ITEM_THEME}
     Wait Until Page Contains Element    ${SETTINGS_THEME_SYSTEM_RADIO}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Theme Settings Elements
     Wait Until Page Contains Element    ${SETTINGS_THEME_SYSTEM_RADIO}    timeout=30s
     Wait Until Page Contains Element    ${SETTINGS_THEME_LIGHT_RADIO}    timeout=30s
     Wait Until Page Contains Element    ${SETTINGS_THEME_DARK_RADIO}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Select Light Theme
     Wait Until Page Contains Element    ${SETTINGS_THEME_LIGHT_RADIO}    timeout=30s
     Click Element    ${SETTINGS_THEME_LIGHT_RADIO}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Select Dark Theme
     Wait Until Page Contains Element    ${SETTINGS_THEME_DARK_RADIO}    timeout=30s
     Click Element    ${SETTINGS_THEME_DARK_RADIO}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Select System Theme
     Wait Until Page Contains Element    ${SETTINGS_THEME_SYSTEM_RADIO}    timeout=30s
     Click Element    ${SETTINGS_THEME_SYSTEM_RADIO}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Navigate To Notifications Settings
     [Documentation]    notifications screen is accessible:false — settle with a sleep.
     Wait Until Page Contains Element    ${SETTINGS_ITEM_NOTIFICATIONS}    timeout=30s
     Click Element    ${SETTINGS_ITEM_NOTIFICATIONS}
     Sleep    2s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Navigate To Passkeys Settings
     Wait Until Page Contains Element    ${SETTINGS_ITEM_PASSKEYS}    timeout=30s
     Click Element    ${SETTINGS_ITEM_PASSKEYS}
     Sleep    2s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Passkeys Screen State
     [Documentation]    State containers are accessible:false on Android — capture only.
-    Capture Page Screenshot
+    Safe Screenshot
 
 Navigate To Currency Settings
     Wait Until Page Contains Element    ${SETTINGS_ITEM_CURRENCY}    timeout=30s
     Click Element    ${SETTINGS_ITEM_CURRENCY}
     Wait Until Page Contains Element    ${SETTINGS_CURRENCY_SEARCH_INPUT}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Search Currency
     [Arguments]    ${search_term}
     Wait Until Page Contains Element    ${SETTINGS_CURRENCY_SEARCH_INPUT}    timeout=30s
     Input Text    ${SETTINGS_CURRENCY_SEARCH_INPUT}    ${search_term}
     Sleep    0.5s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Select Currency By ID
     [Arguments]    ${currency_id}
     ${locator}=    Set Variable    accessibility_id=settings_currency_item_${currency_id}
     Wait Until Page Contains Element    ${locator}    timeout=30s
     Click Element    ${locator}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Navigate To Developer Settings
     [Documentation]    Developer Settings is near the bottom — scroll up first.
@@ -208,40 +208,40 @@ Navigate To Developer Settings
     Wait Until Page Contains Element    ${SETTINGS_ITEM_DEVELOPER}    timeout=30s
     Click Element    ${SETTINGS_ITEM_DEVELOPER}
     Wait Until Page Contains Element    ${DEVELOPER_SETTINGS_NODE_ITEM}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Developer Settings Elements
     Wait Until Page Contains Element    ${DEVELOPER_SETTINGS_NODE_ITEM}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Navigate To Node Settings
     Wait Until Page Contains Element    ${DEVELOPER_SETTINGS_NODE_ITEM}    timeout=30s
     Click Element    ${DEVELOPER_SETTINGS_NODE_ITEM}
     Wait Until Page Contains Element    ${NODE_SETTINGS_MAINNET_RADIO}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Go Back To Developer Settings Screen
     Wait Until Page Contains Element    ${SETTINGS_BACK_BUTTON}    timeout=30s
     Click Element    ${SETTINGS_BACK_BUTTON}
     Wait Until Page Contains Element    ${DEVELOPER_SETTINGS_NODE_ITEM}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Navigate To Wallet Connect Settings
     Wait Until Page Contains Element    ${SETTINGS_ITEM_WALLET_CONNECT}    timeout=30s
     Click Element    ${SETTINGS_ITEM_WALLET_CONNECT}
     Wait Until Page Contains Element    ${WALLET_CONNECT_CONNECT_BUTTON}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Wallet Connect Empty State
     Wait Until Page Contains Element    ${WALLET_CONNECT_CONNECT_BUTTON}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open Rate App Bottom Sheet
     Swipe By Percent    50    75    50    25
     Wait Until Page Contains Element    ${SETTINGS_ITEM_RATE_APP}    timeout=30s
     Click Element    ${SETTINGS_ITEM_RATE_APP}
     Sleep    2s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Dismiss Bottom Sheet By Swipe
     [Documentation]    Dismiss the small Rate App sheet (drag handle ~y=72%), then scroll
@@ -251,7 +251,7 @@ Dismiss Bottom Sheet By Swipe
     Swipe By Percent    50    30    50    80
     Swipe By Percent    50    30    50    80
     Wait Until Page Contains Element    ${SETTINGS_ITEM_SECURITY}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open Remove All Accounts Confirmation
     Swipe By Percent    50    75    50    25
@@ -261,7 +261,7 @@ Open Remove All Accounts Confirmation
     Click Element    ${SETTINGS_REMOVE_ALL_ACCOUNTS_BUTTON}
     Sleep    1s
     Wait Until Page Contains Element    ${SETTINGS_DELETE_ALL_CANCEL_BUTTON}    timeout=45s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Cancel Remove All Accounts
     Wait Until Page Contains Element    ${SETTINGS_DELETE_ALL_CANCEL_BUTTON}    timeout=30s
@@ -270,21 +270,21 @@ Cancel Remove All Accounts
     Swipe By Percent    50    30    50    80
     Swipe By Percent    50    30    50    80
     Wait Until Page Contains Element    ${SETTINGS_ITEM_SECURITY}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open Terms Of Service
     Swipe By Percent    50    75    50    25
     Wait Until Page Contains Element    ${SETTINGS_ITEM_TERMS}    timeout=30s
     Click Element    ${SETTINGS_ITEM_TERMS}
     Sleep    2s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open Privacy Policy
     Swipe By Percent    50    75    50    25
     Wait Until Page Contains Element    ${SETTINGS_ITEM_PRIVACY}    timeout=30s
     Click Element    ${SETTINGS_ITEM_PRIVACY}
     Sleep    2s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Close WebView
     [Documentation]    Close the WebView sheet via the accessible close (X) button, then scroll
@@ -295,4 +295,4 @@ Close WebView
     Swipe By Percent    50    30    50    80
     Swipe By Percent    50    30    50    80
     Wait Until Page Contains Element    ${SETTINGS_ITEM_SECURITY}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot

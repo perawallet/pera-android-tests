@@ -51,7 +51,7 @@ Add Asset Search Finds USDC
     ...                (USDC). Fund-independent — the search is a remote asset lookup, not balance-based.
     ...                Retries the remote search so backend latency can't flake it.
     Search Add Asset For USDC
-    Capture Page Screenshot
+    Safe Screenshot
     Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
 
 Opt In Confirmation Sheet Shows
@@ -62,7 +62,7 @@ Opt In Confirmation Sheet Shows
     Click Element    ${AST_USDC_RESULT}
     Wait Until Page Contains Element    ${AST_OPT_IN_CONFIRM}    timeout=20s
     Page Should Contain Element    ${AST_OPT_IN_FEE}
-    Capture Page Screenshot
+    Safe Screenshot
     Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
 
 Open ALGO Asset Detail
@@ -71,7 +71,7 @@ Open ALGO Asset Detail
     Wait Until Page Contains Element    ${AST_ALGO_ROW}    timeout=30s
     Click Element    ${AST_ALGO_ROW}
     Wait Until Page Contains Element    ${AST_ASSET_DETAILS_SCREEN}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open Manage Assets Sheet
     [Documentation]    PERA-4686: tap the manage (sliders) button -> the manage-assets sheet with
@@ -80,7 +80,7 @@ Open Manage Assets Sheet
     Click Element    ${AST_MANAGE_BUTTON}
     Wait Until Page Contains Element    ${AST_MANAGE_SORT}    timeout=15s
     Page Should Contain Element    ${AST_MANAGE_FILTER}
-    Capture Page Screenshot
+    Safe Screenshot
     Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
 
 Verify Asset Sort Options
@@ -90,7 +90,7 @@ Verify Asset Sort Options
     Wait Until Page Contains Element    ${AST_MANAGE_SORT}    timeout=15s
     Click Element    ${AST_MANAGE_SORT}
     Wait Until Page Contains Element    ${AST_SORT_OPTION_ANY}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
     Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
 
 Verify Asset Filter Options
@@ -100,7 +100,7 @@ Verify Asset Filter Options
     Wait Until Page Contains Element    ${AST_MANAGE_FILTER}    timeout=15s
     Click Element    ${AST_MANAGE_FILTER}
     Wait Until Page Contains Element    ${AST_FILTER_HIDE_ZERO}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
     Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
 
 Apply Asset Sort
@@ -115,7 +115,7 @@ Apply Asset Sort
     Wait Until Page Contains Element    ${AST_SORT_APPLY_BUTTON}    timeout=10s
     Click Element    ${AST_SORT_APPLY_BUTTON}
     Wait Until Page Contains Element    ${AST_ALGO_ROW}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Apply Asset Filter
     [Documentation]    AST-P2-2: manage -> filter -> toggle 'display NFTs' -> Apply
@@ -131,7 +131,7 @@ Apply Asset Filter
     Wait Until Page Contains Element    ${AST_FILTER_APPLY_BUTTON}    timeout=10s
     Click Element    ${AST_FILTER_APPLY_BUTTON}
     Wait Until Page Contains Element    ${AST_ALGO_ROW}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Scroll Manage Sheet Until Visible
     [Documentation]    The manage-assets sheet can place the destructive 'remove' row below the fold;
@@ -157,5 +157,5 @@ Open Remove Assets Screen
     Scroll Manage Sheet Until Visible    ${AST_MANAGE_REMOVE}
     Click Element    ${AST_MANAGE_REMOVE}
     Wait Until Page Contains Element    ${AST_REMOVE_ASSETS_SCREEN}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
     Run Keyword And Ignore Error    common.Robust Back

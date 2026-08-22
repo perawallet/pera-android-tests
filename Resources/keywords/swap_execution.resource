@@ -81,7 +81,7 @@ Execute Swap Via Slide
     Drag Swap Slide
     Wait Until Page Does Not Contain Element    ${SWAP_CONFIRM_SLIDE}    timeout=120s
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Swap Confirmation Details
     [Documentation]    Assert the Confirm Swap sheet renders the full quote breakdown (correct assets +
@@ -91,7 +91,7 @@ Verify Swap Confirmation Details
     Page Should Contain Element    ${SWAP_CONFIRM_RATE}
     Page Should Contain Element    ${SWAP_CONFIRM_MIN_RECEIVED}
     Page Should Contain Element    ${SWAP_CONFIRM_PERA_FEE}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Close Swap Confirmation Without Executing
     [Documentation]    Back out of the (non-dismissible) confirm sheet WITHOUT sliding — used by the
