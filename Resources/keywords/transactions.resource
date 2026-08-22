@@ -36,7 +36,7 @@ Verify History Empty State
     # v7.0.1 renders a LoadingView spinner first (isInitialLoad); the empty text only appears once the
     # fetch settles, so allow a longer wait to poll through the spinner.
     Wait Until Page Contains Element    ${TX_HISTORY_EMPTY_TEXT}    timeout=45s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Account Tabs Switch
     [Documentation]    TX-02: the account-detail tabs switch Overview -> History -> Overview by label.
@@ -45,7 +45,7 @@ Verify Account Tabs Switch
     Wait Until Page Contains Element    ${TX_HISTORY_EMPTY_TEXT}    timeout=45s
     Click Element    ${TX_OVERVIEW_TAB}
     Wait Until Page Contains Element    ${TX_MORE_BUTTON}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify NFTs Empty State
     [Documentation]    TX-04: on a fresh (no-NFT) account the NFTs tab shows the "NFT Gallery" empty
@@ -55,7 +55,7 @@ Verify NFTs Empty State
     # NFTs is a lazy tab that renders a LoadingView spinner before the empty state settles; allow a
     # longer wait to poll through it (same gating as the History empty state, TX-01).
     Wait Until Page Contains Element    ${TX_NFT_EMPTY_TEXT}    timeout=45s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open Notifications Center
     [Documentation]    Tap the notifications bell on the account detail -> the Messages screen
@@ -78,7 +78,7 @@ Verify Notifications Center Opens
     ${inbox}=    Run Keyword And Return Status    Page Should Contain Element    ${TX_INBOX_SCREEN}
     ${empty}=    Run Keyword And Return Status    Page Should Contain Element    ${TX_INBOX_EMPTY}
     Run Keyword If    not (${inbox} or ${empty})    Page Should Contain Element    ${TX_MESSAGES_ANY}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open First Transaction Detail
     [Documentation]    PERA-4686 + funded: History tab -> tap the first transaction_row_* -> the
@@ -88,7 +88,7 @@ Open First Transaction Detail
     Wait Until Page Contains Element    ${TX_ROW_ANY}    timeout=20s
     Click Element    ${TX_ROW_ANY}
     Wait Until Page Contains Element    ${TX_DETAILS_SCREEN}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
     Run Keyword And Ignore Error    common.Robust Back
 
 Verify Funded History Shows Real Rows
@@ -101,7 +101,7 @@ Verify Funded History Shows Real Rows
     @{rows}=    Get WebElements    ${TX_ROW_ANY}
     ${count}=    Get Length    ${rows}
     Should Be True    ${count} >= 2    History should show >=2 real transaction rows (got ${count})
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Funded Notification Rows
     [Documentation]    TX-D4 + funded (PERA-4686 Phase-2): open the notifications center on the funded
@@ -121,7 +121,7 @@ Verify Funded Notification Rows
         Skip
         ...    Funded KQB4 has no notifications or pending ASA-inbox items this run (server-driven, data-gated) — rows not present.
     END
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Payment Transaction Detail Fields
     [Documentation]    TX-D2 + funded: open the first (payment) transaction's detail and assert the
@@ -144,5 +144,5 @@ Verify Payment Transaction Detail Fields
         Sleep    1s
     END
     Page Should Contain Element    ${TX_DETAIL_EXPLORER}
-    Capture Page Screenshot
+    Safe Screenshot
     Run Keyword And Ignore Error    common.Robust Back

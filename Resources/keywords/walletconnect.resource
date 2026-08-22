@@ -80,7 +80,7 @@ Open WC Approval Sheet
     ${deeplink}=    Fresh WC Deeplink
     Execute Script    mobile: deepLink    url=${deeplink}    package=${STAGING_PACKAGE}
     Wait Until Page Contains Element    ${WC_CONNECT_BUTTON}    timeout=45s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Approve WC Session
     [Documentation]    WC-01: select an account (enables Connect), connect, assert success in-app AND
@@ -91,7 +91,7 @@ Approve WC Session
     Click Element    ${WC_CONNECT_BUTTON}
     Wait Until Page Contains Element    ${WC_SUCCESS}    timeout=30s
     Wait Until Keyword Succeeds    20s    2s    Harness Should Be Connected
-    Capture Page Screenshot
+    Safe Screenshot
 
 Reject WC Session
     [Documentation]    WC-02: open the approval sheet, tap Cancel/Reject, confirm the dApp never connects.
@@ -100,7 +100,7 @@ Reject WC Session
     Sleep    3s
     ${r}=    Run    curl -s ${WC_HARNESS}/status
     Should Contain    ${r}    "connected":false
-    Capture Page Screenshot
+    Safe Screenshot
 
 Harness Should Be Connected
     ${r}=    Run    curl -s ${WC_HARNESS}/status
@@ -117,7 +117,7 @@ Connect Then Open Sign Request
     Run    curl -s -X POST -d 'mainnet' ${WC_HARNESS}/sign
     Sleep    3s
     Wait Until Page Contains Element    ${WC_SIGN_SHEET_ANY}    timeout=45s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Connect Then Send Sign Kind
     [Documentation]    Shared setup for WC-07/08/09: approve a session, dismiss the success sheet, then
@@ -131,7 +131,7 @@ Connect Then Send Sign Kind
     Run    curl -s -X POST -d 'mainnet' ${WC_HARNESS}${endpoint}
     Sleep    3s
     Wait Until Page Contains Element    ${sheet_locator}    timeout=45s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Drill Into Group Detail
     [Documentation]    WC-09 drill-in: tap the group preview row (group_preview_item) and confirm it
@@ -150,7 +150,7 @@ Reject Sign Request
     # WC v1 doesn't reliably relay a rejection back to the dApp, so assert the WALLET-side outcome:
     # tapping Reject dismisses the signing sheet.
     Wait Until Page Does Not Contain Element    ${WC_SIGN_SHEET_ANY}    timeout=25s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Approve Sign Request
     [Documentation]    WC-04: dApp requests a signature -> signing sheet -> slide-to-sign -> the wallet
@@ -159,7 +159,7 @@ Approve Sign Request
     Connect Then Open Sign Request
     Drag WC Sign Slide
     Wait Until Keyword Succeeds    25s    2s    Harness Sign Done
-    Capture Page Screenshot
+    Safe Screenshot
 
 Drag WC Sign Slide
     [Documentation]    Drag the PWSlideToConfirm thumb left -> right (a tap does nothing).
@@ -204,14 +204,14 @@ Reach WC Settings List With Active Session
     Wait Until Page Contains Element    ${WC_SETTINGS_ITEM}    timeout=30s
     Click Element    ${WC_SETTINGS_ITEM}
     Wait Until Page Contains Element    ${WC_SESSION_ITEM}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open WC Session Details
     [Documentation]    Tap the session row -> the WalletConnect session details screen (anchor on the
     ...                accessible delete button; the details PWScreen container is accessible:false).
     Click Element    ${WC_SESSION_ITEM}
     Wait Until Page Contains Element    ${WC_DETAILS_DELETE}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Cancel WC Session Delete
     [Documentation]    Open the delete confirmation dialog, then Cancel -> stays on the details screen
@@ -220,7 +220,7 @@ Cancel WC Session Delete
     Wait Until Page Contains Element    ${WC_DETAILS_CANCEL}    timeout=20s
     Click Element    ${WC_DETAILS_CANCEL}
     Wait Until Page Contains Element    ${WC_DETAILS_DELETE}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Disconnect WC Session From Details
     [Documentation]    Delete -> confirm -> the session is removed and the list returns to the empty
@@ -233,7 +233,7 @@ Disconnect WC Session From Details
     Click Element    ${WC_DETAILS_CONFIRM}
     Wait Until Page Contains Element    ${WC_EMPTY_CONNECT}    timeout=90s
     Page Should Not Contain Element    ${WC_SESSION_ITEM}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Clear All WC Sessions
     [Documentation]    From the populated list, Clear All -> confirm the delete-all dialog -> the list
@@ -244,4 +244,4 @@ Clear All WC Sessions
     Click Element    ${WC_DELETE_ALL_CONFIRM}
     Wait Until Page Contains Element    ${WC_EMPTY_CONNECT}    timeout=90s
     Page Should Not Contain Element    ${WC_SESSION_ITEM}
-    Capture Page Screenshot
+    Safe Screenshot

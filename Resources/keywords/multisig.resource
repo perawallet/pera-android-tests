@@ -17,7 +17,7 @@ Navigate To Multisig Introduction Dialog
     Wait Until Page Contains Element    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    timeout=15s
     Click Element    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}
     Wait Until Page Contains Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Proceed Through Multisig Introduction Dialog
     [Documentation]    Taps Continue on the intro dialog. Ends at CreateMultisigScreen.
@@ -64,7 +64,7 @@ Add Participant By Address
     Open Participant Search
     Input Text    ${ADDRESS_SEARCH_INPUT}    ${address}
     Sleep    2s
-    Capture Page Screenshot
+    Safe Screenshot
     ${row}=    Set Variable
     ...    xpath=//*[contains(@content-desc,'account_result_row_${address}') or contains(@name,'account_result_row_${address}')]
     ${icon}=    Run Keyword And Return Status    Element Should Be Visible    ${ADDRESS_SEARCH_ADD_ICON}
@@ -100,7 +100,7 @@ Complete Creation With Default Name
     Click Element    ${NAME_ACCOUNT_FINISH_BUTTON}
     Dismiss PIN Prompt If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Ensure Multisig Home Anchor
     [Documentation]    Test Setup anchor — best-effort return to Home that can never fail the test.
@@ -326,7 +326,7 @@ Invalid Address Shows No Add Icon
     Sleep    2s
     Page Should Not Contain Element    ${ADDRESS_SEARCH_ADD_ICON}
     Page Should Not Contain Element    ${ACCOUNT_RESULT_ROW_FIRST}
-    Capture Page Screenshot
+    Safe Screenshot
     Navigate Back To Home
 
 Shared Account Cannot Be Added As Participant
@@ -380,7 +380,7 @@ Edit Participant Name Test
     Element Should Be Visible    ${PARTICIPANT_EDIT_FIRST}
     Click Element    ${PARTICIPANT_EDIT_FIRST}
     Wait Until Page Contains Element    ${CONTACT_NAME_INPUT}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
     Navigate Back To Home
 
 Default Threshold Equals Participant Count Test
@@ -471,7 +471,7 @@ Shared Account Visible And Selectable Test
     Click Element
     ...    xpath=//*[starts-with(@content-desc,'account_switcher_row_')][.//*[contains(@text,'${PHASE2_SETUP_ACCOUNT_NAME}')]]
     Wait Until Page Contains Element    ${MORE_BUTTON}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Duplicate Participant Accepted Test
     [Documentation]    F-01: the same participant address added twice is accepted (Algorand
@@ -556,7 +556,7 @@ Shared Account Detail Shows M Of N Test
     Element Should Be Visible    ${SHARED_ACCOUNT_THRESHOLD}
     ${count}=    Get Text    ${SHARED_ACCOUNT_PARTICIPANT_COUNT}
     Should Be Equal As Strings    ${count}    3
-    Capture Page Screenshot
+    Safe Screenshot
     Dismiss Account Options Sheet
 
 Shared Account Detail Lists Participants Test
@@ -566,7 +566,7 @@ Shared Account Detail Lists Participants Test
     Navigate To Shared Account Details
     Wait Until Page Contains Element
     ...    xpath=//*[contains(@text,'YMSZFDG4') or contains(@content-desc,'YMSZFDG4')]    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
     Dismiss Account Options Sheet
 
 Export Share Account Opens Export Sheet Test
@@ -581,7 +581,7 @@ Export Share Account Opens Export Sheet Test
     Wait Until Page Contains Element    ${ex}    timeout=10s
     Click Element    ${ex}
     Wait Until Page Contains    Copy URL    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
     Dismiss Account Options Sheet
 
 No Auth Shown For Unsignable Shared Account Test
@@ -610,8 +610,7 @@ Remove Shared Account Test
     Wait Until Element Is Visible    ${REMOVE_ACCOUNT_CONFIRM_BUTTON}    timeout=20s
     Click Element    ${REMOVE_ACCOUNT_CONFIRM_BUTTON}
     Wait Until Page Does Not Contain Element    ${REMOVE_ACCOUNT_CONFIRM_BUTTON}    timeout=15s
-    Capture Page Screenshot
-
+    Safe Screenshot
 # ─── Phase 4: import shared account via deeplink (Group B + F) ────────────────
 
 Open Import Shared Account Via Deeplink
@@ -663,7 +662,7 @@ Invalid Deeplink Import Shows Error Test
     Sleep    3s
     Dismiss PIN Prompt If Present
     Wait Until Page Contains Element    ${IMPORT_SHARED_ACCOUNT_RETRY}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Import Shared Account Screen Loads Test
     [Documentation]    B-01: deeplinking a known multisig address shows the import screen with
@@ -671,7 +670,7 @@ Import Shared Account Screen Loads Test
     Open Import Shared Account Via Deeplink    ${PHASE4_KNOWN_MSIG_ADDRESS}
     Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
     Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Import Screen Lists All Participants Test
     [Documentation]    B-08: the import screen shows the shared account's composition. Individual
@@ -681,7 +680,7 @@ Import Screen Lists All Participants Test
     Wait Until Page Contains Element    ${IMPORT_PARTICIPANT_COUNT}    timeout=10s
     Page Should Contain Element    ${IMPORT_SHARED_ACCOUNT_THRESHOLD}
     Page Should Contain Element    ${IMPORT_SHARED_ACCOUNT_ADDRESS}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Import Ignore Dismisses Without Adding Test
     [Documentation]    B-03: tapping Ignore dismisses the import screen and returns Home without adding.
@@ -749,7 +748,7 @@ Watch Account Cannot Be Added As Participant Test
     Open Participant Search
     Input Text    ${ADDRESS_SEARCH_INPUT}    ${WATCH_ACCOUNT_ADDRESS}
     Sleep    3s
-    Capture Page Screenshot
+    Safe Screenshot
     ${row}=    Set Variable
     ...    xpath=//*[contains(@content-desc,'account_result_row_${WATCH_ACCOUNT_ADDRESS}') or contains(@name,'account_result_row_${WATCH_ACCOUNT_ADDRESS}')]
     Run Keyword And Ignore Error    Click Element    ${row}
@@ -783,7 +782,7 @@ No Standard Rekey Options For Shared Account Test
     ...    xpath=//*[contains(@text,'Rekey to Ledger') or contains(@content-desc,'Rekey to Ledger')]
     Page Should Not Contain Element
     ...    xpath=//*[contains(@text,'Rekey to Standard') or contains(@content-desc,'Rekey to Standard')]
-    Capture Page Screenshot
+    Safe Screenshot
     Dismiss Account Options Sheet
 
 Tap At Coordinates

@@ -12,26 +12,26 @@ Navigate To Contacts Screen
     Click Element    ${MENU_BUTTON}
     Wait Until Page Contains Element    ${MENU_CONTACTS_BUTTON}    timeout=30s
     Click Element    ${MENU_CONTACTS_BUTTON}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Contacts Empty State
     [Documentation]    Verifies the empty contacts state — the "Add Contact" button in the
     ...                empty view is visible.
     Wait Until Page Contains Element    ${CONTACTS_EMPTY_ADD_BUTTON}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Contacts List Screen
     [Documentation]    Verifies the contacts list screen via the search input (the screen
     ...                container is accessible:false).
     Wait Until Page Contains Element    ${CONTACTS_SEARCH_INPUT}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Navigate To Add Contact Screen From Empty State
     [Documentation]    Taps the Add Contact button in the empty state view.
     Wait Until Page Contains Element    ${CONTACTS_EMPTY_ADD_BUTTON}    timeout=15s
     Click Element    ${CONTACTS_EMPTY_ADD_BUTTON}
     Wait Until Page Contains Element    ${ADD_CONTACT_BUTTON}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Fill Contact Form
     [Documentation]    Fills the contact name and address fields.
@@ -54,7 +54,7 @@ Tap Contact Row
     Wait Until Page Contains Element    ${locator}    timeout=15s
     Click Element    ${locator}
     Wait Until Page Contains Element    ${VIEW_CONTACT_SHARE_BUTTON}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Tap Contact QR Button In Row
     [Documentation]    Taps the QR icon on a contact row; waits for the QR sheet copy button.
@@ -63,21 +63,21 @@ Tap Contact QR Button In Row
     Wait Until Page Contains Element    ${locator}    timeout=15s
     Click Element    ${locator}
     Wait Until Page Contains Element    ${CONTACT_QR_COPY_BUTTON}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify View Contact Screen
     [Documentation]    Verifies the View Contact screen: share, edit, QR buttons.
     Wait Until Page Contains Element    ${VIEW_CONTACT_SHARE_BUTTON}    timeout=15s
     Wait Until Page Contains Element    ${VIEW_CONTACT_EDIT_BUTTON}    timeout=10s
     Wait Until Page Contains Element    ${VIEW_CONTACT_QR_BUTTON}    timeout=10s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Navigate To Edit Contact Screen
     [Documentation]    Taps Edit in the View Contact header.
     Wait Until Page Contains Element    ${VIEW_CONTACT_EDIT_BUTTON}    timeout=15s
     Click Element    ${VIEW_CONTACT_EDIT_BUTTON}
     Wait Until Page Contains Element    ${EDIT_CONTACT_DONE_BUTTON}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Save Edited Contact
     [Documentation]    Taps Done in the Edit Contact header; waits for the View Contact screen.
@@ -85,21 +85,21 @@ Save Edited Contact
     Sleep    0.5s
     Click Element    ${EDIT_CONTACT_DONE_BUTTON}
     Wait Until Page Contains Element    ${VIEW_CONTACT_SHARE_BUTTON}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Open Delete Contact Confirmation
     [Documentation]    Taps Delete in Edit Contact to open the confirmation sheet.
     Wait Until Page Contains Element    ${EDIT_CONTACT_DELETE_BUTTON}    timeout=15s
     Click Element    ${EDIT_CONTACT_DELETE_BUTTON}
     Wait Until Page Contains Element    ${CONTACT_DELETE_CONFIRM_BUTTON}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Cancel Delete Contact
     [Documentation]    Cancels the delete confirmation.
     Wait Until Page Contains Element    ${CONTACT_DELETE_CANCEL_BUTTON}    timeout=10s
     Click Element    ${CONTACT_DELETE_CANCEL_BUTTON}
     Wait Until Page Contains Element    ${EDIT_CONTACT_DELETE_BUTTON}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Confirm Delete Contact
     [Documentation]    Confirms deletion.
@@ -110,7 +110,7 @@ Verify Contact QR Sheet
     [Documentation]    Verifies the QR sheet via its copy + share buttons (getTestProps).
     Wait Until Page Contains Element    ${CONTACT_QR_COPY_BUTTON}    timeout=15s
     Wait Until Page Contains Element    ${CONTACT_QR_SHARE_BUTTON}    timeout=10s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Close Contact QR Sheet
     [Documentation]    Dismisses the QR bottom sheet by swiping down from the drag-handle area
@@ -130,7 +130,7 @@ Search Contacts
     Click Element    ${CONTACTS_SEARCH_INPUT}
     Input Text    ${CONTACTS_SEARCH_INPUT}    ${term}
     Sleep    0.5s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Clear Contact Search
     [Documentation]    Clears the contacts search field.

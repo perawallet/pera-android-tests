@@ -58,7 +58,7 @@ Verify Funded Remove Assets Select All
     IF    not ${present}
         Skip    No removable (opted-in zero-balance non-creator) ASA on KQB4 — select-all hidden by design.
     END
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Funded Asset Detail Actions
     [Documentation]    AF-P2: on the funded SIGNABLE account (KQB4 import), open the ALGO asset-detail
@@ -69,7 +69,7 @@ Verify Funded Asset Detail Actions
     Wait Until Page Contains Element    ${AST_DETAIL_RECEIVE_BUTTON}    timeout=20s
     Page Should Contain Element    ${AST_DETAIL_SEND_BUTTON}
     Page Should Contain Element    ${AST_DETAIL_SWAP_BUTTON}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Funded Collectible Detail
     [Documentation]    NFT-D1: funded KQB4 -> NFTs tab (tab_nfts) -> tap a collectible_row_* -> the
@@ -80,7 +80,7 @@ Verify Funded Collectible Detail
     Wait Until Page Contains Element    ${AST_COLLECTIBLE_ROW_ANY}    timeout=30s
     Click Element    ${AST_COLLECTIBLE_ROW_ANY}
     Wait Until Page Contains Element    ${AST_COLLECTIBLE_DETAIL}    timeout=20s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Opt In Testnet Asset Executes
     [Documentation]    AF-02: open add-asset -> search USDC -> select -> slide opt_in_confirm -> a REAL
@@ -103,7 +103,7 @@ Opt In Testnet Asset Executes
     Sleep    1s
     Run Keyword And Ignore Error    common.Robust Back
     Wait Until Page Contains Element    ${AST_MORE_BUTTON}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Opt Out Testnet Asset Executes
     [Documentation]    AF-02: opt back OUT of the (zero-balance) USDC via swipe-to-remove on its
@@ -139,4 +139,4 @@ Opt Out Testnet Asset Executes
     Drag Slide To Confirm    ${AST_OPT_OUT_CONFIRM}
     Wait Until Page Does Not Contain Element    ${AST_OPT_OUT_CONFIRM}    timeout=90s
     Wait Until Page Contains Element    ${AST_MORE_BUTTON}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot

@@ -45,7 +45,7 @@ Navigate To Staking Screen
     ${subtitle_found}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${STAKING_SUBTITLE}    timeout=30s
     Run Keyword If    not ${subtitle_found}    Set Suite Variable    ${STAKING_AVAILABLE}    False
-    Capture Page Screenshot
+    Safe Screenshot
 
 Dismiss Age Gate If Present
     [Documentation]    Fresh devices show an age-gate dialog before staking content. Tap
@@ -60,7 +60,7 @@ Verify Staking Screen Elements
     [Documentation]    Verify staking screen core elements: subtitle + help button.
     Wait Until Page Contains Element    ${STAKING_SUBTITLE}    timeout=30s
     Wait Until Page Contains Element    ${STAKING_HELP_BUTTON}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Staking Projects Loaded
     [Documentation]    Verify at least one project card. If none load (Firebase RC empty),
@@ -73,7 +73,7 @@ Verify Staking Projects Loaded
     Run Keyword If    not ${cards_final}    Set Suite Variable    ${STAKING_AVAILABLE}    False
     Run Keyword If    not ${cards_final}
     ...    Skip    Staking projects not loaded (Firebase RC empty or unavailable on this device).
-    Capture Page Screenshot
+    Safe Screenshot
 
 Reload Staking Screen Via Menu
     [Documentation]    Re-enter Staking via the Menu tab to force a fresh render (Firebase RC re-read).
@@ -93,24 +93,24 @@ Open Staking Help Sheet
     Wait Until Page Contains Element    ${STAKING_HELP_BUTTON}    timeout=30s
     Click Element    ${STAKING_HELP_BUTTON}
     Sleep    1.5s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Staking Help Sheet Elements
     [Documentation]    Help sheet is accessible:false — settle and capture.
     Sleep    0.5s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Dismiss Staking Help Sheet
     [Documentation]    Swipe down from the drag-handle area to close the help sheet.
     Swipe By Percent    50    40    50    90
     Sleep    1s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Tap First Staking Project Card
     [Documentation]    Tap the first project card (matches any dynamic card id).
     Wait Until Page Contains Element    ${STAKING_FIRST_PROJECT_CARD}    timeout=30s
     Click Element    ${STAKING_FIRST_PROJECT_CARD}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Staking Disclaimer Appears
     [Documentation]    Verify the disclaimer sheet appears after the first project tap. If the
@@ -122,7 +122,7 @@ Verify Staking Disclaimer Appears
     ...    Wait Until Page Contains Element    ${STAKING_DISCLAIMER_ACCEPT_BUTTON}    timeout=15s
     Run Keyword If    not ${shown}
     ...    Skip    Staking disclaimer already accepted on this device — opens directly (no disclaimer).
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Disclaimer Accept Button Disabled
     [Documentation]    Accept button is disabled until the disclaimer is scrolled to the bottom.
@@ -137,7 +137,7 @@ Scroll Staking Disclaimer To Bottom
 Verify Disclaimer Accept Button Enabled
     [Documentation]    Accept button is enabled after scrolling to the bottom.
     Element Should Be Enabled    ${STAKING_DISCLAIMER_ACCEPT_BUTTON}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Dismiss Staking Disclaimer Without Accepting
     [Documentation]    Scroll back to top, then swipe down to pan-close the sheet without accepting.
@@ -146,7 +146,7 @@ Dismiss Staking Disclaimer Without Accepting
     Sleep    0.5s
     Swipe By Percent    50    40    50    90
     Wait Until Page Does Not Contain Element    ${STAKING_DISCLAIMER_CONTENT}    timeout=10s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Accept Staking Disclaimer
     [Documentation]    Scroll to the bottom, verify enabled, then accept — opens the project webview.
@@ -159,4 +159,4 @@ Go Back To Staking Screen
     Wait Until Page Contains Element    ${STAKING_BACK_BUTTON}    timeout=30s
     Click Element    ${STAKING_BACK_BUTTON}
     Wait Until Page Contains Element    ${STAKING_SUBTITLE}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot

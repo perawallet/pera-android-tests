@@ -118,19 +118,19 @@ Verify Receive QR Displayed
     # Correctness: the QR view renders the funded account's own address as text — assert it is the
     # RIGHT account's address (KQB4… prefix; match tolerates any surrounding formatting).
     Page Should Contain Element    xpath=//*[contains(@text,'KQB4IQTG')]
-    Capture Page Screenshot
+    Safe Screenshot
 
 Copy Receive Address
     Wait Until Page Contains Element    ${SR_RECEIVE_COPY_ADDRESS}    timeout=15s
     Click Element    ${SR_RECEIVE_COPY_ADDRESS}
     Sleep    1s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Share Receive Address
     Wait Until Page Contains Element    ${SR_RECEIVE_SHARE_ADDRESS}    timeout=15s
     Click Element    ${SR_RECEIVE_SHARE_ADDRESS}
     Sleep    2s
-    Capture Page Screenshot
+    Safe Screenshot
     # Dismiss the OS share sheet (back) so teardown returns cleanly.
     Run Keyword And Ignore Error    common.Robust Back
 
@@ -209,7 +209,7 @@ Enter Recipient Address
     Wait Until Page Contains Element    ${SR_ADDRESS_SEARCH_INPUT}    timeout=15s
     Input Text    ${SR_ADDRESS_SEARCH_INPUT}    ${address}
     Sleep    2s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Select Own Account As Recipient
     [Documentation]    Enters the account's own address (self-send) and taps its result row.
@@ -220,7 +220,7 @@ Select Own Account As Recipient
 
 Reach Send Confirmation
     Wait Until Page Contains Element    ${SR_SEND_CONFIRM_SLIDE}    timeout=25s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Execute Send Via Slide
     [Documentation]    Drives the slide-to-confirm (a gesture-handler pan) by swiping the slider from
@@ -233,4 +233,4 @@ Execute Send Via Slide
     ${x2}=    Evaluate    int($loc['x'] + $size['width'] * 0.95)
     Swipe    start_x=${x1}    start_y=${y}    end_x=${x2}    end_y=${y}    duration=1500
     Wait Until Page Contains Element    ${SR_SUCCESS_DONE}    timeout=45s
-    Capture Page Screenshot
+    Safe Screenshot

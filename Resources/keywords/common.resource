@@ -569,3 +569,16 @@ Swipe By Percent
 Close App
     [Documentation]    Closes the current application session.
     Close Application
+
+Safe Screenshot
+    [Documentation]    Capture a screenshot for diagnostics ONLY - never able to fail a test.
+    ...
+    ...                `Capture Page Screenshot` is instrumented by browserstack-sdk, whose
+    ...                observability hook posts to collector-observability.browserstack.com. When
+    ...                that endpoint blips the keyword raises
+    ...                "Exception in function post_data -> HTTPSConnectionPool(...)" and, because
+    ...                these calls sat unguarded, the failure propagated. On 2026-08-21 that took
+    ...                out ContactsTest's Suite Setup and all 13 of its tests in the full run -
+    ...                a suite that passes 13/13 standalone. A diagnostic aid must never decide
+    ...                whether a test passes.
+    Run Keyword And Ignore Error    Capture Page Screenshot

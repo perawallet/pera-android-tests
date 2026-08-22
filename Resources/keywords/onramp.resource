@@ -35,7 +35,7 @@ Verify Onramp Buy Screen Loads
     Open Fund Tab
     Wait Until Page Contains Element    ${ONRAMP_TAB_FUND}    timeout=40s
     Page Should Contain Element    ${ONRAMP_TAB_FUND}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Onramp Header Tabs Switch
     [Documentation]    ONR-02: the buy surface exposes Fund + History header tabs; the pager switches
@@ -47,14 +47,14 @@ Verify Onramp Header Tabs Switch
     Click Element    ${ONRAMP_TAB_FUND}
     Sleep    1s
     Page Should Contain Element    ${ONRAMP_TAB_FUND}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Onramp Region Chip Shown
     [Documentation]    ONR-03: the buy form header shows the region/country chip (region indicator
     ...                renders immediately, before any quote loads).
     Wait Until Page Contains Element    ${ONRAMP_COUNTRY_CHIP}    timeout=30s
     Page Should Contain Element    ${ONRAMP_COUNTRY_CHIP}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Return To Home From Fund
     [Documentation]    Test teardown: return to Home so the next case starts from the tab bar.

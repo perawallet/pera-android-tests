@@ -12,7 +12,7 @@ UI Should Prompt To Create Or Import Wallet
     [Documentation]    Verifies the welcome screen shows both wallet entry points.
     Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
     Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 User Should Be Able To Create A New Wallet
     [Documentation]    Creates a new wallet and names it.
@@ -23,20 +23,20 @@ User Should Be Able To Create A New Wallet
     Input Text    ${ACCOUNT_NAME_INPUT}    ${TEST_ACCOUNT_NAME}
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Confetti Animation Should Appear
     [Documentation]    Checks for confetti animation after wallet creation or import.
     Run Keyword And Ignore Error
     ...    Wait Until Page Contains Element    ${CONFETTI_ANIMATION}    timeout=10s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Existing Wallet Indicator Should Be Shown With Add Account Option
     [Documentation]    Verifies UI shows existing wallet indicator and add-account option.
     Wait Until Page Contains Element    ${EXISTING_WALLET_INDICATOR}    timeout=30s
     Click Element    ${EXISTING_WALLET_INDICATOR}
     Wait Until Page Contains Element    ${ADD_ACCOUNT_BUTTON}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 User Should See Import Options
     [Documentation]    Verifies the import-method options are displayed (the screen after Import
@@ -45,7 +45,7 @@ User Should See Import Options
     Click Element    ${IMPORT_WALLET_BUTTON}
     Handle Terms Gate If Present
     Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Pass Select Addresses Screen If Present
     [Documentation]    HD/Universal imports show "Select addresses to add". Continue is disabled
@@ -125,7 +125,7 @@ User Should Be Able To Recover Wallet With 25-Word Passphrase
     # The app now shows a Name-Account screen even for recovered (Algo25) accounts, then PIN, then
     # Home. Finish Import And Reach Home tolerates naming/PIN in the post-import settle.
     Finish Import And Reach Home
-    Capture Page Screenshot
+    Safe Screenshot
 
 Scroll Settings List Down
     [Documentation]    Swipes the settings list up by ~40% of the window to reveal lower items.
@@ -163,7 +163,7 @@ See Other Options Reveals Watch Option
     Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
     Sleep    2s
     Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Close Add Account Screen Returns To Home
     [Documentation]    AddAccount is a full screen (no close button on Android) — the native back
@@ -171,7 +171,7 @@ Close Add Account Screen Returns To Home
     Create Wallet And Open Add Account Screen
     common.Robust Back
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify All Import Account Options Accessible
     [Documentation]    Tapping Import on the welcome screen shows the recovery-method options;
@@ -192,7 +192,7 @@ Verify All Import Account Options Accessible
         Sleep    0.5s
     END
     Page Should Contain Element    ${IMPORT_OPTION_PERA_WEB}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Add New Account To Existing Wallet
     [Documentation]    From AddAccount, the primary "Add" action creates a new account in the
@@ -204,7 +204,7 @@ Add New Account To Existing Wallet
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
     Dismiss PIN Prompt If Showing
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Import Watch Account Via Direct Address
     [Documentation]    Adds a watch-only account using a direct Algorand address (no mnemonic):
@@ -222,7 +222,7 @@ Import Watch Account Via Direct Address
     Sleep    2s
     Click Element    ${WATCH_ADDRESS_SUBMIT}
     Finish Import And Reach Home
-    Capture Page Screenshot
+    Safe Screenshot
 
 Change Node To Testnet And Restore Mainnet
     [Documentation]    Creates a wallet, then Settings → Developer Settings → Node, switches to
@@ -249,12 +249,12 @@ Change Node To Testnet And Restore Mainnet
     Wait Until Page Contains Element    ${ONB_NODE_TESTNET_RADIO}    timeout=20s
     Click Element    ${ONB_NODE_TESTNET_RADIO}
     Sleep    2s
-    Capture Page Screenshot
+    Safe Screenshot
     # Restore Mainnet (default) so no later test/run is left on Testnet.
     Wait Until Page Contains Element    ${ONB_NODE_MAINNET_RADIO}    timeout=20s
     Click Element    ${ONB_NODE_MAINNET_RADIO}
     Sleep    2s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Recover Wallet With 24 Word Universal Passphrase
     [Documentation]    Imports a Universal (HD) wallet via its 24-word passphrase. CI-ONLY:
@@ -266,7 +266,7 @@ Recover Wallet With 24 Word Universal Passphrase
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
     Finish Import And Reach Home
-    Capture Page Screenshot
+    Safe Screenshot
 
 Rescan For Rekeyed Accounts From Home
     [Documentation]    Shared rescan flow: account options (more_button) → See wallet structure →
@@ -298,7 +298,7 @@ Rescan For Rekeyed Accounts From Home
     ${found}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${REKEYED_CONTINUE_BUTTON}    timeout=90s
     Run Keyword If    ${found}    Pass Rekeyed Addresses Screen If Present
-    Capture Page Screenshot
+    Safe Screenshot
 
 Scan For Rekeyed Accounts After Importing
     [Documentation]    iOS A-08-equivalent (scan-after-import): import a rekeyed account, then
@@ -344,7 +344,7 @@ Import Universal Then Algo25 Passphrases
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
     Finish Import And Reach Home
-    Capture Page Screenshot
+    Safe Screenshot
 
 Rekeyed Accounts Should Be Detected And Importable
     [Documentation]    Imports a 24-word rekeyed mnemonic via the HD/Universal path and verifies the
@@ -357,6 +357,6 @@ Rekeyed Accounts Should Be Detected And Importable
     Pass Select Addresses Screen If Present
     # Rekeyed-detection screen must appear for this mnemonic.
     Wait Until Page Contains Element    ${REKEYED_CONTINUE_BUTTON}    timeout=30s
-    Capture Page Screenshot
+    Safe Screenshot
     # Finish Import handles selecting the rekeyed account + continue → naming → Home.
     Finish Import And Reach Home

@@ -44,4 +44,4 @@ Verify Funded Portfolio Value
     ${val}=    Get Text    ${ACC_PORTFOLIO_VALUE}
     Log    PORTFOLIO-VALUE: ${val}
     Should Match Regexp    ${val}    [1-9]    Portfolio value should be non-zero for the funded account (got '${val}')
-    Capture Page Screenshot
+    Safe Screenshot

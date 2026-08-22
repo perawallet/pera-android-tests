@@ -28,7 +28,7 @@ Verify Discover WebView Loaded
     Wait Until Page Contains Element    ${DISCOVER_WEBVIEW}    timeout=60s
     Page Should Contain Element    ${DISCOVER_WEBVIEW}
     Page Should Not Contain Element    ${DISCOVER_AGE_RETRY}
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Discover Age Declaration Flow
     [Documentation]    D-02: on first Discover open the age-declaration sheet is shown; accepting
@@ -40,7 +40,7 @@ Verify Discover Age Declaration Flow
     Run Keyword If    not ${decl}    Skip    Age already accepted this session (no declaration sheet).
     Click Element    ${DISCOVER_AGE_CONFIRM}
     Wait Until Page Contains Element    ${DISCOVER_WEBVIEW}    timeout=60s
-    Capture Page Screenshot
+    Safe Screenshot
 
 Verify Discover Reloads After Tab Switch
     [Documentation]    D-03: Discover survives navigating away and back (WebView re-mounts/loads).
@@ -54,4 +54,4 @@ Verify Discover Reloads After Tab Switch
     Click Element    ${DISCOVER_TAB}
     Dismiss Discover Age Gate If Present
     Wait Until Page Contains Element    ${DISCOVER_WEBVIEW}    timeout=60s
-    Capture Page Screenshot
+    Safe Screenshot
