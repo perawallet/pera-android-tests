@@ -86,3 +86,6 @@ yarn.lock
 .testnet_secret
 wc-harness/node_modules
 results_*/
+
+# symlink to the newest run_android_guard.sh output dir
+results_and_latest
