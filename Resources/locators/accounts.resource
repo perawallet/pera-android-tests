@@ -89,4 +89,4 @@ ${ACC_SETTINGS_SECURITY_ITEM}       accessibility_id=settings_item_security
 ${ACC_BOTTOM_SHEET_BACKDROP}        xpath=//*[@content-desc='Bottom sheet backdrop']
 
 # --- App package (relaunch teardown recovery) ---
-${ACC_APP_PACKAGE}                  %{APP_PACKAGE=com.algorand.perarn.staging}
+${ACC_APP_PACKAGE}                  %{APP_PACKAGE=com.algorand.android}

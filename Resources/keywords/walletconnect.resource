@@ -10,7 +10,7 @@ Resource    ../keywords/common.resource
 *** Variables ***
 ${WC_HARNESS}               http://localhost:8899
 ${WC_HARNESS_DIR}           ${EXECDIR}${/}wc-harness
-${STAGING_PACKAGE}          %{APP_PACKAGE=com.algorand.perarn.staging}
+${STAGING_PACKAGE}          %{APP_PACKAGE=com.algorand.android}
 # #1072 + PERA-4741 testIDs (tolerant: resource-id or content-desc on Android)
 ${WC_CONNECT_BUTTON}        xpath=//*[@resource-id='wc_connect_button' or @content-desc='wc_connect_button']
 ${WC_REJECT_BUTTON}         xpath=//*[@resource-id='wc_reject_button' or @content-desc='wc_reject_button']

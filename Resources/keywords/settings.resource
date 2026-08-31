@@ -55,9 +55,9 @@ Return To Settings Root
     ...                open and knock out the following cases. Unconditional relaunch — a presence check
     ...                can't be trusted here (Android keeps settings_item_security in the page source even
     ...                on sub-screens, so it false-positives). The wallet persists across the relaunch.
-    Run Keyword And Ignore Error    Terminate Application    %{APP_PACKAGE=com.algorand.perarn.staging}
+    Run Keyword And Ignore Error    Terminate Application    %{APP_PACKAGE=com.algorand.android}
     Sleep    2s
-    Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.perarn.staging}
+    Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.android}
     Sleep    3s
     Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
     # A relaunch can RESUME a pushed sub-screen (Currency/Security/webview) where the Menu tab is
