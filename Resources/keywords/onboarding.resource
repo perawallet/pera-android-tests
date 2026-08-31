@@ -70,6 +70,12 @@ Pass Rekeyed Addresses Screen If Present
     ${rekeyed}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${REKEYED_CONTINUE_BUTTON}    timeout=10s
     Return From Keyword If    not ${rekeyed}
+    # rc.2 stacks two tap-absorbing overlays over this screen: first the PIN prompt, then a
+    # "Quantum Accounts Are Live" banner-prompt (delivered as banner_prompt_close, page source
+    # confirmed). Either one swallows the checkbox tap, so the account never selects and Continue
+    # stays disabled. Clear both before selecting.
+    Dismiss PIN Prompt If Showing
+    Dismiss Banners Carousel Modal If Present
     Run Keyword And Ignore Error    Click Element    ${REKEYED_ITEM_CHECKBOX_ANY}
     Sleep    1s
     Wait Until Keyword Succeeds    5x    1s
@@ -81,12 +87,35 @@ Finish Import And Reach Home
     ...                select-addresses (HD) → rekeyed-addresses (rekeyed) → naming → PIN → Home.
     Pass Select Addresses Screen If Present
     Pass Rekeyed Addresses Screen If Present
+    # 30s, not 8s: on rc.2 the import does on-device work before the Name-Account screen renders, so
+    # an 8s window fired before it appeared. And the PIN prompt now pops OVER the naming screen and
+    # absorbs the Finish tap (page source after a failed Finish showed name_account_finish_button AND
+    # pin_security_prompt together), so dismiss the PIN BEFORE tapping Finish, not after.
     ${named}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=8s
-    Run Keyword If    ${named}    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
-    Dismiss PIN Prompt If Showing
-    Dismiss Banners Carousel Modal If Present
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    ...    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
+    IF    ${named}
+        # rc.2 stacks tap-absorbing overlays over the naming screen with variable timing — the PIN
+        # prompt and a "Quantum Accounts Are Live" banner-prompt (banner_prompt_close). A single
+        # dismiss-then-tap misses an overlay that pops just after. Retry: clear both, tap Finish,
+        # confirm the naming screen actually went away; repeat until it does.
+        FOR    ${i}    IN RANGE    4
+            Dismiss PIN Prompt If Showing
+            Dismiss Banners Carousel Modal If Present
+            Run Keyword And Ignore Error    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+            ${gone}=    Run Keyword And Return Status
+            ...    Wait Until Page Does Not Contain Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=6s
+            IF    ${gone}    BREAK
+        END
+    END
+    # Home itself can sit under a late PIN prompt / banner strip; dismiss while polling for it.
+    FOR    ${i}    IN RANGE    6
+        Dismiss PIN Prompt If Showing
+        Dismiss Banners Carousel Modal If Present
+        ${home}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=10s
+        IF    ${home}    BREAK
+    END
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=15s
 
 Enter Mnemonic Words
     [Documentation]    Enters a recovery passphrase by typing each word into its own indexed input
