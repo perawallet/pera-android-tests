@@ -5,16 +5,14 @@ Resource    ../keywords/common.resource
 
 
 *** Keywords ***
-Navigate To Multisig Introduction Dialog
-    [Documentation]    Home → account menu → Add Account → Create Shared Account. Ends at the
-    ...                intro dialog. Waits for the add button to disappear before tapping the
-    ...                AddAccount screen so a stale node isn't tapped mid-animation.
+Open Account Menu
+    [Documentation]    Idempotently open the account switcher. Tapping account_selection_button
+    ...                TOGGLES the switcher, so a stale-open switcher left by a prior case (a
+    ...                shared-session cascade whose victim shifts by run order) would be CLOSED by a
+    ...                blind tap and account_menu_add_account_button would never appear. The rc.2 home
+    ...                banner strip can also sit over the selector and eat the tap. Dismiss the banner,
+    ...                tap only when the add button isn't already shown, and retry.
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
-    # Open the account switcher IDEMPOTENTLY. Tapping account_selection_button TOGGLES the switcher,
-    # so if a previous case left it open (a shared-session cascade — the victim shifts by run order)
-    # a blind tap closes it and account_menu_add_account_button never appears. And the rc.2 home
-    # banner strip can sit over the selector and eat the tap. Dismiss the banner, then only tap when
-    # the add button isn't already showing; retry a few times.
     Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
     FOR    ${i}    IN RANGE    3
         ${has_add}=    Run Keyword And Return Status
@@ -27,7 +25,13 @@ Navigate To Multisig Introduction Dialog
         Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
         Sleep    1s
     END
-    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
+    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=20s
+
+Navigate To Multisig Introduction Dialog
+    [Documentation]    Home → account menu → Add Account → Create Shared Account. Ends at the
+    ...                intro dialog. Waits for the add button to disappear before tapping the
+    ...                AddAccount screen so a stale node isn't tapped mid-animation.
+    Open Account Menu
     Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
     Wait Until Page Does Not Contain Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=10s
     Wait Until Page Contains Element    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    timeout=15s
@@ -298,8 +302,7 @@ Custom Name Persists On Home Screen Test
     Proceed To Before You Create Sheet
     Proceed To Name Screen
     Complete Creation With Custom Name    TestSharedA17
-    Click Element    ${ACCOUNT_SELECTION_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
+    Open Account Menu
     Wait Until Page Contains    TestSharedA17    timeout=15s
     common.Robust Back
 
@@ -316,8 +319,7 @@ Default Name Is Shared Account Test
     Proceed To Before You Create Sheet
     Proceed To Name Screen
     Complete Creation With Default Name
-    Click Element    ${ACCOUNT_SELECTION_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
+    Open Account Menu
     Wait Until Page Contains    Shared Account    timeout=15s
     common.Robust Back
 
@@ -438,8 +440,7 @@ Select Account From Menu
     [Documentation]    Opens the account menu and selects an account by its visible name
     ...                (Android matches @text; the name row is an accessible PWText).
     [Arguments]    ${account_name}
-    Click Element    ${ACCOUNT_SELECTION_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=20s
+    Open Account Menu
     # v7.0.2: the account-name PWText is clickable=false; the tappable element is the switcher ROW
     # (content-desc=account_switcher_row_<address>). Tap the row that contains the name — tapping the
     # bare text no-ops, so the account never activates and more_button never shows.
@@ -478,8 +479,7 @@ Close Any Open Bottom Sheet
 Shared Account Visible And Selectable Test
     [Documentation]    E-01: the suite-setup shared account appears in the account menu and can be
     ...                selected to become the active account.
-    Click Element    ${ACCOUNT_SELECTION_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
+    Open Account Menu
     Wait Until Page Contains    ${PHASE2_SETUP_ACCOUNT_NAME}    timeout=10s
     # The account NAME TextView is clickable=false; the tappable element is the switcher ROW, exposed
     # as content-desc=account_switcher_row_<address>. Tap the row that CONTAINS the account name
@@ -736,9 +736,7 @@ Import Watch Account For Multisig
     [Documentation]    A-08 helper: imports the watch address as a watch-only account via the
     ...                account menu → Add Account → See Other Options → Watch → Create a Watch
     ...                Account → enter address → submit → finish. Tolerant if already present.
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
-    Click Element    ${ACCOUNT_SELECTION_BUTTON}
-    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
+    Open Account Menu
     Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
     Wait Until Page Contains Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}    timeout=20s
     Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
