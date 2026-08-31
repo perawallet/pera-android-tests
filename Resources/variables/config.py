@@ -20,8 +20,8 @@ EXPO_DEV_SERVER_URL = os.getenv("EXPO_DEV_SERVER_URL", "http://192.168.1.124:808
 ANDROID_DEVICE_UDID = os.getenv("ANDROID_DEVICE_UDID", "")
 ANDROID_DEVICE_NAME = os.getenv("ANDROID_DEVICE_NAME", "Android Device")
 ANDROID_PLATFORM_VERSION = os.getenv("ANDROID_PLATFORM_VERSION", "")
-APP_PACKAGE = os.getenv("APP_PACKAGE", "com.algorand.perarn")
-APP_ACTIVITY = os.getenv("APP_ACTIVITY", "com.algorand.perarn.MainActivity")
+APP_PACKAGE = os.getenv("APP_PACKAGE", "com.algorand.android")
+APP_ACTIVITY = os.getenv("APP_ACTIVITY", "com.algorand.android.MainActivity")
 
 # Expo development-client builds boot to the dev launcher unless the launch intent
 # carries the Metro URL. Set EXPO_DEV_CLIENT_SCHEME (e.g. "exp+pera") to have the
