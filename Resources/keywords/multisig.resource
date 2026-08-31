@@ -10,7 +10,23 @@ Navigate To Multisig Introduction Dialog
     ...                intro dialog. Waits for the add button to disappear before tapping the
     ...                AddAccount screen so a stale node isn't tapped mid-animation.
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
-    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+    # Open the account switcher IDEMPOTENTLY. Tapping account_selection_button TOGGLES the switcher,
+    # so if a previous case left it open (a shared-session cascade — the victim shifts by run order)
+    # a blind tap closes it and account_menu_add_account_button never appears. And the rc.2 home
+    # banner strip can sit over the selector and eat the tap. Dismiss the banner, then only tap when
+    # the add button isn't already showing; retry a few times.
+    Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+    FOR    ${i}    IN RANGE    3
+        ${has_add}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${ACCOUNT_MENU_ADD_BUTTON}
+        IF    ${has_add}    BREAK
+        Run Keyword And Ignore Error    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+        ${has_add}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=8s
+        IF    ${has_add}    BREAK
+        Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+        Sleep    1s
+    END
     Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=15s
     Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
     Wait Until Page Does Not Contain Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=10s
