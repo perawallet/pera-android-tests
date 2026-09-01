@@ -108,6 +108,9 @@ Return To Clean Swap Form
         Run Keyword And Ignore Error    Activate Application    ${SWAP_STAGING_BUNDLE_ID}
         Sleep    3s
         Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+        # rc.2 banner strip covers the account selector after relaunch; clear it or Navigate To Swap
+        # can't reach the form (cascades swap-pay-input failures into later cases).
+        Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
         Run Keyword And Ignore Error
         ...    Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}    timeout=20s
     END
@@ -161,6 +164,10 @@ Reset Swap App By Relaunch
     Run Keyword And Ignore Error    Activate Application    ${SWAP_STAGING_BUNDLE_ID}
     Sleep    3s
     Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+    # The relaunch (now actually working after the app-package fix) returns to Home under the rc.2
+    # banner strip, which covers the account selector so Navigate To Swap can't reach the form and
+    # swap-pay-input never renders (this cascaded S-A-04/S-B-03 in the full suite). Clear it here.
+    Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
     Run Keyword And Ignore Error
     ...    Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}    timeout=20s
 
