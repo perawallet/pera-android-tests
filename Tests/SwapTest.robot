@@ -153,3 +153,66 @@ S-B-08 Invalid Amount Shows Quote Error
 S-A-05 Choose An Asset Empty State
     [Tags]    Swap    regression    p1    severity:major    reliability:stable
     Verify Choose An Asset Empty State
+
+S-A-06 Account List Sorted By Balance
+    [Tags]    SwapV2    Swap    regression    p2    severity:minor    reliability:stable    ExcludeFromCI
+    Verify Account List Sorted By Balance
+    [Teardown]    Reset Swap App By Relaunch
+
+S-A-07 Unfunded Asset Shows Swap Empty State
+    [Tags]    SwapV2    Swap    regression    p1    severity:major    reliability:stable    ExcludeFromCI
+    Verify Swap Empty State For Unfunded Asset
+
+S-C-07 Pay Picker Excludes Unheld Asset
+    [Tags]    SwapV2    Swap    AssetSelection    p1    severity:major    reliability:stable    ExcludeFromCI
+    Pay Picker Excludes Unheld Asset
+    [Teardown]    Reset Swap App By Relaunch
+
+S-C-08 Asset Search Shows No Matching Assets Empty State
+    [Tags]    SwapV2    Swap    AssetSelection    p2    severity:minor    reliability:stable    ExcludeFromCI
+    Asset Search Shows No Matching Assets Empty State
+
+S-D-07 Custom Balance Percentage Applies
+    [Tags]    SwapV2    Swap    Config    p1    severity:major    reliability:stable    ExcludeFromCI
+    Configuration Custom Balance Percentage Applies
+    [Teardown]    Reset Swap App By Relaunch
+
+S-E-04 Dismissing Provider Sheet Discards Selection
+    [Tags]    SwapV2    Swap    Provider    p1    severity:major    reliability:stable    ExcludeFromCI
+    Dismissing Provider Sheet Discards Selection
+    [Teardown]    Reset Swap App By Relaunch
+
+S-E-05 Selected Provider Persists Across Reopen
+    [Tags]    SwapV2    Swap    Provider    p1    severity:major    reliability:stable    ExcludeFromCI
+    Selected Provider Persists Across Reopen
+    [Teardown]    Reset Swap App By Relaunch
+
+S-H-04 Swap History Back Returns To Form
+    [Tags]    SwapV2    Swap    History    p2    severity:minor    reliability:stable    ExcludeFromCI
+    Swap History Back Returns To Form
+
+S-T-02 Top Pair Row Shows Rank Label And Volume
+    [Tags]    SwapV2    Swap    toppairs    p1    severity:major    reliability:stable    ExcludeFromCI
+    Top Pair Row Shows Rank Label And Volume
+
+# ─── Confirmation values — parked until a build carries the swap-confirm-* testIDs ───
+
+S-F-03 Confirmation Shows Rate Provider And Slippage
+    [Tags]    Swap    Confirm    p1    severity:major    reliability:unverified    ExcludeFromCI
+    Confirmation Shows Rate Provider And Slippage
+
+S-F-04 Confirmation Shows Price Impact And Minimum Received
+    [Tags]    Swap    Confirm    p1    severity:major    reliability:unverified    ExcludeFromCI
+    Confirmation Shows Price Impact And Minimum Received
+
+S-F-05 Confirmation Shows Pera Fee
+    [Tags]    Swap    Confirm    p1    severity:major    reliability:unverified    ExcludeFromCI
+    Confirmation Shows Pera Fee
+
+S-F-06 Confirmation Minimum Received Respects Slippage
+    [Tags]    Swap    Confirm    p0    severity:critical    reliability:unverified    ExcludeFromCI
+    Confirmation Minimum Received Respects Slippage
+
+S-H-05 Swap History Row Opens Summary
+    [Tags]    Swap    History    p2    severity:minor    reliability:unverified    ExcludeFromCI
+    Open Swap History Row Summary

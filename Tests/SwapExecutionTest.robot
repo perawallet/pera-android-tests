@@ -52,3 +52,30 @@ S-G-01 Execute Real ALGO To USDC Swap On Mainnet
     Enter Swap Pay Amount And Get Quote    ${SWAP_EXEC_AMOUNT}
     Open Swap Confirmation
     Execute Swap Via Slide
+
+S-G-03 Confirmation Money Values Are Populated
+    [Documentation]    Funded, read-only: the confirm sheet's VALUES (rate, provider, slippage, price
+    ...                impact, Pera fee, minimum received) are all populated, and minimum received does
+    ...                not exceed the quoted receive amount. Needs the swap-confirm-* testIDs.
+    ...                The transient executing state (8.2/8.3/8.4) is asserted inside S-G-01's single
+    ...                execution — giving it a case here would mean a second real, paid swap.
+    [Tags]    regression    p0    severity:blocker    reliability:unverified
+    Navigate To Swap
+    Ensure USDC Receive Asset
+    Enter Swap Pay Amount And Get Quote    ${SWAP_EXEC_AMOUNT}
+    Open Swap Confirmation
+    Verify Swap Confirmation Money Values
+    [Teardown]    Close Swap Confirmation Without Executing
+
+S-G-05 Executed Swap Appears In History
+    [Documentation]    Read-only follow-on to S-G-01: the swap it executed is listed in swap history.
+    ...                Ordered after S-G-01 deliberately — it asserts that run's residue and spends
+    ...                nothing itself.
+    [Tags]    regression    p1    severity:major    reliability:unverified
+    Verify Executed Swap Appears In History
+
+S-G-06 History Row Reports The Executed Amounts
+    [Documentation]    Read-only follow-on to S-G-01: the newest history row states both legs of the
+    ...                swap just executed, so the promised amounts are the recorded ones.
+    [Tags]    regression    p1    severity:major    reliability:unverified
+    Verify History Row Reports The Executed Amounts
