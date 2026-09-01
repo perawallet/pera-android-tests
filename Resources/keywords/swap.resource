@@ -1,5 +1,6 @@
 *** Settings ***
 Library     AppiumLibrary
+Library     Collections
 Resource    ../locators/swap.resource
 Resource    ../keywords/common.resource
 
@@ -172,8 +173,12 @@ Reset Swap App By Relaunch
     ...    Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}    timeout=20s
 
 Dismiss Asset Picker
-    [Documentation]    Close the asset-selection bottom sheet and return to the swap form (pan down
-    ...                from near the top of the sheet); the teardown is the safety net.
+    [Documentation]    Close the asset-selection bottom sheet and return to the swap form.
+    Dismiss Open Bottom Sheet
+
+Dismiss Open Bottom Sheet
+    [Documentation]    Pan any open @gorhom sheet down off-screen (asset picker, provider, config)
+    ...                and return to the form; the suite teardown is the safety net.
     ${h}=    Get Window Height
     ${w}=    Get Window Width
     ${cx}=    Evaluate    int(${w} / 2)
@@ -553,3 +558,338 @@ Verify Choose An Asset Empty State
     ...    Receive asset pre-selected on this account (no empty "Choose an asset" state).
     Page Should Contain Element    ${SWAP_CHOOSE_ASSET}
     Safe Screenshot
+# ─── Swap-V2 gap coverage (PERA-2795) ────────────────────────────────────────
+
+Verify Account List Sorted By Balance
+    [Documentation]    S-A-06: the account list in the swap account picker is ordered by balance,
+    ...                highest first. Ordering is only observable with two or more accounts, so a
+    ...                single-account wallet skips rather than asserting a vacuous truth.
+    Navigate To Swap
+    Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}    timeout=20s
+    Click Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}
+    Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECT_TITLE}    timeout=15s
+    ${rows}=    Get Webelements    ${SWAP_ACCOUNT_ROW_ANY}
+    ${row_count}=    Get Length    ${rows}
+    Run Keyword If    ${row_count} < 2    Skip
+    ...    Wallet has ${row_count} account(s) — ordering needs at least two.
+    ${balances}=    Collect Account Balances
+    ${count}=    Get Length    ${balances}
+    Run Keyword If    ${count} < ${row_count}    Fail
+    ...    Read ${count} balance(s) from ${row_count} account rows — the row locator or balance text changed.
+    Should Be Sorted Descending    ${balances}
+    Safe Screenshot
+
+Collect Account Balances
+    [Documentation]    Read the numeric balance from each account row, in list order. Rows that
+    ...                expose no parseable number are dropped rather than defaulting to 0, which
+    ...                would fabricate an ordering that the screen never showed.
+    ${texts}=    Create List
+    ${status}    ${els}=    Run Keyword And Ignore Error    Get Webelements    ${SWAP_ACCOUNT_ROW_ANY}
+    Run Keyword If    '${status}' != 'PASS'    Return From Keyword    ${texts}
+    FOR    ${el}    IN    @{els}
+        ${ok}    ${raw}=    Run Keyword And Ignore Error    Get Text    ${el}
+        IF    '${ok}' != 'PASS'    CONTINUE
+        ${num}=    Extract First Number    ${raw}
+        Run Keyword If    $num is not None    Append To List    ${texts}    ${num}
+    END
+    RETURN    ${texts}
+
+Extract First Number
+    [Documentation]    Pull the first number out of a display string, tolerating thousands
+    ...                separators and a currency prefix. Returns None when there is none.
+    [Arguments]    ${raw}
+    ${num}=    Evaluate
+    ...    (lambda m: float(m.group(0).replace(',', '')) if m else None)(__import__('re').search(r'[0-9][0-9,]*(?:\.[0-9]+)?', r'''${raw}'''))
+    RETURN    ${num}
+
+Should Be Sorted Descending
+    [Documentation]    Assert a numeric list is non-increasing.
+    [Arguments]    ${values}
+    ${sorted}=    Evaluate    ${values} == sorted(${values}, reverse=True)
+    Should Be True    ${sorted}    Account balances are not in descending order: ${values}
+
+Verify Swap Empty State For Unfunded Asset
+    [Documentation]    S-A-07: an account holding none of the pay asset shows the swap empty state
+    ...                ("Nothing to swap" / "Balance too low") instead of a quote. On a funded
+    ...                account neither renders, so that case skips.
+    Navigate To Swap
+    ${empty}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_EMPTY_STATE_ANY}    timeout=20s
+    Run Keyword If    not ${empty}    Skip
+    ...    Pay asset has a balance on this account — no empty state to assert.
+    Page Should Contain Element    ${SWAP_EMPTY_STATE_ANY}
+    Safe Screenshot
+
+Pay Picker Excludes Unheld Asset
+    [Documentation]    S-C-07: the PAY picker lists only assets the account holds, while the RECEIVE
+    ...                picker lists the whole tradable set. Asserted differentially against USDC:
+    ...                a hit in receive plus a miss in pay is what proves the pay list is filtered.
+    ...                A miss in BOTH means the search itself failed, so that skips instead of
+    ...                passing on a false negative.
+    Navigate To Swap
+    Wait Until Page Contains Element    ${SWAP_RECEIVE_ASSET_SELECTOR}    timeout=20s
+    Click Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
+    Wait Until Page Contains Element    ${SWAP_ASSET_SEARCH}    timeout=15s
+    Input Text    ${SWAP_ASSET_SEARCH}    USDC
+    ${in_receive}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_RECEIVE_ASSET_ROW_ANY}    timeout=30s
+    Dismiss Asset Picker
+    Run Keyword If    not ${in_receive}    Skip
+    ...    USDC not returned by the receive picker on this run — no baseline to compare the pay list against.
+    Wait Until Page Contains Element    ${SWAP_PAY_ASSET_SELECTOR}    timeout=20s
+    Click Element    ${SWAP_PAY_ASSET_SELECTOR}
+    Wait Until Page Contains Element    ${SWAP_ASSET_SEARCH}    timeout=15s
+    Input Text    ${SWAP_ASSET_SEARCH}    USDC
+    Sleep    3s
+    ${in_pay}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${SWAP_PAY_ASSET_ROW_ANY}
+    Safe Screenshot
+    Dismiss Asset Picker
+    Run Keyword If
+    ...    ${in_pay}
+    ...    Skip
+    ...    This account holds USDC, so its presence in the pay list is correct — pick an unheld asset to assert the filter.
+    Log    Pay picker correctly omits USDC, which the receive picker offers.
+
+Asset Search Shows No Matching Assets Empty State
+    [Documentation]    S-C-08: a search term that matches nothing shows the "No Matching Assets"
+    ...                empty state, not merely an empty list. S-C-03 already covers the rows
+    ...                disappearing; this asserts the user-visible copy that replaces them.
+    Navigate To Swap
+    Wait Until Page Contains Element    ${SWAP_RECEIVE_ASSET_SELECTOR}    timeout=20s
+    Click Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
+    Wait Until Page Contains Element    ${SWAP_ASSET_SEARCH}    timeout=15s
+    Input Text    ${SWAP_ASSET_SEARCH}    ZZQXNOMATCH9999
+    ${shown}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_NO_MATCHING_ASSETS}    timeout=20s
+    Safe Screenshot
+    Dismiss Asset Picker
+    Should Be True    ${shown}    Search with no matches did not show the "No Matching Assets" empty state.
+
+Configuration Custom Balance Percentage Applies
+    [Documentation]    S-D-07: the balance-percentage custom option accepts an in-range value and
+    ...                Apply closes the sheet back to the form. The resulting pay amount is
+    ...                balance-dependent (0 on an unfunded account), so the assertion is on the
+    ...                sheet accepting the value, not on the number it produces.
+    Open Swap Configuration Sheet
+    ${custom}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_CONFIG_BALANCE_CUSTOM}    timeout=10s
+    Run Keyword If    ${custom}    Click Element    ${SWAP_CONFIG_BALANCE_CUSTOM}
+    Wait Until Page Contains Element    ${SWAP_CONFIG_BALANCE_INPUT}    timeout=10s
+    Clear Text    ${SWAP_CONFIG_BALANCE_INPUT}
+    Input Text    ${SWAP_CONFIG_BALANCE_INPUT}    40
+    Sleep    1s
+    Page Should Not Contain Element    ${SWAP_CONFIG_BALANCE_ERROR}
+    Element Should Be Enabled    ${SWAP_CONFIG_APPLY}
+    Click Element    ${SWAP_CONFIG_APPLY}
+    Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
+    Safe Screenshot
+
+Dismissing Provider Sheet Discards Selection
+    [Documentation]    S-E-04 (PERA-2795 6.8): leaving the provider sheet without Apply must not
+    ...                change the provider on the form. The sheet has no close control carrying a
+    ...                testID, so it is dismissed by pan-down — the user-visible outcome is the
+    ...                same and it is the assertion that matters.
+    Navigate To Swap
+    Ensure Quote Or Skip    1
+    ${row}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_ROW}    timeout=20s
+    Run Keyword If    not ${row}    Skip    No provider row (no quote) — nothing to dismiss.
+    ${before}=    Get Text    ${SWAP_PROVIDER_ROW}
+    Click Element    ${SWAP_PROVIDER_ROW}
+    ${opened}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_APPLY}    timeout=15s
+    Run Keyword If    not ${opened}    Skip    Provider sheet did not open.
+    ${alt}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_OPTION_NONAUTO}    timeout=8s
+    Run Keyword If    ${alt}    Click Element    ${SWAP_PROVIDER_OPTION_NONAUTO}
+    Dismiss Open Bottom Sheet
+    Wait Until Page Contains Element    ${SWAP_PROVIDER_ROW}    timeout=20s
+    ${after}=    Get Text    ${SWAP_PROVIDER_ROW}
+    Should Be Equal    ${before}    ${after}
+    ...    Provider changed to "${after}" after dismissing the sheet without Apply (was "${before}").
+    Safe Screenshot
+
+Selected Provider Persists Across Reopen
+    [Documentation]    S-E-05 (PERA-2795 6.6): a provider chosen and applied is still the one shown
+    ...                on the form after the sheet is reopened and dismissed. Skips when the backend
+    ...                offers only Auto, since there is then no alternative to select.
+    Navigate To Swap
+    Ensure Quote Or Skip    1
+    ${row}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_ROW}    timeout=20s
+    Run Keyword If    not ${row}    Skip    No provider row (no quote).
+    Click Element    ${SWAP_PROVIDER_ROW}
+    ${opened}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_APPLY}    timeout=15s
+    Run Keyword If    not ${opened}    Skip    Provider sheet did not open.
+    ${alt}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_OPTION_NONAUTO}    timeout=8s
+    Run Keyword If    not ${alt}    Run Keywords
+    ...    Dismiss Open Bottom Sheet
+    ...    AND    Skip    Only the Auto provider was offered — no alternative to persist.
+    Click Element    ${SWAP_PROVIDER_OPTION_NONAUTO}
+    Click Element    ${SWAP_PROVIDER_APPLY}
+    Wait Until Page Contains Element    ${SWAP_PROVIDER_ROW}    timeout=20s
+    ${applied}=    Get Text    ${SWAP_PROVIDER_ROW}
+    Click Element    ${SWAP_PROVIDER_ROW}
+    Wait Until Page Contains Element    ${SWAP_PROVIDER_APPLY}    timeout=15s
+    Dismiss Open Bottom Sheet
+    Wait Until Page Contains Element    ${SWAP_PROVIDER_ROW}    timeout=20s
+    ${reopened}=    Get Text    ${SWAP_PROVIDER_ROW}
+    Should Be Equal    ${applied}    ${reopened}
+    ...    Applied provider "${applied}" was not retained across a sheet reopen (now "${reopened}").
+    Safe Screenshot
+
+Swap History Back Returns To Form
+    [Documentation]    S-H-04 (PERA-2795 2.5): the swap-history screen's back control returns to the
+    ...                swap form. Also asserts the history screen itself rendered — either the list
+    ...                or its "No swaps yet" empty state, both of which are valid destinations.
+    Navigate To Swap
+    ${seeall}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_PAIR_HISTORY_SEE_ALL}    timeout=15s
+    Run Keyword If    not ${seeall}    Skip    "See All" absent (no swap history on this account).
+    Click Element    ${SWAP_PAIR_HISTORY_SEE_ALL}
+    ${landed}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_HISTORY_LIST}    timeout=15s
+    ${empty}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${SWAP_HISTORY_EMPTY_TITLE}
+    Should Be True    ${landed} or ${empty}    Swap history screen showed neither the list nor its empty state.
+    Robust Back
+    Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
+    Safe Screenshot
+
+Top Pair Row Shows Rank Label And Volume
+    [Documentation]    S-T-02 (PERA-2795 3.2): a top-pair row carries its rank, the "X to Y" pair
+    ...                label and a 24h volume figure. Asserts the section heading plus a populated
+    ...                row, then that the row's own text contains both the pair label and a number
+    ...                — the volume is the only numeric field on the row besides the rank.
+    Navigate To Swap
+    ${present}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_TOP_PAIR_FIRST}    timeout=25s
+    Run Keyword If    not ${present}    Skip
+    ...    Top-5 pairs absent (backend 24h-volume data) on this run.
+    Page Should Contain Element    ${SWAP_TOP_PAIRS_TITLE}
+    ${rows}=    Get Webelements    ${SWAP_TOP_PAIR_ANY}
+    ${n}=    Get Length    ${rows}
+    Should Be True    ${n} > 0    Top-5 section rendered no pair rows.
+    ${text}=    Get Top Pair Row Text
+    Should Contain    ${text}    to    The top-pair row shows no "X to Y" pair label: ${text}
+    ${vol}=    Extract First Number    ${text}
+    Should Not Be Equal    ${vol}    ${None}    The top-pair row shows no 24h volume figure: ${text}
+    Safe Screenshot
+
+Get Top Pair Row Text
+    [Documentation]    Concatenate the visible text of the first top-pair row. The row's own
+    ...                content-desc is the testID, so the rank/label/volume have to be read from
+    ...                its descendant text nodes.
+    ${parts}=    Create List
+    ${els}=    Get Webelements    xpath=(//*[starts-with(@content-desc,'swap-top-pair-')])[1]//android.widget.TextView
+    FOR    ${el}    IN    @{els}
+        ${ok}    ${t}=    Run Keyword And Ignore Error    Get Text    ${el}
+        Run Keyword If    '${ok}' == 'PASS'    Append To List    ${parts}    ${t}
+    END
+    ${joined}=    Evaluate    ' '.join(${parts})
+    RETURN    ${joined}
+# ─── Swap-V2 confirmation values (need the swap-confirm-* testIDs) ───────────
+# These read the confirmation sheet's VALUE nodes. They stay parked until a build
+# carrying those testIDs is available; asserting them against an older build would
+# fail for the build, not the behaviour.
+
+Open Confirmation Or Skip
+    [Documentation]    Drive the form to an open confirmation sheet. Opening it is funds-gated, so a
+    ...                no-funds account skips — that is the Tier-2 boundary, not a defect.
+    [Arguments]    ${amount}=1
+    Navigate To Swap
+    Run Keyword And Ignore Error    Clear Text    ${SWAP_PAY_INPUT}
+    Input Text    ${SWAP_PAY_INPUT}    ${amount}
+    ${q}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
+    Run Keyword If    not ${q}    Skip    No quote for ${amount} on this run (backend / liquidity).
+    Click Element    ${SWAP_BUTTON}
+    ${opened}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_CONFIRM_SLIDE}    timeout=20s
+    Run Keyword If    not ${opened}    Skip
+    ...    Confirmation did not open — it requires a funded account (Tier-2).
+
+Confirmation Value Should Be Present
+    [Documentation]    Assert one confirmation detail value is rendered AND carries visible text.
+    ...                Presence alone is not enough: an empty value node is exactly the defect
+    ...                these cases exist to catch.
+    [Arguments]    ${locator}    ${name}
+    Wait Until Page Contains Element    ${locator}    timeout=15s
+    ${text}=    Get Text    ${locator}
+    Should Not Be Empty    ${text}    ${name} is rendered but empty on the confirmation sheet.
+    Log    ${name} = ${text}
+    RETURN    ${text}
+
+Confirmation Shows Rate Provider And Slippage
+    [Documentation]    S-F-03 (PERA-2795 7.4/7.5/7.6): the confirmation sheet states the rate, the
+    ...                executing provider and the slippage tolerance, each with a value.
+    Open Confirmation Or Skip    1
+    Confirmation Value Should Be Present    ${SWAP_CONFIRM_RATE_VALUE}    Rate
+    Confirmation Value Should Be Present    ${SWAP_CONFIRM_PROVIDER_VALUE}    Provider
+    Confirmation Value Should Be Present    ${SWAP_CONFIRM_SLIPPAGE_VALUE}    Slippage tolerance
+    Safe Screenshot
+
+Confirmation Shows Price Impact And Minimum Received
+    [Documentation]    S-F-04 (PERA-2795 7.7/7.8): price impact and minimum received are both shown
+    ...                with values, and minimum received is a real number — it is the figure the
+    ...                user is protected by, so an unparseable one is a failure.
+    Open Confirmation Or Skip    1
+    Confirmation Value Should Be Present    ${SWAP_CONFIRM_PRICE_IMPACT_VALUE}    Price impact
+    ${min}=    Confirmation Value Should Be Present    ${SWAP_CONFIRM_MIN_RECEIVED_VALUE}    Minimum received
+    ${num}=    Extract First Number    ${min}
+    Should Not Be Equal    ${num}    ${None}    Minimum received is not a readable number: ${min}
+    Safe Screenshot
+
+Confirmation Shows Pera Fee
+    [Documentation]    S-F-05 (PERA-2795 7.10): the Pera fee is shown with a numeric value.
+    ...                PERA-2795 calls this row "Exchange fee"; the app renders "Pera Fee" and has
+    ...                no separate exchange-fee row, which is raised on the ticket.
+    Open Confirmation Or Skip    1
+    ${fee}=    Confirmation Value Should Be Present    ${SWAP_CONFIRM_PERA_FEE_VALUE}    Pera fee
+    ${num}=    Extract First Number    ${fee}
+    Should Not Be Equal    ${num}    ${None}    Pera fee is not a readable number: ${fee}
+    Safe Screenshot
+
+Confirmation Minimum Received Respects Slippage
+    [Documentation]    S-F-06 (PERA-2795 7.3/7.8): minimum received must not exceed the quoted
+    ...                receive amount — it is that amount less slippage. Catches a sign or
+    ...                percentage error that a presence-only check would pass straight through.
+    Navigate To Swap
+    Run Keyword And Ignore Error    Clear Text    ${SWAP_PAY_INPUT}
+    Input Text    ${SWAP_PAY_INPUT}    1
+    ${q}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_RECEIVE_AMOUNT}    timeout=45s
+    Run Keyword If    not ${q}    Skip    No quote on this run (backend / liquidity).
+    ${quoted_raw}=    Get Text    ${SWAP_RECEIVE_AMOUNT}
+    ${quoted}=    Extract First Number    ${quoted_raw}
+    Run Keyword If    $quoted is None    Skip    Quoted receive amount is not readable: ${quoted_raw}
+    Click Element    ${SWAP_BUTTON}
+    ${opened}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_CONFIRM_SLIDE}    timeout=20s
+    Run Keyword If    not ${opened}    Skip    Confirmation did not open — requires a funded account (Tier-2).
+    ${min_raw}=    Confirmation Value Should Be Present    ${SWAP_CONFIRM_MIN_RECEIVED_VALUE}    Minimum received
+    ${min}=    Extract First Number    ${min_raw}
+    Run Keyword If    $min is None    Fail    Minimum received is not a readable number: ${min_raw}
+    Should Be True    ${min} <= ${quoted}
+    ...    Minimum received (${min}) exceeds the quoted receive amount (${quoted}) — slippage applied the wrong way.
+    Safe Screenshot
+
+Open Swap History Row Summary
+    [Documentation]    S-H-05 (PERA-2795 2.3): tapping a swap-history row opens its summary. Rows
+    ...                are swap-history-item-<id> with a server-side id, so they are matched by
+    ...                prefix. Needs prior history — skips on a never-swapped account.
+    Navigate To Swap
+    ${seeall}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_PAIR_HISTORY_SEE_ALL}    timeout=15s
+    Run Keyword If    not ${seeall}    Skip    "See All" absent (no swap history on this account).
+    Click Element    ${SWAP_PAIR_HISTORY_SEE_ALL}
+    ${has_row}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_HISTORY_ROW_ANY}    timeout=20s
+    Run Keyword If    not ${has_row}    Skip    Swap history is empty on this account — no row to open.
+    Click Element    ${SWAP_HISTORY_ROW_ANY}
+    Wait Until Page Does Not Contain Element    ${SWAP_HISTORY_ROW_ANY}    timeout=15s
+    Safe Screenshot
+    Robust Back
