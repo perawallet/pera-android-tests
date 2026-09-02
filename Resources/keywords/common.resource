@@ -442,9 +442,29 @@ Setup Test Account
     ELSE IF    ${on_welcome} and '${account_type}' == 'import'
         Import Test Account
     ELSE
-        Dismiss PIN Prompt If Present
-        Dismiss Banners Carousel Modal If Present
-        Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+        Reach Home Or Relaunch
+    END
+
+Reach Home Or Relaunch
+    [Documentation]    Land on Home, recovering once by relaunch if the first attempt misses.
+    ...
+    ...                This runs in Suite Setup, so a bare wait that throws fails every case in the
+    ...                suite rather than one: a single slow Home render took SettingsTest to 0/20
+    ...                while the identical setup passed in four other suites the same run. A residual
+    ...                sheet or overlay covering Home produces the same miss, and a relaunch clears
+    ...                both — the recovery the swap teardown already relies on.
+    Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+    Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+    ${ok}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+    IF    not ${ok}
+        Run Keyword And Ignore Error    Terminate Application    %{APP_PACKAGE=com.algorand.android}
+        Sleep    2s
+        Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.android}
+        Sleep    3s
+        Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+        Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+        Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=40s
     END
 
 Create New Test Account
