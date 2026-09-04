@@ -610,8 +610,20 @@ Extract First Number
     [Documentation]    Pull the first number out of a display string, tolerating thousands
     ...                separators and a currency prefix. Returns None when there is none.
     [Arguments]    ${raw}
+    # [.] rather than \. — a backslash does not survive the trip into Evaluate, and an
+    # unescaped dot matches a SPACE, so "Vestige V4 0.09" yielded "4 0" and crashed float().
     ${num}=    Evaluate
-    ...    (lambda m: float(m.group(0).replace(',', '')) if m else None)(__import__('re').search(r'[0-9][0-9,]*(?:\.[0-9]+)?', r'''${raw}'''))
+    ...    (lambda m: float(m.group(0).replace(',', '')) if m else None)(__import__('re').search(r'[0-9][0-9,]*(?:[.][0-9]+)?', r'''${raw}'''))
+    RETURN    ${num}
+
+Extract Price
+    [Documentation]    Pull a DECIMAL amount out of a display string. Prices always carry a
+    ...                fractional part, so requiring one skips digits embedded in names — a
+    ...                provider row reads "Vestige V4 0.092281 USDC", where a plain
+    ...                first-number scan returns the 4 of "V4" rather than the price.
+    [Arguments]    ${raw}
+    ${num}=    Evaluate
+    ...    (lambda m: float(m.group(0).replace(',', '')) if m else None)(__import__('re').search(r'[0-9][0-9,]*[.][0-9]+', r'''${raw}'''))
     RETURN    ${num}
 
 Should Be Sorted Descending
@@ -939,12 +951,18 @@ Receive Picker Lists A Verified Pool Asset
     Click Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
     Wait Until Page Contains Element    ${SWAP_ASSET_SEARCH}    timeout=15s
     Input Text    ${SWAP_ASSET_SEARCH}    USDC
+    ${populated}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_RECEIVE_ASSET_ROW_ANY}    timeout=30s
     ${found}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${SWAP_USDC_RECEIVE_ROW}    timeout=30s
+    ...    Wait Until Page Contains Element    ${SWAP_USDC_RECEIVE_ROW}    timeout=20s
     Safe Screenshot
     Dismiss Open Bottom Sheet
+    # An empty list is the DEX backend, not the listing rule: only a populated list that
+    # omits a verified pooled asset is evidence of a regression.
+    Run Keyword If    not ${populated}    Skip
+    ...    Receive (DEX) asset list did not populate on this run — nothing to assert the listing rule against.
     Should Be True    ${found}
-    ...    USDC (verified, pooled against ALGO) was not offered by the receive picker.
+    ...    Receive picker returned rows but not USDC, which is verified and pooled against ALGO.
 
 Local Currency Toggle Reverts
     [Documentation]    S-D-08 (PERA-2795, Swap Settings): the user can switch to local currency and
@@ -1004,7 +1022,7 @@ Provider Sheet Lists A Price Per Provider
     ...    AND    Skip    Only the Auto row was offered — no priced provider row to read.
     ${text}=    Get Provider Row Text
     Dismiss Open Bottom Sheet
-    ${num}=    Extract First Number    ${text}
+    ${num}=    Extract Price    ${text}
     Should Not Be Equal    ${num}    ${None}
     ...    Provider row states no price: ${text}
     Safe Screenshot
