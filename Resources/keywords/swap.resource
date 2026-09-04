@@ -902,6 +902,122 @@ Open Swap History Row Summary
     ...    Wait Until Page Contains Element    ${SWAP_HISTORY_ROW_ANY}    timeout=20s
     Run Keyword If    not ${has_row}    Skip    Swap history is empty on this account — no row to open.
     Click Element    ${SWAP_HISTORY_ROW_ANY}
-    Wait Until Page Does Not Contain Element    ${SWAP_HISTORY_ROW_ANY}    timeout=15s
+    # PERA-2795 asks for "a working link to Pera Explorer for each of these swaps": the row press
+    # pushes a WebView at <explorerUrl>/tx-group/<id>/, so the WebView appearing IS that link
+    # working. Asserting only that the row list went away would pass on any navigation at all.
+    ${web}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    xpath=//android.webkit.WebView    timeout=30s
+    Run Keyword If    not ${web}
+    ...    Wait Until Page Does Not Contain Element    ${SWAP_HISTORY_ROW_ANY}    timeout=15s
+    Should Be True    ${web}
+    ...    Tapping a swap-history row did not open the Pera Explorer WebView.
     Safe Screenshot
     Robust Back
+# ─── PERA-2795 remaining checklist coverage ─────────────────────────────────
+
+Receive Amount Renders Decimal Precision
+    [Documentation]    S-B-09 (PERA-2795, Entering Amounts): assets are quoted to several decimal
+    ...                places, so the receive amount must render a fractional part rather than a
+    ...                rounded integer. A small pay amount guarantees a fractional result on any
+    ...                pair worth quoting.
+    Navigate To Swap
+    Ensure Quote Or Skip    0.1
+    ${raw}=    Get Text    ${SWAP_RECEIVE_AMOUNT}
+    ${num}=    Extract First Number    ${raw}
+    Run Keyword If    $num is None    Fail    Receive amount is not a readable number: ${raw}
+    Should Contain    ${raw}    .
+    ...    Receive amount "${raw}" shows no fractional part — decimals are being dropped.
+    Safe Screenshot
+
+Receive Picker Lists A Verified Pool Asset
+    [Documentation]    S-C-09 (PERA-2795, Main Swap UI): the RECEIVE picker lists trusted assets that
+    ...                are in a pool with the pay asset. Asserted against USDC, which is verified and
+    ...                pooled against ALGO on mainnet, so a miss is a real regression in the list
+    ...                rather than a thin-liquidity accident.
+    Navigate To Swap
+    Wait Until Page Contains Element    ${SWAP_RECEIVE_ASSET_SELECTOR}    timeout=20s
+    Click Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
+    Wait Until Page Contains Element    ${SWAP_ASSET_SEARCH}    timeout=15s
+    Input Text    ${SWAP_ASSET_SEARCH}    USDC
+    ${found}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_USDC_RECEIVE_ROW}    timeout=30s
+    Safe Screenshot
+    Dismiss Open Bottom Sheet
+    Should Be True    ${found}
+    ...    USDC (verified, pooled against ALGO) was not offered by the receive picker.
+
+Local Currency Toggle Reverts
+    [Documentation]    S-D-08 (PERA-2795, Swap Settings): the user can switch to local currency and
+    ...                back again. Asserts the displayed value actually changes and then returns —
+    ...                toggling twice and finding the original display is what proves the revert,
+    ...                where a state-free tap-twice check would pass even if the toggle did nothing.
+    Navigate To Swap
+    Ensure Quote Or Skip    1
+    ${before}=    Get Text    ${SWAP_RECEIVE_AMOUNT}
+    Open Local Currency Toggle And Tap
+    ${toggled}=    Get Text    ${SWAP_RECEIVE_AMOUNT}
+    Run Keyword If    '${before}' == '${toggled}'    Skip
+    ...    Display did not change on the first toggle (no fiat rate on this run) — a revert cannot be asserted.
+    Open Local Currency Toggle And Tap
+    ${after}=    Get Text    ${SWAP_RECEIVE_AMOUNT}
+    Should Be Equal    ${before}    ${after}
+    ...    Display did not revert: started "${before}", now "${after}".
+    Safe Screenshot
+
+Open Local Currency Toggle And Tap
+    [Documentation]    Open the configuration sheet, scroll the USE LOCAL CURRENCY toggle into view,
+    ...                tap it and apply. The toggle sits below the presets, so the reveal scroll is
+    ...                what keeps the wait from timing out.
+    Wait Until Page Contains Element    ${SWAP_CONFIGURE_BUTTON}    timeout=20s
+    Click Element    ${SWAP_CONFIGURE_BUTTON}
+    Sleep    1s
+    FOR    ${i}    IN RANGE    6
+        ${seen}=    Run Keyword And Return Status    Page Should Contain Element    ${SWAP_LOCAL_CURRENCY_TOGGLE}
+        IF    ${seen}    BREAK
+        Run Keyword And Ignore Error    Swipe By Percent    50    70    50    30
+        Sleep    0.5s
+    END
+    Wait Until Page Contains Element    ${SWAP_LOCAL_CURRENCY_TOGGLE}    timeout=15s
+    Click Element    ${SWAP_LOCAL_CURRENCY_TOGGLE}
+    Sleep    1s
+    Run Keyword And Ignore Error    Click Element    ${SWAP_CONFIG_APPLY}
+    Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
+    Sleep    2s
+
+Provider Sheet Lists A Price Per Provider
+    [Documentation]    S-E-06 (PERA-2795, Provider Settings): every provider row states the amount it
+    ...                would return, which is what the user compares. Asserts a readable number on
+    ...                the row itself, not merely that the row exists.
+    Navigate To Swap
+    Ensure Quote Or Skip    1
+    ${row}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_ROW}    timeout=20s
+    Run Keyword If    not ${row}    Skip    No provider row (no quote) — provider prices need a live quote.
+    Click Element    ${SWAP_PROVIDER_ROW}
+    ${opened}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_APPLY}    timeout=15s
+    Run Keyword If    not ${opened}    Skip    Provider sheet did not open.
+    ${alt}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_OPTION_NONAUTO}    timeout=8s
+    Run Keyword If    not ${alt}    Run Keywords
+    ...    Dismiss Open Bottom Sheet
+    ...    AND    Skip    Only the Auto row was offered — no priced provider row to read.
+    ${text}=    Get Provider Row Text
+    Dismiss Open Bottom Sheet
+    ${num}=    Extract First Number    ${text}
+    Should Not Be Equal    ${num}    ${None}
+    ...    Provider row states no price: ${text}
+    Safe Screenshot
+
+Get Provider Row Text
+    [Documentation]    Concatenate the visible text of the first non-auto provider row; the row's own
+    ...                content-desc is its testID, so the amount lives in a descendant text node.
+    ${parts}=    Create List
+    ${els}=    Get Webelements
+    ...    xpath=(//*[starts-with(@content-desc,'swap-provider-option-') and @content-desc!='swap-provider-option-auto'])[1]//android.widget.TextView
+    FOR    ${el}    IN    @{els}
+        ${ok}    ${t}=    Run Keyword And Ignore Error    Get Text    ${el}
+        Run Keyword If    '${ok}' == 'PASS'    Append To List    ${parts}    ${t}
+    END
+    ${joined}=    Evaluate    ' '.join(${parts})
+    RETURN    ${joined}
