@@ -73,3 +73,7 @@ S-A-06 Account List Sorted By Balance
 S-A-07 Unfunded Asset Shows Swap Empty State
     [Tags]    SwapV2    Swap    regression    p1    severity:major    reliability:stable
     Verify Swap Empty State For Unfunded Asset
+
+S-B-09 Receive Amount Renders Decimal Precision
+    [Tags]    SwapV2    Swap    Quote    p1    severity:major    reliability:stable
+    Receive Amount Renders Decimal Precision

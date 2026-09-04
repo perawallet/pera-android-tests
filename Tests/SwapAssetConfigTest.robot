@@ -82,3 +82,13 @@ S-D-07 Custom Balance Percentage Applies
     [Tags]    SwapV2    Swap    Config    p1    severity:major    reliability:stable
     Configuration Custom Balance Percentage Applies
     [Teardown]    Reset Swap App By Relaunch
+
+S-C-09 Receive Picker Lists A Verified Pool Asset
+    [Tags]    SwapV2    Swap    AssetSelection    p1    severity:major    reliability:stable
+    Receive Picker Lists A Verified Pool Asset
+    [Teardown]    Reset Swap App By Relaunch
+
+S-D-08 Local Currency Toggle Reverts
+    [Tags]    SwapV2    Swap    settings    p1    severity:major    reliability:stable
+    Local Currency Toggle Reverts
+    [Teardown]    Reset Swap App By Relaunch

@@ -52,3 +52,8 @@ S-E-05 Selected Provider Persists Across Reopen
 S-T-02 Top Pair Row Shows Rank Label And Volume
     [Tags]    SwapV2    Swap    toppairs    p1    severity:major    reliability:stable
     Top Pair Row Shows Rank Label And Volume
+
+S-E-06 Provider Sheet Lists A Price Per Provider
+    [Tags]    SwapV2    Swap    Provider    p1    severity:major    reliability:stable
+    Provider Sheet Lists A Price Per Provider
+    [Teardown]    Reset Swap App By Relaunch
