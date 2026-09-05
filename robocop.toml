@@ -40,4 +40,13 @@ ignore = [
 # formatters are whitespace/alignment/normalization only.
 # ReplaceRunKeywordIf: keep `Run Keyword If` (IF/END modernization is a separate device-validated pass).
 # NormalizeTags: leave tag casing/values to the deliberate classification pass, not the formatter.
-configure = ["ReplaceRunKeywordIf.enabled=False", "NormalizeTags.enabled=False"]
+configure = [
+    "ReplaceRunKeywordIf.enabled=False",
+    "NormalizeTags.enabled=False",
+    # SplitTooLongLine disagrees with itself across Robot Framework versions: RF 6 splits a
+    # long [Tags] line onto continuations, RF 7 joins it back. No file content satisfies both,
+    # so a contributor on one version pushes a file CI rejects on the other — with the
+    # pre-push hook reporting a pass, because it ran the same command against the wrong RF.
+    # Lint already ignores LEN08 (too-long-line); the formatter should not fight it either.
+    "SplitTooLongLine.enabled=False",
+]
