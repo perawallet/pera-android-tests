@@ -31,7 +31,16 @@ Navigate To Swap
         Run Keyword And Ignore Error    Reset Swap App By Relaunch
         Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}    timeout=40s
     END
-    Wait Until Page Contains Element    ${SWAP_TAB}    timeout=20s
+    # A device probe on this build shows the tab bar present both after launch and after a
+    # relaunch, so a missing Swap tab means the app is wedged on some other screen rather than
+    # the tab being gone. Recover the same way the account-selector wait above does — without
+    # this, one wedged case took 13 of 15 down with it.
+    ${tab}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_TAB}    timeout=20s
+    IF    not ${tab}
+        Run Keyword And Ignore Error    Reset Swap App By Relaunch
+        Wait Until Page Contains Element    ${SWAP_TAB}    timeout=30s
+    END
     Click Element    ${SWAP_TAB}
     Dismiss Swap Age Gate If Present
     Dismiss Swap Introduction If Present
