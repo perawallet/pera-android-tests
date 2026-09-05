@@ -33,8 +33,10 @@ Navigate To Multisig Introduction Dialog
     ...                AddAccount screen so a stale node isn't tapped mid-animation.
     Open Account Menu
     Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
-    Wait Until Page Does Not Contain Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=10s
-    Wait Until Page Contains Element    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    timeout=15s
+    # Wait for the destination, not for the origin to vanish. The account menu became a drawer
+    # that stays mounted, so the add button no longer disappears and this waited 10s for
+    # something that will never happen — it took all of MultisigTest and MultisigPhase2 down.
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    timeout=25s
     Click Element    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}
     Wait Until Page Contains Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=30s
     Safe Screenshot
