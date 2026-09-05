@@ -417,11 +417,26 @@ Wait For App Ready
         Dismiss System Permission Dialog If Present
         Dismiss Dev Launcher Overlays If Present
         Dismiss LogBox If Present
+        # The PIN prompt, the banners carousel and the T&C gate each cover both landmarks, so
+        # without clearing them this polls for three minutes against a screen it can never
+        # recognise and then fails as though the app never started — the whole of RekeyTest and
+        # OnrampTest went down that way in one run.
+        Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+        Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+        Run Keyword And Ignore Error    Handle Terms Gate If Present
         ${welcome}=    Run Keyword And Return Status
         ...    Page Should Contain Element    ${CREATE_WALLET_BUTTON}
         ${home}=    Run Keyword And Return Status
         ...    Page Should Contain Element    ${ACCOUNT_SELECTION_BUTTON}
         Return From Keyword If    ${welcome} or ${home}
+        # A wedged app never recovers by waiting; relaunch once, halfway through the budget.
+        ${halfway}=    Evaluate    int(${timeout_passes} / 2)
+        IF    ${i} == ${halfway}
+            Run Keyword And Ignore Error    Terminate Application    %{APP_PACKAGE=com.algorand.android}
+            Sleep    2s
+            Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.android}
+            Sleep    3s
+        END
         Sleep    3s
     END
     Fail    App did not reach welcome or home within ${timeout_passes} passes
