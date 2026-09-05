@@ -1,6 +1,7 @@
 *** Settings ***
 Library     AppiumLibrary
 Resource    ../locators/multisig.resource
+Resource    ../locators/accounts.resource
 Resource    ../keywords/common.resource
 
 
@@ -32,11 +33,37 @@ Navigate To Multisig Introduction Dialog
     ...                intro dialog. Waits for the add button to disappear before tapping the
     ...                AddAccount screen so a stale node isn't tapped mid-animation.
     Open Account Menu
-    Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
-    # Wait for the destination, not for the origin to vanish. The account menu became a drawer
-    # that stays mounted, so the add button no longer disappears and this waited 10s for
-    # something that will never happen — it took all of MultisigTest and MultisigPhase2 down.
-    Wait Until Page Contains Element    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    timeout=25s
+    # The account menu is a drawer now, so the add button never unmounts and waiting for it to
+    # disappear could never succeed. Worse, a tap during the drawer's open animation lands on the
+    # account row underneath and opens the account-options sheet instead — a device probe caught
+    # exactly that, with account_option_* on screen where the add screen should have been. So tap,
+    # check where we actually landed, clear a stray sheet, and retry.
+    ${arrived}=    Set Variable    ${FALSE}
+    FOR    ${attempt}    IN RANGE    3
+        Run Keyword And Ignore Error    Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
+        ${arrived}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    timeout=12s
+        IF    ${arrived}    BREAK
+        Run Keyword And Ignore Error    Dismiss Account Options Sheet If Present
+        Run Keyword And Ignore Error    Open Account Menu
+        Sleep    1s
+    END
+    Should Be True    ${arrived}
+    ...    Tapping Add in the account drawer did not reach the add-account screen.
+
+Dismiss Account Options Sheet If Present
+    [Documentation]    A mistimed tap in the drawer opens the account-options sheet over it. Pan it
+    ...                down so the drawer is usable again; the sheet has no close control with a
+    ...                testID, so the gesture is the only route.
+    ${open}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${ACC_OPT_COPY_ADDRESS}
+    Return From Keyword If    not ${open}
+    ${h}=    Get Window Height
+    ${w}=    Get Window Width
+    ${cx}=    Evaluate    int(${w} / 2)
+    Run Keyword And Ignore Error    Swipe
+    ...    start_x=${cx}    start_y=${{int(${h} * 0.35)}}    end_x=${cx}    end_y=${{int(${h} * 0.95)}}    duration=600
+    Sleep    1s
     Click Element    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}
     Wait Until Page Contains Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=30s
     Safe Screenshot
