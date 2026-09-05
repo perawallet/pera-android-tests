@@ -27,10 +27,9 @@ jobs:
       - name: Install Robocop
         run: |
           python -m pip install --upgrade pip
-          # Robot Framework must come from requirements.txt, not float. Robocop's FORMATTER
-          # parses through RF, and RF 6 and RF 7 disagree on canonical output, so an unpinned
-          # install let CI reject a file that formatted clean locally — and the next RF release
-          # could turn the repo red with no commit at all.
+          # Install Robot Framework from requirements.txt rather than unpinned: the formatter
+          # parses through RF, so CI should format against the same version the suites run on,
+          # and a future RF release should not be able to turn the repo red with no commit.
           pip install -r requirements.txt robotframework-robocop==8.6.0
 
       - name: Format check (blocking)
