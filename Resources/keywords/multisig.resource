@@ -16,17 +16,21 @@ Open Account Menu
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
     FOR    ${i}    IN RANGE    3
+        # Presence is not openness. The account menu is a drawer that stays MOUNTED when closed,
+        # so its add button is in the page source the whole time. Breaking on presence meant
+        # concluding the drawer was already open, never opening it, and then tapping an
+        # off-screen element — every tap silently did nothing.
         ${has_add}=    Run Keyword And Return Status
-        ...    Page Should Contain Element    ${ACCOUNT_MENU_ADD_BUTTON}
+        ...    Element Should Be Visible    ${ACCOUNT_MENU_ADD_BUTTON}
         IF    ${has_add}    BREAK
         Run Keyword And Ignore Error    Click Element    ${ACCOUNT_SELECTION_BUTTON}
         ${has_add}=    Run Keyword And Return Status
-        ...    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=8s
+        ...    Wait Until Element Is Visible    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=8s
         IF    ${has_add}    BREAK
         Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
         Sleep    1s
     END
-    Wait Until Page Contains Element    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=20s
+    Wait Until Element Is Visible    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=20s
 
 Navigate To Multisig Introduction Dialog
     [Documentation]    Home → account menu → Add Account → Create Shared Account. Ends at the
