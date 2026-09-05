@@ -1031,8 +1031,12 @@ Get Provider Row Text
     [Documentation]    Concatenate the visible text of the first non-auto provider row; the row's own
     ...                content-desc is its testID, so the amount lives in a descendant text node.
     ${parts}=    Create List
-    ${els}=    Get Webelements
+    # Get Webelements raises on no match rather than returning an empty list, so an
+    # absent row crashed the case instead of reporting nothing to read.
+    ${ok}    ${els}=    Run Keyword And Ignore Error
+    ...    Get Webelements
     ...    xpath=(//*[starts-with(@content-desc,'swap-provider-option-') and @content-desc!='swap-provider-option-auto'])[1]//android.widget.TextView
+    Run Keyword If    '${ok}' != 'PASS'    Return From Keyword    ${EMPTY}
     FOR    ${el}    IN    @{els}
         ${ok}    ${t}=    Run Keyword And Ignore Error    Get Text    ${el}
         Run Keyword If    '${ok}' == 'PASS'    Append To List    ${parts}    ${t}
