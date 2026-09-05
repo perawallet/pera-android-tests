@@ -16,7 +16,7 @@ ${ONRAMP_INTRO_START}       accessibility_id=onramp-intro-start-button
 
 # ── Buy screen (mainnet) ────────────────────────────────────────────────────
 # onramp-screen is a PWView container → resource-id only on Android.
-${ONRAMP_SCREEN}            xpath=//*[@resource-id='onramp-screen']
+${ONRAMP_SCREEN}            xpath=//*[@resource-id='onramp-screen' or @content-desc='onramp-screen']
 ${ONRAMP_TAB_FUND}          accessibility_id=onramp-tab-fund
 ${ONRAMP_TAB_HISTORY}       accessibility_id=onramp-tab-history
 ${ONRAMP_COUNTRY_CHIP}      accessibility_id=onramp-country-chip

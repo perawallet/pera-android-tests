@@ -75,7 +75,7 @@ ${WATCH_ACCOUNT_ADDRESS}                    UUZB34HTTJ6GM2XB44YSL333AWASFH7K3HSA
 # The label 'Menu' (content-desc / TextView) is NOT the touch target - tapping it
 # reports success but never navigates, which silently killed this whole suite on
 # v7.1.0-rc.2. Mirrors ${ACC_MENU_TAB} in accounts.resource.
-${ONB_MENU_TAB}                             xpath=//*[@resource-id='tab_menu_button']
+${ONB_MENU_TAB}                             xpath=//*[@resource-id='tab_menu_button' or @content-desc='tab_menu_button']
 ${ONB_MENU_SETTINGS}                        accessibility_id=menu_settings_button
 ${ONB_SETTINGS_DEVELOPER}                   accessibility_id=settings_item_developer_settings
 ${ONB_DEV_NODE_ITEM}                        accessibility_id=developer_settings_node_item

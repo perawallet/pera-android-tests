@@ -24,16 +24,14 @@ ${ACC_MORE_BUTTON}                  accessibility_id=more_button
 # add-account is a touchable -> accessibility_id works. search/close are ICON buttons -> Android
 # exposes them as resource-id ONLY (not accessibility_id), so match on resource-id.
 ${ACC_MENU_ADD_BUTTON}              accessibility_id=account_menu_add_account_button
-${ACC_MENU_SEARCH_BUTTON}           xpath=//*[@resource-id='account_menu_search_button']
-${ACC_MENU_CLOSE_BUTTON}            xpath=//*[@resource-id='account_menu_close_button']
-
+${ACC_MENU_SEARCH_BUTTON}           xpath=//*[@resource-id='account_menu_search_button' or @content-desc='account_menu_search_button']
+${ACC_MENU_CLOSE_BUTTON}            xpath=//*[@resource-id='account_menu_close_button' or @content-desc='account_menu_close_button']
 # --- Add-account options screen ---
 ${ACC_ADD_IMPORT_BUTTON}            accessibility_id=add_account_import_button
 ${ACC_ADD_WATCH_BUTTON}             accessibility_id=add_account_watch_button
 ${ACC_ADD_SEE_OTHER_BUTTON}         accessibility_id=add_account_see_other_options_button
 # close is an icon button -> resource-id only on Android
-${ACC_ADD_CLOSE_BUTTON}             xpath=//*[@resource-id='add_account_close_button']
-
+${ACC_ADD_CLOSE_BUTTON}             xpath=//*[@resource-id='add_account_close_button' or @content-desc='add_account_close_button']
 # --- Account-options sheet (more_button) ---
 ${ACC_TYPE_INFO_BUTTON}             accessibility_id=account-type-info-button
 # Option rows have NO testID (app blocker) -> tapped by exact label text (en). See needs-accounts-testids.
@@ -43,10 +41,10 @@ ${ACC_OPT_COPY_LABEL}               xpath=//*[@text='Copy Address' or @content-d
 # Remove-account CONFIRMATION button (this one DOES ship a testID)
 ${ACC_REMOVE_CONFIRM_BUTTON}        accessibility_id=remove_account_confirm_button
 # --- Account-options ROWS (PERA-4686 testIDs on the touchables → accessibility_id on Android) ---
-${ACC_OPT_REMOVE}                   xpath=//*[@resource-id='account_option_remove-account']
-${ACC_OPT_RENAME}                   xpath=//*[@resource-id='account_option_rename-account']
-${ACC_OPT_VIEW_PASSPHRASE}          xpath=//*[@resource-id='account_option_view-passphrase']
-${ACC_OPT_COPY_ADDRESS}             xpath=//*[@resource-id='account_option_copy-address']
+${ACC_OPT_REMOVE}                   xpath=//*[@resource-id='account_option_remove-account' or @content-desc='account_option_remove-account']
+${ACC_OPT_RENAME}                   xpath=//*[@resource-id='account_option_rename-account' or @content-desc='account_option_rename-account']
+${ACC_OPT_VIEW_PASSPHRASE}          xpath=//*[@resource-id='account_option_view-passphrase' or @content-desc='account_option_view-passphrase']
+${ACC_OPT_COPY_ADDRESS}             xpath=//*[@resource-id='account_option_copy-address' or @content-desc='account_option_copy-address']
 # --- Rename sheet (PERA-4686) ---
 ${ACC_RENAME_INPUT}                 accessibility_id=rename_account_input
 ${ACC_RENAME_SAVE}                  accessibility_id=rename_account_save_button
@@ -78,7 +76,7 @@ ${ACC_RECEIVE_SHARE_ADDRESS}        accessibility_id=receive_share_address_butto
 # The Menu tab is the one tab with an explicit tabBarButtonTestID='tab_menu_button' -> on Android the
 # real tappable button is resource-id=tab_menu_button. Tapping content-desc='Menu' (the label) does
 # NOT switch tabs. (Home/Discover/Swap have no testID and navigate via their content-desc label.)
-${ACC_MENU_TAB}                     xpath=//*[@resource-id='tab_menu_button']
+${ACC_MENU_TAB}                     xpath=//*[@resource-id='tab_menu_button' or @content-desc='tab_menu_button']
 ${ACC_MENU_SCREEN}                  accessibility_id=menu_screen
 ${ACC_MENU_SETTINGS_BUTTON}         accessibility_id=menu_settings_button
 ${ACC_MENU_STAKING_BUTTON}          accessibility_id=menu_staking_button
