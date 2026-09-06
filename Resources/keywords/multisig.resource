@@ -251,9 +251,19 @@ Complete Creation With Custom Name
     Clear Text    ${NAME_ACCOUNT_INPUT}
     Sleep    0.5s
     Input Text    ${NAME_ACCOUNT_INPUT}    ${name}
-    Click Element    ${NAME_ACCOUNT_FINISH_BUTTON}
+    # Retry Finish until the name screen is actually left, the way iOS already does. A single tap
+    # here can silently not register, and the symptom is indistinguishable from the app hanging:
+    # a probe found the page source byte-identical 60s after the tap, still on Name Your Account.
+    FOR    ${attempt}    IN RANGE    3
+        Run Keyword And Ignore Error    Click Element Center    ${NAME_ACCOUNT_FINISH_BUTTON}
+        ${left}=    Run Keyword And Return Status
+        ...    Wait Until Page Does Not Contain Element    ${NAME_ACCOUNT_FINISH_BUTTON}    timeout=20s
+        IF    ${left}    BREAK
+        Log    Finish did not leave the name screen (attempt ${attempt}); retrying    level=WARN
+    END
     Dismiss PIN Prompt If Present
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+    Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=40s
 
 # ─── Group A test keywords (A-03..A-18 high-confidence batch) ────────────────
 
