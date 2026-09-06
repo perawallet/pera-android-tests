@@ -24,7 +24,8 @@ ${ACC_MORE_BUTTON}                  accessibility_id=more_button
 # add-account is a touchable -> accessibility_id works. search/close are ICON buttons -> Android
 # exposes them as resource-id ONLY (not accessibility_id), so match on resource-id.
 ${ACC_MENU_ADD_BUTTON}              accessibility_id=account_menu_add_account_button
-${ACC_MENU_SEARCH_BUTTON}           xpath=//*[@resource-id='account_menu_search_button' or @content-desc='account_menu_search_button']
+# The drawer renamed the search trigger; keep the old id too so this works either way.
+${ACC_MENU_SEARCH_BUTTON}           xpath=//*[@resource-id='account_drawer_search_button' or @content-desc='account_drawer_search_button' or @resource-id='account_menu_search_button' or @content-desc='account_menu_search_button']
 ${ACC_MENU_CLOSE_BUTTON}            xpath=//*[@resource-id='account_menu_close_button' or @content-desc='account_menu_close_button']
 # --- Add-account options screen ---
 ${ACC_ADD_IMPORT_BUTTON}            accessibility_id=add_account_import_button
