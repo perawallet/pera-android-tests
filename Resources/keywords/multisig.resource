@@ -60,6 +60,9 @@ Navigate To Multisig Introduction Dialog
     END
     Should Be True    ${arrived}
     ...    Tapping Add in the account drawer did not reach the add-account screen.
+    Click Element Center    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}
+    Wait Until Page Contains Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=30s
+    Safe Screenshot
 
 Dismiss Account Options Sheet If Present
     [Documentation]    A mistimed tap in the drawer opens the account-options sheet over it. Pan it
