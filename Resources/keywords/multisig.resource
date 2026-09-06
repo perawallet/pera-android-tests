@@ -79,9 +79,18 @@ Dismiss Account Options Sheet If Present
     Safe Screenshot
 
 Proceed Through Multisig Introduction Dialog
-    [Documentation]    Taps Continue on the intro dialog. Ends at CreateMultisigScreen.
-    Click Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}
-    Wait Until Page Contains Element    ${ADD_PARTICIPANT_BUTTON}    timeout=15s
+    [Documentation]    Taps Continue on the intro dialog, if one is shown. Ends at
+    ...                CreateMultisigScreen.
+    ...
+    ...                The dialog renders inside an overlay and is not always presented, so a bare
+    ...                click raised "did not match any elements" and failed the whole suite setup at
+    ...                a step that is optional. What matters is arriving at the create screen.
+    ${shown}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=10s
+    IF    ${shown}
+        Run Keyword And Ignore Error    Click Element Center    ${MULTISIG_INTRO_CONTINUE_BUTTON}
+    END
+    Wait Until Page Contains Element    ${ADD_PARTICIPANT_BUTTON}    timeout=20s
 
 Navigate To Create Multisig Screen
     [Documentation]    Full navigation from Home to CreateMultisigScreen.
