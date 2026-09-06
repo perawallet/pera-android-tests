@@ -13,7 +13,9 @@ Open Account Menu
     ...                blind tap and account_menu_add_account_button would never appear. The rc.2 home
     ...                banner strip can also sit over the selector and eat the tap. Dismiss the banner,
     ...                tap only when the add button isn't already shown, and retry.
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+    # Bare waits here fail the whole suite setup for the app being momentarily elsewhere.
+    # Reach Home Or Relaunch clears the PIN prompt and banner strip and relaunches once.
+    common.Reach Home Or Relaunch
     Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
     FOR    ${i}    IN RANGE    3
         # Presence is not openness. The account menu is a drawer that stays MOUNTED when closed,
