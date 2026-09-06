@@ -42,15 +42,21 @@ Navigate To Multisig Introduction Dialog
     # account row underneath and opens the account-options sheet instead — a device probe caught
     # exactly that, with account_option_* on screen where the add screen should have been. So tap,
     # check where we actually landed, clear a stray sheet, and retry.
+    # The drawer reports displayed=true whether it is open or closed — only its bounds shift — so
+    # no presence or visibility check can tell the two apart, and a retry that re-checks either
+    # just taps the same dead spot again. Toggle the selector between attempts so the state
+    # actually changes, and tap by centre: the add button sits at the drawer edge, where an
+    # edge-anchored tap lands on the row beneath and opens account options instead.
     ${arrived}=    Set Variable    ${FALSE}
-    FOR    ${attempt}    IN RANGE    3
-        Run Keyword And Ignore Error    Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
+    FOR    ${attempt}    IN RANGE    4
+        Run Keyword And Ignore Error    Click Element Center    ${ACCOUNT_MENU_ADD_BUTTON}
         ${arrived}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    timeout=12s
         IF    ${arrived}    BREAK
         Run Keyword And Ignore Error    Dismiss Account Options Sheet If Present
-        Run Keyword And Ignore Error    Open Account Menu
-        Sleep    1s
+        Run Keyword And Ignore Error    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+        Sleep    2s
+        Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
     END
     Should Be True    ${arrived}
     ...    Tapping Add in the account drawer did not reach the add-account screen.
