@@ -51,13 +51,20 @@ Navigate To Multisig Introduction Dialog
     # edge-anchored tap lands on the row beneath and opens account options instead.
     ${arrived}=    Set Variable    ${FALSE}
     FOR    ${attempt}    IN RANGE    4
+        # Settle before every attempt, not just after opening: the retry re-opens the drawer, so
+        # each attempt faces the same animation.
+        Sleep    2s
         Run Keyword And Ignore Error    Click Element Center    ${ACCOUNT_MENU_ADD_BUTTON}
         ${arrived}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    timeout=12s
         IF    ${arrived}    BREAK
         Run Keyword And Ignore Error    Dismiss Account Options Sheet If Present
         Run Keyword And Ignore Error    Click Element    ${ACCOUNT_SELECTION_BUTTON}
-        Sleep    2s
+        # Let the drawer finish animating. Its contents move while it opens, so a tap issued
+        # against a mid-animation layout lands where the button used to be — often on the exposed
+        # content beside the panel, which closes the drawer again. Reproduced by hand: the same
+        # tap coordinates hit Add or dismissed the drawer depending purely on timing.
+        Sleep    3s
         Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
     END
     Should Be True    ${arrived}
