@@ -251,14 +251,21 @@ Complete Creation With Custom Name
     Clear Text    ${NAME_ACCOUNT_INPUT}
     Sleep    0.5s
     Input Text    ${NAME_ACCOUNT_INPUT}    ${name}
-    # Retry Finish until the name screen is actually left, the way iOS already does. A single tap
-    # here can silently not register, and the symptom is indistinguishable from the app hanging:
-    # a probe found the page source byte-identical 60s after the tap, still on Name Your Account.
+    # Dismiss the keyboard before tapping Finish. The button occupies the bottom 5% of the screen
+    # (y 2200-2330 of 2424) and the soft keyboard covers roughly the bottom 40%, so the tap lands
+    # on the keyboard and silently does nothing — which is indistinguishable from the app hanging.
+    # Hide Keyboard, not a BACK keyevent: BACK navigates the screen away instead of closing it.
+    Run Keyword And Ignore Error    Hide Keyboard
+    Sleep    1s
+    # Assert arrival at Home, not merely departure from here: "no longer on the name screen" is
+    # also true of a BACKWARD navigation, so the old check called a wrong-direction move a success
+    # and the suite then waited for a Home that was never coming.
     FOR    ${attempt}    IN RANGE    3
         Run Keyword And Ignore Error    Click Element Center    ${NAME_ACCOUNT_FINISH_BUTTON}
         ${left}=    Run Keyword And Return Status
-        ...    Wait Until Page Does Not Contain Element    ${NAME_ACCOUNT_FINISH_BUTTON}    timeout=20s
+        ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=45s
         IF    ${left}    BREAK
+        Run Keyword And Ignore Error    Hide Keyboard
         Log    Finish did not leave the name screen (attempt ${attempt}); retrying    level=WARN
     END
     Dismiss PIN Prompt If Present
