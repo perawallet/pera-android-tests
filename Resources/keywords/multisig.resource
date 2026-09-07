@@ -262,9 +262,12 @@ Complete Creation With Custom Name
         Log    Finish did not leave the name screen (attempt ${attempt}); retrying    level=WARN
     END
     Dismiss PIN Prompt If Present
-    # Creation can land on Home behind the promo banner strip, or take longer than a bare wait
-    # allows. Recovering is the difference between a slow return and a failed suite setup.
-    common.Reach Home Or Relaunch
+    Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+    # Do NOT relaunch here. Creation is a chain operation, so Home can take a while to come
+    # back — and a relaunch mid-flight ABANDONS it: the app returns to Home with no account
+    # created, the wait "succeeds", and the suite then fails much later looking for an account
+    # that was never made. Wait generously instead, the way the iOS keyword already does.
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=120s
 
 # ─── Group A test keywords (A-03..A-18 high-confidence batch) ────────────────
 
