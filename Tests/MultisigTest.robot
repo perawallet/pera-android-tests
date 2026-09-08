@@ -10,6 +10,10 @@ Documentation       Multisig (Shared Account) creation suite — Android, Group 
 ...
 ...                 Setup uses `Ensure Multisig Home Anchor` — see that keyword for why it is neither
 ...                 the strict teardown keyword nor the generic Back-only recovery.
+...                 SPLIT: an 18-case run took 64 minutes and BrowserStack ended the session
+...                 at the ~60-minute ceiling, so the last four cases died mid-suite with
+...                 'Execution terminated by signal' and read as failures. Group A is split
+...                 across two suites (= two sessions) to stay well inside that ceiling.
 
 Resource            ../Resources/keywords/common.resource
 Resource            ../Resources/keywords/multisig.resource
@@ -76,19 +80,3 @@ A-15 Threshold Increment Disabled At Max
 A-16 Threshold Decrement Disabled At One
     [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
     Threshold Decrement Disabled At One Test
-
-A-17 Custom Account Name Persists
-    [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
-    Custom Name Persists On Home Screen Test
-
-A-18 Default Account Name Is Shared Account
-    [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
-    Default Name Is Shared Account Test
-
-A-08 Watch Account Cannot Be Added As Participant
-    [Tags]    Multisig    Creation    Validation    p1    severity:major    reliability:stable
-    Watch Account Cannot Be Added As Participant Test
-
-A-10 Remove A Participant
-    [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
-    Remove Participant Test
