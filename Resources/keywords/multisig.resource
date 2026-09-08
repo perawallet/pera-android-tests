@@ -503,24 +503,11 @@ Default Threshold Equals Participant Count Test
 
 # ─── Phase 2: account management + creation variants ─────────────────────────
 
-Wait For Device Registration
-    [Documentation]    Give the app time to register the device with the backend before creating a
-    ...                shared account.
-    ...
-    ...                Creation needs a device_id: useNameMultisigScreen returns early when it is
-    ...                null, so Finish silently does nothing and the flow never leaves the name
-    ...                screen. Registration is asynchronous at start-up, so a person reaching this
-    ...                screen has always waited long enough and automation has not — which is why
-    ...                the same build passes by hand and fails here.
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
-    Sleep    15s
-
 Setup Multisig Phase2 Test Suite
     [Documentation]    Opens app, ensures a wallet, then creates the Phase 2 setup shared account
     ...                (P1+P3+P4, named ${PHASE2_SETUP_ACCOUNT_NAME}) used by the account-management
     ...                tests. Independent creation tests (F-01/F-02) make their own accounts.
     Open Application For Tests
-    Wait For Device Registration
     Navigate To Create Multisig Screen
     Add Participant By Address    ${PARTICIPANT_1}
     Add Participant By Address    ${PARTICIPANT_3}
