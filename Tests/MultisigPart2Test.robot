@@ -1,0 +1,42 @@
+*** Settings ***
+Documentation       Multisig (Shared Account) creation suite — Android, Group A (part 2).
+...                 Shared Suite Setup (wallet + Home anchor).
+...
+...                 Test Setup re-establishes the Home anchor as well as Test Teardown returning to
+...                 it. Teardown alone is not enough: a test that fails mid-flow usually fails its
+...                 own teardown too ("Also teardown failed"), and then every later test dies on
+...                 account_selection_button. That is how one genuine failure turned into 16 — all of
+...                 which pass when run individually.
+...
+...                 Setup uses `Ensure Multisig Home Anchor` — see that keyword for why it is neither
+...                 the strict teardown keyword nor the generic Back-only recovery.
+...                 SPLIT: an 18-case run took 64 minutes and BrowserStack ended the session
+...                 at the ~60-minute ceiling, so the last four cases died mid-suite with
+...                 'Execution terminated by signal' and read as failures. Group A is split
+...                 across two suites (= two sessions) to stay well inside that ceiling.
+
+Resource            ../Resources/keywords/common.resource
+Resource            ../Resources/keywords/multisig.resource
+
+Suite Setup         Open Application For Tests
+Suite Teardown      Close App
+Test Setup          Ensure Multisig Home Anchor
+Test Teardown       Navigate Back To Home
+
+
+*** Test Cases ***
+A-17 Custom Account Name Persists
+    [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
+    Custom Name Persists On Home Screen Test
+
+A-18 Default Account Name Is Shared Account
+    [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
+    Default Name Is Shared Account Test
+
+A-08 Watch Account Cannot Be Added As Participant
+    [Tags]    Multisig    Creation    Validation    p1    severity:major    reliability:stable
+    Watch Account Cannot Be Added As Participant Test
+
+A-10 Remove A Participant
+    [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
+    Remove Participant Test
