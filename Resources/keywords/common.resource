@@ -546,7 +546,9 @@ Dismiss PIN Prompt If Present
     ${shown}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${PIN_DONT_ASK_BUTTON}    timeout=20s
     IF    ${shown}
-        Click Element    ${PIN_DONT_ASK_BUTTON}
+        # Tolerate the click: the prompt can auto-dismiss between the check above and the tap,
+        # and a vanished prompt is the outcome this keyword wanted anyway.
+        Run Keyword And Ignore Error    Click Element    ${PIN_DONT_ASK_BUTTON}
         Sleep    1s
     END
 
