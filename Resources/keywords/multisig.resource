@@ -251,6 +251,24 @@ Create Shared Account 2 Of 3 Happy Path
     Proceed To Name Screen
     Complete Creation With Default Name
 
+Assert Device Registration Not Blocked
+    [Documentation]    Fails fast, with the actual cause, when the build cannot register its device.
+    ...                handleFinish returns early when deviceId is null and shows the generic
+    ...                'An error occurred' toast. deviceId is null because POST /api/v3/devices
+    ...                returns 401: the app only sends X-API-Key when backendAPIKey is non-empty,
+    ...                and a build made without BACKEND_API_KEY has it empty. Of the four toasts
+    ...                handleFinish can raise this is the only one using the generic title, so the
+    ...                match is unambiguous. Without this the suite instead spends three retries
+    ...                and a long Home wait before failing on a timeout that reads like a product
+    ...                hang - which is exactly how it was misread before.
+    ${blocked}=    Run Keyword And Return Status    Page Should Contain Text    An error occurred
+    IF    ${blocked}
+        Fail    Shared-account creation is blocked by the BUILD, not by this test: the app showed
+        ...    'An error occurred', meaning deviceId was null after POST /api/v3/devices returned
+        ...    401 (no X-API-Key sent). Rebuild with PERA_BACKEND_API_KEY set in
+        ...    pera-react-native/.env, or check the BrowserStack device log for the 401 to confirm.
+    END
+
 Complete Creation With Custom Name
     [Documentation]    Clears the auto name, types a custom one, finishes. Returns Home.
     [Arguments]    ${name}
@@ -272,6 +290,7 @@ Complete Creation With Custom Name
         ${left}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=45s
         IF    ${left}    BREAK
+        Assert Device Registration Not Blocked
         Run Keyword And Ignore Error    Hide Keyboard
         Log    Finish did not leave the name screen (attempt ${attempt}); retrying    level=WARN
     END
