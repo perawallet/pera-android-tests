@@ -178,6 +178,10 @@ Proceed To Name Screen
 Complete Creation With Default Name
     [Documentation]    Taps Finish without entering a name. Returns to Home.
     Click Element    ${NAME_ACCOUNT_FINISH_BUTTON}
+    # Check for the block BEFORE the PIN wait below: that wait can burn 20s, and the toast is
+    # transient, so checking after it can miss a toast that was there.
+    Sleep    2s
+    Assert Device Registration Not Blocked
     Dismiss PIN Prompt If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Safe Screenshot
