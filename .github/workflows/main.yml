@@ -128,7 +128,23 @@ jobs:
           ROBOT_ARGS: ${{ steps.select.outputs.robot_args }}
         run: |
           mkdir -p results
-          browserstack-sdk robot --processtimeout 21600 --outputdir results $ROBOT_ARGS Tests/
+          # One process PER SUITE, not one for all of Tests/. browserstack-sdk enforces a
+          # one-hour pabot process timeout (its wrapper applies its own 3600s default even when
+          # --processtimeout is passed), so a single process covering every suite is SIGTERMed at
+          # the hour: the case in flight reports "Execution terminated by signal" and every case
+          # after it a fatal error, whatever their real state. Per-suite processes each finish far
+          # inside the hour. Results are merged below so reporting is unchanged.
+          rc=0
+          for f in Tests/*.robot; do
+            s=$(basename "$f" .robot)
+            browserstack-sdk robot --processtimeout 21600 --outputdir "results/$s" \
+              $ROBOT_ARGS "$f" || rc=1
+          done
+          xmls=$(find results -name output.xml | sort)
+          if [ -n "$xmls" ]; then
+            rebot --merge --outputdir results --output output.xml $xmls || true
+          fi
+          exit $rc
 
       - name: Rerun failed tests once (flaky recovery) + merge
         if: steps.run1.outcome == 'failure' && steps.select.outputs.skip != 'true'
