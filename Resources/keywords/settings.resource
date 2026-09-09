@@ -17,6 +17,7 @@ Ensure On Settings Anchor
     ...                impossible instead of merely unlikely, and costs one page check when the
     ...                previous test did leave things tidy.
     Run Keyword And Ignore Error    Dismiss LogBox If Present
+    Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
     FOR    ${attempt}    IN RANGE    3
         # Scroll up first: the common case is a tidy list left scrolled somewhere else, which
         # needs no navigation at all.
@@ -60,6 +61,10 @@ Return To Settings Root
     Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.android}
     Sleep    3s
     Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+    # v7 raises the promo banners carousel over Home on a cold start, and it covers the Menu tab.
+    # Suite setup only got away without this because it routes through onboarding, which dismisses
+    # the carousel itself - so case 1 passed and every case after it failed on the anchor.
+    Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
     # A relaunch can RESUME a pushed sub-screen (Currency/Security/webview) where the Menu tab is
     # hidden, so Navigate To Settings Screen can't find it. Step Back until a tabbed screen (Menu tab
     # visible) is reached, then go to Settings. Visibility check (not presence) so it stops on the
