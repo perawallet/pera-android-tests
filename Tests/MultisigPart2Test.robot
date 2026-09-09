@@ -25,6 +25,26 @@ Test Teardown       Navigate Back To Home
 
 
 *** Test Cases ***
+A-12 Continue Disabled With One Participant
+    [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
+    Continue Disabled With One Participant Test
+
+A-13 Maximum 16 Participants Enforced
+    [Tags]    Multisig    Creation    Validation    p1    severity:major    reliability:stable
+    Max 16 Participants Enforced Test
+
+A-14 Default Threshold Equals Participant Count
+    [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
+    Default Threshold Equals Participant Count Test
+
+A-15 Threshold Increment Disabled At Max
+    [Tags]    Multisig    Creation    Validation    p1    severity:major    reliability:stable
+    Threshold Increment Disabled At Max Test
+
+A-16 Threshold Decrement Disabled At One
+    [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
+    Threshold Decrement Disabled At One Test
+
 A-17 Custom Account Name Persists
     [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
     Custom Name Persists On Home Screen Test

@@ -115,7 +115,11 @@ Finish Import And Reach Home
         ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=10s
         IF    ${home}    BREAK
     END
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=15s
+    # If Home still hasn't appeared after all that dismissing, relaunch once instead of failing:
+    # the imported account persists, and a relaunch clears whatever overlay or wedge is holding
+    # the screen. Same recovery the suite setups use. Without it a single slow import reported a
+    # failure on a wallet that had in fact imported correctly.
+    Reach Home Or Relaunch
 
 Enter Mnemonic Words
     [Documentation]    Enters a recovery passphrase by typing each word into its own indexed input

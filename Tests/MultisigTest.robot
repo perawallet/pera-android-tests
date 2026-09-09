@@ -60,23 +60,3 @@ A-09 Shared Account Cannot Be Added As Participant
 A-11 Edit Participant Opens Edit Name Screen
     [Tags]    Multisig    Creation    p2    severity:minor    reliability:stable
     Edit Participant Name Test
-
-A-12 Continue Disabled With One Participant
-    [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
-    Continue Disabled With One Participant Test
-
-A-13 Maximum 16 Participants Enforced
-    [Tags]    Multisig    Creation    Validation    p1    severity:major    reliability:stable
-    Max 16 Participants Enforced Test
-
-A-14 Default Threshold Equals Participant Count
-    [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
-    Default Threshold Equals Participant Count Test
-
-A-15 Threshold Increment Disabled At Max
-    [Tags]    Multisig    Creation    Validation    p1    severity:major    reliability:stable
-    Threshold Increment Disabled At Max Test
-
-A-16 Threshold Decrement Disabled At One
-    [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
-    Threshold Decrement Disabled At One Test
