@@ -21,7 +21,7 @@ SUITES="${SUITES:-$(ls Tests/*.robot | xargs -n1 basename | sed 's/\.robot//' | 
 for s in $SUITES; do
   log="$OUT/$s.log"
   echo "=== $s START $(date +%H:%M:%S) ==="
-  browserstack-sdk robot --outputdir "$OUT/$s" --exclude ExcludeFromCI "Tests/$s.robot" > "$log" 2>&1 &
+  browserstack-sdk robot --processtimeout 21600 --outputdir "$OUT/$s" --exclude ExcludeFromCI "Tests/$s.robot" > "$log" 2>&1 &
   pid=$!; start=$(date +%s)
   while kill -0 "$pid" 2>/dev/null; do
     sleep 30; now=$(date +%s)

@@ -128,7 +128,7 @@ jobs:
           ROBOT_ARGS: ${{ steps.select.outputs.robot_args }}
         run: |
           mkdir -p results
-          browserstack-sdk robot --outputdir results $ROBOT_ARGS Tests/
+          browserstack-sdk robot --processtimeout 21600 --outputdir results $ROBOT_ARGS Tests/
 
       - name: Rerun failed tests once (flaky recovery) + merge
         if: steps.run1.outcome == 'failure' && steps.select.outputs.skip != 'true'
@@ -143,7 +143,7 @@ jobs:
           ROBOT_ARGS: ${{ steps.select.outputs.robot_args }}
         run: |
           if [ -f results/output.xml ]; then
-            browserstack-sdk robot --rerunfailed results/output.xml --outputdir results_rerun \
+            browserstack-sdk robot --processtimeout 21600 --rerunfailed results/output.xml --outputdir results_rerun \
               $ROBOT_ARGS Tests/ || true
             if [ -f results_rerun/output.xml ]; then
               rebot --merge --outputdir results --output output.xml \
