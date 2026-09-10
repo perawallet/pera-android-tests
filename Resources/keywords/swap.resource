@@ -421,7 +421,14 @@ High Price Impact Warning For Large Amount
     ...    Wait Until Page Contains Element
     ...    ${SWAP_CONFIRM_SLIDE}
     ...    timeout=20s
-    Run Keyword If    not ${opened}    Skip    Confirmation did not open for the large amount (quote rejected).
+    # A tap on an ENABLED Swap CTA must produce something: the confirmation, or a visible quote
+    # error when the backend rejects the amount. Neither means the tap silently did nothing,
+    # which is a defect - and skipping on it reported that silence as a healthy run.
+    ${rejected}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SWAP_QUOTE_ERROR}    timeout=8s
+    Run Keyword If    not ${opened} and not ${rejected}    Fail
+    ...    Enabled Swap CTA opened neither the confirmation nor a quote error — the tap did nothing.
+    Run Keyword If    not ${opened}    Skip    Backend rejected the large amount with a quote error.
     ${warn}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element
     ...    ${SWAP_CONFIRM_WARNING}
