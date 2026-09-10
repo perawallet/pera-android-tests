@@ -610,14 +610,20 @@ Verify Account List Sorted By Balance
     ...                single-account wallet skips rather than asserting a vacuous truth.
     Navigate To Swap
     Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}    timeout=20s
-    Click Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}
-    Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECT_TITLE}    timeout=15s
-    # Get Webelements raises when nothing matches rather than returning an empty
-    # list, so an unguarded call turns "one account, nothing to order" into a hard
-    # failure. Absent rows means the ordering is unobservable, not wrong.
-    # Confirm the picker actually opened before counting: SWAP_ACCOUNT_SELECT_TITLE matches any
-    # element whose text contains 'Account', which the swap screen itself satisfies, so the wait
-    # above can pass without the sheet ever opening.
+    # Retry the open rather than tapping once. Verified on device: in isolation the picker opens
+    # first time and both locators match, but inside the full suite a leftover sheet from an
+    # earlier case swallows the tap — the cascade this suite is prone to.
+    FOR    ${attempt}    IN RANGE    3
+        Run Keyword And Ignore Error    Click Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}
+        ${opened}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${SWAP_ACCOUNT_MENU_OPEN}    timeout=12s
+        IF    ${opened}    BREAK
+        Log    Account picker did not open (attempt ${attempt}); clearing state and retrying    level=WARN
+        Run Keyword And Ignore Error    common.Robust Back
+        Run Keyword And Ignore Error    Navigate To Swap
+    END
+    # Confirm the picker is open before counting: SWAP_ACCOUNT_SELECT_TITLE matches any element
+    # whose text contains 'Account', which the swap screen satisfies on its own.
     Wait Until Page Contains Element    ${SWAP_ACCOUNT_MENU_OPEN}    timeout=15s
     # Get Webelements raises when nothing matches rather than returning an empty
     # list, so an unguarded call turns "one account, nothing to order" into a hard
