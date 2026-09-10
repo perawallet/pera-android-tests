@@ -115,4 +115,7 @@ ${SWAP_CONFIG_BALANCE_CUSTOM}           accessibility_id=swap-config-balance-chi
 ${SWAP_CONFIG_BALANCE_ERROR}            xpath=//*[contains(@text,'Balance percentage must be between')]
 
 # Account-selection rows, for the balance-sort assertion.
+# Proves the account picker sheet is actually open. SWAP_ACCOUNT_SELECT_TITLE matches any
+# element whose text contains 'Account', which the swap screen satisfies on its own.
+${SWAP_ACCOUNT_MENU_OPEN}               xpath=//*[@resource-id='account_menu_close_button' or @content-desc='account_menu_close_button']
 ${SWAP_ACCOUNT_ROW_ANY}                 xpath=//*[starts-with(@content-desc,'account_switcher_row_') or starts-with(@resource-id,'account_switcher_row_')]

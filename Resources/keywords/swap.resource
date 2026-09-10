@@ -588,9 +588,23 @@ Verify Account List Sorted By Balance
     # Get Webelements raises when nothing matches rather than returning an empty
     # list, so an unguarded call turns "one account, nothing to order" into a hard
     # failure. Absent rows means the ordering is unobservable, not wrong.
+    # Confirm the picker actually opened before counting: SWAP_ACCOUNT_SELECT_TITLE matches any
+    # element whose text contains 'Account', which the swap screen itself satisfies, so the wait
+    # above can pass without the sheet ever opening.
+    Wait Until Page Contains Element    ${SWAP_ACCOUNT_MENU_OPEN}    timeout=15s
+    # Get Webelements raises when nothing matches rather than returning an empty
+    # list, so an unguarded call turns "one account, nothing to order" into a hard
+    # failure. Absent rows means the ordering is unobservable, not wrong.
     ${found}    ${rows}=    Run Keyword And Ignore Error    Get Webelements    ${SWAP_ACCOUNT_ROW_ANY}
     ${row_count}=    Run Keyword If    '${found}' == 'PASS'    Get Length    ${rows}
     ...    ELSE    Set Variable    ${0}
+    # ZERO rows is impossible on an open picker - the wallet always holds the account being
+    # swapped from - so it means the row locator no longer matches what the app renders. Fail
+    # on it. Skipping there is what let this case no-op on every run while looking healthy:
+    # a skip that cannot tell "precondition genuinely absent" from "this test is broken" is
+    # worth nothing. Only ONE row is a real single-account wallet, where ordering is vacuous.
+    Run Keyword If    ${row_count} == 0    Fail
+    ...    Account picker is open but no rows matched ${SWAP_ACCOUNT_ROW_ANY} — the row testID changed.
     Run Keyword If    ${row_count} < 2    Skip
     ...    Wallet has ${row_count} account row(s) in the picker — ordering needs at least two.
     ${balances}=    Collect Account Balances
