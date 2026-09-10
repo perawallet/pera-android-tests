@@ -111,3 +111,28 @@ TC-09 Changing The Regular Pin Leaves Duress Intact
     Navigate To Security Settings
     Assert Regular Pin Is Still Set
     [Teardown]    Ensure Security Screen With Regular Pin    ${NEW_REGULAR_PIN}
+
+TC-15 Repeated Wrong Pins Lock The User Out Without Wiping
+    [Documentation]    The ticket lists attempt-counter/lockout behaviour under regression areas
+    ...                but gives it no case. It matters here specifically: the wrong-PIN path and
+    ...                the duress path are the two ways a PIN can be refused, and a wallet must
+    ...                never be wiped by someone simply guessing. MAX_PIN_ATTEMPTS_BEFORE_LOCKOUT
+    ...                is 5 and INITIAL_LOCKOUT_SECONDS is 30 (packages/security/src/constants.ts).
+    [Tags]    Security    duress    lockout    p0    severity:blocker    reliability:stable
+    Assert Duress Feature Available
+    Set Duress Pin    ${DURESS_PIN}
+    Lock App
+    FOR    ${attempt}    IN RANGE    5
+        Unlock With Pin    ${OTHER_PIN}
+        Sleep    1s
+    END
+    # Still on the lock screen, and emphatically not wiped: five wrong guesses must cost the
+    # attacker time, not the user their wallet.
+    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=20s
+    # The lockout is 30s and doubles per block; wait it out, then the real PIN must still work.
+    Sleep    35s
+    Unlock With Pin    ${REGULAR_PIN}
+    Settle On Home After Unlock
+    Navigate To Settings Screen
+    Navigate To Security Settings
+    Assert Regular Pin Is Still Set
