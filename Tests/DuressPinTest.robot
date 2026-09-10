@@ -13,6 +13,11 @@ Documentation       PERA-4283 Duress PIN — Android.
 ...                 afterwards. That is deterministic and needs no funded state.
 ...
 ...                 Whole feature sits behind the Firebase Remote Config flag enable_duress_pin.
+...
+...                 SPLIT by cost: every lock in this feature needs a background of more
+...                 than AUTO_LOCK_TIMEOUT_MS (2 minutes), so the lock-dependent cases
+...                 live in DuressPinLockTest to keep each suite — and so each pabot
+...                 process — well inside the one-hour kill.
 
 Resource            ../Resources/keywords/common.resource
 Resource            ../Resources/keywords/settings.resource
@@ -66,138 +71,6 @@ TC-01 Duress Pin Can Be Enabled
     Assert Duress Feature Available
     Set Duress Pin    ${DURESS_PIN}
     Wait Until Page Contains Element    ${SETTINGS_SECURITY_DURESS_TOGGLE}    timeout=20s
-
-TC-04 Regular Pin Unlocks Without Wiping
-    [Documentation]    The regular PIN must unlock normally and leave the wallet intact — asserted
-    ...                by the PIN still being enabled afterwards, which a wipe would have cleared.
-    [Tags]    Security    duress    p0    severity:critical    reliability:stable    rc
-    Assert Duress Feature Available
-    Set Duress Pin    ${DURESS_PIN}
-    Lock App
-    Unlock With Pin    ${REGULAR_PIN}
-    Wait Until Page Does Not Contain Element    ${PIN_VERIFY_TITLE}    timeout=30s
-    Reach Home Or Relaunch
-    Navigate To Settings Screen
-    Navigate To Security Settings
-    Assert Regular Pin Is Still Set
-
-TC-12 Wrong Pins Never Trigger A Wipe
-    [Documentation]    A PIN that is neither the regular nor the duress one must be treated as
-    ...                simply wrong — no wipe. Guards the direction that loses user funds.
-    [Tags]    Security    duress    p0    severity:blocker    reliability:stable
-    Assert Duress Feature Available
-    Set Duress Pin    ${DURESS_PIN}
-    Lock App
-    Unlock With Pin    ${OTHER_PIN}
-    # Still locked: a wrong PIN neither unlocks nor wipes.
-    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=20s
-    Unlock With Pin    ${REGULAR_PIN}
-    Wait Until Page Does Not Contain Element    ${PIN_VERIFY_TITLE}    timeout=30s
-
-TC-11 Disabling The Duress Pin Stops It Wiping
-    [Documentation]    Once disabled, the former duress PIN must behave as an ordinary wrong PIN.
-    ...                Disabling is gated on the regular PIN so an attacker holding an unlocked
-    ...                phone cannot quietly remove the safety net.
-    [Tags]    Security    duress    p1    severity:major    reliability:stable
-    Assert Duress Feature Available
-    Set Duress Pin    ${DURESS_PIN}
-    Click Element    ${SETTINGS_SECURITY_DURESS_TOGGLE}
-    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=20s
-    Enter Pin Digits    ${REGULAR_PIN}
-    Wait Until Page Does Not Contain Element    ${PIN_EDIT_VIEW}    timeout=20s
-    Lock App
-    Unlock With Pin    ${DURESS_PIN}
-    # Former duress PIN is now simply wrong: still locked, and nothing wiped.
-    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=20s
-    Unlock With Pin    ${REGULAR_PIN}
-    Wait Until Page Does Not Contain Element    ${PIN_VERIFY_TITLE}    timeout=30s
-    Reach Home Or Relaunch
-    Navigate To Settings Screen
-    Navigate To Security Settings
-    Assert Regular Pin Is Still Set
-
-TC-09 Changing The Regular Pin Leaves Duress Intact
-    [Documentation]    After the regular PIN is changed, the new one unlocks, the old one does
-    ...                not, and neither wipes. The duress PIN is untouched by the change.
-    [Tags]    Security    duress    p1    severity:major    reliability:stable
-    Assert Duress Feature Available
-    Set Duress Pin    ${DURESS_PIN}
-    Click Element    ${SETTINGS_SECURITY_CHANGE_PIN_BUTTON}
-    Wait Until Page Contains Element    ${PIN_CHANGE_OLD_TITLE}    timeout=20s
-    Enter Pin Digits    ${REGULAR_PIN}
-    Wait Until Page Contains Element    ${PIN_SETUP_TITLE}    timeout=20s
-    Enter Pin Digits    ${NEW_REGULAR_PIN}
-    Wait Until Page Contains Element    ${PIN_CONFIRM_TITLE}    timeout=20s
-    Enter Pin Digits    ${NEW_REGULAR_PIN}
-    Wait Until Page Does Not Contain Element    ${PIN_EDIT_VIEW}    timeout=20s
-    Lock App
-    # The old PIN must now be rejected outright - and must not wipe either.
-    Unlock With Pin    ${REGULAR_PIN}
-    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=20s
-    Unlock With Pin    ${NEW_REGULAR_PIN}
-    Wait Until Page Does Not Contain Element    ${PIN_VERIFY_TITLE}    timeout=30s
-    Navigate To Settings Screen
-    Navigate To Security Settings
-    Assert Regular Pin Is Still Set
-    [Teardown]    Ensure Security Screen With Regular Pin    ${NEW_REGULAR_PIN}
-
-TC-10 A Replaced Duress Pin Stops Wiping And The New One Wipes
-    [Documentation]    The app exposes no "change duress PIN" screen - the toggle is on/off - so
-    ...                replacing it means disable then re-enable, which is what this asserts: the
-    ...                superseded PIN behaves as an ordinary wrong PIN, and the new one wipes.
-    [Tags]    Security    duress    p1    severity:major    reliability:stable
-    Assert Duress Feature Available
-    Set Duress Pin    ${DURESS_PIN}
-    Ensure Duress Pin Disabled    ${REGULAR_PIN}
-    Set Duress Pin    ${NEW_DURESS_PIN}
-    Lock App
-    # Superseded duress PIN: wrong, and harmless.
-    Unlock With Pin    ${DURESS_PIN}
-    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=20s
-    # The replacement must wipe.
-    Unlock With Pin    ${NEW_DURESS_PIN}
-    Wait Until Page Does Not Contain Element    ${PIN_VERIFY_TITLE}    timeout=60s
-    Reach Home Or Relaunch
-    Navigate To Settings Screen
-    Navigate To Security Settings
-    Assert Wallet Was Wiped
-
-TC-05 Duress Pin Wipes The Wallet
-    [Documentation]    The core contract. Entering the duress PIN at the lock screen wipes local
-    ...                data. Deliberately NOT asserting onboarding: useDuressWipe provisions a
-    ...                decoy account on success, so the app lands on a normal empty Home — that is
-    ...                the plausible-deniability design, and onboarding means the wipe FAILED.
-    ...                Runs late: it destroys the state the other cases rely on.
-    [Tags]    Security    duress    smoke    p0    severity:critical    reliability:stable    rc
-    Assert Duress Feature Available
-    Set Duress Pin    ${DURESS_PIN}
-    Lock App
-    Unlock With Pin    ${DURESS_PIN}
-    Wait Until Page Does Not Contain Element    ${PIN_VERIFY_TITLE}    timeout=60s
-    # Nothing may announce the wipe — that would expose the user under duress.
-    Page Should Not Contain Text    Duress
-    Reach Home Or Relaunch
-    Navigate To Settings Screen
-    Navigate To Security Settings
-    Assert Wallet Was Wiped
-
-TC-06 The Wipe Survives An App Restart
-    [Documentation]    A wiped wallet must not come back when the app is relaunched — no restored
-    ...                session, no resurrected preferences.
-    [Tags]    Security    duress    p0    severity:critical    reliability:stable
-    Assert Duress Feature Available
-    Set Duress Pin    ${DURESS_PIN}
-    Lock App
-    Unlock With Pin    ${DURESS_PIN}
-    Wait Until Page Does Not Contain Element    ${PIN_VERIFY_TITLE}    timeout=60s
-    Terminate Application    %{APP_PACKAGE=com.algorand.android}
-    Sleep    3s
-    Activate Application    %{APP_PACKAGE=com.algorand.android}
-    Sleep    5s
-    Reach Home Or Relaunch
-    Navigate To Settings Screen
-    Navigate To Security Settings
-    Assert Wallet Was Wiped
 
 TC-14 Shake To Lock Toggle Is Present And Settable
     [Documentation]    The ticket's second feature. Only the toggle is automatable — BrowserStack
