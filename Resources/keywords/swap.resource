@@ -231,8 +231,23 @@ Open Receive Asset Selector
     ${rows}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SWAP_RECEIVE_ASSET_ROW_ANY}    timeout=35s
     Safe Screenshot
+    # No rows is ambiguous on its own: an empty DEX response and a stale row locator look
+    # identical, and the list renders no empty state until a search filter is applied. So force
+    # one. With a filter the app MUST render either matching rows or "No Matching Assets"; a
+    # picker that renders neither is broken, and skipping there hid that for good.
+    IF    not ${rows}
+        Input Text    ${SWAP_ASSET_SEARCH}    USD
+        Sleep    2s
+        ${filtered}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${SWAP_RECEIVE_ASSET_ROW_ANY}    timeout=15s
+        ${empty_state}=    Run Keyword And Return Status
+        ...    Page Should Contain Text    No Matching Assets
+        Dismiss Asset Picker
+        Run Keyword If    not ${filtered} and not ${empty_state}    Fail
+        ...    Asset picker rendered neither rows nor the "No Matching Assets" empty state — the list is broken.
+        Skip    Receive (DEX) asset list is genuinely empty for this search on this run (backend-driven).
+    END
     Dismiss Asset Picker
-    Run Keyword If    not ${rows}    Skip    Receive (DEX) asset list did not populate on this run (backend-driven).
 
 Asset Search Filters The List
     [Documentation]    S-C-03: the picker search box filters the asset list. Deterministic: with rows
