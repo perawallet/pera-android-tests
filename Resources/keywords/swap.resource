@@ -500,7 +500,12 @@ Select Provider Manually
     ...    Wait Until Page Contains Element
     ...    ${SWAP_PROVIDER_APPLY}
     ...    timeout=15s
-    Run Keyword If    not ${opened}    Skip    Provider sheet did not open.
+    # Fail, not Skip: the precondition (a live quote) was established above, so the sheet is
+    # required to open. Skipping here reported a broken flow as a healthy run.
+    Run Keyword If
+    ...    not ${opened}
+    ...    Fail
+    ...    Provider sheet did not open after the tap, with the live quote its precondition needs already confirmed above — that is a product defect, not a missing precondition.
     ${alt}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element
     ...    ${SWAP_PROVIDER_OPTION_NONAUTO}
@@ -746,7 +751,12 @@ Dismissing Provider Sheet Discards Selection
     Click Element    ${SWAP_PROVIDER_ROW}
     ${opened}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_APPLY}    timeout=15s
-    Run Keyword If    not ${opened}    Skip    Provider sheet did not open.
+    # Fail, not Skip: the precondition (a live quote) was established above, so the sheet is
+    # required to open. Skipping here reported a broken flow as a healthy run.
+    Run Keyword If
+    ...    not ${opened}
+    ...    Fail
+    ...    Provider sheet did not open after the tap, with the live quote its precondition needs already confirmed above — that is a product defect, not a missing precondition.
     ${alt}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_OPTION_NONAUTO}    timeout=8s
     Run Keyword If    ${alt}    Click Element    ${SWAP_PROVIDER_OPTION_NONAUTO}
@@ -769,7 +779,12 @@ Selected Provider Persists Across Reopen
     Click Element    ${SWAP_PROVIDER_ROW}
     ${opened}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_APPLY}    timeout=15s
-    Run Keyword If    not ${opened}    Skip    Provider sheet did not open.
+    # Fail, not Skip: the precondition (a live quote) was established above, so the sheet is
+    # required to open. Skipping here reported a broken flow as a healthy run.
+    Run Keyword If
+    ...    not ${opened}
+    ...    Fail
+    ...    Provider sheet did not open after the tap, with the live quote its precondition needs already confirmed above — that is a product defect, not a missing precondition.
     ${alt}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_OPTION_NONAUTO}    timeout=8s
     Run Keyword If    not ${alt}    Run Keywords
@@ -916,7 +931,12 @@ Confirmation Minimum Received Respects Slippage
     Click Element    ${SWAP_BUTTON}
     ${opened}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SWAP_CONFIRM_SLIDE}    timeout=20s
-    Run Keyword If    not ${opened}    Skip    Confirmation did not open — requires a funded account (Tier-2).
+    # Fail, not Skip: the precondition (a live quote) was established above, so the sheet is
+    # required to open. Skipping here reported a broken flow as a healthy run.
+    Run Keyword If
+    ...    not ${opened}
+    ...    Fail
+    ...    Confirmation did not open after the tap, with the live quote its precondition needs already confirmed above — that is a product defect, not a missing precondition.
     ${min_raw}=    Confirmation Value Should Be Present    ${SWAP_CONFIRM_MIN_RECEIVED_VALUE}    Minimum received
     ${min}=    Extract First Number    ${min_raw}
     Run Keyword If    $min is None    Fail    Minimum received is not a readable number: ${min_raw}
@@ -1037,7 +1057,12 @@ Provider Sheet Lists A Price Per Provider
     Click Element    ${SWAP_PROVIDER_ROW}
     ${opened}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_APPLY}    timeout=15s
-    Run Keyword If    not ${opened}    Skip    Provider sheet did not open.
+    # Fail, not Skip: the precondition (a live quote) was established above, so the sheet is
+    # required to open. Skipping here reported a broken flow as a healthy run.
+    Run Keyword If
+    ...    not ${opened}
+    ...    Fail
+    ...    Provider sheet did not open after the tap, with the live quote its precondition needs already confirmed above — that is a product defect, not a missing precondition.
     ${alt}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SWAP_PROVIDER_OPTION_NONAUTO}    timeout=8s
     Run Keyword If    not ${alt}    Run Keywords
