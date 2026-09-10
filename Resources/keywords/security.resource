@@ -175,12 +175,19 @@ Settle On Home After Unlock
     ...                bare wait for account_selection_button times out on a perfectly healthy
     ...                app. Dismiss while polling instead.
     FOR    ${i}    IN RANGE    6
+        # The duress wipe clears preferences, so the app comes back in a fresh-install state and
+        # re-shows the onboarding Terms sheet. Measured on device: post-wipe the tree carries
+        # terms_agree_button and "I Agree" ON TOP of a perfectly normal Home — tab_menu_button is
+        # present but the sheet swallows the tap, which is why navigating to Settings kept timing
+        # out after a wipe. Clear the gate, not just the banners.
+        Run Keyword And Ignore Error    Handle Terms Gate If Present
         Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
         Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
         ${home}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=10s
         IF    ${home}    BREAK
     END
+    Run Keyword And Ignore Error    Handle Terms Gate If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
 
 Close Pin Sheet If Open
