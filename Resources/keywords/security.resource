@@ -13,6 +13,17 @@ Resource            ./common.resource
 Resource            ./settings.resource
 
 
+*** Variables ***
+# Single source of truth for the PIN fixtures. These live here, not only in the suites, because
+# the keywords take them as argument defaults — a default that referenced a suite variable broke
+# the keyword for any suite that did not happen to define it. Suites may still override.
+${REGULAR_PIN}          123456
+${DURESS_PIN}           654321
+${OTHER_PIN}            112233
+${NEW_REGULAR_PIN}      445566
+${NEW_DURESS_PIN}       778899
+
+
 *** Keywords ***
 Assert Duress Feature Available
     [Documentation]    Duress PIN is gated behind the Firebase Remote Config flag
@@ -110,8 +121,18 @@ Lock App
     ...                3s and 12s backgrounds do not lock at all, which is what made every
     ...                lock-dependent case here fail. Each call therefore costs just over two
     ...                minutes of wall clock — the reason this suite is split in two.
-    Background Application    125
-    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=45s
+    FOR    ${attempt}    IN RANGE    3
+        Background Application    125
+        ${locked}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=40s
+        IF    ${locked}    BREAK
+        Log    App did not lock on attempt ${attempt}; backgrounding again    level=WARN
+    END
+    # The lock only arms if React Native actually saw the background transition:
+    # setAutoLockStartedAt runs on that event, and checkAutoLock returns false while it is null.
+    # Appium's backgrounding does not always produce it, which is why this retries rather than
+    # trusting one hop — measured, the same keyword locks on some runs and not others.
+    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=40s
 
 Unlock With Pin
     [Documentation]    Enters a PIN at the lock screen. Does not assert the outcome — the caller
