@@ -52,9 +52,7 @@ TC-10 A Replaced Duress Pin Stops Wiping And The New One Wipes
     Unlock With Pin    ${DURESS_PIN}
     Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=20s
     # The replacement must wipe.
-    Unlock With Pin    ${NEW_DURESS_PIN}
-    Wait Until Page Does Not Contain Element    ${PIN_VERIFY_TITLE}    timeout=60s
-    Settle On Home After Unlock
+    Complete Duress Unlock    ${NEW_DURESS_PIN}
     Navigate To Settings Screen
     Navigate To Security Settings
     Assert Wallet Was Wiped
@@ -69,11 +67,9 @@ TC-05 Duress Pin Wipes The Wallet
     Assert Duress Feature Available
     Set Duress Pin    ${DURESS_PIN}
     Lock App
-    Unlock With Pin    ${DURESS_PIN}
-    Wait Until Page Does Not Contain Element    ${PIN_VERIFY_TITLE}    timeout=60s
+    Complete Duress Unlock    ${DURESS_PIN}
     # Nothing may announce the wipe — that would expose the user under duress.
     Page Should Not Contain Text    Duress
-    Settle On Home After Unlock
     Navigate To Settings Screen
     Navigate To Security Settings
     Assert Wallet Was Wiped
@@ -85,8 +81,7 @@ TC-06 The Wipe Survives An App Restart
     Assert Duress Feature Available
     Set Duress Pin    ${DURESS_PIN}
     Lock App
-    Unlock With Pin    ${DURESS_PIN}
-    Wait Until Page Does Not Contain Element    ${PIN_VERIFY_TITLE}    timeout=60s
+    Complete Duress Unlock    ${DURESS_PIN}
     Terminate Application    %{APP_PACKAGE=com.algorand.android}
     Sleep    3s
     Activate Application    %{APP_PACKAGE=com.algorand.android}

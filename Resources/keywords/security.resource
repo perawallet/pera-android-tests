@@ -96,6 +96,23 @@ Unlock With Pin
     Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=30s
     Enter Pin Digits    ${pin}
 
+Complete Duress Unlock
+    [Documentation]    Enters the duress PIN at the lock screen and waits for the wipe to finish.
+    ...
+    ...                The duress branch is deliberately slow and silent: useLockScreen raises a
+    ...                "Logging in" overlay, runs performDuressWipe (wipe, then provision a decoy
+    ...                HD account), and only then unlocks. Treating it like a normal unlock — wait
+    ...                for the lock title to go, then navigate — races the wipe and lands on a
+    ...                half-built Home, which is why the wipe cases failed on the Menu tab.
+    [Arguments]    ${pin}
+    Unlock With Pin    ${pin}
+    # The overlay may come and go quickly; its absence is not an error, so only its persistence
+    # is waited on.
+    Run Keyword And Ignore Error
+    ...    Wait Until Page Does Not Contain Element    ${PIN_LOGGING_IN}    timeout=120s
+    Wait Until Page Does Not Contain Element    ${PIN_VERIFY_TITLE}    timeout=60s
+    Settle On Home After Unlock
+
 Settle On Home After Unlock
     [Documentation]    Waits out the post-unlock transition and clears what can sit over Home.
     ...                A successful unlock does not land on Home instantly — the overlay tears

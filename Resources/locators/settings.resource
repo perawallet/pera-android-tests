@@ -48,6 +48,7 @@ ${PIN_EDIT_CLOSE}                               accessibility_id=close-button
 ${PIN_SETUP_TITLE}                              xpath=//*[contains(@text,'Choose your')]
 ${PIN_CONFIRM_TITLE}                            xpath=//*[contains(@text,'Re-enter your')]
 ${PIN_VERIFY_TITLE}                             xpath=//*[contains(@text,'Enter your PIN')]
+${PIN_LOGGING_IN}                               xpath=//*[contains(@text,'Logging in')]
 ${PIN_CHANGE_OLD_TITLE}                         xpath=//*[contains(@text,'Enter your old')]
 ${DURESS_MATCHES_REGULAR_ERROR}                 xpath=//*[contains(@text,'must be different from your regular PIN')]
 ${SETTINGS_SECURITY_ASSET_FREEZE_TOGGLE}        accessibility_id=settings_security_asset_freeze_toggle
