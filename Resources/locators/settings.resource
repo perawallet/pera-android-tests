@@ -32,6 +32,23 @@ ${SETTINGS_SECURITY_PIN_TOGGLE}                 accessibility_id=settings_securi
 ${SETTINGS_SECURITY_PIN_EDIT_CLOSE}             xpath=//*[@content-desc='close-button' or @name='close-button']
 ${SETTINGS_SECURITY_ADVANCED_PANEL_HEADER}      xpath=//*[@content-desc='Advanced Security Settings' or @name='Advanced Security Settings']
 ${SETTINGS_SECURITY_REKEY_TOGGLE}               accessibility_id=settings_security_rekey_toggle
+
+# ─── PERA-4283 Duress PIN / shake-to-lock ────────────────────────────────────
+# Both toggles are gated behind the Firebase Remote Config flag `enable_duress_pin`
+# (local default false), so their ABSENCE means the flag is off for this build, not
+# that the locator is stale. Keywords must say which of the two it is.
+${SETTINGS_SECURITY_DURESS_TOGGLE}              accessibility_id=settings_security_duress_pin_toggle
+${SETTINGS_SECURITY_SHAKE_TOGGLE}               accessibility_id=settings_security_shake_to_lock_toggle
+${PIN_EDIT_VIEW}                                accessibility_id=settings_security_pin_edit_view
+${PIN_EDIT_CLOSE}                               accessibility_id=close-button
+# The PIN sheet has one testID for the whole view and none per step, so the step is
+# identified by its title text. Titles carry a newline ("Choose your\n6-digit PIN"),
+# hence contains() on the first line only.
+${PIN_SETUP_TITLE}                              xpath=//*[contains(@text,'Choose your')]
+${PIN_CONFIRM_TITLE}                            xpath=//*[contains(@text,'Re-enter your')]
+${PIN_VERIFY_TITLE}                             xpath=//*[contains(@text,'Enter your PIN')]
+${PIN_CHANGE_OLD_TITLE}                         xpath=//*[contains(@text,'Enter your old')]
+${DURESS_MATCHES_REGULAR_ERROR}                 xpath=//*[contains(@text,'must be different from your regular PIN')]
 ${SETTINGS_SECURITY_ASSET_FREEZE_TOGGLE}        accessibility_id=settings_security_asset_freeze_toggle
 
 # ── Theme settings ──────────────────────────────────────────────────────────
