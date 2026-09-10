@@ -77,10 +77,17 @@ Set Duress Pin
     Wait Until Page Does Not Contain Element    ${PIN_EDIT_VIEW}    timeout=20s
 
 Lock App
-    [Documentation]    Backgrounds and reopens the app so AutoLockGuard raises the lock screen.
-    ...                Asserted by the unlock title, since the lock overlay carries no testID.
-    Background Application    3
-    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=30s
+    [Documentation]    Backgrounds the app long enough for the auto-lock to expire, then asserts
+    ...                the lock screen (by its title — the overlay carries no testID).
+    ...
+    ...                125s is not padding: AUTO_LOCK_TIMEOUT_MS is 2 minutes
+    ...                (packages/security/src/constants.ts), and usePinCode only reports the lock
+    ...                as expired when the elapsed background time EXCEEDS it. Measured on device:
+    ...                3s and 12s backgrounds do not lock at all, which is what made every
+    ...                lock-dependent case here fail. Each call therefore costs just over two
+    ...                minutes of wall clock — the reason this suite is split in two.
+    Background Application    125
+    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=45s
 
 Unlock With Pin
     [Documentation]    Enters a PIN at the lock screen. Does not assert the outcome — the caller
