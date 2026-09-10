@@ -29,6 +29,7 @@ ${SETTINGS_REMOVE_ALL_ACCOUNTS_BUTTON}          accessibility_id=settings_remove
 
 # ── Security settings ───────────────────────────────────────────────────────
 ${SETTINGS_SECURITY_PIN_TOGGLE}                 accessibility_id=settings_security_pin_toggle
+${SETTINGS_SECURITY_CHANGE_PIN_BUTTON}          accessibility_id=settings_security_change_pin_button
 ${SETTINGS_SECURITY_PIN_EDIT_CLOSE}             xpath=//*[@content-desc='close-button' or @name='close-button']
 ${SETTINGS_SECURITY_ADVANCED_PANEL_HEADER}      xpath=//*[@content-desc='Advanced Security Settings' or @name='Advanced Security Settings']
 ${SETTINGS_SECURITY_REKEY_TOGGLE}               accessibility_id=settings_security_rekey_toggle
