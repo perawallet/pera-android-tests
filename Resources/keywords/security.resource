@@ -96,6 +96,21 @@ Unlock With Pin
     Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=30s
     Enter Pin Digits    ${pin}
 
+Settle On Home After Unlock
+    [Documentation]    Waits out the post-unlock transition and clears what can sit over Home.
+    ...                A successful unlock does not land on Home instantly — the overlay tears
+    ...                down, and on the wipe path a decoy account is provisioned first — so a
+    ...                bare wait for account_selection_button times out on a perfectly healthy
+    ...                app. Dismiss while polling instead.
+    FOR    ${i}    IN RANGE    6
+        Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+        Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+        ${home}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=10s
+        IF    ${home}    BREAK
+    END
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+
 Close Pin Sheet If Open
     [Documentation]    The PIN sheet sets enablePanDownToClose and enableCloseOnBackdropPress to
     ...                false, so its close button is the only way out. A negative case that leaves
