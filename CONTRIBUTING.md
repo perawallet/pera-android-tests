@@ -22,6 +22,13 @@ pre-commit install
    and add negative/validation cases. Avoid wrapping the *only* assertion of a keyword in
    `Run Keyword And Ignore Error` (that makes it un-failable).
 
+5. **Keep a suite under ~45 minutes of wall clock.** Each suite runs as its own process, and
+   `browserstack-sdk` kills a process at 60 minutes: the case in flight is reported as
+   `Execution terminated by signal` and every case after it as a fatal error, whatever their real
+   state — it reads as a product hang and is not one. Passing `--processtimeout` does not change
+   this; the SDK re-applies its own default. At roughly 4 minutes a case that means about a dozen
+   cases, so split into a `<Name>Part2Test` suite rather than growing past it.
+
 ## Before you push
 
 ```bash
