@@ -63,8 +63,32 @@ Set Regular Pin
     Wait Until Page Does Not Contain Element    ${PIN_EDIT_VIEW}    timeout=20s
 
 Start Duress Pin Setup
-    [Documentation]    Taps the duress toggle and waits for the setup step of the PIN sheet.
+    [Documentation]    Taps the duress toggle and waits for the SETUP step of the PIN sheet.
+    ...
+    ...                The toggle is context-sensitive: OFF opens setup ("Choose your"), ON opens
+    ...                the disable flow ("Enter your PIN"). If the tap lands on an ON toggle we
+    ...                answer the verify step to clear it and tap again, rather than waiting out a
+    ...                title that is never coming — and if neither step appears, we say so instead
+    ...                of reporting a bare timeout that names no cause.
+    [Arguments]    ${regular_pin}=${REGULAR_PIN}
     Click Element    ${SETTINGS_SECURITY_DURESS_TOGGLE}
+    ${setup}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${PIN_SETUP_TITLE}    timeout=15s
+    Return From Keyword If    ${setup}
+    ${verify}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${PIN_VERIFY_TITLE}
+    IF    ${verify}
+        # The toggle was ON: this is the disable flow. Clear it, then start setup properly.
+        Enter Pin Digits    ${regular_pin}
+        Run Keyword And Ignore Error
+        ...    Wait Until Page Does Not Contain Element    ${PIN_EDIT_VIEW}    timeout=20s
+        Run Keyword And Ignore Error    Close Pin Sheet If Open
+        Click Element    ${SETTINGS_SECURITY_DURESS_TOGGLE}
+    END
+    ${open}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${PIN_EDIT_VIEW}
+    Run Keyword If    not ${open}    Fail
+    ...    Tapping the duress toggle opened no PIN sheet at all — the toggle is not reachable or not responding.
     Wait Until Page Contains Element    ${PIN_SETUP_TITLE}    timeout=20s
 
 Set Duress Pin
