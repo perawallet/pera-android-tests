@@ -392,8 +392,19 @@ Wait For App Ready
     ...                welcome wait then expires before the app has painted anything. Overlays are
     ...                cleared on every pass because the dev-launcher intro, the RN dev menu and a
     ...                LogBox error can each appear part-way through that load.
-    [Arguments]    ${timeout_passes}=60
-    FOR    ${i}    IN RANGE    ${timeout_passes}
+    ...
+    ...                Bounded on the CLOCK, not on a pass count. Every pass costs five page-source
+    ...                round trips, and on a loaded device those run seconds apiece — so a budget of
+    ...                60 passes spans anywhere from three minutes to half an hour. In the release
+    ...                gate it outlived the step's own 30-minute timeout, so the gate was killed
+    ...                before this keyword could report anything: no verdict, no named test, and a
+    ...                24-line log that never said the app had not reached welcome. A clock bound
+    ...                fails inside the step instead, which is the one thing the gate exists to say.
+    ...                The pass ceiling is kept only so the loop cannot spin: at 3s minimum per pass
+    ...                it can never be reached before the deadline.
+    [Arguments]    ${timeout}=600
+    ${deadline}=    Evaluate    time.monotonic() + ${timeout}    modules=time
+    FOR    ${i}    IN RANGE    ${timeout}
         Dismiss System Permission Dialog If Present
         Dismiss Dev Launcher Overlays If Present
         Dismiss LogBox If Present
@@ -402,9 +413,11 @@ Wait For App Ready
         ${home}=    Run Keyword And Return Status
         ...    Page Should Contain Element    ${ACCOUNT_SELECTION_BUTTON}
         Return From Keyword If    ${welcome} or ${home}
+        ${expired}=    Evaluate    time.monotonic() >= ${deadline}    modules=time
+        IF    ${expired}    BREAK
         Sleep    3s
     END
-    Fail    App did not reach welcome or home within ${timeout_passes} passes
+    Fail    App did not reach welcome or home within ${timeout}s
 
 Setup Test Account
     [Documentation]    Creates or imports a test account and lands on the account screen.
