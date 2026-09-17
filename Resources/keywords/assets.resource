@@ -77,7 +77,17 @@ Open Manage Assets Sheet
     [Documentation]    PERA-4686: tap the manage (sliders) button -> the manage-assets sheet with
     ...                sort / filter / remove entries. Self-closes via backdrop.
     Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
-    Click Element    ${AST_MANAGE_BUTTON}
+    # Retry through Click Element Center: the manage control is an icon-only button whose touch
+    # target a plain Click Element can miss entirely — the sheet then never opens and the failure
+    # reads as a missing sort row rather than a missed tap, which is how it presented on device.
+    FOR    ${attempt}    IN RANGE    3
+        Run Keyword And Ignore Error    Click Element Center    ${AST_MANAGE_BUTTON}
+        ${opened}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${AST_MANAGE_SORT}    timeout=10s
+        IF    ${opened}    BREAK
+        Log    Manage-assets sheet did not open (attempt ${attempt}); retrying    level=WARN
+        Sleep    1s
+    END
     Wait Until Page Contains Element    ${AST_MANAGE_SORT}    timeout=15s
     Page Should Contain Element    ${AST_MANAGE_FILTER}
     Safe Screenshot
