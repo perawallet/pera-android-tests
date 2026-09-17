@@ -51,6 +51,12 @@ Assert Duress Feature Available
         Skip    ${why}
     END
 
+Get Duress Toggle State
+    [Documentation]    Reads the duress switch. Android exposes it through `checked`.
+    ${raw}=    Get Element Attribute    ${SETTINGS_SECURITY_DURESS_TOGGLE}    checked
+    ${state}=    Evaluate    str($raw).strip().lower() in ('1', 'true')
+    RETURN    ${state}
+
 Enter Pin Digits
     [Documentation]    Types a 6-digit PIN on the numpad. The sheet advances by itself on the
     ...                sixth digit — there is no confirm button to press.
