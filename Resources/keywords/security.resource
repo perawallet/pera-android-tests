@@ -82,6 +82,9 @@ Start Duress Pin Setup
     ...                title that is never coming — and if neither step appears, we say so instead
     ...                of reporting a bare timeout that names no cause.
     [Arguments]    ${regular_pin}=${REGULAR_PIN}
+    # A sheet left open by a previous case swallows the toggle tap (it cannot be dismissed by
+    # backdrop or swipe), so clear it before tapping rather than tapping into it.
+    Run Keyword And Ignore Error    Close Pin Sheet If Open
     Click Element    ${SETTINGS_SECURITY_DURESS_TOGGLE}
     ${setup}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${PIN_SETUP_TITLE}    timeout=15s
@@ -100,7 +103,15 @@ Start Duress Pin Setup
     ...    Page Should Contain Element    ${PIN_EDIT_VIEW}
     Run Keyword If    not ${open}    Fail
     ...    Tapping the duress toggle opened no PIN sheet at all — the toggle is not reachable or not responding.
-    Wait Until Page Contains Element    ${PIN_SETUP_TITLE}    timeout=20s
+    # Name the step we actually landed on. A bare wait here reported only "Choose your did not
+    # appear", which is true of every wrong state and says nothing about which one.
+    ${on_setup}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${PIN_SETUP_TITLE}    timeout=20s
+    Return From Keyword If    ${on_setup}
+    ${confirm}=    Run Keyword And Return Status    Page Should Contain Element    ${PIN_CONFIRM_TITLE}
+    ${verify2}=    Run Keyword And Return Status    Page Should Contain Element    ${PIN_VERIFY_TITLE}
+    Fail    PIN sheet is open but not on the setup step (confirm=${confirm} verify=${verify2}) —
+    ...    the duress flow started from an unexpected state.
 
 Set Duress Pin
     [Documentation]    Full happy-path duress setup: setup digits, confirm digits, sheet closes.
