@@ -78,11 +78,15 @@ TC-15 Repeated Wrong Pins Lock The User Out Without Wiping
         Unlock With Pin    ${OTHER_PIN}
         Sleep    1s
     END
-    # Still on the lock screen, and emphatically not wiped: five wrong guesses must cost the
-    # attacker time, not the user their wallet.
-    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=20s
-    # The lockout is 30s and doubles per block; wait it out, then the real PIN must still work.
+    # Five wrong PINs swap the PIN pad for the LockoutView — asserting the unlock title here was
+    # asserting the wrong screen. What matters is that the attacker is held off and the wallet is
+    # untouched: the lockout is shown, and Reset All Data is offered rather than performed.
+    Wait Until Page Contains Element    ${PIN_LOCKOUT_VIEW}    timeout=20s
+    Page Should Contain Element    ${PIN_LOCKOUT_RESET_BUTTON}
+    # INITIAL_LOCKOUT_SECONDS is 30 and doubles per block; wait it out, then the PIN pad must
+    # come back and the real PIN must still work.
     Sleep    35s
+    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=30s
     Unlock With Pin    ${REGULAR_PIN}
     Settle After Normal Unlock
     Assert Regular Pin Is Still Set
