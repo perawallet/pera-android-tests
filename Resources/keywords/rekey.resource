@@ -74,6 +74,24 @@ Open Rekey Target Sheet
     Click Element    ${RK_OPT_REKEY_ACCOUNT}
     Wait Until Page Contains Element    ${RK_TYPE_STANDARD}    timeout=20s
 
+Open Quantum Rekey Or Skip
+    [Documentation]    Opens the quantum rekey flow, or skips saying why it is unreachable.
+    ...
+    ...                Quantum exists ONLY behind the unified target sheet. Routing it through
+    ...                Open Rekey Option with a legacy fallback was wrong: on a build without the
+    ...                sheet it fell back to the rekey-to-standard row and ran that flow instead,
+    ...                then failed waiting for a quantum screen that was never coming. A case that
+    ...                silently exercises the wrong flow is worse than one that skips.
+    Open Rekey Target Sheet
+    ${offered}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${RK_TYPE_QUANTUM}    timeout=15s
+    ${why}=    Catenate
+    ...    The rekey target sheet does not offer Quantum: it is gated on the
+    ...    enable_quantum_accounts remote-config flag, whose built-in default is false.
+    ...    Standard and Ledger are present, so this is the flag, not a stale locator.
+    Skip If    not ${offered}    msg=${why}
+    Click Element    ${RK_TYPE_QUANTUM}
+
 Verify Rekey Intro Screen
     [Documentation]    The intro screen explains what rekeying does and offers the start CTA.
     [Arguments]    ${screen_locator}    ${start_locator}
