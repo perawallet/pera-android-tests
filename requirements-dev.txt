@@ -1,4 +1,8 @@
 # Dev-only tooling (lint / format / pre-commit). NOT installed by the CI test run (requirements.txt).
 # Install:  pip install -r requirements-dev.txt && pre-commit install
-robotframework-robocop==9.0.0
+# Kept at 8.6.0 to match the lint workflow, which pins this version explicitly
+# rather than reading this file. A newer robocop formats differently, so a
+# developer on 9.x would reformat files that CI then rejects at 8.6.0. Bump both
+# together, with the reformat in the same change.
+robotframework-robocop==8.6.0
 pre-commit>=4.6.2
