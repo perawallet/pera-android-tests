@@ -42,12 +42,20 @@ Open Rekey Option
     # Distinguish "this wallet is not offered this target" from "the rekey entry is gone".
     # The first is correct app behaviour; the second is a regression the old blanket skip hid.
     IF    not ${available}
-        ${entry_exists}=    Run Keyword And Return Status
+        # Work out WHY it is absent before deciding. On the legacy menu a specific target is
+        # legitimately missing when the wallet cannot use it — rekey-to-shared needs a multisig
+        # account, rekey-to-ledger a paired device — so a skip is right. What must NOT pass
+        # quietly is the whole menu having moved: no unified entry AND no other legacy rekey row.
+        ${unified_entry}=    Run Keyword And Return Status
         ...    Scroll Options Sheet Until Visible    ${RK_OPT_REKEY_ACCOUNT}
+        ${legacy_menu}=    Run Keyword And Return Status
+        ...    Scroll Options Sheet Until Visible    ${RK_OPT_TO_STANDARD}
+        ${scan_entry}=    Run Keyword And Return Status
+        ...    Scroll Options Sheet Until Visible    ${RK_OPT_SCAN_REKEYED}
         Run Keyword If
-        ...    not ${entry_exists}
+        ...    not ${unified_entry} and not ${legacy_menu} and not ${scan_entry}
         ...    Fail
-        ...    Account options offer neither ${option_locator} nor the unified rekey-account entry — the rekey menu changed.
+        ...    Account options expose no rekey entry at all — not ${option_locator}, not the unified rekey-account entry, not any other rekey row. The menu changed.
         Skip    Account options do not offer ${option_locator} for this wallet composition
     END
     Click Element    ${option_locator}
