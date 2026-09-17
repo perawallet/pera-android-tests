@@ -292,6 +292,35 @@ Ensure Duress Pin Disabled
     END
     Run Keyword And Ignore Error    Close Pin Sheet If Open
 
+Restore Regular Pin
+    [Documentation]    Changes the regular PIN back after a case that altered it, so the suite
+    ...                returns to the state every other case and the shared anchor assume. A test
+    ...                that changes global state and leaves it changed breaks its successors, not
+    ...                itself — which is exactly how this showed up: the next case failed in setup.
+    [Arguments]    ${current}    ${target}
+    Run Keyword And Ignore Error    Unlock If Locked    ${current}
+    Run Keyword And Ignore Error    Close Pin Sheet If Open
+    ${on_security}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${SETTINGS_SECURITY_CHANGE_PIN_BUTTON}
+    IF    not ${on_security}
+        Run Keyword And Ignore Error    Ensure Security Screen With Regular Pin    ${current}
+    END
+    Run Keyword And Ignore Error    Click Element    ${SETTINGS_SECURITY_CHANGE_PIN_BUTTON}
+    ${asked}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${PIN_CHANGE_OLD_TITLE}    timeout=20s
+    IF    ${asked}
+        Enter Pin Digits    ${current}
+        Run Keyword And Ignore Error
+        ...    Wait Until Page Contains Element    ${PIN_SETUP_TITLE}    timeout=20s
+        Enter Pin Digits    ${target}
+        Run Keyword And Ignore Error
+        ...    Wait Until Page Contains Element    ${PIN_CONFIRM_TITLE}    timeout=20s
+        Enter Pin Digits    ${target}
+        Run Keyword And Ignore Error
+        ...    Wait Until Page Does Not Contain Element    ${PIN_EDIT_VIEW}    timeout=20s
+    END
+    Run Keyword And Ignore Error    Close Pin Sheet If Open
+
 Assert Regular Pin Is Still Set
     [Documentation]    Proves no wipe occurred. A duress wipe clears preferences, so the PIN would
     ...                be gone; asserting the toggle is still on is a stronger check than "we
