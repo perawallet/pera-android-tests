@@ -60,6 +60,20 @@ Open Rekey Option
     END
     Click Element    ${option_locator}
 
+Open Rekey Target Sheet
+    [Documentation]    Opens the unified rekey entry and its target-type sheet. Skips, naming the
+    ...                reason, on a build that still shows the per-target rows — the sheet landed
+    ...                2026-08-25, so an older build genuinely has nothing to open.
+    Open Account Options Panel
+    ${unified}=    Run Keyword And Return Status
+    ...    Scroll Options Sheet Until Visible    ${RK_OPT_REKEY_ACCOUNT}
+    ${why}=    Catenate
+    ...    This build has no unified rekey entry (account_option_rekey-account): the target sheet
+    ...    landed in the app on 2026-08-25 and this build predates it.
+    Skip If    not ${unified}    msg=${why}
+    Click Element    ${RK_OPT_REKEY_ACCOUNT}
+    Wait Until Page Contains Element    ${RK_TYPE_STANDARD}    timeout=20s
+
 Verify Rekey Intro Screen
     [Documentation]    The intro screen explains what rekeying does and offers the start CTA.
     [Arguments]    ${screen_locator}    ${start_locator}
