@@ -19,12 +19,37 @@ Open Rekey Option
     ...                offered when a shared (multisig) account exists, and rekey-to-ledger needs a
     ...                paired device. Skip rather than fail when the entry the case needs is not
     ...                offered — the absence is correct app behaviour, not a regression.
-    [Arguments]    ${option_locator}
+    [Arguments]    ${option_locator}    ${target_type}=${EMPTY}
     Open Account Options Panel
+    # Newer builds (PERA-4971, 2026-08-25) replaced the per-target rows with ONE
+    # 'rekey-account' entry that opens a target-type sheet. Prefer it when present and fall
+    # back to the legacy row, so these cases work on the build under test (v7.1.0-rc.2, which
+    # predates the change) AND on anything newer. Without this the suite would not fail when
+    # the app changed — it would SKIP, blaming wallet composition.
+    ${unified}=    Run Keyword And Return Status
+    ...    Scroll Options Sheet Until Visible    ${RK_OPT_REKEY_ACCOUNT}
+    IF    ${unified} and '${target_type}' != '${EMPTY}'
+        Click Element    ${RK_OPT_REKEY_ACCOUNT}
+        ${offered}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${target_type}    timeout=15s
+        Skip If    not ${offered}
+        ...    msg=Rekey target sheet does not offer ${target_type} (quantum is gated on enable_quantum_accounts)
+        Click Element    ${target_type}
+        RETURN
+    END
     ${available}=    Run Keyword And Return Status
     ...    Scroll Options Sheet Until Visible    ${option_locator}
-    Skip If    not ${available}
-    ...    msg=Account options do not offer ${option_locator} for this wallet composition
+    # Distinguish "this wallet is not offered this target" from "the rekey entry is gone".
+    # The first is correct app behaviour; the second is a regression the old blanket skip hid.
+    IF    not ${available}
+        ${entry_exists}=    Run Keyword And Return Status
+        ...    Scroll Options Sheet Until Visible    ${RK_OPT_REKEY_ACCOUNT}
+        Run Keyword If
+        ...    not ${entry_exists}
+        ...    Fail
+        ...    Account options offer neither ${option_locator} nor the unified rekey-account entry — the rekey menu changed.
+        Skip    Account options do not offer ${option_locator} for this wallet composition
+    END
     Click Element    ${option_locator}
 
 Verify Rekey Intro Screen

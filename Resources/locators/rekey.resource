@@ -15,6 +15,29 @@ ${RK_OPT_TO_STANDARD}               xpath=//*[@resource-id='account_option_rekey
 ${RK_OPT_TO_SHARED}                 xpath=//*[@resource-id='account_option_rekey-to-shared' or @content-desc='account_option_rekey-to-shared']
 ${RK_OPT_TO_LEDGER}                 xpath=//*[@resource-id='account_option_rekey-to-ledger' or @content-desc='account_option_rekey-to-ledger']
 ${RK_OPT_SCAN_REKEYED}              xpath=//*[@resource-id='account_option_scan-rekeyed' or @content-desc='account_option_scan-rekeyed']
+# ── Unified rekey menu (PERA-4971, app 2026-08-25) ────────────────────────────
+# The per-target rows above were replaced by ONE 'rekey-account' entry that opens a
+# target-type sheet. Builds older than 2026-08-25 (including v7.1.0-rc.2, which these
+# suites run against) still show the old rows, so both shapes are kept and the keyword
+# tries the new one first.
+${RK_OPT_REKEY_ACCOUNT}             xpath=//*[@resource-id='account_option_rekey-account' or @content-desc='account_option_rekey-account']
+${RK_TYPE_STANDARD}                 accessibility_id=rekey_option_standard
+${RK_TYPE_LEDGER}                   accessibility_id=rekey_option_ledger
+# Quantum is gated on the enable_quantum_accounts remote-config flag (default false), so
+# its ABSENCE means the flag is off — not that the locator is stale.
+${RK_TYPE_QUANTUM}                  accessibility_id=rekey_option_quantum
+
+# ── Rekey to quantum ──────────────────────────────────────────────────────────
+${RK_QTM_INTRO_SCREEN}              xpath=//*[@resource-id='rekey-to-quantum-intro-screen' or @content-desc='rekey-to-quantum-intro-screen']
+${RK_QTM_INTRO_START}               accessibility_id=rekey-to-quantum-intro-start
+${RK_QTM_SELECT_TARGET_SCREEN}      xpath=//*[@resource-id='rekey-to-quantum-select-target-screen' or @content-desc='rekey-to-quantum-select-target-screen']
+${RK_QTM_CONFIRM_SCREEN}            xpath=//*[@resource-id='rekey-to-quantum-confirm-screen' or @content-desc='rekey-to-quantum-confirm-screen']
+${RK_QTM_CONFIRM_CTA}               accessibility_id=rekey-to-quantum-confirm-cta
+${RK_QTM_UNDERFUNDED_NOTICE}        xpath=//*[@resource-id='rekey-to-quantum-underfunded-notice' or @content-desc='rekey-to-quantum-underfunded-notice']
+
+# ── Warning sheets (previously untested) ──────────────────────────────────────
+${RK_STD_PREV_REKEY_WARNING}        xpath=//*[@resource-id='rekey-to-standard-previous-rekey-warning-sheet' or @content-desc='rekey-to-standard-previous-rekey-warning-sheet']
+${RK_QUANTUM_DOWNGRADE_WARNING}     xpath=//*[@resource-id='quantum-downgrade-warning-sheet' or @content-desc='quantum-downgrade-warning-sheet']
 # ── Rekey to standard ──────────────────────────────────────────────────────────
 ${RK_STD_INTRO_SCREEN}              xpath=//*[@resource-id='rekey-to-standard-intro-screen' or @content-desc='rekey-to-standard-intro-screen']
 ${RK_STD_INTRO_START}               accessibility_id=rekey-to-standard-intro-start
