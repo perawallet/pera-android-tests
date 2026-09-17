@@ -45,32 +45,32 @@ AST-03 Asset Detail Opens For ALGO
 AST-M1 Manage Assets Sheet Opens
     [Documentation]    PERA-4686: staged until a build carries manage_assets_button. Opens the manage
     ...                sheet (sort/filter/remove entries).
-    [Tags]    regression    ExcludeFromCI    p1    severity:major    reliability:stable    needs-testid
+    [Tags]    regression    p1    severity:major    reliability:stable
     Open Manage Assets Sheet
 
 AST-M4 Remove Assets Screen Opens
     [Documentation]    Runs before the sort/filter cases: opening the manage->sort/filter nested
     ...                sub-sheets repeatedly leaves the manage sheet unable to re-render on a 4th
     ...                open in the shared session, so the destructive-remove case takes a clean slot.
-    [Tags]    regression    ExcludeFromCI    p1    severity:major    reliability:stable    needs-testid
+    [Tags]    regression    p1    severity:major    reliability:stable
     Open Remove Assets Screen
 
 AST-M2 Asset Sort Options Render
-    [Tags]    regression    ExcludeFromCI    p1    severity:major    reliability:stable    needs-testid
+    [Tags]    regression    p1    severity:major    reliability:stable
     Verify Asset Sort Options
 
 AST-M3 Asset Filter Options Render
-    [Tags]    regression    ExcludeFromCI    p1    severity:major    reliability:stable    needs-testid
+    [Tags]    regression    p1    severity:major    reliability:stable
     Verify Asset Filter Options
 
 AST-P2-1 Apply Asset Sort
     [Documentation]    PERA-4686 Phase-2: manage -> sort -> pick option -> Apply
     ...                (asset_sort_apply_button) -> back on the account overview. Needs the Phase-2 build.
-    [Tags]    regression    ExcludeFromCI    p1    severity:major    reliability:stable    needs-testid
+    [Tags]    regression    p1    severity:major    reliability:stable
     Apply Asset Sort
 
 AST-P2-2 Apply Asset Filter
     [Documentation]    PERA-4686 Phase-2: manage -> filter -> toggle -> Apply
     ...                (asset_filter_apply_button) -> back on the account overview. Needs the Phase-2 build.
-    [Tags]    regression    ExcludeFromCI    p1    severity:major    reliability:stable    needs-testid
+    [Tags]    regression    p1    severity:major    reliability:stable
     Apply Asset Filter

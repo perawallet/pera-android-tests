@@ -49,12 +49,17 @@ ${AST_APP_PACKAGE}                  %{APP_PACKAGE=com.algorand.android}
 
 # --- Manage sheet + sort/filter/remove (PERA-4686 manage button + existing inner testIDs) ---
 ${AST_MANAGE_BUTTON}                accessibility_id=manage_assets_button
-${AST_MANAGE_SORT}                  accessibility_id=manage_assets_sort
-${AST_MANAGE_FILTER}                accessibility_id=manage_assets_filter
+# These rows are PWTouchableOpacity with a plain testID. On Android RN maps testID to
+# resource-id, while accessibility_id matches content-desc — which is only set from
+# accessibilityLabel. So accessibility_id never matched them, which is why every manage-sheet
+# case failed on a sheet that was open. manage_assets_remove already used the dual form; these
+# did not.
+${AST_MANAGE_SORT}                  xpath=//*[@resource-id='manage_assets_sort' or @content-desc='manage_assets_sort']
+${AST_MANAGE_FILTER}                xpath=//*[@resource-id='manage_assets_filter' or @content-desc='manage_assets_filter']
 ${AST_MANAGE_REMOVE}                xpath=//*[@resource-id='manage_assets_remove' or @content-desc='manage_assets_remove']
 ${AST_SORT_OPTION_ANY}              xpath=//*[starts-with(@resource-id,'asset_sort_option_') or starts-with(@content-desc,'asset_sort_option_')]
-${AST_FILTER_HIDE_ZERO}             accessibility_id=asset_filter_hide_zero_balance
-${AST_FILTER_DISPLAY_NFTS}          accessibility_id=asset_filter_display_nfts
+${AST_FILTER_HIDE_ZERO}             xpath=//*[@resource-id='asset_filter_hide_zero_balance' or @content-desc='asset_filter_hide_zero_balance']
+${AST_FILTER_DISPLAY_NFTS}          xpath=//*[@resource-id='asset_filter_display_nfts' or @content-desc='asset_filter_display_nfts']
 ${AST_REMOVE_ASSETS_SCREEN}         xpath=//*[@resource-id='remove_assets_screen' or @content-desc='remove_assets_screen']
 # --- Phase-2 (PERA-4686) NEW testIDs: sort/filter Apply + asset-detail action buttons + select-all ---
 ${AST_SORT_APPLY_BUTTON}            xpath=//*[@resource-id='asset_sort_apply_button' or @content-desc='asset_sort_apply_button']
