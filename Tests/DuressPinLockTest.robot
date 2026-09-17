@@ -45,6 +45,7 @@ TC-04 Regular Pin Unlocks Without Wiping
     Assert Duress Feature Available
     Set Duress Pin    ${DURESS_PIN}
     Lock App
+    Unlock With Pin    ${REGULAR_PIN}
     Settle After Normal Unlock
     Assert Regular Pin Is Still Set
 
@@ -76,5 +77,6 @@ TC-11 Disabling The Duress Pin Stops It Wiping
     Unlock With Pin    ${DURESS_PIN}
     # Former duress PIN is now simply wrong: still locked, and nothing wiped.
     Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=20s
+    Unlock With Pin    ${REGULAR_PIN}
     Settle After Normal Unlock
     Assert Regular Pin Is Still Set
