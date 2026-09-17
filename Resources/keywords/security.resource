@@ -179,6 +179,17 @@ Complete Duress Unlock
     Sleep    5s
     Settle On Home After Unlock
 
+Settle After Normal Unlock
+    [Documentation]    Waits out a NORMAL unlock, which returns you where you were rather than to
+    ...                Home. The lock overlay simply lifts, so a case that backgrounded from the
+    ...                Security screen is back on the Security screen — waiting for
+    ...                account_selection_button there times out on a perfectly healthy app. Only
+    ...                the duress path lands on Home, because the wipe resets navigation, which is
+    ...                why the wipe cases pass with the Home wait and these did not.
+    Wait Until Page Does Not Contain Element    ${PIN_VERIFY_TITLE}    timeout=45s
+    Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+    Wait Until Page Contains Element    ${SETTINGS_SECURITY_PIN_TOGGLE}    timeout=30s
+
 Settle On Home After Unlock
     [Documentation]    Waits out the post-unlock transition and clears what can sit over Home.
     ...                A successful unlock does not land on Home instantly — the overlay tears
