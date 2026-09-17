@@ -57,11 +57,12 @@ TC-09 Changing The Regular Pin Leaves Duress Intact
     Unlock With Pin    ${REGULAR_PIN}
     Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=20s
     Unlock With Pin    ${NEW_REGULAR_PIN}
-    Wait Until Page Does Not Contain Element    ${PIN_VERIFY_TITLE}    timeout=30s
-    Navigate To Settings Screen
-    Navigate To Security Settings
+    Settle After Normal Unlock
     Assert Regular Pin Is Still Set
-    [Teardown]    Ensure Security Screen With Regular Pin    ${NEW_REGULAR_PIN}
+    # Put the regular PIN back. This case is the only one that changes it, and every other case
+    # (and the shared anchor) assumes ${REGULAR_PIN} — leaving it changed made the NEXT case
+    # unable to unlock at all, so it failed in setup on a Home screen it could never reach.
+    [Teardown]    Restore Regular Pin    ${NEW_REGULAR_PIN}    ${REGULAR_PIN}
 
 TC-15 Repeated Wrong Pins Lock The User Out Without Wiping
     [Documentation]    The ticket lists attempt-counter/lockout behaviour under regression areas
