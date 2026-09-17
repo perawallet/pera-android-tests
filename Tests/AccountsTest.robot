@@ -56,31 +56,43 @@ ACC-R1 Remove Account Shows Confirmation Then Cancel
     [Documentation]    PERA-4686: staged until a build carries the account-options-row testIDs.
     ...                Opens Remove via account_option_remove-account, asserts remove_account_confirm_button,
     ...                then dismisses WITHOUT executing (assert-only). Un-exclude once the build lands.
-    [Tags]    regression    ExcludeFromCI    p1    severity:major    reliability:stable    needs-testid
+    [Tags]    regression    p1    severity:major    reliability:stable
     Remove Account Shows Confirmation
 
 ACC-R2 Rename Account Updates Name
     [Documentation]    PERA-4686: rename via account_option_rename-account → rename_account_input →
     ...                rename_account_save_button; assert the new name shows. Non-destructive.
-    [Tags]    regression    ExcludeFromCI    p1    severity:major    reliability:stable    needs-testid
+    [Tags]    regression    p1    severity:major    reliability:stable
     Rename Account Updates Name
 
 ACC-R3 View Passphrase Reveal
     [Documentation]    PERA-4686: account_option_view-passphrase → acknowledge (4 rows) → reveal →
     ...                passphrase grid. Read-only; reveals the throwaway test wallet's mnemonic only.
-    [Tags]    smoke    ExcludeFromCI    p0    severity:blocker    reliability:stable    needs-testid
+    [Tags]    smoke    p0    severity:blocker    reliability:stable
     View Passphrase Reveal
 
 ACC-P2-1 Switch Account Via Switcher Row
     [Documentation]    PERA-4686 Phase-2: add a 2nd account, then SELECT it from the switcher via the
     ...                per-account row testID (account_switcher_row_<address>). Runs after the ACC-R
     ...                cases so its extra account doesn't disturb them. Needs the Phase-2 testID build.
-    [Tags]    regression    ExcludeFromCI    p1    severity:major    reliability:stable    needs-testid
+    [Tags]    regression
+    ...       ExcludeFromCI
+    ...       p1
+    ...       severity:major
+    ...       reliability:stable
+    ...       needs-testid
+    ...       needs-build-2026-08-24
     Switch Account Via Switcher Row
 
 ACC-P2-2 Remove Account Executes
     [Documentation]    PERA-4686 Phase-2: remove an account for REAL (adds one first so the wallet is
     ...                never wiped) via the backup-warning Continue + confirm testIDs; asserts the
     ...                switcher row count drops by one. Needs the Phase-2 testID build.
-    [Tags]    regression    ExcludeFromCI    p1    severity:major    reliability:stable    needs-testid
+    [Tags]    regression
+    ...       ExcludeFromCI
+    ...       p1
+    ...       severity:major
+    ...       reliability:stable
+    ...       needs-testid
+    ...       needs-build-2026-08-24
     Remove Account Executes
