@@ -76,6 +76,17 @@ Open ALGO Asset Detail
 Open Manage Assets Sheet
     [Documentation]    PERA-4686: tap the manage (sliders) button -> the manage-assets sheet with
     ...                sort / filter / remove entries. Self-closes via backdrop.
+    # Relaunch first. A device probe showed the manage control opens first time on a FRESH app,
+    # so the locator and the tap were never the problem: the add-asset cases that run before these
+    # leave a sheet the backdrop tap and Back could not clear, and it swallowed every attempt.
+    # Relaunching is the only deterministic way back to a clean account screen, and it costs
+    # nothing here — no state these cases need survives in the sheet anyway.
+    Run Keyword And Ignore Error    Terminate Application    %{APP_PACKAGE=com.algorand.android}
+    Sleep    2s
+    Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.android}
+    Sleep    5s
+    Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+    Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
     # Retry through Click Element Center: the manage control is an icon-only button whose touch
     # target a plain Click Element can miss entirely — the sheet then never opens and the failure
