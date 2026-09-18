@@ -2,6 +2,10 @@
 Library     AppiumLibrary
 Resource    ../locators/multisig.resource
 Resource    ../locators/accounts.resource
+# D-04 drives the unified rekey entry and asserts the target sheet never opened, so it needs the
+# rekey locators and the shared options-sheet keywords.
+Resource    ../locators/rekey.resource
+Resource    ../keywords/accounts.resource
 Resource    ../keywords/common.resource
 
 
@@ -890,10 +894,17 @@ Watch Account Cannot Be Added As Participant Test
     Navigate Back To Home
 
 No Standard Rekey Options For Shared Account Test
-    [Documentation]    D-04: for a SIGNABLE shared account (the wallet holds a signer — the own
-    ...                account is a participant, so canSign=true), the account options expose
-    ...                "Rekey to Shared Account" but NOT standard "Rekey to Ledger"/"Rekey to
-    ...                Standard". Creates such an account, opens its options, asserts, dismisses.
+    [Documentation]    D-04: a SIGNABLE shared account can be rekeyed only to another shared
+    ...                account — never to standard or to a Ledger.
+    ...
+    ...                The app asserts that by ROUTING, not by listing: handleRekeyAccount sends a
+    ...                shared account straight to the rekey-to-shared intro and never opens the
+    ...                target sheet, because that sheet would hold a single row. So there is no
+    ...                'Rekey to Shared' row to find, and this case used to look for one.
+    ...
+    ...                Asserting the routing is the stronger claim anyway: reaching the shared
+    ...                intro while the standard and Ledger targets are nowhere on screen proves the
+    ...                restriction, where a visible row only ever suggested it.
     Navigate To Create Multisig Screen
     Add Own Wallet Account As Participant
     Add Participant By Address    ${PARTICIPANT_1}
@@ -902,21 +913,14 @@ No Standard Rekey Options For Shared Account Test
     Proceed To Name Screen
     Complete Creation With Custom Name    D04Shared
     Open Account Options For Account    D04Shared
-    # 'Rekey to Shared Account' may sit lower in the options sheet — scroll it into view.
-    ${rekey_shared}=    Set Variable
-    ...    xpath=//*[contains(@text,'Rekey to Shared') or contains(@content-desc,'Rekey to Shared')]
-    ${visible}=    Run Keyword And Return Status    Element Should Be Visible    ${rekey_shared}
-    IF    not ${visible}
-        Swipe By Percent    50    80    50    30
-        Sleep    1s
-    END
-    Wait Until Page Contains Element    ${rekey_shared}    timeout=10s
-    Page Should Not Contain Element
-    ...    xpath=//*[contains(@text,'Rekey to Ledger') or contains(@content-desc,'Rekey to Ledger')]
-    Page Should Not Contain Element
-    ...    xpath=//*[contains(@text,'Rekey to Standard') or contains(@content-desc,'Rekey to Standard')]
+    Scroll Options Sheet Until Visible    ${RK_OPT_REKEY_ACCOUNT}
+    Click Element    ${RK_OPT_REKEY_ACCOUNT}
+    Wait Until Page Contains Element    ${RK_SHARED_INTRO_SCREEN}    timeout=20s
+    # The target sheet must never have appeared: its rows are what a shared account may not use.
+    Page Should Not Contain Element    ${RK_TYPE_STANDARD}
+    Page Should Not Contain Element    ${RK_TYPE_LEDGER}
     Safe Screenshot
-    Dismiss Account Options Sheet
+    Run Keyword And Ignore Error    common.Robust Back
 
 Tap At Coordinates
     [Documentation]    Taps at absolute screen coordinates.
