@@ -4,6 +4,8 @@
 #      MNEMONIC_24_REKEYED_ACCOUNT are read from env by Resources/variables/common.resource.
 #      A run without them fails 7 Onboarding/Rekey import tests for no reason - which is
 #      exactly what polluted the 2026-08-22 baseline.
+#   0. NO --processtimeout. The browserstack-sdk wrapper re-applies pabot's own 3600s
+#      default, so passing it changes nothing; splitting long suites is the real fix.
 #   2. PER-SUITE ISOLATION + timestamped output. One suite hanging, or a BrowserStack
 #      observability blip, can no longer take the rest of the run with it, and a second
 #      invocation cannot wipe the previous results.
@@ -21,7 +23,7 @@ SUITES="${SUITES:-$(ls Tests/*.robot | xargs -n1 basename | sed 's/\.robot//' | 
 for s in $SUITES; do
   log="$OUT/$s.log"
   echo "=== $s START $(date +%H:%M:%S) ==="
-  browserstack-sdk robot --processtimeout 21600 --outputdir "$OUT/$s" --exclude ExcludeFromCI "Tests/$s.robot" > "$log" 2>&1 &
+  browserstack-sdk robot --outputdir "$OUT/$s" --exclude ExcludeFromCI "Tests/$s.robot" > "$log" 2>&1 &
   pid=$!; start=$(date +%s)
   while kill -0 "$pid" 2>/dev/null; do
     sleep 30; now=$(date +%s)
