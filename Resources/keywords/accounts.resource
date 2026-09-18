@@ -70,6 +70,8 @@ Return To Account Home
     Run Keyword And Ignore Error    Click Element    ${ACC_PASSPHRASE_ACK_CANCEL}
     Peel Open Bottom Sheets
     Leave Receive QR If Open
+    # The switcher is a drawer: the peel above cannot reach it.
+    Run Keyword And Ignore Error    Close Account Switcher
     ${home}=    Account Home Is Foreground
     Return From Keyword If    ${home}
     # Pop more than once: a case can leave a pushed screen over a sheet, and one Back clears only
@@ -327,6 +329,31 @@ Add Account To Wallet
     Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
     Wait Until Page Contains Element    ${ACC_SELECTION_BUTTON}    timeout=60s
 
+Close Account Switcher
+    [Documentation]    Dismiss the account switcher, which is a DRAWER, not a bottom sheet.
+    ...
+    ...                It has no close control and the bottom-sheet backdrop does not dismiss it —
+    ...                the app dismisses it by swiping it away. Callers that tapped the backdrop
+    ...                were left with the drawer still over Home, and every later tap landed on it.
+    ${open}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MENU_ADD_BUTTON}
+    Return From Keyword If    not ${open}
+    ${h}=    Get Window Height
+    ${w}=    Get Window Width
+    ${y}=    Evaluate    int(${h} / 2)
+    FOR    ${attempt}    IN RANGE    3
+        Run Keyword And Ignore Error
+        ...    Swipe
+        ...    start_x=${{int(${w} * 0.75)}}
+        ...    start_y=${y}
+        ...    end_x=${{int(${w} * 0.05)}}
+        ...    end_y=${y}
+        ...    duration=500
+        Sleep    1s
+        ${gone}=    Run Keyword And Return Status
+        ...    Page Should Not Contain Element    ${ACC_MENU_ADD_BUTTON}
+        IF    ${gone}    BREAK
+    END
+
 Count Switcher Rows
     [Documentation]    Open the switcher and return the count of testID'd per-account rows
     ...                (account_switcher_row_<address>). Closes nothing — caller manages the sheet.
@@ -357,8 +384,7 @@ Remove Account Executes
     ...                by exactly one. Destructive but self-contained (nets to the prior account count).
     Add Account To Wallet
     ${before}=    Count Switcher Rows
-    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
-    Sleep    1s
+    Close Account Switcher
     Open Account Options Panel
     Scroll Options Sheet Until Visible    ${ACC_OPT_REMOVE}
     Click Element    ${ACC_OPT_REMOVE}
@@ -369,8 +395,8 @@ Remove Account Executes
     Click Element    ${ACC_REMOVE_CONFIRM_BUTTON}
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=30s
     ${after}=    Count Switcher Rows
+    Close Account Switcher
     Should Be True    ${after} == ${before} - 1    Removal did not drop the account count (${before} -> ${after})
-    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
     Safe Screenshot
 
 View Passphrase Reveal
