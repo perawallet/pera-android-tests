@@ -849,9 +849,17 @@ Import Watch Account For Multisig
     ...                Account → enter address → submit → finish. Tolerant if already present.
     Open Account Menu
     Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
-    Wait Until Page Contains Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}    timeout=20s
-    Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
-    Sleep    2s
+    # 'See other options' is a COLLAPSE toggle: it renders only while the extra entries are hidden,
+    # and the screen can open with them already expanded — where waiting for it times out on a
+    # screen that is perfectly correct. Wait for the watch entry itself, and only reach for the
+    # toggle when the entries are actually collapsed.
+    ${watch_shown}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=10s
+    IF    not ${watch_shown}
+        Wait Until Page Contains Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}    timeout=20s
+        Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+        Sleep    2s
+    END
     Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
     Click Element    ${ADD_ACCOUNT_WATCH_BUTTON}
     Wait Until Page Contains Element    ${CREATE_WATCH_ACCOUNT_BUTTON}    timeout=15s
