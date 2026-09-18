@@ -39,17 +39,19 @@ Leave Receive QR If Open
     Wait Until Page Does Not Contain Element    ${ACC_RECEIVE_QR_CODE}    timeout=30s
 
 Account Home Is Foreground
-    [Documentation]    Whether the account screen is the TOP screen, not merely present.
+    [Documentation]    Whether the account screen is the TOP surface — no sheet and no pushed
+    ...                screen over it — rather than merely present.
     ...
-    ...                Android keeps the screen underneath a pushed screen in the page source, so
-    ...                more_button reads as present while the receive QR view is stacked on top of
-    ...                it. Every check that asked only whether more_button existed therefore passed
-    ...                on the QR screen, which is how a case that left that screen open handed the
-    ...                next case a Home that was not tappable: the taps landed on the QR view and
-    ...                the options sheet never opened.
+    ...                Android keeps whatever is underneath in the page source, so more_button reads
+    ...                as present under an open bottom sheet and under the receive QR view alike.
+    ...                Every check that asked only whether more_button existed therefore passed in
+    ...                both cases, and the teardowns returned having cleared nothing: a case that
+    ...                skipped with the account-options sheet open handed the next case a Home it
+    ...                could not tap, and an entire rekey suite failed on a missing option row.
     ${more}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
+    ${sheet}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_BOTTOM_SHEET_BACKDROP}
     ${pushed}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_RECEIVE_QR_CODE}
-    ${foreground}=    Evaluate    ${more} and not ${pushed}
+    ${foreground}=    Evaluate    ${more} and not ${sheet} and not ${pushed}
     RETURN    ${foreground}
 
 Return To Account Home
