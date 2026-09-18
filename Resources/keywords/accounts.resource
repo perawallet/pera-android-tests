@@ -169,9 +169,23 @@ Open Account Options Panel
     [Documentation]    PERA-4686: open the account-options sheet and LEAVE it open (unlike
     ...                'Open Account Options Sheet', which self-closes via the backdrop for ACC-05).
     ...                Anchors on the always-present top option (copy-address).
-    Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=40s
-    Click Element    ${ACC_MORE_BUTTON}
-    Wait Until Page Contains Element    ${ACC_OPT_COPY_ADDRESS}    timeout=20s
+    # Retry the tap, peeling any sheet left open first. A device probe on a fresh app showed the
+    # sheet opening with every option row exposed under both resource-id and content-desc, so
+    # neither the locator nor the testIDs were ever the problem: these cases run after the sheet
+    # cases, and a backdrop one of those left behind swallows this tap. The sheet then never opens
+    # and the failure reads as a missing option row rather than as the missed tap it is.
+    # Deliberately no relaunch here — it re-triggers the PIN prompt, which cascades further.
+    FOR    ${attempt}    IN RANGE    3
+        Run Keyword And Ignore Error    Peel Open Bottom Sheets
+        Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=40s
+        Run Keyword And Ignore Error    Click Element    ${ACC_MORE_BUTTON}
+        ${opened}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ACC_OPT_COPY_ADDRESS}    timeout=10s
+        IF    ${opened}    BREAK
+        Log    Account-options sheet did not open (attempt ${attempt}); retrying    level=WARN
+        Sleep    1s
+    END
+    Wait Until Page Contains Element    ${ACC_OPT_COPY_ADDRESS}    timeout=15s
     Safe Screenshot
 
 Scroll Options Sheet Until Visible
