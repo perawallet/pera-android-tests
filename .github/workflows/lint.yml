@@ -38,5 +38,11 @@ jobs:
       - name: Lint (report-only)
         run: robocop check Tests/ Resources/ || true
 
+      # Robot resolves variables when a keyword runs, so --dryrun cannot see a name that does
+      # not exist; inside Run Keyword And Ignore Error the failure is swallowed entirely and the
+      # step silently does nothing. This gate resolves each suite's own import graph.
+      - name: Variable-scope gate (blocking)
+        run: python3 scripts/check_variable_scope.py
+
       - name: Send-address security gate (blocking)
         run: python3 scripts/check_send_addresses.py
