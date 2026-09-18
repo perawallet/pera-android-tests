@@ -13,6 +13,9 @@ Library             AppiumLibrary
 # ── Entry points (account options sheet — pressable rows, resource-id like the other options) ──
 ${RK_OPT_TO_STANDARD}               xpath=//*[@resource-id='account_option_rekey-to-standard' or @content-desc='account_option_rekey-to-standard']
 ${RK_OPT_TO_SHARED}                 xpath=//*[@resource-id='account_option_rekey-to-shared' or @content-desc='account_option_rekey-to-shared']
+# A shared account skips the target sheet entirely and lands here: it can only be rekeyed to
+# another shared account, so the sheet would hold a single row (useAccountOptions.handleRekeyAccount).
+${RK_SHARED_INTRO_SCREEN}           xpath=//*[@resource-id='rekey-to-shared-intro-screen' or @content-desc='rekey-to-shared-intro-screen']
 ${RK_OPT_TO_LEDGER}                 xpath=//*[@resource-id='account_option_rekey-to-ledger' or @content-desc='account_option_rekey-to-ledger']
 ${RK_OPT_SCAN_REKEYED}              xpath=//*[@resource-id='account_option_scan-rekeyed' or @content-desc='account_option_scan-rekeyed']
 # ── Unified rekey menu (PERA-4971, app 2026-08-25) ────────────────────────────
