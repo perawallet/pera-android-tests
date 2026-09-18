@@ -28,6 +28,12 @@ ${ACC_MENU_ADD_BUTTON}              accessibility_id=account_menu_add_account_bu
 ${ACC_MENU_SEARCH_BUTTON}           xpath=//*[@resource-id='account_drawer_search_button' or @content-desc='account_drawer_search_button' or @resource-id='account_menu_search_button' or @content-desc='account_menu_search_button']
 ${ACC_MENU_CLOSE_BUTTON}            xpath=//*[@resource-id='account_menu_close_button' or @content-desc='account_menu_close_button']
 # --- Add-account options screen ---
+# The first slot on Add Account is one of two entries, never both: a wallet that already has an HD
+# wallet is offered 'add account', one that does not is offered 'create universal wallet'
+# (useAddAccountScreen: hasHDWallet && ... / !hasHDWallet && ...). Callers that just want a second
+# account must accept whichever is showing.
+${ACC_ADD_ADD_BUTTON}               accessibility_id=add_account_add_button
+${ACC_ADD_CREATE_WALLET_BUTTON}     accessibility_id=add_account_create_universal_wallet_button
 ${ACC_ADD_IMPORT_BUTTON}            accessibility_id=add_account_import_button
 ${ACC_ADD_WATCH_BUTTON}             accessibility_id=add_account_watch_button
 ${ACC_ADD_SEE_OTHER_BUTTON}         accessibility_id=add_account_see_other_options_button

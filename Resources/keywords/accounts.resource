@@ -295,13 +295,24 @@ Rename Account Updates Name
     Safe Screenshot
 
 Add Account To Wallet
-    [Documentation]    Phase-2 helper: create a new account inside the current wallet via the switcher
-    ...                '+' (fund-free). The new account becomes active on Home. Uses the add-account
-    ...                create path (add_account_add_button -> name_account_finish_button).
+    [Documentation]    Phase-2 helper: create a new account inside the current wallet via the
+    ...                switcher '+' (fund-free). The new account becomes active on Home.
+    ...
+    ...                The first entry is one of two, never both: a wallet that already has an HD
+    ...                wallet is offered 'add account', one that does not is offered 'create
+    ...                universal wallet'. Naming only the first made this helper depend on how the
+    ...                suite's wallet happened to be created — it worked for the rekey suite and
+    ...                timed out for the accounts suite on the very same screen.
     Open Account Switcher
     Click Element    ${ACC_MENU_ADD_BUTTON}
-    Wait Until Page Contains Element    ${ADD_ACCOUNT_ADD_BUTTON}    timeout=20s
-    Click Element    ${ADD_ACCOUNT_ADD_BUTTON}
+    ${has_add}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${ACC_ADD_ADD_BUTTON}    timeout=15s
+    IF    ${has_add}
+        Click Element    ${ACC_ADD_ADD_BUTTON}
+    ELSE
+        Wait Until Page Contains Element    ${ACC_ADD_CREATE_WALLET_BUTTON}    timeout=20s
+        Click Element    ${ACC_ADD_CREATE_WALLET_BUTTON}
+    END
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=60s
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
     Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
