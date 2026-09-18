@@ -70,6 +70,10 @@ ${ACC_REMOVE_BACKUP_CONTINUE}       accessibility_id=remove_account_backup_conti
 ${ACC_REMOVE_BACKUP_CANCEL}         accessibility_id=remove_account_backup_cancel_button
 
 # --- Receive QR (shared with send/receive) ---
+# The receive QR view is a PUSHED screen. Its marker is what tells Home apart from Home with this
+# screen stacked on it: Android keeps the screen underneath in the page source, so more_button is
+# present either way.
+${ACC_RECEIVE_QR_CODE}              xpath=//*[@resource-id='receive_qr_code' or @content-desc='receive_qr_code']
 ${ACC_RECEIVE_COPY_ADDRESS}         accessibility_id=receive_copy_address_button
 ${ACC_RECEIVE_SHARE_ADDRESS}        accessibility_id=receive_share_address_button
 
