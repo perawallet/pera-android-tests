@@ -23,14 +23,14 @@ RK-01 Rekey To Standard Intro Opens From Account Options
     [Documentation]    The rekey-to-standard entry in the account options sheet opens the intro
     ...                screen explaining the operation, with a start CTA.
     [Tags]    Rekey    rekey_standard    smoke
-    Open Rekey Option    ${RK_OPT_TO_STANDARD}
+    Open Rekey Option    ${RK_OPT_TO_STANDARD}    ${RK_TYPE_STANDARD}
     Verify Rekey Intro Screen    ${RK_STD_INTRO_SCREEN}    ${RK_STD_INTRO_START}
 
 RK-02 Rekey To Standard Intro Reaches Target Selection
     [Documentation]    Starting from the intro advances to the account picker that lists the
     ...                accounts this one may be rekeyed to.
     [Tags]    Rekey    rekey_standard    regression
-    Open Rekey Option    ${RK_OPT_TO_STANDARD}
+    Open Rekey Option    ${RK_OPT_TO_STANDARD}    ${RK_TYPE_STANDARD}
     Verify Rekey Intro Screen    ${RK_STD_INTRO_SCREEN}    ${RK_STD_INTRO_START}
     Start Rekey From Intro    ${RK_STD_INTRO_START}    ${RK_STD_SELECT_TARGET_SCREEN}
     Verify Rekey Select Target Screen    ${RK_STD_SELECT_TARGET_SCREEN}
@@ -85,7 +85,7 @@ RK-08 Rekey To Ledger Intro Opens From Account Options
     [Documentation]    The ledger destination opens its intro screen. Advancing past it needs a
     ...                paired Ledger over BLE, so this stops at the intro and the rest is excluded.
     [Tags]    Rekey    rekey_ledger    ExcludeFromCI
-    Open Rekey Option    ${RK_OPT_TO_LEDGER}
+    Open Rekey Option    ${RK_OPT_TO_LEDGER}    ${RK_TYPE_LEDGER}
     Verify Rekey Intro Screen    ${RK_LDG_INTRO_SCREEN}    ${RK_LDG_INTRO_START}
 
 # ─── Funded: confirm + success ────────────────────────────────────────────────
@@ -98,7 +98,7 @@ RK-09 Rekey To Standard Reaches Confirmation
     ...                the funded execution tier (cf. REK-01, which asserts the underfunded guard
     ...                instead). Run it once a funded 2-account fixture exists.
     [Tags]    Rekey    rekey_standard    critical    mnemonic    ExcludeFromCI
-    Open Rekey Option    ${RK_OPT_TO_STANDARD}
+    Open Rekey Option    ${RK_OPT_TO_STANDARD}    ${RK_TYPE_STANDARD}
     Start Rekey From Intro    ${RK_STD_INTRO_START}    ${RK_STD_SELECT_TARGET_SCREEN}
     Click Element    ${RK_TARGET_ROW_ANY}
     Wait Until Page Contains Element    ${RK_STD_CONFIRM_SCREEN}    timeout=20s
