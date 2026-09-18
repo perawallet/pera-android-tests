@@ -16,6 +16,24 @@ Resource            ../keywords/common.resource
 
 
 *** Keywords ***
+Leave Receive QR If Open
+    [Documentation]    Exit the receive QR view, which Back does not pop.
+    ...
+    ...                The screen ships no close control and driver.back() leaves it up, but it
+    ...                keeps the tab bar, so the Home tab is a reliable way out. Without this the
+    ...                screen stays over Home and every later tap lands on it instead.
+    ${qr}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_RECEIVE_QR_CODE}
+    Return From Keyword If    not ${qr}
+    FOR    ${attempt}    IN RANGE    3
+        Run Keyword And Ignore Error    Click Element    ${ACC_HOME_TAB}
+        Sleep    1s
+        ${gone}=    Run Keyword And Return Status
+        ...    Page Should Not Contain Element    ${ACC_RECEIVE_QR_CODE}
+        IF    ${gone}    BREAK
+        Run Keyword And Ignore Error    common.Robust Back
+        Sleep    1s
+    END
+
 Account Home Is Foreground
     [Documentation]    Whether the account screen is the TOP screen, not merely present.
     ...
@@ -41,7 +59,12 @@ Return To Account Home
     Run Keyword If    ${pin}    Run Keyword And Ignore Error    Click Element    ${PIN_DONT_ASK_BUTTON}
     # A remove/backup confirm sub-view (from ACC-R1) blocks the backdrop; cancel it first.
     Run Keyword And Ignore Error    Click Element    ${ACC_REMOVE_CANCEL_LABEL}
+    # The passphrase acknowledgement sheet has no backdrop and owns its dismissal, so peeling
+    # cannot reach it. Left open by a view-passphrase case it swallows every later sheet-open
+    # tap, which is how an entire rekey run failed on a missing option row.
+    Run Keyword And Ignore Error    Click Element    ${ACC_PASSPHRASE_ACK_CANCEL}
     Peel Open Bottom Sheets
+    Leave Receive QR If Open
     ${home}=    Account Home Is Foreground
     Return From Keyword If    ${home}
     # Pop more than once: a case can leave a pushed screen over a sheet, and one Back clears only
@@ -161,6 +184,7 @@ Open Receive QR From Panel
     # source behind this screen, so that wait passed even when Back had not popped anything, and
     # the next case inherited an untappable Home.
     Run Keyword And Ignore Error    common.Robust Back
+    Leave Receive QR If Open
     Wait Until Page Does Not Contain Element    ${ACC_RECEIVE_QR_CODE}    timeout=15s
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=15s
 

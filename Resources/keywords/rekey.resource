@@ -116,7 +116,7 @@ Leave Rekey Flow
     [Documentation]    Returns to the account home from anywhere in a rekey flow. Rekey screens are
     ...                pushed, so pop with the system back button until Home is back.
     FOR    ${i}    IN RANGE    4
-        ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
+        ${home}=    Account Home Is Foreground
         Return From Keyword If    ${home}
         Run Keyword And Ignore Error    Go Back
         Sleep    1s
@@ -168,17 +168,25 @@ Skip Rescan Rekeyed
 Return To Account Home From Rekey
     [Documentation]    Test teardown — the rekey/rescan screens are PUSHED (not sheets), so the native
     ...                back key pops them; clear any residual account-options backdrop, then confirm the
-    ...                account detail (more_button) is back.
+    ...                account detail is back.
+    ...
+    ...                Home is judged by Account Home Is Foreground, not by more_button being present:
+    ...                Android keeps the screen underneath a pushed screen in the page source, so that
+    ...                check returned true while a pushed screen was still on top and this teardown
+    ...                returned without clearing anything.
     FOR    ${i}    IN RANGE    6
-        ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
+        ${home}=    Account Home Is Foreground
         Return From Keyword If    ${home}
-        # Close an OPEN bottom sheet first (a case that Skip-ped inside Open Rekey Option leaves the
-        # scrolled account-options sheet up; Robust Back alone doesn't reliably dismiss it and the
-        # next case's Open Account Options Panel then fails at the copy-address anchor). Backdrop
-        # dismiss → recheck Home → only then pop a pushed rekey/rescan screen with Back.
+        # The passphrase acknowledgement sheet has no backdrop and owns its dismissal, so neither
+        # the backdrop tap nor Back reaches it. Left up by a view-passphrase case it swallowed
+        # every later sheet-open tap, which is what failed this suite wholesale.
+        Run Keyword And Ignore Error    Click Element    ${ACC_PASSPHRASE_ACK_CANCEL}
+        # Close an OPEN bottom sheet next (a case that Skip-ped inside Open Rekey Option leaves the
+        # scrolled account-options sheet up; Robust Back alone doesn't reliably dismiss it).
         Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
         Sleep    0.5s
-        ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
+        Leave Receive QR If Open
+        ${home}=    Account Home Is Foreground
         Return From Keyword If    ${home}
         Run Keyword And Ignore Error    common.Robust Back
         Sleep    1s
