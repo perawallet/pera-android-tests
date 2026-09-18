@@ -76,12 +76,12 @@ ACC-P2-1 Switch Account Via Switcher Row
     ...                per-account row testID (account_switcher_row_<address>). Runs after the ACC-R
     ...                cases so its extra account doesn't disturb them. Needs the Phase-2 testID build.
     [Tags]    regression
-    ...       ExcludeFromCI
-    ...       p1
-    ...       severity:major
-    ...       reliability:stable
-    ...       needs-testid
-    ...       needs-build-2026-08-24
+    ...    ExcludeFromCI
+    ...    p1
+    ...    severity:major
+    ...    reliability:stable
+    ...    needs-testid
+    ...    needs-build-2026-08-24
     Switch Account Via Switcher Row
 
 ACC-P2-2 Remove Account Executes
@@ -89,10 +89,10 @@ ACC-P2-2 Remove Account Executes
     ...                never wiped) via the backup-warning Continue + confirm testIDs; asserts the
     ...                switcher row count drops by one. Needs the Phase-2 testID build.
     [Tags]    regression
-    ...       ExcludeFromCI
-    ...       p1
-    ...       severity:major
-    ...       reliability:stable
-    ...       needs-testid
-    ...       needs-build-2026-08-24
+    ...    ExcludeFromCI
+    ...    p1
+    ...    severity:major
+    ...    reliability:stable
+    ...    needs-testid
+    ...    needs-build-2026-08-24
     Remove Account Executes
