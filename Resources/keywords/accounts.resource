@@ -17,22 +17,26 @@ Resource            ../keywords/common.resource
 
 *** Keywords ***
 Leave Receive QR If Open
-    [Documentation]    Exit the receive QR view, which Back does not pop.
+    [Documentation]    Exit the receive QR view, relaunching if it will not close any other way.
     ...
-    ...                The screen ships no close control and driver.back() leaves it up, but it
-    ...                keeps the tab bar, so the Home tab is a reliable way out. Without this the
-    ...                screen stays over Home and every later tap lands on it instead.
+    ...                The screen's only dismissal is a navigation-header icon that carries no
+    ...                testID, so there is nothing to tap for it. driver.back() does not pop the
+    ...                screen, and the Home tab is not usable either: the tab bar shows in the page
+    ...                source because it sits BEHIND this screen, not because it is reachable.
+    ...                Left up, it swallows every later tap and the next cases fail on whatever
+    ...                element they wanted.
+    ...
+    ...                Relaunching is therefore the only guaranteed way out. It is safe here —
+    ...                Relaunch App resolves the package and clears the PIN prompt and banners —
+    ...                and no state these cases need survives on this screen.
     ${qr}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_RECEIVE_QR_CODE}
     Return From Keyword If    not ${qr}
-    FOR    ${attempt}    IN RANGE    3
-        Run Keyword And Ignore Error    Click Element    ${ACC_HOME_TAB}
-        Sleep    1s
-        ${gone}=    Run Keyword And Return Status
-        ...    Page Should Not Contain Element    ${ACC_RECEIVE_QR_CODE}
-        IF    ${gone}    BREAK
-        Run Keyword And Ignore Error    common.Robust Back
-        Sleep    1s
-    END
+    Run Keyword And Ignore Error    common.Robust Back
+    Sleep    1s
+    ${gone}=    Run Keyword And Return Status    Page Should Not Contain Element    ${ACC_RECEIVE_QR_CODE}
+    Return From Keyword If    ${gone}
+    common.Relaunch App
+    Wait Until Page Does Not Contain Element    ${ACC_RECEIVE_QR_CODE}    timeout=30s
 
 Account Home Is Foreground
     [Documentation]    Whether the account screen is the TOP screen, not merely present.
@@ -172,18 +176,17 @@ Open Account Options Sheet
 
 Open Receive QR From Panel
     [Documentation]    ACC-06: the Receive action on the button panel opens the receive QR view
-    ...                (copy + share address controls). The QR view is a PUSHED screen, not a
-    ...                backdrop sheet, so it self-closes with the Android back key (matches the
-    ...                send/receive suite) and we confirm Home is back before the next test.
+    ...                (copy + share address controls). The QR view is a PUSHED screen whose only
+    ...                dismissal is an untestIDed navigation-header icon: the back key does not pop
+    ...                it, so Leave Receive QR If Open relaunches as the guaranteed exit.
     Wait Until Page Contains Element    ${ACC_RECEIVE_BUTTON}    timeout=30s
     Click Element    ${ACC_RECEIVE_BUTTON}
     Wait Until Page Contains Element    ${ACC_RECEIVE_COPY_ADDRESS}    timeout=20s
     Page Should Contain Element    ${ACC_RECEIVE_SHARE_ADDRESS}
     Safe Screenshot
     # Assert the QR view is GONE. Waiting for more_button proves nothing here: it is in the page
-    # source behind this screen, so that wait passed even when Back had not popped anything, and
-    # the next case inherited an untappable Home.
-    Run Keyword And Ignore Error    common.Robust Back
+    # source behind this screen, so that wait passed even when nothing had been popped, and the
+    # next case inherited an untappable Home.
     Leave Receive QR If Open
     Wait Until Page Does Not Contain Element    ${ACC_RECEIVE_QR_CODE}    timeout=15s
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=15s
