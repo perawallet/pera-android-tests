@@ -75,7 +75,8 @@ Open ALGO Asset Detail
 
 Open Manage Assets Sheet
     [Documentation]    PERA-4686: tap the manage (sliders) button -> the manage-assets sheet with
-    ...                sort / filter / remove entries. Self-closes via backdrop.
+    ...                sort / filter / remove entries. Leaves the sheet OPEN: every caller needs it
+    ...                open, and the relaunch at the top of this keyword is what clears a stale one.
     # Relaunch first. A device probe showed the manage control opens first time on a FRESH app,
     # so the locator and the tap were never the problem: the add-asset cases that run before these
     # leave a sheet the backdrop tap and Back could not clear, and it swallowed every attempt.
@@ -102,12 +103,10 @@ Open Manage Assets Sheet
     Wait Until Page Contains Element    ${AST_MANAGE_SORT}    timeout=15s
     Page Should Contain Element    ${AST_MANAGE_FILTER}
     Safe Screenshot
-    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
 
 Verify Asset Sort Options
     [Documentation]    PERA-4686: manage -> sort -> the asset-sort options render.
-    Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
-    Click Element    ${AST_MANAGE_BUTTON}
+    Open Manage Assets Sheet
     Wait Until Page Contains Element    ${AST_MANAGE_SORT}    timeout=15s
     Click Element    ${AST_MANAGE_SORT}
     Wait Until Page Contains Element    ${AST_SORT_OPTION_ANY}    timeout=15s
@@ -116,8 +115,7 @@ Verify Asset Sort Options
 
 Verify Asset Filter Options
     [Documentation]    PERA-4686: manage -> filter -> the asset-filter toggles render.
-    Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
-    Click Element    ${AST_MANAGE_BUTTON}
+    Open Manage Assets Sheet
     Wait Until Page Contains Element    ${AST_MANAGE_FILTER}    timeout=15s
     Click Element    ${AST_MANAGE_FILTER}
     Wait Until Page Contains Element    ${AST_FILTER_HIDE_ZERO}    timeout=15s
@@ -127,8 +125,7 @@ Verify Asset Filter Options
 Apply Asset Sort
     [Documentation]    AST-P2-1: manage -> sort -> pick an option -> Apply (asset_sort_apply_button);
     ...                the sheet closes and the account overview (ALGO asset_row_0) is back.
-    Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
-    Click Element    ${AST_MANAGE_BUTTON}
+    Open Manage Assets Sheet
     Wait Until Page Contains Element    ${AST_MANAGE_SORT}    timeout=15s
     Click Element    ${AST_MANAGE_SORT}
     Wait Until Page Contains Element    ${AST_SORT_OPTION_ANY}    timeout=15s
@@ -143,8 +140,7 @@ Apply Asset Filter
     ...                (asset_filter_apply_button); the sheet closes and the overview is back. Uses the
     ...                display-NFTs toggle (NOT hide-zero) because a fresh 0-ALGO wallet would hide the
     ...                only row under hide-zero and there'd be nothing left to assert.
-    Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
-    Click Element    ${AST_MANAGE_BUTTON}
+    Open Manage Assets Sheet
     Wait Until Page Contains Element    ${AST_MANAGE_FILTER}    timeout=15s
     Click Element    ${AST_MANAGE_FILTER}
     Wait Until Page Contains Element    ${AST_FILTER_DISPLAY_NFTS}    timeout=15s
@@ -172,8 +168,7 @@ Open Remove Assets Screen
     # Clear any residual sub-sheet from the prior filter case so the manage button is tappable.
     Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
     Sleep    1s
-    Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
-    Click Element    ${AST_MANAGE_BUTTON}
+    Open Manage Assets Sheet
     Wait Until Page Contains Element    ${AST_MANAGE_SORT}    timeout=15s
     Scroll Manage Sheet Until Visible    ${AST_MANAGE_REMOVE}
     Click Element    ${AST_MANAGE_REMOVE}
