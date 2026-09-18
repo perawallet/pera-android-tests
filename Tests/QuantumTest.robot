@@ -1,15 +1,30 @@
 *** Settings ***
 Documentation       Quantum (post-quantum / Falcon-1024) accounts — Android.
 ...
-...                 Fund-independent: creating a quantum account, and reading the entries that
-...                 expose the feature, need no balance. The rekey cases stop at target selection
-...                 because choosing a target submits an on-chain rekey.
+...                 Numbering follows QUANTUM-COVERAGE-PLAN.md. Rekey-to-quantum is NOT repeated
+...                 here: RekeyTest owns that journey (RK-12/13/14), and a second copy would be
+...                 coverage counted twice rather than coverage gained.
 ...
 ...                 Quantum Accounts ship dark. useIsQuantumAccountsEnabled falls back to true on
-...                 dev and staging builds and false elsewhere, with Firebase Remote Config able to
-...                 override either way, so each case gates on the entry being present. The gate
-...                 fails rather than skips when the surrounding screen is missing too, so a broken
-...                 navigation can never be reported as a disabled feature.
+...                 dev and staging builds and false otherwise, and Remote Config overrides either
+...                 way. That flag gates every way to OBTAIN a quantum account, so with it off the
+...                 later cases have no subject and skip. Each gate fails rather than skips when the
+...                 surrounding screen is missing too, so a broken navigation is never reported as a
+...                 disabled feature.
+...
+...                 Fund-free: creating an account and reading its own properties need no balance.
+...
+...                 Not covered here, with reasons:
+...                 Q-06/Q-07 (dApp warning) and Q-08 (arbitrary-data refusal) need a WalletConnect
+...                 peer AND a quantum signer; they live with the WalletConnect suite, whose sign
+...                 sheets render only intermittently on BrowserStack.
+...                 Q-09 (ARC-60 refusal) is blocked by the same harness payload defect that
+...                 deferred WC-08 — the request fails before the wallet can refuse it, so a test
+...                 would assert the harness, not the wallet.
+...                 Q-10 (ed25519 rekeyed to a quantum auth) needs a COMPLETED on-chain rekey, which
+...                 costs a fee and is out of the fund-free tier.
+...                 Q-11 (legacy-derivation notice) needs a wallet holding legacy quantum material,
+...                 which cannot be created on demand.
 
 Library             AppiumLibrary
 Resource            ../Resources/keywords/common.resource
@@ -24,9 +39,9 @@ Force Tags          Quantum
 
 
 *** Test Cases ***
-Q-01 Quantum Create Option Renders On Add Account
-    [Documentation]    The Add Account screen offers the quantum create entry next to the standard
-    ...                ones when the feature is enabled for the build.
+Q-01 Add Account Offers The Quantum Option
+    [Documentation]    The Add Account screen offers the quantum create entry alongside the standard
+    ...                ones when the feature is enabled for this build.
     [Tags]    smoke    p0    severity:critical    reliability:stable
     Verify Quantum Create Option Renders
 
@@ -36,18 +51,20 @@ Q-02 Quantum Account Can Be Created
     [Tags]    smoke    p0    severity:blocker    reliability:stable
     Create Quantum Account
 
-Q-03 Quantum Import Option Renders
-    [Documentation]    The import options expose the quantum import entry.
+Q-03 Quantum Account Identifies As Quantum
+    [Documentation]    The account created by Q-02 reports its type as a Quantum Account. Runs after
+    ...                Q-02 so there is one to read.
+    [Tags]    regression    p1    severity:major    reliability:stable
+    Verify Quantum Account Type Reads As Quantum
+
+Q-04 Import Options Offer The Quantum Entry
+    [Documentation]    The import options expose the quantum import entry and its explanatory note.
     [Tags]    regression    p1    severity:major    reliability:stable
     Verify Quantum Import Option Renders
 
-Q-04 Rekey Options Expose The Quantum Target
-    [Documentation]    The rekey options sheet offers the quantum target alongside standard.
+Q-05 Quantum Passphrase Is 25 Words
+    [Documentation]    A quantum recovery passphrase is 25 words where an ed25519 one is 24 — the
+    ...                user-visible difference between the two key types. Reveals the throwaway test
+    ...                wallet's mnemonic only.
     [Tags]    regression    p1    severity:major    reliability:stable
-    Verify Quantum Rekey Option Renders
-
-Q-05 Quantum Rekey Intro Advances To Target Selection
-    [Documentation]    The quantum rekey intro opens and its start control reaches target selection.
-    ...                Stops there: selecting a target would submit an on-chain rekey.
-    [Tags]    regression    p1    severity:major    reliability:stable
-    Quantum Rekey Intro Advances To Target Selection
+    Verify Quantum Passphrase Is 25 Words

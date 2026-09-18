@@ -34,3 +34,14 @@ ${QM_LEGACY_PROMPT}             xpath=//*[@resource-id='legacy_quantum_prompt' o
 ${QM_NAME_INPUT}                xpath=//*[@resource-id='name_account_name_input' or @content-desc='name_account_name_input']
 ${QM_NAME_FINISH_BUTTON}        xpath=//*[@resource-id='name_account_finish_button' or @content-desc='name_account_finish_button']
 ${QM_ADD_CLOSE_BUTTON}          xpath=//*[@resource-id='add_account_close_button' or @content-desc='add_account_close_button']
+
+# ── Identification (no testID on the type text; the app renders the i18n label) ──
+${QM_TYPE_LABEL}                xpath=//*[@text='Quantum Account' or @content-desc='Quantum Account']
+
+# ── Passphrase (a quantum mnemonic is 25 words, an ed25519 one 24) ──
+${QM_PASSPHRASE_GRID}           xpath=//*[@resource-id='view_passphrase_bottom_sheet_grid' or @content-desc='view_passphrase_bottom_sheet_grid']
+${QM_PASSPHRASE_WORD_ANY}       xpath=//*[@resource-id='view_passphrase_bottom_sheet_grid' or @content-desc='view_passphrase_bottom_sheet_grid']//*[string-length(@text)>1]
+
+# ── Signing restrictions (NOT flag-gated themselves; they need a quantum signer) ──
+${QM_ARBITRARY_BLOCKED}         xpath=//*[@resource-id='arbitrary-data-quantum-blocked' or @content-desc='arbitrary-data-quantum-blocked']
+${QM_ARC60_BLOCKED}             xpath=//*[@resource-id='arc60-quantum-blocked' or @content-desc='arc60-quantum-blocked']

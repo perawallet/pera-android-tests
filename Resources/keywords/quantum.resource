@@ -108,42 +108,47 @@ Verify Quantum Import Option Renders
     Run Keyword And Ignore Error    common.Robust Back
     Close Add Account Screen
 
-Verify Quantum Rekey Option Renders
-    [Documentation]    Q-04: the rekey options sheet offers the quantum target alongside standard.
+Verify Quantum Account Type Reads As Quantum
+    [Documentation]    Q-03: a quantum account identifies itself as one in the account-options
+    ...                header card.
+    ...
+    ...                Matched on the rendered label rather than a testID: the type text carries
+    ...                none, and the label is the thing a user actually reads, so asserting it is
+    ...                closer to the claim than asserting an id would be.
     Open Account Options Panel
-    Scroll Options Sheet Until Visible    ${RK_OPT_REKEY_ACCOUNT}
-    Click Element    ${RK_OPT_REKEY_ACCOUNT}
-    ${sheet}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${QM_REKEY_OPTION_STANDARD}    timeout=20s
-    Run Keyword If    not ${sheet}    Fail
-    ...    The rekey options sheet never opened, so the quantum entry could not be judged.
-    ${quantum}=    Run Keyword And Return Status
-    ...    Page Should Contain Element    ${QM_REKEY_OPTION}
+    ${is_quantum}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${QM_TYPE_LABEL}    timeout=10s
     Safe Screenshot
     Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
-    Run Keyword If    not ${quantum}
-    ...    Skip    Rekey options render but expose no quantum target on this build — enable_quantum_accounts is off.
-    Page Should Contain Element    ${QM_REKEY_OPTION}
+    Run Keyword If
+    ...    not ${is_quantum}
+    ...    Fail
+    ...    The active account does not identify as a Quantum Account — Q-02 created it, so either the type is wrong or the wrong account is active.
 
-Quantum Rekey Intro Advances To Target Selection
-    [Documentation]    Q-05: the quantum rekey intro opens and its start control reaches the
-    ...                target-selection screen. Stops there — selecting a target would submit an
-    ...                on-chain rekey.
-    Open Account Options Panel
-    Scroll Options Sheet Until Visible    ${RK_OPT_REKEY_ACCOUNT}
-    Click Element    ${RK_OPT_REKEY_ACCOUNT}
-    Wait Until Page Contains Element    ${QM_REKEY_OPTION_STANDARD}    timeout=20s
-    ${quantum}=    Run Keyword And Return Status
-    ...    Page Should Contain Element    ${QM_REKEY_OPTION}
-    IF    not ${quantum}
-        Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
-        Skip    Rekey options expose no quantum target on this build — enable_quantum_accounts is off.
+Count Passphrase Words
+    [Documentation]    Returns how many words the revealed passphrase grid shows.
+    ...
+    ...                The grid's word cells carry no testID, so the words are read off the grid the
+    ...                way the app's own integration test does: every cell under the grid whose text
+    ...                is a word rather than a position number.
+    ${cells}=    Get Webelements    ${QM_PASSPHRASE_WORD_ANY}
+    ${count}=    Set Variable    ${0}
+    FOR    ${cell}    IN    @{cells}
+        ${is_word}=    Run Keyword And Return Status    Should Match Regexp    ${cell.text}    ^[a-zA-Z]+$
+        IF    ${is_word}
+            ${count}=    Evaluate    ${count} + 1
+        END
     END
-    Click Element    ${QM_REKEY_OPTION}
-    Wait Until Page Contains Element    ${QM_REKEY_INTRO_SCREEN}    timeout=30s
+    RETURN    ${count}
+
+Verify Quantum Passphrase Is 25 Words
+    [Documentation]    Q-05: a quantum account's recovery passphrase is 25 words, where an ed25519
+    ...                one is 24. The word count is the user-visible difference between the two key
+    ...                types, so it is worth asserting rather than assuming.
+    ...
+    ...                Reveals the throwaway test wallet's mnemonic only, never a funded account.
+    View Passphrase Reveal
+    ${words}=    Count Passphrase Words
     Safe Screenshot
-    Click Element    ${QM_REKEY_INTRO_START}
-    Wait Until Page Contains Element    ${QM_REKEY_SELECT_TARGET}    timeout=30s
-    Safe Screenshot
-    Run Keyword And Ignore Error    common.Robust Back
-    Run Keyword And Ignore Error    common.Robust Back
+    Should Be Equal As Integers    ${words}    25
+    ...    A quantum passphrase must be 25 words (an ed25519 one is 24); the grid showed ${words}.
