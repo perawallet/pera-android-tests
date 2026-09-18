@@ -849,33 +849,30 @@ Import Duplicate Already In Wallet Test
 
 Import Watch Account For Multisig
     [Documentation]    A-08 helper: imports the watch address as a watch-only account via the
-    ...                account menu → Add Account → See Other Options → Watch → Create a Watch
-    ...                Account → enter address → submit → finish. Tolerant if already present.
-    Open Account Menu
-    Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
-    # 'See other options' is a COLLAPSE toggle: it renders only while the extra entries are hidden,
-    # and the screen can open with them already expanded — where waiting for it times out on a
-    # screen that is perfectly correct. Wait for the watch entry itself, and only reach for the
-    # toggle when the entries are actually collapsed.
+    ...                account menu -> Add Account -> Watch -> Create a Watch Account -> enter
+    ...                address -> submit -> finish. Tolerant if already present.
+    ...
+    ...                Opening Add Account is retried and VERIFIED rather than assumed: the tap
+    ...                toggles a drawer and can be swallowed by whatever a previous case left up, and
+    ...                'See other options' is a COLLAPSE control that exists only while the extra
+    ...                entries are hidden — so neither it nor the watch entry appearing proves much
+    ...                on its own. Anchor on the import entry, which is always on that screen.
+    FOR    ${attempt}    IN RANGE    3
+        Open Account Menu
+        Run Keyword And Ignore Error    Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
+        ${opened}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ACC_ADD_IMPORT_BUTTON}    timeout=15s
+        IF    ${opened}    BREAK
+        Log    Add Account did not open (attempt ${attempt}); clearing and retrying    level=WARN
+        Return To Account Home
+    END
+    Wait Until Page Contains Element    ${ACC_ADD_IMPORT_BUTTON}    timeout=20s
+    # Expand the extra entries only when they are actually collapsed.
     ${watch_shown}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=10s
+    ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=8s
     IF    not ${watch_shown}
-        # Neither entry showing means the Add Account screen never opened — a sheet an earlier case
-        # left up swallowed the tap. Clear it and try once more rather than blaming the toggle.
-        ${toggle}=    Run Keyword And Return Status
-        ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}    timeout=10s
-        IF    not ${toggle}
-            Return To Account Home
-            Open Account Menu
-            Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
-            Sleep    2s
-        END
-        ${toggle2}=    Run Keyword And Return Status
-        ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}    timeout=15s
-        IF    ${toggle2}
-            Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
-            Sleep    2s
-        END
+        Run Keyword And Ignore Error    Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+        Sleep    2s
     END
     Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
     Click Element    ${ADD_ACCOUNT_WATCH_BUTTON}
