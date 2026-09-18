@@ -860,9 +860,22 @@ Import Watch Account For Multisig
     ${watch_shown}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=10s
     IF    not ${watch_shown}
-        Wait Until Page Contains Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}    timeout=20s
-        Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
-        Sleep    2s
+        # Neither entry showing means the Add Account screen never opened — a sheet an earlier case
+        # left up swallowed the tap. Clear it and try once more rather than blaming the toggle.
+        ${toggle}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}    timeout=10s
+        IF    not ${toggle}
+            Return To Account Home
+            Open Account Menu
+            Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
+            Sleep    2s
+        END
+        ${toggle2}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}    timeout=15s
+        IF    ${toggle2}
+            Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+            Sleep    2s
+        END
     END
     Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
     Click Element    ${ADD_ACCOUNT_WATCH_BUTTON}

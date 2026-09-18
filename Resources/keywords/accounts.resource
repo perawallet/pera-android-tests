@@ -39,19 +39,18 @@ Leave Receive QR If Open
     Wait Until Page Does Not Contain Element    ${ACC_RECEIVE_QR_CODE}    timeout=30s
 
 Account Home Is Foreground
-    [Documentation]    Whether the account screen is the TOP surface — no sheet and no pushed
-    ...                screen over it — rather than merely present.
+    [Documentation]    Whether the account screen is the TOP surface — nothing sheeted or pushed
+    ...                over it — rather than merely present.
     ...
     ...                Android keeps whatever is underneath in the page source, so more_button reads
-    ...                as present under an open bottom sheet and under the receive QR view alike.
-    ...                Every check that asked only whether more_button existed therefore passed in
-    ...                both cases, and the teardowns returned having cleared nothing: a case that
-    ...                skipped with the account-options sheet open handed the next case a Home it
-    ...                could not tap, and an entire rekey suite failed on a missing option row.
+    ...                as present under a bottom sheet, under the receive QR view and under the
+    ...                passphrase reveal sheet alike. Asking only whether more_button exists passed
+    ...                in every one of those cases and let teardowns return having cleared nothing.
     ${more}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
     ${sheet}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_BOTTOM_SHEET_BACKDROP}
     ${pushed}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_RECEIVE_QR_CODE}
-    ${foreground}=    Evaluate    ${more} and not ${sheet} and not ${pushed}
+    ${passphrase}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_PASSPHRASE_SHEET}
+    ${foreground}=    Evaluate    ${more} and not ${sheet} and not ${pushed} and not ${passphrase}
     RETURN    ${foreground}
 
 Return To Account Home
@@ -85,6 +84,16 @@ Return To Account Home
     ${home_tab}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_HOME_TAB}
     Run Keyword If    ${home_tab}    Run Keyword And Ignore Error    Click Element    ${ACC_HOME_TAB}
     Sleep    1s
+    # Last resort. Some sheets own their dismissal and answer to neither the backdrop nor Back —
+    # the passphrase reveal sheet is one, and left up it takes every case after it. Relaunching is
+    # the only thing that always clears them, and it is safe here: Relaunch App resolves the
+    # package and clears the PIN prompt and banners, and a teardown has no state left to lose.
+    ${home}=    Account Home Is Foreground
+    IF    not ${home}
+        Run Keyword And Ignore Error    common.Relaunch App
+        Run Keyword And Ignore Error
+        ...    Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=30s
+    END
     Run Keyword And Ignore Error    Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=10s
 
 Peel Open Bottom Sheets
