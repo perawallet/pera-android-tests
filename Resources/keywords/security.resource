@@ -179,10 +179,7 @@ Complete Duress Unlock
     # measured, account_selection_button is there but the Menu tab's contents are not, and
     # navigation to Settings times out on a wallet that is actually fine. A relaunch settles it
     # deterministically, and the wipe is already complete so nothing is lost.
-    Run Keyword And Ignore Error    Terminate Application    %{APP_PACKAGE=com.algorand.android}
-    Sleep    2s
-    Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.android}
-    Sleep    5s
+    Relaunch App
     Settle On Home After Unlock
 
 Settle After Normal Unlock
@@ -257,10 +254,7 @@ Ensure Security Screen With Regular Pin
         ${home}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=15s
         IF    ${home}    BREAK
-        Run Keyword And Ignore Error    Terminate Application    %{APP_PACKAGE=com.algorand.android}
-        Sleep    2s
-        Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.android}
-        Sleep    5s
+        Relaunch App
     END
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Navigate To Settings Screen

@@ -7,6 +7,46 @@ Resource    ../variables/common.resource
 
 
 *** Keywords ***
+Resolve App Package
+    [Documentation]    Returns the package this build actually installs, caching it for the run.
+    ...
+    ...                The package is not stable across builds: the staging nightly installs
+    ...                com.algorand.perarn.staging while the earlier rc/prod builds installed
+    ...                com.algorand.android. Every relaunch used to name the latter inside
+    ...                Run Keyword And Ignore Error, so on the other build Terminate and Activate
+    ...                both threw, the error was swallowed, and the relaunch quietly did nothing.
+    ...                Nothing failed there — it surfaced later as a sheet that would not open or a
+    ...                Home that never came back, which is a much more expensive thing to debug.
+    ${cached}=    Get Variable Value    ${RESOLVED_APP_PACKAGE}    ${EMPTY}
+    Return From Keyword If    "${cached}" != ""    ${cached}
+    @{candidates}=    Create List
+    ...    %{APP_PACKAGE=com.algorand.perarn.staging}
+    ...    com.algorand.perarn.staging
+    ...    com.algorand.android
+    FOR    ${candidate}    IN    @{candidates}
+        ${ok}=    Run Keyword And Return Status    Activate Application    ${candidate}
+        IF    ${ok}
+            Set Global Variable    ${RESOLVED_APP_PACKAGE}    ${candidate}
+            Log    Resolved app package: ${candidate}
+            Return From Keyword    ${candidate}
+        END
+    END
+    Fail
+    ...    None of the candidate packages could be activated (@{candidates}). The build under test installs something else — set APP_PACKAGE.
+
+Relaunch App
+    [Documentation]    Terminate and reactivate the app under the package this build installs.
+    ...                Fails loudly if the app cannot be brought back, rather than leaving the
+    ...                suite to time out on whatever screen it was on.
+    ${package}=    Resolve App Package
+    Run Keyword And Ignore Error    Terminate Application    ${package}
+    Sleep    2s
+    ${ok}=    Run Keyword And Return Status    Activate Application    ${package}
+    Run Keyword If    not ${ok}    Fail    Could not reactivate the app under '${package}'.
+    Sleep    5s
+    Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+    Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+
 Open Application For Tests
     [Documentation]    Opens the app and sets up a test account (create or import).
     ...                Routes through Launch App Session so TEST_TARGET=local reaches a connected
@@ -432,9 +472,9 @@ Wait For App Ready
         # A wedged app never recovers by waiting; relaunch once, halfway through the budget.
         ${halfway}=    Evaluate    int(${timeout_passes} / 2)
         IF    ${i} == ${halfway}
-            Run Keyword And Ignore Error    Terminate Application    %{APP_PACKAGE=com.algorand.android}
+            Run Keyword And Ignore Error    Terminate Application    %{APP_PACKAGE=com.algorand.perarn.staging}
             Sleep    2s
-            Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.android}
+            Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.perarn.staging}
             Sleep    3s
         END
         Sleep    3s
@@ -473,9 +513,9 @@ Reach Home Or Relaunch
     ${ok}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     IF    not ${ok}
-        Run Keyword And Ignore Error    Terminate Application    %{APP_PACKAGE=com.algorand.android}
+        Run Keyword And Ignore Error    Terminate Application    %{APP_PACKAGE=com.algorand.perarn.staging}
         Sleep    2s
-        Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.android}
+        Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.perarn.staging}
         Sleep    3s
         Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
         Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present

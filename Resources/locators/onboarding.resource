@@ -28,7 +28,7 @@ ${ACCOUNT_SCREEN}                           accessibility_id=account_screen
 ${ACCOUNT_SELECTION_BUTTON}                 accessibility_id=account_selection_button
 
 # PIN security prompt (appears ~3s after wallet creation, covers Home)
-${STAGING_BUNDLE_ID}                        %{APP_PACKAGE=com.algorand.android}
+${STAGING_BUNDLE_ID}                        %{APP_PACKAGE=com.algorand.perarn.staging}
 ${PIN_DONT_ASK_BUTTON}                      accessibility_id=pin_security_prompt_dont_ask_button
 # Promo "banners carousel" modal — a remote-config announcement that pops full-screen over Home
 # after the first wallet creation (v7.0.2+). Covers account_selection_button, so the Home wait times
@@ -128,7 +128,7 @@ ${SCAN_NEW_ADDRESSES_BUTTON}                xpath=//*[@content-desc='Scan new ad
 ${ADD_ACCOUNT_IMPORT_BUTTON}                accessibility_id=add_account_import_button
 
 # Algorand Secure Backup import
-${BACKUP_FILE_UPLOAD_BUTTON}                xpath=//android.view.ViewGroup[@resource-id="com.algorand.android:id/fileUploadView"]
+${BACKUP_FILE_UPLOAD_BUTTON}                xpath=//android.view.ViewGroup[contains(@resource-id,":id/fileUploadView")]
 ${SELECT_ALL_CHECKBOX}                      accessibility_id=import_select_addresses_select_all_checkbox
 ${IMPORT_SELECT_CONTINUE_BUTTON}            accessibility_id=import_select_addresses_continue_button
 # Per-address checkbox on the "Select addresses to add" screen (selecting it enables Continue).

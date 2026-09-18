@@ -56,11 +56,7 @@ Return To Settings Root
     ...                open and knock out the following cases. Unconditional relaunch — a presence check
     ...                can't be trusted here (Android keeps settings_item_security in the page source even
     ...                on sub-screens, so it false-positives). The wallet persists across the relaunch.
-    Run Keyword And Ignore Error    Terminate Application    %{APP_PACKAGE=com.algorand.android}
-    Sleep    2s
-    Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.android}
-    Sleep    3s
-    Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+    Relaunch App
     # v7 raises the promo banners carousel over Home on a cold start, and it covers the Menu tab.
     # Suite setup only got away without this because it routes through onboarding, which dismisses
     # the carousel itself - so case 1 passed and every case after it failed on the anchor.
