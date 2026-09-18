@@ -82,10 +82,7 @@ TC-06 The Wipe Survives An App Restart
     Set Duress Pin    ${DURESS_PIN}
     Lock App
     Complete Duress Unlock    ${DURESS_PIN}
-    Terminate Application    %{APP_PACKAGE=com.algorand.android}
-    Sleep    3s
-    Activate Application    %{APP_PACKAGE=com.algorand.android}
-    Sleep    5s
+    Relaunch App
     Settle On Home After Unlock
     Navigate To Settings Screen
     Navigate To Security Settings
