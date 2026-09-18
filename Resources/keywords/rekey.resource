@@ -200,9 +200,11 @@ Rekey To Standard Reaches Underfunded Confirm
     ...                underfunded notice + the confirm CTA is present and DISABLED. Never executes
     ...                (the CTA is disabled; no on-chain rekey). Verifies the rekey UI + the fee guard.
     Add Account To Wallet
-    Open Account Options Panel
-    Scroll Options Sheet Until Visible    ${REK_OPT_REKEY_TO_STANDARD}
-    Click Element    ${REK_OPT_REKEY_TO_STANDARD}
+    # Route through Open Rekey Option rather than tapping the legacy row directly. This build
+    # replaced the per-target rows with the unified rekey entry plus a target sheet, so the row
+    # this used to tap no longer exists and the case failed on a build that is behaving correctly.
+    # Passing the standard target keeps it real coverage here instead of a skip.
+    Open Rekey Option    ${REK_OPT_REKEY_TO_STANDARD}    ${RK_TYPE_STANDARD}
     Wait Until Page Contains Element    ${REK_INTRO_START}    timeout=20s
     Click Element    ${REK_INTRO_START}
     Wait Until Page Contains Element    ${REK_TARGET_ROW_ANY}    timeout=20s
