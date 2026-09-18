@@ -35,8 +35,17 @@ pre-commit install
 robot --dryrun Tests/            # must pass (keyword/variable resolution)
 robocop check Tests/ Resources/  # lint (format-check is enforced in CI + pre-commit)
 robocop format Tests/ Resources/ # apply formatting
+
+# Reproduces the Lint job exactly, and refuses a verdict if the toolchain differs:
+PY=./.venv/bin/python ./scripts/lint_like_ci.sh
 python3 scripts/check_send_addresses.py   # send-address gate
 ```
+
+Run the formatter against the Robot Framework version `requirements.txt` pins, not whatever is on
+`PATH`. Robocop parses through RF, so its output depends on that version: a tags block RF 6.1.1
+accepts is one RF 7.4.2 reformats, and a machine on the older RF reports a clean tree while the
+Lint job fails on the same commit. `scripts/lint_like_ci.sh` compares both versions against the
+pins and exits without a verdict rather than give a pass that says nothing about CI.
 - **Device-validate** any test-logic change on BrowserStack and link the session in the PR — or state why
   not (e.g. needs a build carrying new testIDs) and how it was otherwise verified.
 - If a change can affect ordering/teardown, run the affected suite **like CI** (`--exclude ExcludeFromCI`).
