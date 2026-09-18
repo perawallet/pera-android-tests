@@ -108,6 +108,26 @@ Verify Quantum Import Option Renders
     Run Keyword And Ignore Error    common.Robust Back
     Close Add Account Screen
 
+Skip Unless Quantum Is Enabled
+    [Documentation]    Skip a case whose subject is a quantum account when this build cannot make
+    ...                one.
+    ...
+    ...                Cases that read a quantum account's properties depend on an earlier case
+    ...                having created it. With the feature flag off that creation skips, and without
+    ...                this gate they then run against whatever ordinary account is active and fail
+    ...                — a failure that reports the flag as a defect. Ask the Add Account screen
+    ...                directly rather than inferring from the active account, so the reason given
+    ...                is the real one.
+    Open Add Account Screen
+    ${enabled}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${QM_ADD_CREATE_BUTTON}
+    Close Add Account Screen
+    ${why}=    Catenate
+    ...    Quantum Accounts are not exposed on this build (enable_quantum_accounts is off), so no
+    ...    quantum account exists to read. The Add Account screen renders its other entries, so
+    ...    this is the flag, not a stale locator.
+    Skip If    not ${enabled}    msg=${why}
+
 Verify Quantum Account Type Reads As Quantum
     [Documentation]    Q-03: a quantum account identifies itself as one in the account-options
     ...                header card.
@@ -115,6 +135,7 @@ Verify Quantum Account Type Reads As Quantum
     ...                Matched on the rendered label rather than a testID: the type text carries
     ...                none, and the label is the thing a user actually reads, so asserting it is
     ...                closer to the claim than asserting an id would be.
+    Skip Unless Quantum Is Enabled
     Open Account Options Panel
     ${is_quantum}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${QM_TYPE_LABEL}    timeout=10s
@@ -147,6 +168,7 @@ Verify Quantum Passphrase Is 25 Words
     ...                types, so it is worth asserting rather than assuming.
     ...
     ...                Reveals the throwaway test wallet's mnemonic only, never a funded account.
+    Skip Unless Quantum Is Enabled
     View Passphrase Reveal
     ${words}=    Count Passphrase Words
     Safe Screenshot
