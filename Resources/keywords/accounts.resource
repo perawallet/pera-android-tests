@@ -16,6 +16,20 @@ Resource            ../keywords/common.resource
 
 
 *** Keywords ***
+Account Home Is Foreground
+    [Documentation]    Whether the account screen is the TOP screen, not merely present.
+    ...
+    ...                Android keeps the screen underneath a pushed screen in the page source, so
+    ...                more_button reads as present while the receive QR view is stacked on top of
+    ...                it. Every check that asked only whether more_button existed therefore passed
+    ...                on the QR screen, which is how a case that left that screen open handed the
+    ...                next case a Home that was not tappable: the taps landed on the QR view and
+    ...                the options sheet never opened.
+    ${more}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
+    ${pushed}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_RECEIVE_QR_CODE}
+    ${foreground}=    Evaluate    ${more} and not ${pushed}
+    RETURN    ${foreground}
+
 Return To Account Home
     [Documentation]    Test teardown — deterministic navigation back to the account detail (Home),
     ...                NO app relaunch (Terminate is unreliable on this device — "still running after
@@ -28,10 +42,17 @@ Return To Account Home
     # A remove/backup confirm sub-view (from ACC-R1) blocks the backdrop; cancel it first.
     Run Keyword And Ignore Error    Click Element    ${ACC_REMOVE_CANCEL_LABEL}
     Peel Open Bottom Sheets
-    ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MORE_BUTTON}
+    ${home}=    Account Home Is Foreground
     Return From Keyword If    ${home}
-    Run Keyword And Ignore Error    common.Robust Back
-    Sleep    1s
+    # Pop more than once: a case can leave a pushed screen over a sheet, and one Back clears only
+    # the topmost of them.
+    FOR    ${attempt}    IN RANGE    3
+        Run Keyword And Ignore Error    common.Robust Back
+        Sleep    1s
+        ${home}=    Account Home Is Foreground
+        IF    ${home}    BREAK
+    END
+    Return From Keyword If    ${home}
     ${home_tab}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_HOME_TAB}
     Run Keyword If    ${home_tab}    Run Keyword And Ignore Error    Click Element    ${ACC_HOME_TAB}
     Sleep    1s
@@ -136,7 +157,11 @@ Open Receive QR From Panel
     Wait Until Page Contains Element    ${ACC_RECEIVE_COPY_ADDRESS}    timeout=20s
     Page Should Contain Element    ${ACC_RECEIVE_SHARE_ADDRESS}
     Safe Screenshot
+    # Assert the QR view is GONE. Waiting for more_button proves nothing here: it is in the page
+    # source behind this screen, so that wait passed even when Back had not popped anything, and
+    # the next case inherited an untappable Home.
     Run Keyword And Ignore Error    common.Robust Back
+    Wait Until Page Does Not Contain Element    ${ACC_RECEIVE_QR_CODE}    timeout=15s
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=15s
 
 Open Menu Tab
