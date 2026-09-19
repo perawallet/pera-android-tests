@@ -152,7 +152,15 @@ Count Passphrase Words
     ...                The grid's word cells carry no testID, so the words are read off the grid the
     ...                way the app's own integration test does: every cell under the grid whose text
     ...                is a word rather than a position number.
-    ${cells}=    Get Webelements    ${QM_PASSPHRASE_WORD_ANY}
+    # Count the word cells by their own ids when the build has them; otherwise fall back to
+    # reading the grid's text, which cannot tell a word from a position number on its own.
+    ${cells}=    Run Keyword And Return Status    Page Should Contain Element    ${QM_PASSPHRASE_WORD_ANY}
+    IF    ${cells}
+        ${found}=    Get Webelements    ${QM_PASSPHRASE_WORD_ANY}
+        ${count}=    Get Length    ${found}
+        RETURN    ${count}
+    END
+    ${cells}=    Get Webelements    ${QM_PASSPHRASE_WORD_FALLBACK}
     ${count}=    Set Variable    ${0}
     FOR    ${cell}    IN    @{cells}
         ${is_word}=    Run Keyword And Return Status    Should Match Regexp    ${cell.text}    ^[a-zA-Z]+$
