@@ -858,7 +858,12 @@ Import Watch Account For Multisig
     ...                entries are hidden — so neither it nor the watch entry appearing proves much
     ...                on its own. Anchor on the import entry, which is always on that screen.
     FOR    ${attempt}    IN RANGE    3
-        Open Account Menu
+        # Use the accounts opener, which ALWAYS taps the selector. Open Account Menu is idempotent
+        # and skips the tap when the add entry is merely present — but presence does not mean the
+        # drawer is open, so it kept returning success with the drawer shut and the add tap then
+        # landed on the account screen behind it. ACC-06 opens this very screen through the
+        # always-tap path and passes.
+        accounts.Open Account Switcher
         # Require the entry to be VISIBLE, not merely in the page source, and tap its centre.
         # Page Should Contain Element is true for an element scrolled out of view, and a tap on one
         # silently does nothing: the click reported success three times running while the Add
