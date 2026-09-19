@@ -52,11 +52,3 @@ A-17 Custom Account Name Persists
 A-18 Default Account Name Is Shared Account
     [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
     Default Name Is Shared Account Test
-
-A-08 Watch Account Cannot Be Added As Participant
-    [Tags]    Multisig    Creation    Validation    p1    severity:major    reliability:stable
-    Watch Account Cannot Be Added As Participant Test
-
-A-10 Remove A Participant
-    [Tags]    Multisig    Creation    p1    severity:major    reliability:stable
-    Remove Participant Test

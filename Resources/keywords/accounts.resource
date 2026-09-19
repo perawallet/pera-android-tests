@@ -352,6 +352,18 @@ Close Account Switcher
         ${gone}=    Run Keyword And Return Status
         ...    Page Should Not Contain Element    ${ACC_MENU_ADD_BUTTON}
         IF    ${gone}    BREAK
+        Run Keyword And Ignore Error    common.Robust Back
+        Sleep    1s
+    END
+    # The swipe does not always take, and a drawer left open covers Home completely — the
+    # next step then times out on a control the drawer is sitting on. Relaunch rather than
+    # carry on against a screen where nothing can be tapped.
+    ${still_open}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${ACC_MENU_ADD_BUTTON}
+    IF    ${still_open}
+        common.Relaunch App
+        Run Keyword And Ignore Error
+        ...    Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=30s
     END
 
 Count Switcher Rows
