@@ -8,40 +8,46 @@ Documentation       Locators for Quantum (post-quantum / Falcon-1024) accounts �
 
 *** Variables ***
 # ── Add-account entry (gated by useIsQuantumAccountsEnabled) ──
-${QM_ADD_CREATE_BUTTON}         xpath=//*[@resource-id='add_account_create_quantum_button' or @content-desc='add_account_create_quantum_button']
-${QM_ADD_IMPORT_BUTTON}         xpath=//*[@resource-id='add_account_import_button' or @content-desc='add_account_import_button']
+${QM_ADD_CREATE_BUTTON}             xpath=//*[@resource-id='add_account_create_quantum_button' or @content-desc='add_account_create_quantum_button']
+${QM_ADD_IMPORT_BUTTON}             xpath=//*[@resource-id='add_account_import_button' or @content-desc='add_account_import_button']
 
 # ── Import path ──
-${QM_IMPORT_QUANTUM_BUTTON}     xpath=//*[@resource-id='import_account_quantum_button' or @content-desc='import_account_quantum_button']
-${QM_IMPORT_QUANTUM_NOTE}       xpath=//*[@resource-id='import_account_quantum_note' or @content-desc='import_account_quantum_note']
-${QM_IMPORT_ALGO25_BUTTON}      xpath=//*[@resource-id='import_options_algo25_button' or @content-desc='import_options_algo25_button']
-${QM_IMPORT_RECOVER_BUTTON}     xpath=//*[@resource-id='import_account_options_recover_wallet_button' or @content-desc='import_account_options_recover_wallet_button']
+${QM_IMPORT_QUANTUM_BUTTON}         xpath=//*[@resource-id='import_account_quantum_button' or @content-desc='import_account_quantum_button']
+${QM_IMPORT_QUANTUM_NOTE}           xpath=//*[@resource-id='import_account_quantum_note' or @content-desc='import_account_quantum_note']
+${QM_IMPORT_ALGO25_BUTTON}          xpath=//*[@resource-id='import_options_algo25_button' or @content-desc='import_options_algo25_button']
+${QM_IMPORT_RECOVER_BUTTON}         xpath=//*[@resource-id='import_account_options_recover_wallet_button' or @content-desc='import_account_options_recover_wallet_button']
 
 # ── Rekey-to-quantum (testIDs composed from testIdPrefix='rekey-to-quantum') ──
-${QM_REKEY_OPTION}              xpath=//*[@resource-id='rekey_option_quantum' or @content-desc='rekey_option_quantum']
-${QM_REKEY_OPTION_STANDARD}     xpath=//*[@resource-id='rekey_option_standard' or @content-desc='rekey_option_standard']
-${QM_REKEY_INTRO_SCREEN}        xpath=//*[@resource-id='rekey-to-quantum-intro-screen' or @content-desc='rekey-to-quantum-intro-screen']
-${QM_REKEY_INTRO_START}         xpath=//*[@resource-id='rekey-to-quantum-intro-start' or @content-desc='rekey-to-quantum-intro-start']
-${QM_REKEY_SELECT_TARGET}       xpath=//*[@resource-id='rekey-to-quantum-select-target-screen' or @content-desc='rekey-to-quantum-select-target-screen']
-${QM_DOWNGRADE_SHEET}           xpath=//*[@resource-id='quantum-downgrade-warning-sheet' or @content-desc='quantum-downgrade-warning-sheet']
+${QM_REKEY_OPTION}                  xpath=//*[@resource-id='rekey_option_quantum' or @content-desc='rekey_option_quantum']
+${QM_REKEY_OPTION_STANDARD}         xpath=//*[@resource-id='rekey_option_standard' or @content-desc='rekey_option_standard']
+${QM_REKEY_INTRO_SCREEN}            xpath=//*[@resource-id='rekey-to-quantum-intro-screen' or @content-desc='rekey-to-quantum-intro-screen']
+${QM_REKEY_INTRO_START}             xpath=//*[@resource-id='rekey-to-quantum-intro-start' or @content-desc='rekey-to-quantum-intro-start']
+${QM_REKEY_SELECT_TARGET}           xpath=//*[@resource-id='rekey-to-quantum-select-target-screen' or @content-desc='rekey-to-quantum-select-target-screen']
+${QM_DOWNGRADE_SHEET}               xpath=//*[@resource-id='quantum-downgrade-warning-sheet' or @content-desc='quantum-downgrade-warning-sheet']
 
 # ── Quantum surface elsewhere ──
-${QM_DAPP_WARNING_SHEET}        xpath=//*[@resource-id='quantum-dapp-warning-sheet' or @content-desc='quantum-dapp-warning-sheet']
-${QM_LEGACY_NOTICE}             xpath=//*[@resource-id='legacy_quantum_notice_marker' or @content-desc='legacy_quantum_notice_marker']
-${QM_LEGACY_PROMPT}             xpath=//*[@resource-id='legacy_quantum_prompt' or @content-desc='legacy_quantum_prompt']
+${QM_DAPP_WARNING_SHEET}            xpath=//*[@resource-id='quantum-dapp-warning-sheet' or @content-desc='quantum-dapp-warning-sheet']
+${QM_LEGACY_NOTICE}                 xpath=//*[@resource-id='legacy_quantum_notice_marker' or @content-desc='legacy_quantum_notice_marker']
+${QM_LEGACY_PROMPT}                 xpath=//*[@resource-id='legacy_quantum_prompt' or @content-desc='legacy_quantum_prompt']
 
 # ── Shared onboarding controls reused by the quantum flows ──
-${QM_NAME_INPUT}                xpath=//*[@resource-id='name_account_name_input' or @content-desc='name_account_name_input']
-${QM_NAME_FINISH_BUTTON}        xpath=//*[@resource-id='name_account_finish_button' or @content-desc='name_account_finish_button']
-${QM_ADD_CLOSE_BUTTON}          xpath=//*[@resource-id='add_account_close_button' or @content-desc='add_account_close_button']
+${QM_NAME_INPUT}                    xpath=//*[@resource-id='name_account_name_input' or @content-desc='name_account_name_input']
+${QM_NAME_FINISH_BUTTON}            xpath=//*[@resource-id='name_account_finish_button' or @content-desc='name_account_finish_button']
+${QM_ADD_CLOSE_BUTTON}              xpath=//*[@resource-id='add_account_close_button' or @content-desc='add_account_close_button']
 
 # ── Identification (no testID on the type text; the app renders the i18n label) ──
-${QM_TYPE_LABEL}                xpath=//*[@text='Quantum Account' or @content-desc='Quantum Account']
+# Prefer the testID; fall back to the rendered label so this also works on a build made before
+# account_type_label landed. The text form only ever matched English.
+${QM_TYPE_LABEL}                    xpath=//*[@resource-id='account_type_label' or @content-desc='account_type_label' or @text='Quantum Account' or @content-desc='Quantum Account']
 
 # ── Passphrase (a quantum mnemonic is 25 words, an ed25519 one 24) ──
-${QM_PASSPHRASE_GRID}           xpath=//*[@resource-id='view_passphrase_bottom_sheet_grid' or @content-desc='view_passphrase_bottom_sheet_grid']
-${QM_PASSPHRASE_WORD_ANY}       xpath=//*[@resource-id='view_passphrase_bottom_sheet_grid' or @content-desc='view_passphrase_bottom_sheet_grid']//*[@text!='']
+${QM_PASSPHRASE_GRID}               xpath=//*[@resource-id='view_passphrase_bottom_sheet_grid' or @content-desc='view_passphrase_bottom_sheet_grid']
+# Each word now carries its own id (view_passphrase_bottom_sheet_word_<n>), so the count is the
+# number of word cells rather than a regex over whatever text the sheet renders. The grid-descendant
+# form stays as the fallback for builds without it.
+${QM_PASSPHRASE_WORD_ANY}           xpath=//*[starts-with(@resource-id,'view_passphrase_bottom_sheet_word_') or starts-with(@content-desc,'view_passphrase_bottom_sheet_word_')]
+${QM_PASSPHRASE_WORD_FALLBACK}      xpath=//*[@resource-id='view_passphrase_bottom_sheet_grid' or @content-desc='view_passphrase_bottom_sheet_grid']//*[@text!='']
 
 # ── Signing restrictions (NOT flag-gated themselves; they need a quantum signer) ──
-${QM_ARBITRARY_BLOCKED}         xpath=//*[@resource-id='arbitrary-data-quantum-blocked' or @content-desc='arbitrary-data-quantum-blocked']
-${QM_ARC60_BLOCKED}             xpath=//*[@resource-id='arc60-quantum-blocked' or @content-desc='arc60-quantum-blocked']
+${QM_ARBITRARY_BLOCKED}             xpath=//*[@resource-id='arbitrary-data-quantum-blocked' or @content-desc='arbitrary-data-quantum-blocked']
+${QM_ARC60_BLOCKED}                 xpath=//*[@resource-id='arc60-quantum-blocked' or @content-desc='arc60-quantum-blocked']
