@@ -86,3 +86,7 @@ ${SETTINGS_DELETE_ALL_CONFIRM_BUTTON}           accessibility_id=settings_delete
 
 # ── WebView (ToS / Privacy) ─────────────────────────────────────────────────
 ${WEBVIEW_CLOSE_BUTTON}                         accessibility_id=webview_close_button
+
+# Android system overlays that can cover the app. The Assistant / Circle-to-Search hint is raised
+# by the home gesture that Background Application uses, and it hides the lock screen behind it.
+${SYSTEM_HINT_OVERLAY}                          xpath=//*[contains(@text,'Touch and hold the Home button') or contains(@content-desc,'Touch and hold the Home button')]
