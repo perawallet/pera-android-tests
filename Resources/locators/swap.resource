@@ -117,5 +117,8 @@ ${SWAP_CONFIG_BALANCE_ERROR}            xpath=//*[contains(@text,'Balance percen
 # Account-selection rows, for the balance-sort assertion.
 # Proves the account picker sheet is actually open. SWAP_ACCOUNT_SELECT_TITLE matches any
 # element whose text contains 'Account', which the swap screen satisfies on its own.
-${SWAP_ACCOUNT_MENU_OPEN}               xpath=//*[@resource-id='account_menu_close_button' or @content-desc='account_menu_close_button']
+# The switcher is a DRAWER now and ships no close control, so account_menu_close_button never
+# appears and could not tell whether the picker had opened. Anchor on the add entry, which the
+# accounts suite already uses for exactly this; keep the old id as a fallback for older builds.
+${SWAP_ACCOUNT_MENU_OPEN}               xpath=//*[@resource-id='account_menu_add_account_button' or @content-desc='account_menu_add_account_button' or @resource-id='account_menu_close_button' or @content-desc='account_menu_close_button']
 ${SWAP_ACCOUNT_ROW_ANY}                 xpath=//*[starts-with(@content-desc,'account_switcher_row_') or starts-with(@resource-id,'account_switcher_row_')]
