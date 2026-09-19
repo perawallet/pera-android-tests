@@ -859,9 +859,24 @@ Import Watch Account For Multisig
     ...                on its own. Anchor on the import entry, which is always on that screen.
     FOR    ${attempt}    IN RANGE    3
         Open Account Menu
-        Run Keyword And Ignore Error    Click Element    ${ACCOUNT_MENU_ADD_BUTTON}
+        # Require the entry to be VISIBLE, not merely in the page source, and tap its centre.
+        # Page Should Contain Element is true for an element scrolled out of view, and a tap on one
+        # silently does nothing: the click reported success three times running while the Add
+        # Account screen never opened. This wallet carries the accounts earlier cases created, so
+        # the switcher list is long enough to push the entry off screen.
+        Run Keyword And Ignore Error
+        ...    Wait Until Element Is Visible    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=10s
+        Run Keyword And Ignore Error    Click Element Center    ${ACCOUNT_MENU_ADD_BUTTON}
         ${opened}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${ACC_ADD_IMPORT_BUTTON}    timeout=15s
+        IF    not ${opened}
+            # Second chance: scroll the drawer so the entry is on screen, then tap again.
+            Run Keyword And Ignore Error    common.Swipe By Percent    50    70    50    35
+            Sleep    1s
+            Run Keyword And Ignore Error    Click Element Center    ${ACCOUNT_MENU_ADD_BUTTON}
+            ${opened}=    Run Keyword And Return Status
+            ...    Wait Until Page Contains Element    ${ACC_ADD_IMPORT_BUTTON}    timeout=15s
+        END
         IF    ${opened}    BREAK
         Log    Add Account did not open (attempt ${attempt}); clearing and retrying    level=WARN
         Return To Account Home

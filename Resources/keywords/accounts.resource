@@ -77,10 +77,19 @@ Return To Account Home
     # Pop more than once: a case can leave a pushed screen over a sheet, and one Back clears only
     # the topmost of them.
     FOR    ${attempt}    IN RANGE    3
-        Run Keyword And Ignore Error    common.Robust Back
-        Sleep    1s
+        # Back only when we are genuinely on another SCREEN. If more_button is in the page source
+        # we are on Home with something over it, and Back there leaves the app for the launcher —
+        # taking the rest of the suite with it. Let the relaunch below clear those instead.
+        ${on_home_screen}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${ACC_MORE_BUTTON}
+        IF    not ${on_home_screen}
+            Run Keyword And Ignore Error    common.Robust Back
+            Sleep    1s
+        END
         ${home}=    Account Home Is Foreground
         IF    ${home}    BREAK
+        Run Keyword And Ignore Error    Peel Open Bottom Sheets
+        Run Keyword And Ignore Error    Close Account Switcher
     END
     Return From Keyword If    ${home}
     ${home_tab}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_HOME_TAB}
@@ -335,6 +344,10 @@ Close Account Switcher
     ...                It has no close control and the bottom-sheet backdrop does not dismiss it —
     ...                the app dismisses it by swiping it away. Callers that tapped the backdrop
     ...                were left with the drawer still over Home, and every later tap landed on it.
+    ...
+    ...                Do NOT press Back to help it along: on the account home screen Back
+    ...                leaves the app entirely, and the next case then runs against the
+    ...                launcher with the app gone.
     ${open}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MENU_ADD_BUTTON}
     Return From Keyword If    not ${open}
     ${h}=    Get Window Height
@@ -352,8 +365,6 @@ Close Account Switcher
         ${gone}=    Run Keyword And Return Status
         ...    Page Should Not Contain Element    ${ACC_MENU_ADD_BUTTON}
         IF    ${gone}    BREAK
-        Run Keyword And Ignore Error    common.Robust Back
-        Sleep    1s
     END
     # The swipe does not always take, and a drawer left open covers Home completely — the
     # next step then times out on a control the drawer is sitting on. Relaunch rather than
