@@ -128,6 +128,26 @@ Set Duress Pin
     Enter Pin Digits    ${pin}
     Wait Until Page Does Not Contain Element    ${PIN_EDIT_VIEW}    timeout=20s
 
+Dismiss System Overlay If Present
+    [Documentation]    Clear an Android system overlay sitting over the app.
+    ...
+    ...                Backgrounding uses the home gesture, which on this device can raise Google's
+    ...                Assistant / Circle-to-Search hint ("Touch and hold the Home button..."). It
+    ...                covers the whole screen, so the lock screen behind it is never found and the
+    ...                case fails reporting a lock that did in fact arm. Nothing here is the app's,
+    ...                so dismiss it and carry on rather than asserting against it.
+    ${overlay}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${SYSTEM_HINT_OVERLAY}
+    Return From Keyword If    not ${overlay}
+    Log    System overlay is covering the app; dismissing it    level=WARN
+    FOR    ${attempt}    IN RANGE    3
+        Run Keyword And Ignore Error    common.Robust Back
+        Sleep    1s
+        ${gone}=    Run Keyword And Return Status
+        ...    Page Should Not Contain Element    ${SYSTEM_HINT_OVERLAY}
+        IF    ${gone}    BREAK
+    END
+
 Lock App
     [Documentation]    Backgrounds the app long enough for the auto-lock to expire, then asserts
     ...                the lock screen (by its title — the overlay carries no testID).
@@ -140,6 +160,7 @@ Lock App
     ...                minutes of wall clock — the reason this suite is split in two.
     FOR    ${attempt}    IN RANGE    3
         Background Application    125
+        Dismiss System Overlay If Present
         ${locked}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${PIN_VERIFY_TITLE}    timeout=40s
         IF    ${locked}    BREAK
