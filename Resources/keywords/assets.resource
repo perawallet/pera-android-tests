@@ -22,7 +22,12 @@ Return To Account Home From Assets
         Run Keyword And Ignore Error    common.Robust Back
         Sleep    0.5s
     END
-    Run Keyword And Ignore Error    Wait Until Page Contains Element    ${AST_MORE_BUTTON}    timeout=10s
+    # Back is how the asset-detail screen is popped, but on the account screen it leaves the app —
+    # and the anchor above can be missing for a moment while we ARE on Home, which is exactly when
+    # this loop keeps pressing. Relaunch rather than let the next case run against the launcher.
+    ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${AST_MORE_BUTTON}
+    IF    not ${home}    Run Keyword And Ignore Error    common.Relaunch App
+    Run Keyword And Ignore Error    Wait Until Page Contains Element    ${AST_MORE_BUTTON}    timeout=30s
 
 Open Add Asset Search
     [Documentation]    Tap the "Add Asset" button on the account overview to open the add-asset
