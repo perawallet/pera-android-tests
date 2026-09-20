@@ -20,7 +20,12 @@ Return To Account Home From Tx
         Run Keyword And Ignore Error    common.Robust Back
         Sleep    1s
     END
-    Run Keyword And Ignore Error    Wait Until Page Contains Element    ${TX_MORE_BUTTON}    timeout=10s
+    # Back is how a pushed screen is popped, but on the account screen it leaves the app — and the
+    # anchor above can be missing for a moment while we ARE on Home, which is when this loop keeps
+    # pressing. Relaunch rather than let the next case run against the launcher.
+    ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${TX_MORE_BUTTON}
+    IF    not ${home}    Run Keyword And Ignore Error    common.Relaunch App
+    Run Keyword And Ignore Error    Wait Until Page Contains Element    ${TX_MORE_BUTTON}    timeout=30s
 
 Open History Tab
     [Documentation]    Tap the account-detail "History" tab (material-top tab, tapped by label).
