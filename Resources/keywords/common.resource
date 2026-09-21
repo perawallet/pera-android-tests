@@ -27,6 +27,16 @@ Resolve App Package
         ${ok}=    Run Keyword And Return Status    Activate Application    ${candidate}
         IF    ${ok}
             Set Global Variable    ${RESOLVED_APP_PACKAGE}    ${candidate}
+            # Point the per-feature aliases at the same value. They are plain variables with a
+            # build-time default, so a suite that relaunches or fires a deeplink through one of
+            # them would otherwise still name whichever package the default was written for —
+            # which is how the RC (com.algorand.android) failed suites that the nightly
+            # (com.algorand.perarn.staging) passed.
+            Set Global Variable    ${APP_PACKAGE}    ${candidate}
+            Set Global Variable    ${STAGING_BUNDLE_ID}    ${candidate}
+            Set Global Variable    ${SWAP_STAGING_BUNDLE_ID}    ${candidate}
+            Set Global Variable    ${ACC_APP_PACKAGE}    ${candidate}
+            Set Global Variable    ${AST_APP_PACKAGE}    ${candidate}
             Log    Resolved app package: ${candidate}
             Return From Keyword    ${candidate}
         END
@@ -67,6 +77,7 @@ Open Application For Tests
     ...                where reset=${True} is cheap. Pass reset=${True} once that holds.
     [Arguments]    ${account_type}=create    ${reset}=${False}
     Launch App Session    reset=${reset}
+    Run Keyword And Ignore Error    Resolve App Package
     Setup Test Account    ${account_type}
 
 Open Application For Onboarding
@@ -74,6 +85,7 @@ Open Application For Onboarding
     ...                screen. Forces a data wipe: local runs otherwise keep the wallet between
     ...                suites, so welcome never appears and the whole suite fails in setup.
     Launch App Session    reset=${True}
+    Run Keyword And Ignore Error    Resolve App Package
     Wait For App Ready
     Wait For Welcome Screen
 
