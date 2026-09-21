@@ -4,5 +4,5 @@
 # rather than reading this file. A newer robocop formats differently, so a
 # developer on 9.x would reformat files that CI then rejects at 8.6.0. Bump both
 # together, with the reformat in the same change.
-robotframework-robocop==8.6.0
+robotframework-robocop==9.0.0
 pre-commit>=4.6.2
