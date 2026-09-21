@@ -50,7 +50,13 @@ Account Home Is Foreground
     ${sheet}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_BOTTOM_SHEET_BACKDROP}
     ${pushed}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_RECEIVE_QR_CODE}
     ${passphrase}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_PASSPHRASE_SHEET}
-    ${foreground}=    Evaluate    ${more} and not ${sheet} and not ${pushed} and not ${passphrase}
+    # The rekey target sheet is the other surface that sits over Home without always registering as
+    # a backdrop, and a case that left it up handed the next one an options panel it could never
+    # open — the sheet was covering the row being waited for.
+    ${rekey_sheet}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${ACC_REKEY_TARGET_SHEET}
+    ${foreground}=    Evaluate
+    ...    ${more} and not ${sheet} and not ${pushed} and not ${passphrase} and not ${rekey_sheet}
     RETURN    ${foreground}
 
 Return To Account Home
