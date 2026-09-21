@@ -65,6 +65,9 @@ ${ACC_PASSPHRASE_ACK_ROW2}          accessibility_id=passphrase_acknowledge_bott
 ${ACC_PASSPHRASE_ACK_ROW3}          accessibility_id=passphrase_acknowledge_bottom_sheet_row_3
 ${ACC_PASSPHRASE_GRID}              xpath=//*[@resource-id='view_passphrase_bottom_sheet_grid' or @content-desc='view_passphrase_bottom_sheet_grid']
 ${ACC_PASSPHRASE_SHEET}             xpath=//*[@resource-id='view_passphrase_bottom_sheet' or @content-desc='view_passphrase_bottom_sheet']
+# The rekey target sheet (standard / ledger / quantum). Named here because the shared Home check
+# has to know about it: left open, it covers the account-options rows the next case waits for.
+${ACC_REKEY_TARGET_SHEET}           xpath=//*[@resource-id='rekey_option_standard' or @content-desc='rekey_option_standard']
 ${ACC_RENAME_NEW_NAME}              E2E Renamed
 # Optional backup-warning "Continue" step before the confirm (fresh un-backed-up wallet)
 ${ACC_REMOVE_CONTINUE_LABEL}        xpath=//*[@text='Yes, continue' or @content-desc='Yes, continue']

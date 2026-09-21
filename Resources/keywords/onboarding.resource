@@ -193,8 +193,24 @@ See Other Options Reveals Watch Option
     [Documentation]    Tapping "See Other Options" on AddAccount reveals the Watch account option
     ...                (Android's AddAccount has no Algo25 option — it offers watch/multisig/etc.).
     Create Wallet And Open Add Account Screen
-    common.Tap Until Element Appears    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
-    ...    ${ADD_ACCOUNT_WATCH_BUTTON}    attempts=3    timeout=10s
+    # Tap the toggle ONCE. It is a collapse control, so repeated taps expand, collapse and expand
+    # again — three of them reported "tapped 3x, never appeared" on a screen that had shown the
+    # option twice in between. Once expanded, the entry can sit below the fold, and an off-screen
+    # element is in the page source but cannot be tapped, so scroll it into view before asserting.
+    ${already}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${ADD_ACCOUNT_WATCH_BUTTON}
+    IF    not ${already}
+        Run Keyword And Ignore Error    Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+        Sleep    2s
+    END
+    FOR    ${i}    IN RANGE    4
+        ${seen}=    Run Keyword And Return Status
+        ...    Wait Until Element Is Visible    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=5s
+        IF    ${seen}    BREAK
+        common.Swipe By Percent    50    75    50    40
+        Sleep    1s
+    END
+    Wait Until Element Is Visible    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=10s
     Safe Screenshot
 
 Close Add Account Screen Returns To Home
