@@ -614,7 +614,12 @@ Verify Account List Sorted By Balance
     # first time and both locators match, but inside the full suite a leftover sheet from an
     # earlier case swallows the tap — the cascade this suite is prone to.
     FOR    ${attempt}    IN RANGE    3
-        Run Keyword And Ignore Error    Click Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}
+        # Tap Element Onscreen, not Click Element: Appium reports an element below the viewport as
+        # displayed=true clickable=true, and tapping its centre then lands on the system navigation
+        # bar. On AddAccount that pressed HOME and dropped the app to the launcher, which is the
+        # same signature this case shows - three taps that never open the picker.
+        Run Keyword And Ignore Error
+        ...    common.Tap Element Onscreen    ${SWAP_ACCOUNT_SELECTION_BUTTON}
         ${opened}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${SWAP_ACCOUNT_MENU_OPEN}    timeout=12s
         IF    ${opened}    BREAK
