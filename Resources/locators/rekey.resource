@@ -97,5 +97,11 @@ ${REK_INTRO_START}                  xpath=//*[@resource-id='rekey-to-standard-in
 ${REK_TARGET_ROW_ANY}               xpath=//*[starts-with(@resource-id,'rekey-target-row') or starts-with(@content-desc,'rekey-target-row')]
 ${REK_CONFIRM_CTA}                  xpath=//*[@resource-id='rekey-to-standard-confirm-cta' or @content-desc='rekey-to-standard-confirm-cta']
 ${REK_UNDERFUNDED_NOTICE}           xpath=//*[@resource-id='rekey-to-standard-underfunded-notice' or @content-desc='rekey-to-standard-underfunded-notice']
-# rescan-rekeyed — a fresh wallet (no rekeyed accounts) shows the empty state; tolerate either anchor
+# rescan-rekeyed — a fresh wallet (no rekeyed accounts) shows the empty state; tolerate either anchor.
+# RescanRekeyedSelectScreen has FOUR render branches: loading (no testID), error, empty, select-list.
+# REK_RESCAN_ANY deliberately omits the error state so a rescan that errored can never read as a pass.
 ${REK_RESCAN_ANY}                   xpath=//*[@resource-id='rescan-rekeyed-empty' or @content-desc='rescan-rekeyed-empty' or @resource-id='rescan-rekeyed-select-screen' or @content-desc='rescan-rekeyed-select-screen']
+# Every terminal branch, error included. Wait on THIS so the screen is known to have settled, then
+# assert the outcome — otherwise an errored rescan just burns the timeout and reports "element not
+# found", which says nothing about what the app actually did.
+${REK_RESCAN_TERMINAL}              xpath=//*[@resource-id='rescan-rekeyed-empty' or @content-desc='rescan-rekeyed-empty' or @resource-id='rescan-rekeyed-select-screen' or @content-desc='rescan-rekeyed-select-screen' or @resource-id='rescan-rekeyed-error' or @content-desc='rescan-rekeyed-error']

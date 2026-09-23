@@ -222,5 +222,13 @@ Rescan Rekeyed Screen Opens
     Open Account Options Panel
     Scroll Options Sheet Until Visible    ${REK_OPT_SCAN_REKEYED}
     Click Element    ${REK_OPT_SCAN_REKEYED}
-    Wait Until Page Contains Element    ${REK_RESCAN_ANY}    timeout=20s
+    # Wait on any terminal branch (error included) so a slow-but-fine fetch is not mistaken for a
+    # failure, then name the outcome. Waiting only on empty/select made an errored rescan time out
+    # as "element not found", which hid the fact that the fetch itself had failed.
+    Wait Until Page Contains Element    ${REK_RESCAN_TERMINAL}    timeout=20s
+    ${errored}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${RK_SCAN_ERROR}
     Safe Screenshot
+    Should Not Be True
+    ...    ${errored}
+    ...    msg=Rescan rekeyed reached its ERROR state (rescan-rekeyed-error) — discovery failed rather than returning an empty or populated list
