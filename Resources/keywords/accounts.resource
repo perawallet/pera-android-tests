@@ -270,15 +270,29 @@ Open Account Options Panel
 
 Scroll Options Sheet Until Visible
     [Documentation]    The options sheet is scrollable; management rows (rename/remove) sit below the
-    ...                fold and aren't in the a11y tree until scrolled in. Swipe up until present.
+    ...                fold and aren't in the a11y tree until scrolled in. Swipe up until the row is
+    ...                genuinely ON-SCREEN, not merely present.
+    ...
+    ...                Presence was the old stopping condition and it is not enough: Appium reports a
+    ...                row below the viewport as displayed=true clickable=true, so the caller's
+    ...                Click Element taps its centre off-screen, hits the system navigation bar and
+    ...                presses HOME. The app lands on the launcher and the NEXT case fails with
+    ...                something unrelated - RK-12 waiting 40s for more_button is exactly that.
     [Arguments]    ${locator}    ${max_swipes}=6
     FOR    ${i}    IN RANGE    ${max_swipes}
         ${found}=    Run Keyword And Return Status    Page Should Contain Element    ${locator}
-        Return From Keyword If    ${found}
+        IF    ${found}
+            ${onscreen}=    common.Bring Element Onscreen    ${locator}    2
+            IF    ${onscreen}    RETURN
+        END
         common.Swipe By Percent    50    75    50    35
         Sleep    1s
     END
     Wait Until Page Contains Element    ${locator}    timeout=10s
+    ${onscreen}=    common.Bring Element Onscreen    ${locator}    3
+    Should Be True
+    ...    ${onscreen}
+    ...    msg=${locator} is in the options sheet but could not be scrolled fully on-screen; tapping it would hit the system navigation bar instead
 
 Remove Account Shows Confirmation
     [Documentation]    PERA-4686 activation: open Remove Account via its row testID
