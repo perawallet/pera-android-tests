@@ -120,5 +120,12 @@ ${SWAP_CONFIG_BALANCE_ERROR}            xpath=//*[contains(@text,'Balance percen
 # The switcher is a DRAWER now and ships no close control, so account_menu_close_button never
 # appears and could not tell whether the picker had opened. Anchor on the add entry, which the
 # accounts suite already uses for exactly this; keep the old id as a fallback for older builds.
-${SWAP_ACCOUNT_MENU_OPEN}               xpath=//*[@resource-id='account_menu_add_account_button' or @content-desc='account_menu_add_account_button' or @resource-id='account_menu_close_button' or @content-desc='account_menu_close_button']
+# The swap account picker is the account-switcher DRAWER, not the account-menu bottom sheet.
+# A device probe on rc.3 tapped account_selection_button and diffed the page source: the only
+# thing that APPEARED was pw_drawer_gesture_surface, while the whole swap screen
+# (swap-pay-input, swap-max-button, the tab bar) disappeared. account_menu_add_account_button /
+# account_menu_close_button belong to AccountMenuHeader and never render here, so anchoring on
+# them made S-A-06 wait out 15s and report the picker as never opening when it had opened fine.
+# Accept the drawer surface first; keep the menu ids for any screen that does use that component.
+${SWAP_ACCOUNT_MENU_OPEN}               xpath=//*[@resource-id='pw_drawer_gesture_surface' or @content-desc='pw_drawer_gesture_surface' or @resource-id='account_menu_add_account_button' or @content-desc='account_menu_add_account_button' or @resource-id='account_menu_close_button' or @content-desc='account_menu_close_button']
 ${SWAP_ACCOUNT_ROW_ANY}                 xpath=//*[starts-with(@content-desc,'account_switcher_row_') or starts-with(@resource-id,'account_switcher_row_')]
