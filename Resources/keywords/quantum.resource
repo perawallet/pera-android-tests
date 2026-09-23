@@ -152,6 +152,14 @@ Count Passphrase Words
     ...                The grid's word cells carry no testID, so the words are read off the grid the
     ...                way the app's own integration test does: every cell under the grid whose text
     ...                is a word rather than a position number.
+    # The grid only renders on `!error && wordIndices.length > 0`, so its absence means the
+    # passphrase never loaded - a different failure from "the words were not countable". Say which,
+    # instead of letting Get Webelements raise a bare ValueError that names only an xpath.
+    ${grid}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${QM_PASSPHRASE_GRID}
+    Should Be True
+    ...    ${grid}
+    ...    msg=The passphrase grid (view_passphrase_bottom_sheet_grid) never rendered — the mnemonic did not load, so there was nothing to count
     # Count the word cells by their own ids when the build has them; otherwise fall back to
     # reading the grid's text, which cannot tell a word from a position number on its own.
     ${cells}=    Run Keyword And Return Status    Page Should Contain Element    ${QM_PASSPHRASE_WORD_ANY}
@@ -160,6 +168,12 @@ Count Passphrase Words
         ${count}=    Get Length    ${found}
         RETURN    ${count}
     END
+    # No per-word ids in this build. Get Webelements RAISES when nothing matches rather than
+    # returning an empty list, so guard it - otherwise a grid whose cells expose no readable text
+    # fails as a ValueError about an xpath instead of as a countable result of 0.
+    ${any_text}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${QM_PASSPHRASE_WORD_FALLBACK}
+    IF    not ${any_text}    RETURN    ${0}
     ${cells}=    Get Webelements    ${QM_PASSPHRASE_WORD_FALLBACK}
     ${count}=    Set Variable    ${0}
     FOR    ${cell}    IN    @{cells}
