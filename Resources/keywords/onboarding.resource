@@ -193,16 +193,35 @@ See Other Options Reveals Watch Option
     [Documentation]    Tapping "See Other Options" on AddAccount reveals the Watch account option
     ...                (Android's AddAccount has no Algo25 option — it offers watch/multisig/etc.).
     Create Wallet And Open Add Account Screen
-    # Tap the toggle ONCE. It is a collapse control, so repeated taps expand, collapse and expand
-    # again — three of them reported "tapped 3x, never appeared" on a screen that had shown the
-    # option twice in between. Once expanded, the entry can sit below the fold, and an off-screen
-    # element is in the page source but cannot be tapped, so scroll it into view before asserting.
+    # The reveal is ONE-WAY, not a collapse toggle: AddAccountScreen renders the control as
+    # `{!isOtherOptionsVisible && <PWTouchableOpacity testID='add_account_see_other_options_button'>}`,
+    # so the button UNMOUNTS the moment the options appear. Its disappearance is therefore proof the
+    # reveal landed, and that is what we retry on. The previous version tapped inside
+    # `Run Keyword And Ignore Error` and then hunted for the watch row, so a tap that never
+    # registered - the usual cause being the control sitting below the fold, present in the page
+    # source but not actually hittable - was indistinguishable from the app failing to render it.
     ${already}=    Run Keyword And Return Status
     ...    Page Should Contain Element    ${ADD_ACCOUNT_WATCH_BUTTON}
     IF    not ${already}
-        Run Keyword And Ignore Error    Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
-        Sleep    2s
+        FOR    ${attempt}    IN RANGE    3
+            ${present}=    Run Keyword And Return Status
+            ...    Page Should Contain Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+            IF    not ${present}    BREAK
+            Run Keyword And Ignore Error
+            ...    Scroll Element Into View    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+            Run Keyword And Ignore Error    Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+            ${gone}=    Run Keyword And Return Status
+            ...    Wait Until Page Does Not Contain Element
+            ...    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}    timeout=5s
+            IF    ${gone}    BREAK
+            common.Swipe By Percent    50    75    50    40
+        END
+        Page Should Not Contain Element
+        ...    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+        ...    msg=The "See Other Options" control was still on screen after 3 taps — the reveal never fired, so the watch option was never given a chance to render
     END
+    # Revealed. The row itself can still sit below the fold, and an off-screen element is in the
+    # page source but cannot be tapped, so scroll it up before asserting visibility.
     FOR    ${i}    IN RANGE    4
         ${seen}=    Run Keyword And Return Status
         ...    Wait Until Element Is Visible    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=5s
