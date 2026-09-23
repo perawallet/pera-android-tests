@@ -37,4 +37,6 @@ echo "=== variable-scope gate (blocking in CI) ==="
 python3 scripts/check_variable_scope.py || rc=1
 echo "=== send-address gate (blocking in CI) ==="
 python3 scripts/check_send_addresses.py || rc=1
+echo "=== value-assertion gate (blocking in CI) ==="
+python3 scripts/check_value_assertions.py || rc=1
 exit "$rc"

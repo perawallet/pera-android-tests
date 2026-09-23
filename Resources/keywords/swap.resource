@@ -76,6 +76,16 @@ Enter Pay Amount Produces A Quote
     Navigate To Swap
     Ensure Quote Or Skip    1
     Page Should Contain Element    ${SWAP_RECEIVE_AMOUNT}
+    # Assert the VALUE, not just the element. "Populates the receive amount" was previously proven by
+    # the element existing, so a quote of 0, an empty field or a spinner stuck mid-fetch all passed —
+    # which is the whole class of bug this case exists to catch.
+    ${raw}=    Get Text    ${SWAP_RECEIVE_AMOUNT}
+    ${num}=    Extract First Number    ${raw}
+    Run Keyword If    $num is None    Fail
+    ...    Receive amount is not a readable number: "${raw}" — the quote did not populate.
+    Should Be True
+    ...    ${num} > 0
+    ...    Quote returned a receive amount of ${num} for a pay amount of 1 — a populated quote must be greater than zero.
     Safe Screenshot
 
 Swap Button Appears With Valid Quote
@@ -506,7 +516,20 @@ Verify Swap Balance Displayed
     [Documentation]    S-A-04 (PERA-3065): the selected asset balance is shown on the swap form.
     Navigate To Swap
     Wait Until Page Contains Element    ${SWAP_BALANCE_LABEL}    timeout=20s
-    Page Should Contain Element    ${SWAP_BALANCE_LABEL}
+    # The locator matches any element whose text contains "Balance", so the old existence check was
+    # satisfied by the LABEL alone — the row could show "Balance" with no figure at all and still
+    # pass. Read the text and require an actual number in it.
+    # Read the label AND its sibling: the figure lives in a separate text node, so reading the
+    # label alone returns "Balance: " and nothing else.
+    ${label}=    Get Text    ${SWAP_BALANCE_LABEL}
+    ${sibling}=    Run Keyword And Ignore Error    Get Text    ${SWAP_BALANCE_VALUE}
+    ${sibling_text}=    Set Variable If    '${sibling}[0]' == 'PASS'    ${sibling}[1]    ${EMPTY}
+    ${raw}=    Set Variable    ${label}${sibling_text}
+    ${num}=    Extract First Number    ${raw}
+    Run Keyword If    $num is None    Fail
+    ...    Swap balance shows no numeric value — label="${label}" value="${sibling_text}".
+    Should Be True    ${num} >= 0
+    ...    Swap balance parsed as ${num}; a displayed balance can never be negative.
     Safe Screenshot
 # ─── Swap-V2 gaps: provider manual-select + Top-5 tap (existing testIDs) ──────
 
