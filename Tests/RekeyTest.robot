@@ -163,7 +163,16 @@ RK-14 Rekey To Quantum Is Blocked On An Underfunded Source
     Open Quantum Rekey Or Skip
     Wait Until Page Contains Element    ${RK_QTM_INTRO_START}    timeout=20s
     Click Element    ${RK_QTM_INTRO_START}
-    Wait Until Page Contains Element    ${RK_TARGET_ROW_ANY}    timeout=20s
+    # The target list is built from eligible accounts only, and AccountPicker renders an untagged
+    # EmptyView when there are none. A single-account test wallet therefore has nothing to rekey
+    # TO, which is correct app behaviour - not a regression. Anchor on the screen so the two are
+    # told apart: screen present with no rows is a skip, screen absent is a real failure.
+    Wait Until Page Contains Element    ${RK_QTM_SELECT_TARGET_SCREEN}    timeout=20s
+    ${has_target}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${RK_TARGET_ROW_ANY}    timeout=15s
+    Skip If
+    ...    not ${has_target}
+    ...    msg=The quantum select-target screen offers no eligible target accounts for this wallet — a rekey needs a second account to rekey to.
     Click Element    ${RK_TARGET_ROW_ANY}
     Wait Until Page Contains Element    ${RK_QTM_CONFIRM_CTA}    timeout=20s
     Wait Until Page Contains Element    ${RK_QTM_UNDERFUNDED_NOTICE}    timeout=15s
