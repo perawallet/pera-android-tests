@@ -28,6 +28,10 @@ def tests_in_scope(suite):
             return []
         return [t.get('name') for t in ET.parse(out).getroot().iter('test')]
 
+NAMEDIR = sys.argv[1] if len(sys.argv) > 1 else None
+if NAMEDIR:
+    os.makedirs(NAMEDIR, exist_ok=True)
+
 for f in sorted(glob.glob('Tests/*.robot')):
     s = os.path.basename(f)[:-6]
     names = tests_in_scope(s)
@@ -35,4 +39,7 @@ for f in sorted(glob.glob('Tests/*.robot')):
         continue                      # fully parked; the runner skips it
     cost = PER_TEST.get(s, DEFAULT)
     size = max(1, BUDGET // cost)
+    if NAMEDIR:                       # one test name per line, for the runner to slice
+        with open(os.path.join(NAMEDIR, s + '.txt'), 'w') as fh:
+            fh.write('\n'.join(names) + '\n')
     print(f"{s}\t{len(names)}\t{size}\t{-(-len(names)//size)}")
