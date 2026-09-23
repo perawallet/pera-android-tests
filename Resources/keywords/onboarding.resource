@@ -221,12 +221,13 @@ See Other Options Reveals Watch Option
             IF    ${gone}    BREAK
             common.Swipe By Percent    50    75    50    40
         END
-        # Check the app is still in front BEFORE reading the control's absence as success. If a
-        # stray tap sent us to the launcher every locator is absent, so "the button is gone" would
-        # be trivially true and the real fault would be reported as a missing watch option.
-        Page Should Contain Element
-        ...    ${ADD_ACCOUNT_CLOSE_BUTTON}
-        ...    msg=AddAccount is no longer in the foreground — the app left the screen during the reveal (an off-screen tap landing on the system navigation bar does this), so the watch option was never given a chance to render
+        # Check the app is still in front BEFORE reading the control's absence as success: on the
+        # launcher every locator is absent, so "the button is gone" would be trivially true.
+        # Must NOT use a toolbar element for this - one upward swipe scrolls those off the top.
+        ${in_front}=    common.App Is In Foreground
+        Should Be True
+        ...    ${in_front}
+        ...    msg=The app left the foreground during the reveal (an off-screen tap landing on the system navigation bar does this), so the watch option was never given a chance to render
         Page Should Not Contain Element
         ...    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
         ...    msg=The "See Other Options" control was still on screen after 3 taps — the reveal never fired, so the watch option was never given a chance to render

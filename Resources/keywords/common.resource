@@ -643,6 +643,17 @@ Robust Back
     ${ok}=    Run Keyword And Return Status    Go Back
     Run Keyword If    not ${ok}    Run Keyword And Ignore Error    Press Keycode    4
 
+App Is In Foreground
+    [Documentation]    True when the app - not the launcher - owns the screen.
+    ...
+    ...                Reads the package out of the page source rather than probing for some known
+    ...                element. Element sentinels are unreliable for this: add_account_close_button
+    ...                lives in the top toolbar, so ONE upward swipe scrolls it away and a check
+    ...                built on it reports the app as gone while it is plainly still in front.
+    ${src}=    Get Source
+    ${fg}=    Evaluate    "com.algorand" in """${src}"""
+    RETURN    ${fg}
+
 Bring Element Onscreen
     [Documentation]    Scrolls ${locator} into the viewport and reports whether it got there.
     ...
