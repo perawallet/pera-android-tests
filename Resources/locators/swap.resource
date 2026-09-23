@@ -74,6 +74,13 @@ ${SWAP_TOP_PAIRS}                       xpath=//*[@content-desc='swap-top-pairs'
 # ── PERA-3065 Main Swap UI additions ─────────────────────────────────────────
 ${SWAP_INFO_BUTTON}                     xpath=//*[@resource-id='swap_info_button' or @content-desc='swap_info_button']
 ${SWAP_BALANCE_LABEL}                   xpath=//*[contains(@text,'Balance')]
+# The balance row is FOUR separate text nodes, confirmed by a device probe on rc.3:
+#    'You pay'    |    'Balance: '    |    '¦'    |    '0.00'
+# Only the label matches SWAP_BALANCE_LABEL, so an existence check on it proved nothing, and the
+# label's immediate sibling is the '¦' separator, not the figure. Select the first following
+# sibling whose text is numeric instead of relying on position. The value carries no testID of its
+# own — it deserves one (needs-swap-balance-testid); until then this xpath is the contract.
+${SWAP_BALANCE_VALUE}                   xpath=//*[contains(@text,'Balance')]/following-sibling::*[string-length(normalize-space(@text))>0 and string-length(translate(@text,'0123456789.,',''))=0][1]
 ${SWAP_ACCOUNT_SELECT_TITLE}            xpath=//*[contains(@text,'Select') or contains(@text,'Account')]
 
 # ── Swap-V2 gap coverage: provider manual-select + Top-5 ─────────────────────
