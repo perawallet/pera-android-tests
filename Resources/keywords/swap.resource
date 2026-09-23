@@ -128,8 +128,29 @@ Return To Clean Swap Form
         ...    duration=600
         Sleep    1s
     END
+    # A pushed WebView (S-A-02's support article) sits OVER the form while the native form stays
+    # mounted behind it, so account_selection_button is still in the page source and the health
+    # check below reads "clean" — then the next case taps into the WebView. Full-suite rc.3 caught
+    # exactly that: S-A-03 opened the account drawer fine, and S-A-06 later could not, because
+    # S-A-02 ran in between and left its overlay up. Presence is not foreground; dismiss it first.
+    ${webview}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    xpath=//android.webkit.WebView
+    IF    ${webview}
+        FOR    ${i}    IN RANGE    3
+            Run Keyword And Ignore Error    common.Robust Back
+            Sleep    1s
+            ${still}=    Run Keyword And Return Status
+            ...    Page Should Contain Element    xpath=//android.webkit.WebView
+            IF    not ${still}    BREAK
+        END
+    END
     ${ok}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SWAP_ACCOUNT_SELECTION_BUTTON}    timeout=8s
+    # Still-present WebView means Back did not clear it; force the relaunch path rather than
+    # handing the next case a screen it cannot tap.
+    ${webview_left}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    xpath=//android.webkit.WebView
+    ${ok}=    Evaluate    ${ok} and not ${webview_left}
     IF    not ${ok}
         Run Keyword And Ignore Error    Terminate Application    ${SWAP_STAGING_BUNDLE_ID}
         Sleep    2s
