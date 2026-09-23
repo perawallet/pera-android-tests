@@ -289,10 +289,14 @@ Import Watch Account Via Direct Address
     [Documentation]    Adds a watch-only account using a direct Algorand address (no mnemonic):
     ...                AddAccount → See Other Options → Watch → enter address → submit → finish → Home.
     Create Wallet And Open Add Account Screen
-    Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+    # Tap Element Onscreen, never Click Element: this control renders below the viewport
+    # ([0,2139][1080,2340] on a 1080x2109 screen) while still reporting displayed=true, so a
+    # plain tap lands on the system navigation bar, presses HOME, and the watch row then
+    # "never appears" because the app is sitting on the launcher.
+    common.Tap Element Onscreen    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
     Sleep    2s
     Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
-    Click Element    ${ADD_ACCOUNT_WATCH_BUTTON}
+    common.Tap Element Onscreen    ${ADD_ACCOUNT_WATCH_BUTTON}
     # Tapping Watch opens an info screen — tap its "Create a Watch Account" button to reach the input.
     Wait Until Page Contains Element    ${CREATE_WATCH_ACCOUNT_BUTTON}    timeout=15s
     Click Element    ${CREATE_WATCH_ACCOUNT_BUTTON}

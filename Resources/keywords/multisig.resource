@@ -891,11 +891,15 @@ Import Watch Account For Multisig
     ${watch_shown}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=8s
     IF    not ${watch_shown}
-        Run Keyword And Ignore Error    Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+        # See onboarding.Import Watch Account Via Direct Address: the reveal control sits below
+        # the viewport yet reports displayed=true, so Click Element taps the system navigation
+        # bar and presses HOME instead of revealing anything.
+        Run Keyword And Ignore Error
+        ...    common.Tap Element Onscreen    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
         Sleep    2s
     END
     Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
-    Click Element    ${ADD_ACCOUNT_WATCH_BUTTON}
+    common.Tap Element Onscreen    ${ADD_ACCOUNT_WATCH_BUTTON}
     Wait Until Page Contains Element    ${CREATE_WATCH_ACCOUNT_BUTTON}    timeout=15s
     Click Element    ${CREATE_WATCH_ACCOUNT_BUTTON}
     Wait Until Page Contains Element    ${WATCH_ADDRESS_INPUT}    timeout=30s
