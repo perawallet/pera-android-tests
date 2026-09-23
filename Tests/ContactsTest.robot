@@ -4,6 +4,22 @@ Documentation       Contacts section test suite — full lifecycle coverage (And
 ...                 prompt, and navigates to the Contacts screen (empty state). Tests run in
 ...                 order and share state: early tests verify the empty state, a contact is
 ...                 added mid-suite, later tests operate on it, and the final test deletes it.
+...
+...                 DO NOT ADD A TEST TEARDOWN. The absence is deliberate, not an oversight. The
+...                 cases form a narrative chain and each one starts where the last ended — "Open
+...                 View Contact Screen By Tapping A Row" leaves the view screen up, and the next
+...                 case opens the QR sheet FROM it. A teardown that returns to the contacts list
+...                 breaks that handover.
+...
+...                 Measured, not assumed: adding a return-to-anchor teardown took this suite from
+...                 13/13 in 3 minutes to 8/13 in 7.5 minutes (14s -> 34s per test), failing exactly
+...                 the cases that depend on the previous screen — QR-from-view, edit, cancel-delete
+...                 and delete. Reverted 2026-09-23.
+...
+...                 The cascade risk that teardowns exist to prevent is real elsewhere (see the swap
+...                 suite's WebView overlay), but it does not apply to a suite whose chain is its
+...                 design. If a case here needs isolation, give THAT case its own setup rather than
+...                 imposing a teardown on all thirteen.
 
 Resource            ../Resources/keywords/common.resource
 Resource            ../Resources/keywords/contacts.resource
