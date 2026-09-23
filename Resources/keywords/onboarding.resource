@@ -207,21 +207,32 @@ See Other Options Reveals Watch Option
             ${present}=    Run Keyword And Return Status
             ...    Page Should Contain Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
             IF    not ${present}    BREAK
+            # MUST go through Tap Element Onscreen. This control measured [0,2139][1080,2340] on a
+            # 1080x2109 device - below the viewport - yet reported displayed=true clickable=true.
+            # A plain Click Element taps y=2239, which hits the system navigation bar and presses
+            # HOME: a device probe caught the package going from com.algorand.android to
+            # com.sec.android.app.launcher on that single tap. The watch option then "never
+            # appears" simply because the app is no longer on screen.
             Run Keyword And Ignore Error
-            ...    Scroll Element Into View    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
-            Run Keyword And Ignore Error    Click Element    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+            ...    Tap Element Onscreen    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
             ${gone}=    Run Keyword And Return Status
             ...    Wait Until Page Does Not Contain Element
             ...    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}    timeout=5s
             IF    ${gone}    BREAK
             common.Swipe By Percent    50    75    50    40
         END
+        # Check the app is still in front BEFORE reading the control's absence as success. If a
+        # stray tap sent us to the launcher every locator is absent, so "the button is gone" would
+        # be trivially true and the real fault would be reported as a missing watch option.
+        Page Should Contain Element
+        ...    ${ADD_ACCOUNT_CLOSE_BUTTON}
+        ...    msg=AddAccount is no longer in the foreground — the app left the screen during the reveal (an off-screen tap landing on the system navigation bar does this), so the watch option was never given a chance to render
         Page Should Not Contain Element
         ...    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
         ...    msg=The "See Other Options" control was still on screen after 3 taps — the reveal never fired, so the watch option was never given a chance to render
     END
     # Revealed. The row itself can still sit below the fold, and an off-screen element is in the
-    # page source but cannot be tapped, so scroll it up before asserting visibility.
+    # page source and even reports displayed=true, so scroll it up before asserting visibility.
     FOR    ${i}    IN RANGE    4
         ${seen}=    Run Keyword And Return Status
         ...    Wait Until Element Is Visible    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=5s
