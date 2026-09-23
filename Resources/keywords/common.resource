@@ -643,6 +643,46 @@ Robust Back
     ${ok}=    Run Keyword And Return Status    Go Back
     Run Keyword If    not ${ok}    Run Keyword And Ignore Error    Press Keycode    4
 
+Bring Element Onscreen
+    [Documentation]    Scrolls ${locator} into the viewport and reports whether it got there.
+    ...
+    ...                Appium reports displayed=true and clickable=true for elements that lie
+    ...                BELOW the screen: on the AddAccount screen
+    ...                add_account_see_other_options_button measured bounds [0,2139][1080,2340]
+    ...                on a 1080x2109 device - entirely off-screen. Click Element then taps its
+    ...                centre at y=2239, which lands on the system navigation area and presses
+    ...                HOME, so the app drops to the launcher and every later assertion fails as
+    ...                if the app had crashed or the option had never rendered.
+    ...
+    ...                Presence and even `displayed` are therefore NOT enough to tap something.
+    ...                Compare the element's own bounds against the window height instead.
+    [Arguments]    ${locator}    ${max_swipes}=5
+    ${h}=    Get Window Height
+    FOR    ${i}    IN RANGE    ${max_swipes}
+        ${present}=    Run Keyword And Return Status    Page Should Contain Element    ${locator}
+        IF    not ${present}    RETURN    ${False}
+        ${loc}=    Get Element Location    ${locator}
+        ${size}=    Get Element Size    ${locator}
+        ${bottom}=    Evaluate    ${loc}[y] + ${size}[height]
+        ${onscreen}=    Evaluate    ${loc}[y] >= 0 and ${bottom} <= ${h}
+        IF    ${onscreen}    RETURN    ${True}
+        Log    ${locator} sits at y=${loc}[y]..${bottom} on a ${h}px screen; scrolling    level=WARN
+        Swipe By Percent    50    75    50    45
+        Sleep    1s
+    END
+    RETURN    ${False}
+
+Tap Element Onscreen
+    [Documentation]    Scrolls ${locator} fully into view, then taps it. Fails naming the geometry
+    ...                rather than letting an off-screen tap hit the system nav bar - see
+    ...                Bring Element Onscreen.
+    [Arguments]    ${locator}    ${max_swipes}=5
+    ${ready}=    Bring Element Onscreen    ${locator}    ${max_swipes}
+    Should Be True
+    ...    ${ready}
+    ...    msg=${locator} could not be scrolled fully on-screen, so tapping it would hit the system navigation bar instead of the element
+    Click Element    ${locator}
+
 Swipe By Percent
     [Documentation]    Swipes between two points expressed as % of screen width/height —
     ...                device-independent. AppiumLibrary 3.x Swipe uses keyword-only args.

@@ -57,6 +57,9 @@ ${IMPORT_OPTION_ASB}                        accessibility_id=import_account_opti
 # add / create_multisig / import / pera_card / see_other_options, and watch after See Other Options.
 # There is NO algo25 option and NO close button on Android (close via native back-key).
 ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}     accessibility_id=add_account_see_other_options_button
+# Foreground sentinel for the AddAccount screen: present iff the screen is actually in front,
+# which distinguishes "the control went away" from "the app went away".
+${ADD_ACCOUNT_CLOSE_BUTTON}                 xpath=//*[@resource-id='add_account_close_button' or @content-desc='add_account_close_button']
 ${ADD_ACCOUNT_WATCH_BUTTON}                 accessibility_id=add_account_watch_button
 ${ADD_ACCOUNT_ADD_BUTTON}                   accessibility_id=add_account_add_button
 ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}       accessibility_id=add_account_create_multisig_button
