@@ -29,12 +29,16 @@ Open Rekey Option
     ${unified}=    Run Keyword And Return Status
     ...    Scroll Options Sheet Until Visible    ${RK_OPT_REKEY_ACCOUNT}
     IF    ${unified} and '${target_type}' != '${EMPTY}'
-        Click Element    ${RK_OPT_REKEY_ACCOUNT}
+        # Sheet rows sit low and Appium reports a below-viewport row as displayed/clickable, so a
+        # plain tap lands on the system navigation bar and presses HOME. RK-12 failed exactly that
+        # way in the full-suite rc.3 run: RK-11 taps a target row, the app dropped to the launcher,
+        # and RK-12 then waited 40s for more_button that could never appear.
+        common.Tap Element Onscreen    ${RK_OPT_REKEY_ACCOUNT}
         ${offered}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${target_type}    timeout=15s
         Skip If    not ${offered}
         ...    msg=Rekey target sheet does not offer ${target_type} (quantum is gated on enable_quantum_accounts)
-        Click Element    ${target_type}
+        common.Tap Element Onscreen    ${target_type}
         RETURN
     END
     ${available}=    Run Keyword And Return Status
@@ -58,7 +62,7 @@ Open Rekey Option
         ...    Account options expose no rekey entry at all — not ${option_locator}, not the unified rekey-account entry, not any other rekey row. The menu changed.
         Skip    Account options do not offer ${option_locator} for this wallet composition
     END
-    Click Element    ${option_locator}
+    common.Tap Element Onscreen    ${option_locator}
 
 Open Rekey Target Sheet
     [Documentation]    Opens the unified rekey entry and its target-type sheet. Skips, naming the
@@ -120,6 +124,15 @@ Leave Rekey Flow
         Return From Keyword If    ${home}
         Run Keyword And Ignore Error    Go Back
         Sleep    1s
+    END
+    # Back cannot recover from the LAUNCHER, and an off-screen tap that pressed HOME puts us there.
+    # Without this backstop the teardown swallowed its own failure and handed the next case an app
+    # that was not on screen at all — RK-12's 40s wait for more_button was that, not a slow render.
+    ${home}=    Account Home Is Foreground
+    IF    not ${home}
+        Run Keyword And Ignore Error    common.Relaunch App
+        Run Keyword And Ignore Error    common.Dismiss PIN Prompt If Present
+        Run Keyword And Ignore Error    common.Dismiss Banners Carousel Modal If Present
     END
     Run Keyword And Ignore Error    Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=10s
 
