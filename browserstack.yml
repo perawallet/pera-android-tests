@@ -1,6 +1,6 @@
 framework: robot
 
-app: bs://e17b205eb76a1c8471553cac70c220b89bfd142c
+app: bs://4ee4446fbc7b5b9dfbfcc4ce455a51b06681857c
 
 platforms:
   - platformName: android
@@ -15,7 +15,7 @@ platforms:
 
 buildIdentifier: ${DATE_TIME}
 projectName: "Pera Algo Wallet Android"
-buildName: "RN RC v7.1.6-rc.3"
+buildName: "RN RC v7.1.8-rc.3"
 automationName: "UIAutomator2"
 browserstackLocal: false
 percy: false
