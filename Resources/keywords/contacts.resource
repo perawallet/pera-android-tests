@@ -136,3 +136,65 @@ Clear Contact Search
     [Documentation]    Clears the contacts search field.
     Clear Text    ${CONTACTS_SEARCH_INPUT}
     Sleep    0.5s
+
+Ensure On Contacts List
+    [Documentation]    Cheap precondition guard for this suite's narrative chain.
+    ...
+    ...                This is NOT a Test Teardown and must not become one. A measured teardown on
+    ...                this suite cost ~20s per test and took it from 13/13 in 3 minutes to 8/13 in
+    ...                7.5 — see the note at the top of Tests/ContactsTest.robot. This instead runs
+    ...                only in the tests that need the list, and in the normal case it is a single
+    ...                source read (~1s) that changes nothing.
+    ...
+    ...                Why it exists: on 2026-10-06 against RC v7.1.8-rc.3 the BrowserStack session
+    ...                stalled for 466 seconds between "User Can Clear Search And See Full List" and
+    ...                the next test (median inter-test gap in that same run: 8s; in the three
+    ...                preceding green runs: 3-4s). The app was no longer on the contacts list when
+    ...                it resumed, and because every later test assumed that state, ONE environmental
+    ...                stall became SEVEN red tests. The suite reported 6/13 for a build that three
+    ...                earlier runs had passed 13/13. Chained state is a deliberate, measured choice
+    ...                here; having no way back to the anchor was not.
+    ${ok}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${CONTACTS_SEARCH_INPUT}
+    IF    ${ok}    RETURN
+    Log    Contacts list anchor missing - recovering before the test body runs.    level=WARN
+    Recover To Contacts List
+
+Recover To Contacts List
+    [Documentation]    Backs out of whatever screen or sheet we were left on until the Menu tab is
+    ...                reachable, then re-enters Contacts. Bounded so a genuinely broken app fails
+    ...                the test instead of looping.
+    FOR    ${i}    IN RANGE    4
+        ${home}=    Run Keyword And Return Status
+        ...    Page Should Contain Element    ${MENU_BUTTON}
+        IF    ${home}    BREAK
+        Robust Back
+        Sleep    0.5s
+    END
+    Wait Until Page Contains Element    ${MENU_BUTTON}    timeout=20s
+    Navigate To Contacts Screen
+    Wait Until Page Contains Element    ${CONTACTS_SEARCH_INPUT}    timeout=20s
+
+Ensure On View Contact Screen
+    [Documentation]    Same contract as `Ensure On Contacts List`, one level deeper in the chain:
+    ...                a no-op source read when the View Contact screen is already up, otherwise it
+    ...                rebuilds that state from the list. Recovery is keyed on the contact ADDRESS,
+    ...                which is stable for the whole suite - the NAME changes partway through
+    ...                ("User Can Edit A Contact Name And Save"), so a name-keyed recovery would
+    ...                silently stop working after that test.
+    ${ok}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${VIEW_CONTACT_SHARE_BUTTON}
+    IF    ${ok}    RETURN
+    Log    View Contact anchor missing - recovering before the test body runs.    level=WARN
+    Ensure On Contacts List
+    Tap Contact Row    ${TEST_CONTACT_ADDRESS}
+
+Ensure On Edit Contact Screen
+    [Documentation]    Deepest link of the chain - see `Ensure On Contacts List` for why these
+    ...                guards exist and why they are not a Test Teardown.
+    ${ok}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${EDIT_CONTACT_DELETE_BUTTON}
+    IF    ${ok}    RETURN
+    Log    Edit Contact anchor missing - recovering before the test body runs.    level=WARN
+    Ensure On View Contact Screen
+    Navigate To Edit Contact Screen
