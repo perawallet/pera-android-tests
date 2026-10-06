@@ -245,3 +245,32 @@ Rescan Rekeyed Screen Opens
     Should Not Be True
     ...    ${errored}
     ...    msg=Rescan rekeyed reached its ERROR state (rescan-rekeyed-error) — discovery failed rather than returning an empty or populated list
+
+Ensure Wallet Has A Rekey Target
+    [Documentation]    Precondition for the rekey-to-<account> cases: the wallet needs a SECOND
+    ...                account, because a rekey needs something to rekey TO.
+    ...
+    ...                Why this exists. RK-14 was written with an honest guard that skips when the
+    ...                select-target screen offers no eligible rows, to tell "correct app behaviour
+    ...                on a one-account wallet" apart from "the screen is gone". That guard is
+    ...                right, but the suite's setup is `Open Application For Tests`, which creates
+    ...                ONE fresh account and nothing in the suite ever adds another — so the skip
+    ...                could never NOT fire. The case reported SKIP on every run, which reads as
+    ...                fine on a dashboard and means the quantum underfunded-source guard, tagged
+    ...                severity:blocker, had never once been exercised.
+    ...
+    ...                Scoped to the cases that need it via [Setup], deliberately NOT added to the
+    ...                suite setup: the other twelve cases pass on a one-account wallet and must not
+    ...                pay for this. Same reasoning as the ContactsTest teardown note.
+    ...
+    ...                Idempotent and fund-free - adding an account is a local keypair, no on-chain
+    ...                transaction and no balance required.
+    # One probe, not two: `Count Switcher Rows` OPENS the switcher, so calling it twice (once for
+    # a status, once for the value) would leave a second drawer open over the first.
+    ${status}    ${n}=    Run Keyword And Ignore Error    Count Switcher Rows
+    Run Keyword And Ignore Error    Close Account Switcher
+    IF    '${status}' == 'PASS' and ${n} >= 2
+        Log    Wallet already has ${n} accounts - no second account needed.
+        RETURN
+    END
+    Add Account To Wallet

@@ -66,16 +66,31 @@ RK-05 Rescan Rekeyed Opens From Account Options
     [Tags]    Rekey    rescan    smoke
     Open Rescan Rekeyed Flow
 
+# ─── PERMANENTLY INERT ON A FRESH WALLET ──────────────────────────────────────
+# RK-06 and RK-07 exercise the rescan-rekeyed flow, which needs an account that something is
+# already rekeyed TO. A rekey is an on-chain transaction, so no fund-free setup can produce one,
+# and this suite's setup creates a single fresh account. Both cases therefore report SKIP on every
+# run with the honest reason "No rekeyed accounts discovered for this wallet".
+#
+# That is correct behaviour, not a bug -- but a case that can never run is zero coverage wearing a
+# green badge. They carry `needs-rekeyed-account` so the gap is countable instead of invisible:
+#    grep -rc needs-rekeyed-account Tests/
+# Un-tag them the day a funded rekey fixture exists (TOP RULE: sends only between the two known
+# accounts, so that fixture has to be built deliberately, not improvised).
+#
+# RK-14 had the same disease and was curable: it needed only a SECOND account, which is a local
+# keypair and costs nothing, so it now has its own [Setup]. See `Ensure Wallet Has A Rekey Target`.
+
 RK-06 Rescan Select List Offers Select All Add And Skip
     [Documentation]    When discovery returns accounts, the select list must offer select-all plus
     ...                the add and skip actions. Needs an account that something is rekeyed to.
-    [Tags]    Rekey    rescan    regression    mnemonic
+    [Tags]    Rekey    rescan    regression    mnemonic    needs-rekeyed-account
     Open Rescan Rekeyed Flow
     Verify Rescan Select Controls
 
 RK-07 Rescan Can Be Skipped
     [Documentation]    Skip dismisses the rescan flow without adding anything and returns Home.
-    [Tags]    Rekey    rescan    regression    mnemonic
+    [Tags]    Rekey    rescan    regression    mnemonic    needs-rekeyed-account
     Open Rescan Rekeyed Flow
     Skip Rescan Rekeyed
 
@@ -160,6 +175,7 @@ RK-14 Rekey To Quantum Is Blocked On An Underfunded Source
     ...                the confirm screen — the same guard as rekey-to-standard, asserted on the
     ...                quantum flow because it is the newest and least exercised path.
     [Tags]    rekey    quantum    regression    p1    severity:blocker    reliability:stable
+    [Setup]    Ensure Wallet Has A Rekey Target
     Open Quantum Rekey Or Skip
     Wait Until Page Contains Element    ${RK_QTM_INTRO_START}    timeout=20s
     Click Element    ${RK_QTM_INTRO_START}

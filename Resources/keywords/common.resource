@@ -688,10 +688,18 @@ Tap Element Onscreen
     ...                rather than letting an off-screen tap hit the system nav bar - see
     ...                Bring Element Onscreen.
     [Arguments]    ${locator}    ${max_swipes}=5
+    # Separate "absent" from "present but off-screen" BEFORE reporting. Bring Element Onscreen
+    # returns False for both, and the single geometry message sent a real investigation down the
+    # wrong path on 2026-10-06: a banner that the app had correctly chosen not to render at all was
+    # reported as a scrolling problem, which cost a device run to disprove.
+    ${present}=    Run Keyword And Return Status    Page Should Contain Element    ${locator}
+    Should Be True
+    ...    ${present}
+    ...    msg=${locator} is not present on this screen at all. This is NOT a scrolling problem - the element was never rendered, so check whether the app is meant to show it in this state before touching the test's geometry handling.
     ${ready}=    Bring Element Onscreen    ${locator}    ${max_swipes}
     Should Be True
     ...    ${ready}
-    ...    msg=${locator} could not be scrolled fully on-screen, so tapping it would hit the system navigation bar instead of the element
+    ...    msg=${locator} is present but could not be scrolled fully on-screen after ${max_swipes} swipes, so tapping it would hit the system navigation bar instead of the element
     Click Element    ${locator}
 
 Swipe By Percent
