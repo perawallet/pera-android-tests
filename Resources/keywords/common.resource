@@ -753,3 +753,39 @@ Tap Until Element Appears
     Safe Screenshot
     Fail
     ...    Tapped ${locator} ${attempts}x and ${expected} never appeared - not a bare timeout: the tap is landing but the UI is not responding, or ${expected} is genuinely absent on this build.
+
+Scroll Until Element Present
+    [Documentation]    Swipes up a scrollable screen until ${locator} ENTERS the accessibility tree,
+    ...                then brings it fully on-screen and returns.
+    ...
+    ...                Different problem from Bring Element Onscreen, and the distinction cost a
+    ...                device run on 2026-10-06. Bring Element Onscreen starts from
+    ...                `Page Should Contain Element` and gives up immediately when the element is
+    ...                absent - correct for a long screen that is fully rendered, useless for a
+    ...                virtualised list where rows below the fold are not in the tree AT ALL until
+    ...                scrolled. `settings_app_version` sits at the bottom of Settings and is
+    ...                exactly that: FF-01 failed with "did not match any elements" on a row that
+    ...                was simply not rendered yet.
+    ...
+    ...                Ends by putting the element genuinely on-screen, because presence is still
+    ...                not enough to tap safely - a below-viewport row reports
+    ...                displayed=true clickable=true and a tap on it hits the system navigation bar.
+    [Arguments]    ${locator}    ${max_swipes}=8
+    FOR    ${i}    IN RANGE    ${max_swipes}
+        ${found}=    Run Keyword And Return Status    Page Should Contain Element    ${locator}
+        IF    ${found}
+            ${onscreen}=    Bring Element Onscreen    ${locator}    2
+            IF    ${onscreen}    RETURN    ${True}
+        END
+        Swipe By Percent    50    75    50    35
+        Sleep    0.6s
+    END
+    ${found}=    Run Keyword And Return Status    Page Should Contain Element    ${locator}
+    Should Be True
+    ...    ${found}
+    ...    msg=${locator} never entered the accessibility tree after ${max_swipes} upward swipes. On a virtualised screen that means the row does not exist on this build, not that it is merely off-screen.
+    ${onscreen}=    Bring Element Onscreen    ${locator}    3
+    Should Be True
+    ...    ${onscreen}
+    ...    msg=${locator} is present but could not be scrolled fully on-screen; tapping it would hit the system navigation bar instead.
+    RETURN    ${True}

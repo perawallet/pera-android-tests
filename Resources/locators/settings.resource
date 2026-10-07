@@ -21,7 +21,11 @@ ${SETTINGS_ITEM_PASSKEYS}                       accessibility_id=settings_item_p
 ${SETTINGS_ITEM_CURRENCY}                       accessibility_id=settings_item_currency
 ${SETTINGS_ITEM_THEME}                          accessibility_id=settings_item_theme
 ${SETTINGS_ITEM_DEVELOPER}                      accessibility_id=settings_item_developer_settings
-${SETTINGS_APP_VERSION}                         accessibility_id=settings_app_version
+# Raw <Pressable testID='settings_app_version'>, NOT getTestProps - so on Android it lands as
+# resource-id ONLY and never as content-desc. accessibility_id maps to content-desc, so the
+# plain form can never match: FF-01 failed twice with "did not match any elements" on a row
+# that was rendered the whole time. Same family as the ParticipantCount gotcha.
+${SETTINGS_APP_VERSION}                         xpath=//*[@resource-id='settings_app_version' or @content-desc='settings_app_version']
 ${SETTINGS_ITEM_RATE_APP}                       accessibility_id=settings_item_rate_pera_wallet
 ${SETTINGS_ITEM_TERMS}                          accessibility_id=settings_item_terms_and_services
 ${SETTINGS_ITEM_PRIVACY}                        accessibility_id=settings_item_privacy_policy
