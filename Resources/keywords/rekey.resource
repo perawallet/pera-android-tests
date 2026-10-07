@@ -8,6 +8,7 @@ Library             AppiumLibrary
 Resource            ../locators/rekey.resource
 Resource            ../keywords/common.resource
 Resource            ../keywords/accounts.resource
+Resource            ../keywords/quantum.resource
 
 
 *** Keywords ***
@@ -246,31 +247,50 @@ Rescan Rekeyed Screen Opens
     ...    ${errored}
     ...    msg=Rescan rekeyed reached its ERROR state (rescan-rekeyed-error) — discovery failed rather than returning an empty or populated list
 
-Ensure Wallet Has A Rekey Target
-    [Documentation]    Precondition for the rekey-to-<account> cases: the wallet needs a SECOND
-    ...                account, because a rekey needs something to rekey TO.
+Ensure Wallet Has A Quantum Rekey Target
+    [Documentation]    Precondition for the rekey-TO-QUANTUM cases: the wallet needs a second
+    ...                account that is itself QUANTUM, because the quantum target list is built
+    ...                from eligible accounts only and an ordinary HD account is not eligible.
     ...
     ...                Why this exists. RK-14 was written with an honest guard that skips when the
     ...                select-target screen offers no eligible rows, to tell "correct app behaviour
     ...                on a one-account wallet" apart from "the screen is gone". That guard is
-    ...                right, but the suite's setup is `Open Application For Tests`, which creates
-    ...                ONE fresh account and nothing in the suite ever adds another — so the skip
-    ...                could never NOT fire. The case reported SKIP on every run, which reads as
-    ...                fine on a dashboard and means the quantum underfunded-source guard, tagged
-    ...                severity:blocker, had never once been exercised.
+    ...                right, but the suite setup is `Open Application For Tests`, which creates ONE
+    ...                account and nothing in the suite ever added another - so the skip could never
+    ...                NOT fire. A severity:blocker case had never once executed.
     ...
-    ...                Scoped to the cases that need it via [Setup], deliberately NOT added to the
-    ...                suite setup: the other twelve cases pass on a one-account wallet and must not
-    ...                pay for this. Same reasoning as the ContactsTest teardown note.
+    ...                Measured, not assumed: a first attempt added a STANDARD account via
+    ...                `Add Account To Wallet` and RK-14 STILL skipped on device, because the target
+    ...                list filters to quantum-eligible accounts. Creating a quantum account is the
+    ...                fix, and it is still fund-free - key generation only, no balance and no
+    ...                on-chain transaction. Falcon-1024 keygen is slow, which `Create Quantum
+    ...                Account` already allows for.
     ...
-    ...                Idempotent and fund-free - adding an account is a local keypair, no on-chain
-    ...                transaction and no balance required.
+    ...                Scoped to the case that needs it via [Setup], deliberately NOT added to the
+    ...                suite setup: the other cases pass on a one-account wallet and must not pay
+    ...                the keygen cost. Same reasoning as the ContactsTest teardown note.
+    Skip Unless Quantum Is Enabled
     # One probe, not two: `Count Switcher Rows` OPENS the switcher, so calling it twice (once for
     # a status, once for the value) would leave a second drawer open over the first.
     ${status}    ${n}=    Run Keyword And Ignore Error    Count Switcher Rows
     Run Keyword And Ignore Error    Close Account Switcher
     IF    '${status}' == 'PASS' and ${n} >= 2
-        Log    Wallet already has ${n} accounts - no second account needed.
+        Log    Wallet already has ${n} accounts - assuming one is a quantum target.
         RETURN
     END
-    Add Account To Wallet
+    # Retried, and the OUTCOME is verified rather than the keyword's own waits trusted.
+    # Falcon-1024 keygen is slow, and on a loaded device pool it overran Create Quantum Account's
+    # internal 90s home wait on 2026-10-06 - the setup then failed on a Home locator, which reads
+    # as "the app never came back" rather than "keygen was still running". Verifying the account
+    # count afterwards says what actually happened.
+    FOR    ${attempt}    IN RANGE    2
+        ${made}=    Run Keyword And Return Status    Create Quantum Account
+        IF    ${made}    BREAK
+        Log    Quantum account creation attempt ${attempt} did not land on Home; recovering.    level=WARN
+        Run Keyword And Ignore Error    Reach Home Or Relaunch
+    END
+    ${status2}    ${n2}=    Run Keyword And Ignore Error    Count Switcher Rows
+    Run Keyword And Ignore Error    Close Account Switcher
+    Should Be True
+    ...    '${status2}' == 'PASS' and ${n2} >= 2
+    ...    msg=A quantum rekey target could not be created, so RK-14 has no eligible account to rekey to. The wallet still has ${n2} account(s). Falcon-1024 keygen is slow and this is the usual symptom of it overrunning on a loaded device - check the pool before treating it as a product defect.

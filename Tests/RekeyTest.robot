@@ -175,7 +175,7 @@ RK-14 Rekey To Quantum Is Blocked On An Underfunded Source
     ...                the confirm screen — the same guard as rekey-to-standard, asserted on the
     ...                quantum flow because it is the newest and least exercised path.
     [Tags]    rekey    quantum    regression    p1    severity:blocker    reliability:stable
-    [Setup]    Ensure Wallet Has A Rekey Target
+    [Setup]    Ensure Wallet Has A Quantum Rekey Target
     Open Quantum Rekey Or Skip
     Wait Until Page Contains Element    ${RK_QTM_INTRO_START}    timeout=20s
     Click Element    ${RK_QTM_INTRO_START}
