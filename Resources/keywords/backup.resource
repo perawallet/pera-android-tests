@@ -37,17 +37,12 @@ Reach Mnemonic Screen
 Collect Passphrase Words
     [Documentation]    Returns the passphrase as a list of words read from the grid cells.
     ...
-    ...                Reads the WORD, not the cell id. The id lives on the wrapping PWView, which
-    ...                uses getContainerTestProps (testID only, no accessible:true), precisely so
-    ...                the word survives as a readable child text node. Had the id gone on the
-    ...                PWText instead, getTestProps would have set accessibilityLabel and
-    ...                overwritten the word on Android content-desc - the value this keyword exists
-    ...                to read.
-    @{cells}=    Get WebElements    ${BK_WORD_ANY}
+    ${count}=    Count Passphrase Words
     @{words}=    Create List
-    FOR    ${cell}    IN    @{cells}
-        ${text}=    Get Text    ${cell}
-        Append To List    ${words}    ${text}
+    FOR    ${i}    IN RANGE    1    ${count + 1}
+        ${word}=    Get Text
+        ...    xpath=//*[@resource-id='passphrase_word_${i}']/following-sibling::android.widget.TextView[2]
+        Append To List    ${words}    ${word}
     END
     RETURN    @{words}
 
