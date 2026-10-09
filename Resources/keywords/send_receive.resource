@@ -73,6 +73,13 @@ Switch To Testnet Node
     Click Element    ${ONB_SETTINGS_DEVELOPER}
     Wait Until Page Contains Element    ${ONB_DEV_NODE_ITEM}    timeout=20s
     Click Element    ${ONB_DEV_NODE_ITEM}
+    # Developer Mode gates the per-chain network list; without it there is no testnet row.
+    ${listed}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${ONB_NODE_CHAIN_NETWORKS}
+    IF    not ${listed}
+        common.Tap Element Onscreen    ${ONB_NODE_DEV_MODE_SWITCH}
+        Wait Until Page Contains Element    ${ONB_NODE_CHAIN_NETWORKS}    timeout=20s
+    END
     Wait Until Page Contains Element    ${ONB_NODE_TESTNET_RADIO}    timeout=20s
     Click Element    ${ONB_NODE_TESTNET_RADIO}
     Sleep    2s

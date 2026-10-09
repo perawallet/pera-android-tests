@@ -66,8 +66,12 @@ User Can Navigate To Node Settings From Developer Settings
     [Tags]    Settings    Developer    Node    p1    severity:major    reliability:stable
     Navigate To Developer Settings
     Navigate To Node Settings
-    Wait Until Page Contains Element    ${NODE_SETTINGS_MAINNET_RADIO}    timeout=30s
+    # Developer Mode gates the network list, and the rows are per-chain now
+    # (node_settings_algorand_testnet_radio). There is no mainnet radio: mainnet is the
+    # non-developer default, so only the alternative networks get a row.
+    Enable Developer Mode In Node Settings
     Wait Until Page Contains Element    ${NODE_SETTINGS_TESTNET_RADIO}    timeout=30s
+    Wait Until Page Contains Element    ${NODE_SETTINGS_BETANET_RADIO}    timeout=30s
     Go Back To Developer Settings Screen
     Go Back To Settings Screen
 

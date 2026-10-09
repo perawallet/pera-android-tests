@@ -82,8 +82,16 @@ ${ONB_MENU_TAB}                             xpath=//*[@resource-id='tab_menu_but
 ${ONB_MENU_SETTINGS}                        accessibility_id=menu_settings_button
 ${ONB_SETTINGS_DEVELOPER}                   accessibility_id=settings_item_developer_settings
 ${ONB_DEV_NODE_ITEM}                        accessibility_id=developer_settings_node_item
-${ONB_NODE_TESTNET_RADIO}                   accessibility_id=node_settings_testnet_radio
-${ONB_NODE_MAINNET_RADIO}                   accessibility_id=node_settings_mainnet_radio
+# Node rows are PER CHAIN since the chain-abstraction refactor:
+#    node_settings_${chainId}_${networkId}_radio    e.g. node_settings_algorand_testnet_radio
+# and the whole list is gated behind Developer Mode
+# ({isDeveloperMode && <NodeSettingsChainNetworks/>} in SettingsDeveloperNodeSettingsScreen).
+# There is NO mainnet radio: mainnet is the non-developer default, so restoring it means
+# switching Developer Mode back OFF rather than tapping a mainnet row.
+${ONB_NODE_SCREEN}                          xpath=//*[@resource-id='node_settings_screen' or @content-desc='node_settings_screen']
+${ONB_NODE_DEV_MODE_SWITCH}                 xpath=//*[@resource-id='node_settings_developer_mode_switch' or @content-desc='node_settings_developer_mode_switch']
+${ONB_NODE_CHAIN_NETWORKS}                  xpath=//*[@resource-id='node_settings_chain_networks' or @content-desc='node_settings_chain_networks']
+${ONB_NODE_TESTNET_RADIO}                   xpath=//*[@resource-id='node_settings_algorand_testnet_radio' or @content-desc='node_settings_algorand_testnet_radio']
 
 # Passphrase inputs (0-indexed, app auto-distributes from input 0)
 ${PASSPHRASE_INPUT_0}                       accessibility_id=import_account_word_input_0
