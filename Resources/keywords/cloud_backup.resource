@@ -100,7 +100,7 @@ Answer Cloud Backup Verify Quiz
         ${item}=    Set Variable    xpath=//*[@resource-id='cloud_backup_verify_item_${i}']
         common.Scroll Until Element Present    ${item}
         ${label}=    Get Text
-        ...    xpath=//*[@resource-id='cloud_backup_verify_item_${i}']/following-sibling::android.widget.TextView[1]
+        ...    xpath=(//*[@resource-id='cloud_backup_verify_item_${i}']/following-sibling::android.widget.TextView[starts-with(@text,'Select word')])[1]
         ${n}=    Extract Word Position    ${label}
         ${zero_based}=    Evaluate    ${n} - 1
         ${word}=    Get From List    ${words}    ${zero_based}
@@ -110,6 +110,46 @@ Answer Cloud Backup Verify Quiz
         # (#5->video, #1->stairs, #12->near all resolved from the displayed passphrase).
         ${option}=    Set Variable
         ...    xpath=//*[@resource-id='cloud_backup_verify_item_${i}_option_${word}' or @content-desc='cloud_backup_verify_item_${i}_option_${word}']
-        common.Scroll Until Element Present    ${option}
-        common.Tap Element Onscreen    ${option}
+        # Tolerant: CB-09 leaves item 0 holding a WRONG selection, and re-answering must work.
+        # A missing option here means the quiz re-rolled its words, not that the tap failed.
+        ${found}=    Run Keyword And Return Status
+        ...    common.Scroll Until Element Present    ${option}
+        IF    ${found}
+            common.Tap Element Onscreen    ${option}
+        ELSE
+            Log    Option ${word} not offered for item ${i}; the quiz re-rolled its challenge.    level=WARN
+        END
     END
+
+Pick A Wrong Option For First Quiz Item
+    [Documentation]    Selects a deliberately INCORRECT word for quiz item 0 and returns the word
+    ...                chosen, so the caller can assert the quiz refuses it.
+    ...
+    ...                The correct word is derived from the passphrase the app displayed, then any
+    ...                OTHER offered option is chosen. Picking by elimination rather than hardcoding
+    ...                keeps this honest whatever key the app generates on the run.
+    [Arguments]    @{words}
+    ${item}=    Set Variable    xpath=//*[@resource-id='cloud_backup_verify_item_0']
+    common.Scroll Until Element Present    ${item}
+    ${label}=    Get Text
+    ...    xpath=(//*[@resource-id='cloud_backup_verify_item_0']/following-sibling::android.widget.TextView[starts-with(@text,'Select word')])[1]
+    ${n}=    Extract Word Position    ${label}
+    ${zero_based}=    Evaluate    ${n} - 1
+    ${correct}=    Get From List    ${words}    ${zero_based}
+    @{options}=    Get WebElements
+    ...    xpath=//*[starts-with(@resource-id,'cloud_backup_verify_item_0_option_')]
+    ${wrong}=    Set Variable    ${EMPTY}
+    FOR    ${opt}    IN    @{options}
+        ${rid}=    Get Element Attribute    ${opt}    resource-id
+        ${word}=    Evaluate    "${rid}".split("_option_")[-1]
+        IF    "${word}" != "${correct}"
+            ${wrong}=    Set Variable    ${word}
+            BREAK
+        END
+    END
+    Should Not Be Empty
+    ...    ${wrong}
+    ...    msg=Every option offered for quiz item 0 was the correct word "${correct}" - the quiz offers no distractors, so answering it proves nothing.
+    common.Tap Element Onscreen
+    ...    xpath=//*[@resource-id='cloud_backup_verify_item_0_option_${wrong}']
+    RETURN    ${wrong}

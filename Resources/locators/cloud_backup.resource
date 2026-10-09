@@ -49,3 +49,6 @@ ${CB_PASSKEYS_SCREEN}       xpath=//*[@resource-id='cloud_backup_passkeys_screen
 # Overview
 ${CB_OVERVIEW_SCREEN}       xpath=//*[@resource-id='cloud_backup_overview_screen' or @content-desc='cloud_backup_overview_screen']
 ${CB_OVERVIEW_ACCOUNTS}     xpath=//*[@resource-id='cloud_backup_overview_accounts' or @content-desc='cloud_backup_overview_accounts']
+${CB_STORE_KEY_SCREEN}      xpath=//*[@resource-id='cloud_backup_store_encryption_key_screen' or @content-desc='cloud_backup_store_encryption_key_screen']
+${CB_STORE_KEY_ENABLE}      xpath=//*[@resource-id='cloud_backup_store_encryption_key_enable_button' or @content-desc='cloud_backup_store_encryption_key_enable_button']
+${CB_STORE_KEY_CHECKBOX}    xpath=//*[@resource-id='cloud_backup_store_encryption_key_checkbox' or @content-desc='cloud_backup_store_encryption_key_checkbox']
