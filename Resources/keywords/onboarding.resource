@@ -329,14 +329,23 @@ Change Node To Testnet And Restore Mainnet
     Click Element    ${ONB_SETTINGS_DEVELOPER}
     Wait Until Page Contains Element    ${ONB_DEV_NODE_ITEM}    timeout=20s
     Click Element    ${ONB_DEV_NODE_ITEM}
+    # Developer Mode gates the network list; without it there are no radios to tap at all.
+    Wait Until Page Contains Element    ${ONB_NODE_SCREEN}    timeout=20s
+    ${listed}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${ONB_NODE_CHAIN_NETWORKS}
+    IF    not ${listed}
+        common.Tap Element Onscreen    ${ONB_NODE_DEV_MODE_SWITCH}
+        Wait Until Page Contains Element    ${ONB_NODE_CHAIN_NETWORKS}    timeout=20s
+    END
     Wait Until Page Contains Element    ${ONB_NODE_TESTNET_RADIO}    timeout=20s
     Click Element    ${ONB_NODE_TESTNET_RADIO}
     Sleep    2s
     Safe Screenshot
-    # Restore Mainnet (default) so no later test/run is left on Testnet.
-    Wait Until Page Contains Element    ${ONB_NODE_MAINNET_RADIO}    timeout=20s
-    Click Element    ${ONB_NODE_MAINNET_RADIO}
-    Sleep    2s
+    # Restore the default. There is no mainnet radio any more - mainnet IS the non-developer
+    # default, so the way back is to switch Developer Mode off, not to tap a mainnet row.
+    common.Tap Element Onscreen    ${ONB_NODE_DEV_MODE_SWITCH}
+    Wait Until Page Does Not Contain Element    ${ONB_NODE_CHAIN_NETWORKS}    timeout=20s
+    Sleep    1s
     Safe Screenshot
 
 Recover Wallet With 24 Word Universal Passphrase

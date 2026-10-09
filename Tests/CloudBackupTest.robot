@@ -109,6 +109,15 @@ CB-08 Answering Every Word Correctly Is Accepted
     [Documentation]    Answers from the passphrase the app itself displayed, so this asserts the
     ...                quiz accepts the REAL key rather than merely that taps land.
     [Tags]    CloudBackup    p1    severity:blocker    reliability:stable
+    # Assert the BEFORE state too. Without it, "enabled after answering" passes on a build whose
+    # gating was removed entirely - the button would simply always be enabled and the quiz would
+    # wave everyone through. The app gates it today (isDisabled={!isFilled || isRegistering}); this
+    # is what notices if that stops being true.
+    ${before}=    Get Element Attribute    ${CB_VERIFY_PROCEED}    enabled
+    Should Be Equal
+    ...    ${before}
+    ...    false
+    ...    msg=The verify Proceed button was enabled before any quiz item was answered, so the encryption-key check can be skipped entirely.
     Answer Cloud Backup Verify Quiz    @{CB_PASSPHRASE}
     ${enabled}=    Get Element Attribute    ${CB_VERIFY_PROCEED}    enabled
     Should Be Equal

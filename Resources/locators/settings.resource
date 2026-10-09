@@ -74,8 +74,20 @@ ${SETTINGS_CURRENCY_ITEM_EUR}                   accessibility_id=settings_curren
 
 # ── Developer / Node settings ───────────────────────────────────────────────
 ${DEVELOPER_SETTINGS_NODE_ITEM}                 accessibility_id=developer_settings_node_item
-${NODE_SETTINGS_MAINNET_RADIO}                  accessibility_id=node_settings_mainnet_radio
-${NODE_SETTINGS_TESTNET_RADIO}                  accessibility_id=node_settings_testnet_radio
+# Node-settings network rows were renamed PER CHAIN as part of the chain-abstraction refactor:
+#    node_settings_${chainId}_${networkId}_radio    e.g. node_settings_algorand_testnet_radio
+# There is no MAINNET radio any more - mainnet is the non-developer default and only the
+# alternative networks get a row. The old flat node_settings_mainnet_radio / _testnet_radio
+# ids no longer exist on any build, which is why the case failed waiting 30s for one.
+#
+# The whole block is also gated: SettingsDeveloperNodeSettingsScreen renders it as
+#    {isDeveloperMode && (<NodeSettingsChainNetworks ... />)}
+# so Developer Mode must be switched ON before any radio can be asserted.
+${NODE_SETTINGS_SCREEN}                         xpath=//*[@resource-id='node_settings_screen' or @content-desc='node_settings_screen']
+${NODE_SETTINGS_DEV_MODE_SWITCH}                xpath=//*[@resource-id='node_settings_developer_mode_switch' or @content-desc='node_settings_developer_mode_switch']
+${NODE_SETTINGS_CHAIN_NETWORKS}                 xpath=//*[@resource-id='node_settings_chain_networks' or @content-desc='node_settings_chain_networks']
+${NODE_SETTINGS_TESTNET_RADIO}                  xpath=//*[@resource-id='node_settings_algorand_testnet_radio' or @content-desc='node_settings_algorand_testnet_radio']
+${NODE_SETTINGS_BETANET_RADIO}                  xpath=//*[@resource-id='node_settings_algorand_betanet_radio' or @content-desc='node_settings_algorand_betanet_radio']
 
 # ── Wallet Connect (empty state) ────────────────────────────────────────────
 ${WALLET_CONNECT_CONNECT_BUTTON}                accessibility_id=wallet_connect_connect_button

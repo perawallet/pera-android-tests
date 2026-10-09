@@ -216,9 +216,27 @@ Verify Developer Settings Elements
     Safe Screenshot
 
 Navigate To Node Settings
+    [Documentation]    Opens Node Settings and anchors on the SCREEN, not on a network radio.
+    ...
+    ...                The radios are gated: SettingsDeveloperNodeSettingsScreen renders the
+    ...                network list as {isDeveloperMode && (<NodeSettingsChainNetworks />)}, so on
+    ...                a fresh wallet there are no radios at all until Developer Mode is switched
+    ...                on. Waiting on a radio here made arriving at the screen indistinguishable
+    ...                from the screen being broken.
     Wait Until Page Contains Element    ${DEVELOPER_SETTINGS_NODE_ITEM}    timeout=30s
     Click Element    ${DEVELOPER_SETTINGS_NODE_ITEM}
-    Wait Until Page Contains Element    ${NODE_SETTINGS_MAINNET_RADIO}    timeout=30s
+    Wait Until Page Contains Element    ${NODE_SETTINGS_SCREEN}    timeout=30s
+    Safe Screenshot
+
+Enable Developer Mode In Node Settings
+    [Documentation]    Switches Developer Mode on so the per-chain network rows render, and waits
+    ...                for the container rather than assuming the toggle took effect.
+    ...                Idempotent: returns early when the rows are already showing.
+    ${already}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${NODE_SETTINGS_CHAIN_NETWORKS}
+    IF    ${already}    RETURN
+    common.Tap Element Onscreen    ${NODE_SETTINGS_DEV_MODE_SWITCH}
+    Wait Until Page Contains Element    ${NODE_SETTINGS_CHAIN_NETWORKS}    timeout=20s
     Safe Screenshot
 
 Go Back To Developer Settings Screen
