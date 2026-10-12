@@ -194,10 +194,10 @@ Return To Account Home From Rekey
         # The passphrase acknowledgement sheet has no backdrop and owns its dismissal, so neither
         # the backdrop tap nor Back reaches it. Left up by a view-passphrase case it swallowed
         # every later sheet-open tap, which is what failed this suite wholesale.
-        Run Keyword And Ignore Error    Click Element    ${ACC_PASSPHRASE_ACK_CANCEL}
+        common.Click If Present    ${ACC_PASSPHRASE_ACK_CANCEL}
         # Close an OPEN bottom sheet next (a case that Skip-ped inside Open Rekey Option leaves the
         # scrolled account-options sheet up; Robust Back alone doesn't reliably dismiss it).
-        Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+        common.Click If Present    ${ACC_BOTTOM_SHEET_BACKDROP}
         Sleep    0.5s
         Leave Receive QR If Open
         ${home}=    Account Home Is Foreground

@@ -8,10 +8,10 @@ Resource    ../variables/common.resource
 Navigate To Contacts Screen
     [Documentation]    From the account screen: tap Menu tab → Contacts. Lands on the
     ...                contacts screen (empty state for a fresh wallet).
-    Wait Until Page Contains Element    ${MENU_BUTTON}    timeout=30s
-    Click Element    ${MENU_BUTTON}
-    Wait Until Page Contains Element    ${MENU_CONTACTS_BUTTON}    timeout=30s
-    Click Element    ${MENU_CONTACTS_BUTTON}
+    # The PIN prompt appears AFTER the menu tap and swallows it, so the tap must be repeated
+    # once the prompt is gone - dismissing and re-waiting alone never leaves the account screen.
+    common.Tap Until Screen Changes    ${MENU_BUTTON}    ${MENU_CONTACTS_BUTTON}
+    common.Tap Element Onscreen    ${MENU_CONTACTS_BUTTON}
     Safe Screenshot
 
 Verify Contacts Empty State

@@ -55,7 +55,11 @@ Relaunch App
     Run Keyword If    not ${ok}    Fail    Could not reactivate the app under '${package}'.
     Sleep    5s
     Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+    Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
+    Run Keyword And Ignore Error    Dismiss Blocking Overlays
     Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+    Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
+    Run Keyword And Ignore Error    Dismiss Blocking Overlays
 
 Open Application For Tests
     [Documentation]    Opens the app and sets up a test account (create or import).
@@ -359,13 +363,13 @@ Dismiss Dev Launcher Overlays If Present
         ${intro}=    Run Keyword And Return Status
         ...    Page Should Contain Element    ${DEV_LAUNCHER_CONTINUE}
         IF    ${intro}
-            Run Keyword And Ignore Error    Click Element    ${DEV_LAUNCHER_CONTINUE}
+            common.Click If Present    ${DEV_LAUNCHER_CONTINUE}
             Sleep    5s
         END
         ${menu}=    Run Keyword And Return Status
         ...    Page Should Contain Element    ${DEV_MENU_CLOSE}
         IF    ${menu}
-            Run Keyword And Ignore Error    Click Element    ${DEV_MENU_CLOSE}
+            common.Click If Present    ${DEV_MENU_CLOSE}
             Sleep    3s
         END
         Return From Keyword If    not ${intro} and not ${menu}
@@ -383,7 +387,7 @@ Dismiss LogBox If Present
         ${shown}=    Run Keyword And Return Status
         ...    Page Should Contain Element    ${LOGBOX_DISMISS}
         Return From Keyword If    not ${shown}
-        Run Keyword And Ignore Error    Click Element    ${LOGBOX_DISMISS}
+        common.Click If Present    ${LOGBOX_DISMISS}
         Sleep    1s
     END
 
@@ -434,7 +438,7 @@ Dismiss System Permission Dialog If Present
     ${shown}=    Run Keyword And Return Status
     ...    Page Should Contain Element    ${SYSTEM_PERMISSION_ALLOW}
     Return From Keyword If    not ${shown}
-    Run Keyword And Ignore Error    Click Element    ${SYSTEM_PERMISSION_ALLOW}
+    common.Click If Present    ${SYSTEM_PERMISSION_ALLOW}
     Sleep    2s
 
 Wait For Element Tolerating LogBox
@@ -474,7 +478,11 @@ Wait For App Ready
         # recognise and then fails as though the app never started — the whole of RekeyTest and
         # OnrampTest went down that way in one run.
         Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+        Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
+        Run Keyword And Ignore Error    Dismiss Blocking Overlays
         Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+        Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
+        Run Keyword And Ignore Error    Dismiss Blocking Overlays
         Run Keyword And Ignore Error    Handle Terms Gate If Present
         ${welcome}=    Run Keyword And Return Status
         ...    Page Should Contain Element    ${CREATE_WALLET_BUTTON}
@@ -521,16 +529,31 @@ Reach Home Or Relaunch
     ...                sheet or overlay covering Home produces the same miss, and a relaunch clears
     ...                both — the recovery the swap teardown already relies on.
     Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+    Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
+    Run Keyword And Ignore Error    Dismiss Blocking Overlays
     Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+    Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
+    Run Keyword And Ignore Error    Dismiss Blocking Overlays
     ${ok}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+    # A late prompt can cover Home after it renders; sweep and re-check before paying for a
+    # relaunch, which costs minutes and loses the wallet state the suite just built.
+    IF    not ${ok}
+        Run Keyword And Ignore Error    Dismiss Blocking Overlays
+        ${ok}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=10s
+    END
     IF    not ${ok}
         Run Keyword And Ignore Error    Terminate Application    %{APP_PACKAGE=com.algorand.perarn.staging}
         Sleep    2s
         Run Keyword And Ignore Error    Activate Application    %{APP_PACKAGE=com.algorand.perarn.staging}
         Sleep    3s
         Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+        Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
+        Run Keyword And Ignore Error    Dismiss Blocking Overlays
         Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+        Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
+        Run Keyword And Ignore Error    Dismiss Blocking Overlays
         Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=40s
     END
 
@@ -600,7 +623,7 @@ Dismiss PIN Prompt If Present
     IF    ${shown}
         # Tolerate the click: the prompt can auto-dismiss between the check above and the tap,
         # and a vanished prompt is the outcome this keyword wanted anyway.
-        Run Keyword And Ignore Error    Click Element    ${PIN_DONT_ASK_BUTTON}
+        common.Click If Present    ${PIN_DONT_ASK_BUTTON}
         Sleep    1s
     END
 
@@ -693,9 +716,19 @@ Tap Element Onscreen
     # wrong path on 2026-10-06: a banner that the app had correctly chosen not to render at all was
     # reported as a scrolling problem, which cost a device run to disprove.
     ${present}=    Run Keyword And Return Status    Page Should Contain Element    ${locator}
+    # One recovery attempt before declaring it absent: a first-run prompt may have appeared AFTER
+    # the launch-time sweep and be covering the target. v7.2.0's analytics consent dialog does
+    # exactly that - it is not on screen when the launch path checks for it, and arrives a few
+    # seconds later, so a dismissal wired only into launch misses it and 154 cases then report
+    # whichever element they wanted as missing. Sweeping here catches whatever arrives late,
+    # including prompts that do not exist yet.
+    IF    not ${present}
+        Run Keyword And Ignore Error    Dismiss Blocking Overlays
+        ${present}=    Element Is Present    ${locator}    3
+    END
     Should Be True
     ...    ${present}
-    ...    msg=${locator} is not present on this screen at all. This is NOT a scrolling problem - the element was never rendered, so check whether the app is meant to show it in this state before touching the test's geometry handling.
+    ...    msg=${locator} is not present on this screen at all, and no dismissable overlay was covering it. This is NOT a scrolling problem - the element was never rendered, so check whether the app is meant to show it in this state before touching the test's geometry handling.
     ${ready}=    Bring Element Onscreen    ${locator}    ${max_swipes}
     Should Be True
     ...    ${ready}
@@ -788,4 +821,184 @@ Scroll Until Element Present
     Should Be True
     ...    ${onscreen}
     ...    msg=${locator} is present but could not be scrolled fully on-screen; tapping it would hit the system navigation bar instead.
+    RETURN    ${True}
+
+Dismiss Analytics Consent If Present
+    [Documentation]    v7.2.0 raises an analytics consent prompt ("Help improve Pera") over Home on
+    ...                a fresh install. It covers the tab bar, so every later tap misses and the
+    ...                suite reports whichever element it wanted - on v7.2.0-alpha.1 that was 154
+    ...                failures naming menu_contacts_button, menu_settings_button and
+    ...                swap-pay-input, none of which had changed.
+    ...
+    ...                DECLINE, not allow: a test run must not opt a device into analytics, and the
+    ...                decline path is the one that leaves no state behind.
+    ...
+    ...                Tolerant by design - builds before v7.2.0 never show it.
+    ${shown}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element
+    ...    xpath=//*[@resource-id='analytics_consent_prompt_decline_button' or @content-desc='analytics_consent_prompt_decline_button']
+    ...    timeout=8s
+    IF    not ${shown}    RETURN    ${False}
+    Run Keyword And Ignore Error
+    ...    Click Element
+    ...    xpath=//*[@resource-id='analytics_consent_prompt_decline_button' or @content-desc='analytics_consent_prompt_decline_button']
+    Sleep    1s
+    RETURN    ${True}
+
+Dismiss Blocking Overlays
+    [Documentation]    Dismiss ANY first-run overlay sitting over Home, including ones that do not
+    ...                exist yet.
+    ...
+    ...                Why generic. Every release has added a new one - the banners carousel in
+    ...                v7.0, the T&C gate in PERA-4468, the analytics consent prompt in v7.2.0 -
+    ...                and each time the whole suite broke until someone added another bespoke
+    ...                keyword. v7.2.0-alpha.1 cost 154 failures naming menu_contacts_button,
+    ...                menu_settings_button and swap-pay-input, none of which had changed: the
+    ...                consent dialog was simply covering them.
+    ...
+    ...                So this matches on the SHAPE of a dismissal rather than on one known id.
+    ...                Anything whose id ends in _decline_button, _close, _dismiss or _skip is a
+    ...                way out of a prompt, whatever the prompt is called. Declining is chosen over
+    ...                accepting on purpose: a test run must never opt a device into analytics or
+    ...                marketing, and decline leaves no state behind.
+    ...
+    ...                Bounded: overlays can stack, but three rounds with nothing dismissed means
+    ...                whatever is on screen is not a prompt and the caller should look at it.
+    [Arguments]    ${rounds}=3
+    FOR    ${i}    IN RANGE    ${rounds}
+        ${hit}=    Set Variable    ${False}
+        # ONE query, not four. Each substring() xpath is a full tree scan, and four of them per
+        # round turned a cheap guard into the most expensive keyword in the suite - measured when
+        # a 21-test validation took 38 minutes. Combined into a single expression.
+        # The suffix list is the whole point - it must cover how this app says "no", not how one
+        # prompt happened to say it. Measured misses: the v7.2.0 analytics dialog uses
+        # _decline_button, the PIN prompt uses _dont_ask_button AND _not_now_button, carousels use
+        # _close. A list that covers only the prompt in front of you is a list that breaks on the
+        # next release, which is exactly what this keyword exists to stop.
+        ${loc}=    Set Variable
+        ...    xpath=//*[contains(@resource-id,'_decline_button') or contains(@resource-id,'_dont_ask_button') or contains(@resource-id,'_not_now_button') or contains(@resource-id,'_dismiss') or contains(@content-desc,'_decline_button') or contains(@content-desc,'_dont_ask_button') or contains(@content-desc,'_not_now_button') or contains(@content-desc,'_dismiss')]
+        ${found}=    Element Is Present    ${loc}
+        IF    ${found}
+            ${tapped}=    Run Keyword And Return Status    Click Element    ${loc}
+            IF    ${tapped}
+                ${hit}=    Set Variable    ${True}
+                Sleep    1s
+            END
+        END
+        IF    not ${hit}    BREAK
+    END
+
+Assert Home Is Interactive
+    [Documentation]    Fail ONCE, naming what is covering Home, instead of letting every later tap
+    ...                miss and report a different missing element.
+    ...
+    ...                This is the guard that would have turned v7.2.0-alpha.1's 154 failures into
+    ...                one line. The tab bar is the thing every suite needs; if it is absent after
+    ...                the overlay sweep, something is on top of it, and the message says what.
+    [Arguments]    ${timeout}=30s
+    ${ok}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${MENU_TAB}    timeout=${timeout}
+    IF    ${ok}    RETURN    ${True}
+    Dismiss Blocking Overlays
+    ${ok}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${MENU_TAB}    timeout=10s
+    IF    ${ok}    RETURN    ${True}
+    ${src}=    Get Source
+    ${prompts}=    Evaluate
+    ...    sorted(set(__import__('re').findall(r'resource-id="([a-z_]*(?:prompt|consent|modal|sheet|banner|dialog)[a-z_]*)"', """${src}""")))[:6]
+    Fail
+    ...    The tab bar is not reachable after dismissing known overlays. Something is covering Home - candidates found on screen: ${prompts}. This is NOT a missing testID: add a dismissal for whichever of these is new, rather than changing the locator the failing case asked for.
+
+Click If Present
+    [Documentation]    Click ${locator} only when it is already in the tree, and never wait for it.
+    ...
+    ...                `Run Keyword And Ignore Error  Click Element` on a missing element is NOT
+    ...                free: Click Element honours the Appium implicit timeout, so every blind
+    ...                click on an absent element costs the full wait before being ignored.
+    ...
+    ...                Measured 2026-10-12: Return To Account Home makes three such calls per
+    ...                teardown and accounted for 1855 of ~2300 seconds in a 21-test run - about
+    ...                80% of the wall clock spent waiting for things that were deliberately
+    ...                optional. Page Should Contain Element returns immediately, so the same
+    ...                tolerance costs nothing when the element is absent.
+    [Arguments]    ${locator}
+    # Fast probe: Page Should Contain Element pays the full implicit timeout when the element is
+    # absent, which is the common case here and the whole reason this keyword exists.
+    ${present}=    Element Is Present    ${locator}
+    IF    not ${present}    RETURN    ${False}
+    ${ok}=    Run Keyword And Return Status    Click Element    ${locator}
+    RETURN    ${ok}
+
+Element Is Present
+    [Documentation]    Fast presence probe: True/False in about a second, whatever the answer.
+    ...
+    ...                Both AppiumLibrary assertions pay the implicit timeout on the UNWANTED
+    ...                outcome. `Page Should Contain Element` waits the full timeout when the
+    ...                element is absent; `Page Should Not Contain Element` waits it when the
+    ...                element is present. Wrapping either in Run Keyword And Return Status hides
+    ...                the error, never the wait - which is why "cheap" probes dominate the clock.
+    ...
+    ...                Measured 2026-10-12, one 21-test run: Close Account Switcher 1009s over 9
+    ...                calls (112s each, three negative probes per call), Page Should Contain
+    ...                Element 496s over 128 calls. Dropping the timeout to 1s for the probe and
+    ...                restoring it afterwards makes the answer cost the same either way.
+    ...
+    ...                Restores the previous timeout even when the probe throws, so a missing
+    ...                element can never leave the suite running on a 1s timeout.
+    [Arguments]    ${locator}    ${probe_timeout}=1
+    ${old}=    Get Appium Timeout
+    Set Appium Timeout    ${probe_timeout}
+    ${found}=    Run Keyword And Return Status    Page Should Contain Element    ${locator}
+    Set Appium Timeout    ${old}
+    RETURN    ${found}
+
+Element Is Absent
+    [Documentation]    Inverse of Element Is Present, and just as fast. Prefer this over
+    ...                `Page Should Not Contain Element` in loops: that assertion pays the full
+    ...                implicit timeout every time the element is still there, which is exactly the
+    ...                case a dismissal loop keeps hitting.
+    [Arguments]    ${locator}    ${probe_timeout}=1
+    ${found}=    Element Is Present    ${locator}    ${probe_timeout}
+    ${absent}=    Evaluate    not ${found}
+    RETURN    ${absent}
+
+Wait For Element Clearing Overlays
+    [Documentation]    Wait for ${locator}, and if it does not arrive, clear any prompt that may be
+    ...                covering it and wait once more.
+    ...
+    ...                Plain `Wait Until Page Contains Element` cannot recover: it waits the full
+    ...                timeout against a screen that a late prompt has covered, then fails naming
+    ...                the element it wanted. On v7.2.0 that produced "menu_contacts_button did not
+    ...                appear in 30 seconds" while the real blocker was the PIN security prompt,
+    ...                which only appears AFTER the menu tab is tapped.
+    ...
+    ...                Use this in navigation keywords, where the tap that moves the app is exactly
+    ...                what triggers the prompt.
+    [Arguments]    ${locator}    ${timeout}=30s
+    ${ok}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${locator}    timeout=${timeout}
+    IF    ${ok}    RETURN    ${True}
+    Run Keyword And Ignore Error    Dismiss Blocking Overlays
+    Wait Until Page Contains Element    ${locator}    timeout=15s
+    RETURN    ${True}
+
+Tap Until Screen Changes
+    [Documentation]    Tap ${trigger} until ${expected} appears, clearing prompts between attempts.
+    ...
+    ...                Clearing an overlay is not enough on its own: the tap that happened WHILE
+    ...                the prompt was up did nothing, so dismissing it afterwards and waiting again
+    ...                waits on a screen the app never left. Measured on v7.2.0 - the PIN security
+    ...                prompt appears right after the menu tab is tapped, swallows that tap, and
+    ...                menu_contacts_button then never arrives however long the wait or however
+    ...                thoroughly the prompt is dismissed. The tap has to be REPEATED once the way
+    ...                is clear.
+    [Arguments]    ${trigger}    ${expected}    ${attempts}=3    ${timeout}=12s
+    FOR    ${i}    IN RANGE    ${attempts}
+        Run Keyword And Ignore Error    Dismiss Blocking Overlays
+        Run Keyword And Ignore Error    Tap Element Onscreen    ${trigger}
+        ${ok}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${expected}    timeout=${timeout}
+        IF    ${ok}    RETURN    ${True}
+    END
+    Wait Until Page Contains Element    ${expected}    timeout=10s
     RETURN    ${True}

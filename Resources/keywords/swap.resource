@@ -1118,7 +1118,7 @@ Open Local Currency Toggle And Tap
     Wait Until Page Contains Element    ${SWAP_LOCAL_CURRENCY_TOGGLE}    timeout=15s
     Click Element    ${SWAP_LOCAL_CURRENCY_TOGGLE}
     Sleep    1s
-    Run Keyword And Ignore Error    Click Element    ${SWAP_CONFIG_APPLY}
+    common.Click If Present    ${SWAP_CONFIG_APPLY}
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
     Sleep    2s
 

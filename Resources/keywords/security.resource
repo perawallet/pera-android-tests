@@ -243,7 +243,7 @@ Close Pin Sheet If Open
     ${open}=    Run Keyword And Return Status
     ...    Page Should Contain Element    ${PIN_EDIT_VIEW}
     IF    ${open}
-        Run Keyword And Ignore Error    Click Element    ${PIN_EDIT_CLOSE}
+        common.Click If Present    ${PIN_EDIT_CLOSE}
         Run Keyword And Ignore Error
         ...    Wait Until Page Does Not Contain Element    ${PIN_EDIT_VIEW}    timeout=10s
     END
@@ -320,7 +320,7 @@ Restore Regular Pin
     IF    not ${on_security}
         Run Keyword And Ignore Error    Ensure Security Screen With Regular Pin    ${current}
     END
-    Run Keyword And Ignore Error    Click Element    ${SETTINGS_SECURITY_CHANGE_PIN_BUTTON}
+    common.Click If Present    ${SETTINGS_SECURITY_CHANGE_PIN_BUTTON}
     ${asked}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${PIN_CHANGE_OLD_TITLE}    timeout=20s
     IF    ${asked}

@@ -37,10 +37,9 @@ Navigate To Staking Screen
     [Documentation]    Menu tab → Staking; dismiss the age gate; confirm via staking-subtitle
     ...                (accessible:true — the screen container is accessible:false). Marks the
     ...                suite unavailable if the subtitle never appears.
-    Wait Until Page Contains Element    ${MENU_TAB}    timeout=30s
-    Click Element    ${MENU_TAB}
-    Wait Until Page Contains Element    ${MENU_STAKING_BUTTON}    timeout=30s
-    Click Element    ${MENU_STAKING_BUTTON}
+    common.Tap Until Screen Changes    ${MENU_TAB}    ${MENU_STAKING_BUTTON}
+    common.Wait For Element Clearing Overlays    ${MENU_STAKING_BUTTON}
+    common.Tap Element Onscreen    ${MENU_STAKING_BUTTON}
     Dismiss Age Gate If Present
     ${subtitle_found}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${STAKING_SUBTITLE}    timeout=30s

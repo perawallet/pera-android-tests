@@ -29,7 +29,7 @@ Open Account Menu
         ${has_add}=    Run Keyword And Return Status
         ...    Element Should Be Visible    ${ACCOUNT_MENU_ADD_BUTTON}
         IF    ${has_add}    BREAK
-        Run Keyword And Ignore Error    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+        common.Click If Present    ${ACCOUNT_SELECTION_BUTTON}
         ${has_add}=    Run Keyword And Return Status
         ...    Wait Until Element Is Visible    ${ACCOUNT_MENU_ADD_BUTTON}    timeout=8s
         IF    ${has_add}    BREAK
@@ -63,7 +63,7 @@ Navigate To Multisig Introduction Dialog
         ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}    timeout=12s
         IF    ${arrived}    BREAK
         Run Keyword And Ignore Error    Dismiss Account Options Sheet If Present
-        Run Keyword And Ignore Error    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+        common.Click If Present    ${ACCOUNT_SELECTION_BUTTON}
         # Let the drawer finish animating. Its contents move while it opens, so a tap issued
         # against a mid-animation layout lands where the button used to be — often on the exposed
         # content beside the panel, which closes the drawer again. Reproduced by hand: the same
@@ -214,9 +214,9 @@ Navigate Back To Home
     ${home}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=3s
     Return From Keyword If    ${home}
-    Run Keyword And Ignore Error    Click Element    ${MULTISIG_BACK_BUTTON}
+    common.Click If Present    ${MULTISIG_BACK_BUTTON}
     Sleep    0.5s
-    Run Keyword And Ignore Error    Click Element    ${MULTISIG_BACK_BUTTON}
+    common.Click If Present    ${MULTISIG_BACK_BUTTON}
     Sleep    0.5s
     Run Keyword And Ignore Error    common.Robust Back
     Sleep    0.5s

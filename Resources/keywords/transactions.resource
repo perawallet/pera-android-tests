@@ -72,7 +72,7 @@ Open Notifications Center
     ${inbox_tab}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${TX_INBOX_TAB}    timeout=8s
     IF    ${inbox_tab}
-        Run Keyword And Ignore Error    Click Element    ${TX_INBOX_TAB}
+        common.Click If Present    ${TX_INBOX_TAB}
         Sleep    1s
     END
 
@@ -117,7 +117,7 @@ Verify Funded Notification Rows
     Wait Until Page Contains Element    ${TX_NOTIFICATIONS_ICON}    timeout=30s
     Click Element    ${TX_NOTIFICATIONS_ICON}
     Wait Until Page Contains Element    ${TX_MESSAGES_ANY}    timeout=20s
-    Run Keyword And Ignore Error    Click Element    ${TX_NOTIFICATIONS_TAB}
+    common.Click If Present    ${TX_NOTIFICATIONS_TAB}
     Sleep    2s
     ${notif}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${TX_NOTIFICATION_ROW_ANY}    timeout=12s

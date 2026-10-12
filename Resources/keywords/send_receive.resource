@@ -77,6 +77,7 @@ Switch To Testnet Node
     ${listed}=    Run Keyword And Return Status
     ...    Page Should Contain Element    ${ONB_NODE_CHAIN_NETWORKS}
     IF    not ${listed}
+        common.Scroll Until Element Present    ${ONB_NODE_DEV_MODE_SWITCH}
         common.Tap Element Onscreen    ${ONB_NODE_DEV_MODE_SWITCH}
         Wait Until Page Contains Element    ${ONB_NODE_CHAIN_NETWORKS}    timeout=20s
     END

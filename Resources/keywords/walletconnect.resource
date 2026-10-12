@@ -110,7 +110,7 @@ Connect Then Open Sign Request
     [Documentation]    Shared setup for WC-03/04: approve a session, dismiss the success sheet, then
     ...                have the dApp (harness) send an algo_signTxn so the signing sheet appears.
     Approve WC Session
-    Run Keyword And Ignore Error    Click Element    ${WC_CLOSE_TEXT}
+    common.Click If Present    ${WC_CLOSE_TEXT}
     Sleep    1s
     # dApp sends ONE algo_signTxn (self, amount-0, on the wallet's active network); settle, then wait
     # for the signing sheet. (Re-sending queues duplicate requests and suppresses the sheet.)
@@ -126,7 +126,7 @@ Connect Then Send Sign Kind
     ...                intermittently on BrowserStack (env-limited — see the sign-sheet finding).
     [Arguments]    ${endpoint}    ${sheet_locator}
     Approve WC Session
-    Run Keyword And Ignore Error    Click Element    ${WC_CLOSE_TEXT}
+    common.Click If Present    ${WC_CLOSE_TEXT}
     Sleep    1s
     Run    curl -s -X POST -d 'mainnet' ${WC_HARNESS}${endpoint}
     Sleep    3s
@@ -185,7 +185,7 @@ Reset WC State
     ...                (Close button, then Back) so the next deeplink surfaces a clean ConnectionView.
     Run Keyword And Ignore Error    Click Element    xpath=//*[@text='Close' or @content-desc='Close']
     Sleep    1s
-    Run Keyword And Ignore Error    Click Element    ${WC_REJECT_BUTTON}
+    common.Click If Present    ${WC_REJECT_BUTTON}
     Run Keyword And Ignore Error    common.Robust Back
     Sleep    1s
     Run Keyword And Ignore Error    common.Robust Back
@@ -195,7 +195,7 @@ Reach WC Settings List With Active Session
     ...                Menu -> Settings -> WalletConnect. With an active session the screen shows the
     ...                session list (not the empty state), so assert the session row renders.
     Approve WC Session
-    Run Keyword And Ignore Error    Click Element    ${WC_CLOSE_TEXT}
+    common.Click If Present    ${WC_CLOSE_TEXT}
     Sleep    1s
     Wait Until Page Contains Element    ${WC_MENU_TAB}    timeout=30s
     Click Element    ${WC_MENU_TAB}

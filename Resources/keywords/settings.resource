@@ -36,10 +36,9 @@ Ensure On Settings Anchor
 Navigate To Settings Screen
     [Documentation]    Menu tab → Settings. Waits for the Security item (accessible:true);
     ...                settings_screen is a PWScreen (accessible:false) and is not used.
-    Wait Until Page Contains Element    ${MENU_TAB}    timeout=30s
-    Click Element    ${MENU_TAB}
-    Wait Until Page Contains Element    ${MENU_SETTINGS_BUTTON}    timeout=30s
-    Click Element    ${MENU_SETTINGS_BUTTON}
+    common.Tap Until Screen Changes    ${MENU_TAB}    ${MENU_SETTINGS_BUTTON}
+    common.Wait For Element Clearing Overlays    ${MENU_SETTINGS_BUTTON}
+    common.Tap Element Onscreen    ${MENU_SETTINGS_BUTTON}
     Wait Until Page Contains Element    ${SETTINGS_ITEM_SECURITY}    timeout=30s
     Safe Screenshot
 
@@ -235,6 +234,10 @@ Enable Developer Mode In Node Settings
     ${already}=    Run Keyword And Return Status
     ...    Page Should Contain Element    ${NODE_SETTINGS_CHAIN_NETWORKS}
     IF    ${already}    RETURN
+    # Scroll it into the TREE first. The switch is not always rendered on arrival - this passed
+    # on one run and failed the next with "not present on this screen at all", which is the
+    # signature of a virtualised row rather than a missing feature.
+    common.Scroll Until Element Present    ${NODE_SETTINGS_DEV_MODE_SWITCH}
     common.Tap Element Onscreen    ${NODE_SETTINGS_DEV_MODE_SWITCH}
     Wait Until Page Contains Element    ${NODE_SETTINGS_CHAIN_NETWORKS}    timeout=20s
     Safe Screenshot

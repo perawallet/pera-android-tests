@@ -17,7 +17,7 @@ Return To Account Home From Assets
     FOR    ${i}    IN RANGE    4
         ${home}=    Run Keyword And Return Status    Page Should Contain Element    ${AST_MORE_BUTTON}
         Return From Keyword If    ${home}
-        Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+        common.Click If Present    ${AST_BOTTOM_SHEET_BACKDROP}
         Sleep    0.5s
         Run Keyword And Ignore Error    common.Robust Back
         Sleep    0.5s
@@ -57,7 +57,7 @@ Add Asset Search Finds USDC
     ...                Retries the remote search so backend latency can't flake it.
     Search Add Asset For USDC
     Safe Screenshot
-    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${AST_BOTTOM_SHEET_BACKDROP}
 
 Opt In Confirmation Sheet Shows
     [Documentation]    AST-02: selecting a searched ASA opens the opt-in CONFIRMATION sheet (fee +
@@ -68,7 +68,7 @@ Opt In Confirmation Sheet Shows
     Wait Until Page Contains Element    ${AST_OPT_IN_CONFIRM}    timeout=20s
     Page Should Contain Element    ${AST_OPT_IN_FEE}
     Safe Screenshot
-    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${AST_BOTTOM_SHEET_BACKDROP}
 
 Open ALGO Asset Detail
     [Documentation]    AST-03: tapping the ALGO row on the account overview opens the asset-detail
@@ -111,7 +111,7 @@ Verify Asset Sort Options
     Click Element    ${AST_MANAGE_SORT}
     Wait Until Page Contains Element    ${AST_SORT_OPTION_ANY}    timeout=15s
     Safe Screenshot
-    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${AST_BOTTOM_SHEET_BACKDROP}
 
 Verify Asset Filter Options
     [Documentation]    PERA-4686: manage -> filter -> the asset-filter toggles render.
@@ -120,7 +120,7 @@ Verify Asset Filter Options
     Click Element    ${AST_MANAGE_FILTER}
     Wait Until Page Contains Element    ${AST_FILTER_HIDE_ZERO}    timeout=15s
     Safe Screenshot
-    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${AST_BOTTOM_SHEET_BACKDROP}
 
 Apply Asset Sort
     [Documentation]    AST-P2-1: manage -> sort -> pick an option -> Apply (asset_sort_apply_button);
@@ -166,7 +166,7 @@ Open Remove Assets Screen
     [Documentation]    PERA-4686: manage -> remove -> the Remove Assets screen (empty state on a
     ...                fresh ALGO-only wallet). Self-closes via Back.
     # Clear any residual sub-sheet from the prior filter case so the manage button is tappable.
-    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${AST_BOTTOM_SHEET_BACKDROP}
     Sleep    1s
     Open Manage Assets Sheet
     Wait Until Page Contains Element    ${AST_MANAGE_SORT}    timeout=15s

@@ -67,13 +67,13 @@ Return To Account Home
     ...                Home yet, pop a pushed screen with Back and/or tap the Home tab. Never taps a
     ...                remove-confirm — dismissal is backdrop/Back only.
     ${pin}=    Run Keyword And Return Status    Page Should Contain Element    ${PIN_DONT_ASK_BUTTON}
-    Run Keyword If    ${pin}    Run Keyword And Ignore Error    Click Element    ${PIN_DONT_ASK_BUTTON}
+    Run Keyword If    ${pin}    common.Click If Present    ${PIN_DONT_ASK_BUTTON}
     # A remove/backup confirm sub-view (from ACC-R1) blocks the backdrop; cancel it first.
-    Run Keyword And Ignore Error    Click Element    ${ACC_REMOVE_CANCEL_LABEL}
+    common.Click If Present    ${ACC_REMOVE_CANCEL_LABEL}
     # The passphrase acknowledgement sheet has no backdrop and owns its dismissal, so peeling
     # cannot reach it. Left open by a view-passphrase case it swallows every later sheet-open
     # tap, which is how an entire rekey run failed on a missing option row.
-    Run Keyword And Ignore Error    Click Element    ${ACC_PASSPHRASE_ACK_CANCEL}
+    common.Click If Present    ${ACC_PASSPHRASE_ACK_CANCEL}
     Peel Open Bottom Sheets
     Leave Receive QR If Open
     # The switcher is a drawer: the peel above cannot reach it.
@@ -99,7 +99,7 @@ Return To Account Home
     END
     Return From Keyword If    ${home}
     ${home_tab}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_HOME_TAB}
-    Run Keyword If    ${home_tab}    Run Keyword And Ignore Error    Click Element    ${ACC_HOME_TAB}
+    Run Keyword If    ${home_tab}    common.Click If Present    ${ACC_HOME_TAB}
     Sleep    1s
     # Last resort. Some sheets own their dismissal and answer to neither the backdrop nor Back —
     # the passphrase reveal sheet is one, and left up it takes every case after it. Relaunching is
@@ -130,7 +130,7 @@ Peel Open Bottom Sheets
         ${open}=    Run Keyword And Return Status
         ...    Page Should Contain Element    ${ACC_BOTTOM_SHEET_BACKDROP}
         IF    not ${open}    BREAK
-        Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+        common.Click If Present    ${ACC_BOTTOM_SHEET_BACKDROP}
         Sleep    1s
     END
 
@@ -159,7 +159,7 @@ Verify Account Switcher Controls
     Page Should Contain Element    ${ACC_MENU_ADD_BUTTON}
     Page Should Contain Element    ${ACC_MENU_SEARCH_BUTTON}
     Safe Screenshot
-    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${ACC_BOTTOM_SHEET_BACKDROP}
 
 Close Account Switcher Returns Home
     [Documentation]    ACC-03: dismissing the switcher returns to the account detail screen.
@@ -175,7 +175,7 @@ Close Account Switcher Returns Home
     Run Keyword And Ignore Error    Swipe
     ...    start_x=${{int(${w} * 0.75)}}    start_y=${y}    end_x=${{int(${w} * 0.05)}}    end_y=${y}    duration=500
     Sleep    1s
-    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${ACC_BOTTOM_SHEET_BACKDROP}
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=20s
     Safe Screenshot
 
@@ -189,9 +189,9 @@ Open Add Account From Switcher
     # them already expanded — the toggle is then absent although the screen is correct.
     Wait Until Page Contains Element    ${ACC_ADD_IMPORT_BUTTON}    timeout=20s
     Safe Screenshot
-    Run Keyword And Ignore Error    Click Element    ${ACC_ADD_CLOSE_BUTTON}
+    common.Click If Present    ${ACC_ADD_CLOSE_BUTTON}
     Sleep    1s
-    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${ACC_BOTTOM_SHEET_BACKDROP}
 
 Open Account Options Sheet
     [Documentation]    ACC-05: the account-detail "more" opens the account-options sheet (the
@@ -200,7 +200,7 @@ Open Account Options Sheet
     Click Element    ${ACC_MORE_BUTTON}
     Wait Until Page Contains Element    ${ACC_TYPE_INFO_BUTTON}    timeout=15s
     Safe Screenshot
-    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${ACC_BOTTOM_SHEET_BACKDROP}
 
 Open Receive QR From Panel
     [Documentation]    ACC-06: the Receive action on the button panel opens the receive QR view
@@ -224,7 +224,7 @@ Open Menu Tab
     ...                A lingering bottom-sheet backdrop from a prior test can swallow the tab tap, so
     ...                clear any backdrop and let it settle first. Anchors on menu_settings_button (a
     ...                touchable -> accessibility_id); menu_screen is a container -> resource-id only.
-    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${ACC_BOTTOM_SHEET_BACKDROP}
     Sleep    1s
     Wait Until Page Contains Element    ${ACC_MENU_TAB}    timeout=30s
     Click Element    ${ACC_MENU_TAB}
@@ -258,7 +258,7 @@ Open Account Options Panel
     FOR    ${attempt}    IN RANGE    3
         Run Keyword And Ignore Error    Peel Open Bottom Sheets
         Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=40s
-        Run Keyword And Ignore Error    Click Element    ${ACC_MORE_BUTTON}
+        common.Click If Present    ${ACC_MORE_BUTTON}
         ${opened}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${ACC_OPT_COPY_ADDRESS}    timeout=10s
         IF    ${opened}    BREAK
@@ -314,9 +314,9 @@ Remove Account Shows Confirmation
     Page Should Contain Element    ${ACC_REMOVE_CONFIRM_BUTTON}
     Safe Screenshot
     # Cancel WITHOUT executing (removing the only account wipes the wallet) and leave the sheet clean.
-    Run Keyword And Ignore Error    Click Element    ${ACC_REMOVE_CANCEL_LABEL}
+    common.Click If Present    ${ACC_REMOVE_CANCEL_LABEL}
     Sleep    1s
-    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${ACC_BOTTOM_SHEET_BACKDROP}
 
 Rename Account Updates Name
     [Documentation]    PERA-4686 activation: open Rename via account_option_rename-account, clear the
@@ -368,7 +368,7 @@ Close Account Switcher
     ...                Do NOT press Back to help it along: on the account home screen Back
     ...                leaves the app entirely, and the next case then runs against the
     ...                launcher with the app gone.
-    ${open}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MENU_ADD_BUTTON}
+    ${open}=    common.Element Is Present    ${ACC_MENU_ADD_BUTTON}
     Return From Keyword If    not ${open}
     ${h}=    Get Window Height
     ${w}=    Get Window Width
@@ -382,8 +382,7 @@ Close Account Switcher
         ...    end_y=${y}
         ...    duration=500
         Sleep    1s
-        ${gone}=    Run Keyword And Return Status
-        ...    Page Should Not Contain Element    ${ACC_MENU_ADD_BUTTON}
+        ${gone}=    common.Element Is Absent    ${ACC_MENU_ADD_BUTTON}
         IF    ${gone}    BREAK
     END
     # The swipe does not always take, and a drawer left open covers Home completely — the

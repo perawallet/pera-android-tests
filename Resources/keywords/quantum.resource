@@ -29,9 +29,9 @@ Open Add Account Screen
 
 Close Add Account Screen
     [Documentation]    Dismiss the Add Account screen and the switcher behind it.
-    Run Keyword And Ignore Error    Click Element    ${QM_ADD_CLOSE_BUTTON}
+    common.Click If Present    ${QM_ADD_CLOSE_BUTTON}
     Sleep    1s
-    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${ACC_BOTTOM_SHEET_BACKDROP}
     Sleep    1s
     Run Keyword And Ignore Error    Return To Account Home
 
@@ -140,7 +140,7 @@ Verify Quantum Account Type Reads As Quantum
     ${is_quantum}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${QM_TYPE_LABEL}    timeout=10s
     Safe Screenshot
-    Run Keyword And Ignore Error    Click Element    ${ACC_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${ACC_BOTTOM_SHEET_BACKDROP}
     Run Keyword If
     ...    not ${is_quantum}
     ...    Fail

@@ -17,7 +17,7 @@ done
 
 OUT="${OUT:-results_and_$(date +%Y%m%d_%H%M%S)}"
 mkdir -p "$OUT"; ln -sfn "$OUT" results_and_latest
-PARALLEL="${PARALLEL:-3}"     # stay under the shared 5-session BrowserStack cap
+PARALLEL="${PARALLEL:-5}"     # BrowserStack plan cap is 5; 3 gave only 2.1x effective parallelism
 STALL_SECS=900                # no log write for this long => wedged
 HARDCAP_SECS=3000             # below pabot's 3600 so we kill cleanly and keep partial results
 

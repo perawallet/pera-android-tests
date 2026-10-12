@@ -99,7 +99,7 @@ Opt In Testnet Asset Executes
     END
     # After opt-in the add-asset search stays open — close it so we return to the account overview
     # (so the follow-on opt-out swipes the real account-list row, not a search result).
-    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${AST_BOTTOM_SHEET_BACKDROP}
     Sleep    1s
     Run Keyword And Ignore Error    common.Robust Back
     Wait Until Page Contains Element    ${AST_MORE_BUTTON}    timeout=30s
@@ -114,7 +114,7 @@ Opt Out Testnet Asset Executes
     ...                (backdrop/Back don't dismiss it), and the account-list row has no testID, so
     ...                the swipe can't be reliably targeted. When the confirm slide can't be reached,
     ...                SKIP (not fail) and note the blocker. Single slide, no retry.
-    Run Keyword And Ignore Error    Click Element    ${AST_BOTTOM_SHEET_BACKDROP}
+    common.Click If Present    ${AST_BOTTOM_SHEET_BACKDROP}
     Run Keyword And Ignore Error    Wait Until Page Contains Element    ${AST_MORE_BUTTON}    timeout=15s
     # Account-list opted-in USDC row carries a $ value ("U, USDC, USDC 0.00, $ 0.00"); search-result
     # rows instead read "USDC - <id>". Require the $ to avoid swiping a stale search result.

@@ -54,7 +54,7 @@ Pass Select Addresses Screen If Present
     ${select}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${IMPORT_SELECT_CONTINUE_BUTTON}    timeout=12s
     Return From Keyword If    not ${select}
-    Run Keyword And Ignore Error    Click Element    ${IMPORT_SELECT_ITEM_CHECKBOX_ANY}
+    common.Click If Present    ${IMPORT_SELECT_ITEM_CHECKBOX_ANY}
     Sleep    1s
     ${enabled}=    Run Keyword And Return Status
     ...    Element Should Be Enabled    ${IMPORT_SELECT_CONTINUE_BUTTON}
@@ -76,7 +76,7 @@ Pass Rekeyed Addresses Screen If Present
     # stays disabled. Clear both before selecting.
     Dismiss PIN Prompt If Showing
     Dismiss Banners Carousel Modal If Present
-    Run Keyword And Ignore Error    Click Element    ${REKEYED_ITEM_CHECKBOX_ANY}
+    common.Click If Present    ${REKEYED_ITEM_CHECKBOX_ANY}
     Sleep    1s
     Wait Until Keyword Succeeds    5x    1s
     ...    Element Should Be Enabled    ${REKEYED_CONTINUE_BUTTON}
@@ -101,7 +101,7 @@ Finish Import And Reach Home
         FOR    ${i}    IN RANGE    4
             Dismiss PIN Prompt If Showing
             Dismiss Banners Carousel Modal If Present
-            Run Keyword And Ignore Error    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+            common.Click If Present    ${ACCOUNT_NAME_FINISH_BUTTON}
             ${gone}=    Run Keyword And Return Status
             ...    Wait Until Page Does Not Contain Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=6s
             IF    ${gone}    BREAK
@@ -334,6 +334,7 @@ Change Node To Testnet And Restore Mainnet
     ${listed}=    Run Keyword And Return Status
     ...    Page Should Contain Element    ${ONB_NODE_CHAIN_NETWORKS}
     IF    not ${listed}
+        common.Scroll Until Element Present    ${ONB_NODE_DEV_MODE_SWITCH}
         common.Tap Element Onscreen    ${ONB_NODE_DEV_MODE_SWITCH}
         Wait Until Page Contains Element    ${ONB_NODE_CHAIN_NETWORKS}    timeout=20s
     END

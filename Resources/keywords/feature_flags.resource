@@ -29,6 +29,21 @@ Unlock Debug Tools
     ...                toast has changed.
     Settings.Navigate To Settings Screen
     common.Scroll Until Element Present    ${SETTINGS_APP_VERSION}
+    # Lift it clear of the bottom edge before reading coordinates. Bring Element Onscreen is
+    # satisfied by bottom <= screen height, which on one run left the row spanning 2094-2109 on a
+    # 2109-high screen: the tap centre landed 8px from the bottom, inside the system navigation
+    # bar, and none of the ten taps reached the app. The unlock then "failed" with a missing
+    # Debug Tools entry, which looks like the easter egg not working.
+    ${h}=    Get Window Height
+    FOR    ${i}    IN RANGE    3
+        ${loc}=    Get Element Location    ${SETTINGS_APP_VERSION}
+        ${size}=    Get Element Size    ${SETTINGS_APP_VERSION}
+        ${bottom}=    Evaluate    int($loc['y']) + int($size['height'])
+        ${clear}=    Evaluate    ${bottom} < int(${h} * 0.92)
+        IF    ${clear}    BREAK
+        Swipe By Percent    50    70    50    50
+        Sleep    0.6s
+    END
     ${loc}=    Get Element Location    ${SETTINGS_APP_VERSION}
     ${size}=    Get Element Size    ${SETTINGS_APP_VERSION}
     # $loc / $size without braces: with ${loc}[x] Robot does its own item lookup first and the key
