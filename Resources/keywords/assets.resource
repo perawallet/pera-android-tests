@@ -32,8 +32,16 @@ Return To Account Home From Assets
 Open Add Asset Search
     [Documentation]    Tap the "Add Asset" button on the account overview to open the add-asset
     ...                search sheet, and wait for the search input.
+    ...
+    ...                Re-taps rather than tapping once. A single blind Click Element here lost
+    ...                AST-01 and AST-02 on v7.2.0-alpha.2 with "searchable-list-search-input did
+    ...                not appear in 20 seconds", on a screen where Add Asset was plainly present:
+    ...                a late first-run prompt swallowed the tap, so the sheet never opened and the
+    ...                wait had nothing to wait for. Dismissing the prompt afterwards is not enough
+    ...                on its own - the tap that happened while it was up did nothing, so it has to
+    ...                be repeated once the way is clear.
     Wait Until Page Contains Element    ${AST_ADD_ASSET_BUTTON}    timeout=30s
-    Click Element    ${AST_ADD_ASSET_BUTTON}
+    common.Tap Until Screen Changes    ${AST_ADD_ASSET_BUTTON}    ${AST_SEARCH_INPUT}
     Wait Until Page Contains Element    ${AST_SEARCH_INPUT}    timeout=20s
 
 Search Add Asset For USDC

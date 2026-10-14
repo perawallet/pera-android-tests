@@ -29,9 +29,17 @@ Return To Account Home From Tx
 
 Open History Tab
     [Documentation]    Tap the account-detail "History" tab (material-top tab, tapped by label).
+    ...
+    ...                Re-taps rather than tapping once. A blind Click Element on a tab is lost
+    ...                whenever a late first-run prompt is up: the tap does nothing, the
+    ...                destination never arrives, and the wait fails naming an element that was
+    ...                never going to appear. Dismissing the prompt afterwards does not help -
+    ...                the tap has to be REPEATED once the way is clear. Measured on
+    ...                v7.2.0-alpha.2, 2026-10-14: Onramp 0/3, Transactions 0/4 and Discover 0/2
+    ...                in one regression, every leaf naming a tab destination.
     Wait Until Page Contains Element    ${TX_MORE_BUTTON}    timeout=30s
     Wait Until Page Contains Element    ${TX_HISTORY_TAB}    timeout=20s
-    Click Element    ${TX_HISTORY_TAB}
+    common.Tap Until Screen Changes    ${TX_HISTORY_TAB}    ${TX_HISTORY_EMPTY_TEXT}    timeout=20s
     Sleep    2s
 
 Verify History Empty State
@@ -46,9 +54,9 @@ Verify History Empty State
 Verify Account Tabs Switch
     [Documentation]    TX-02: the account-detail tabs switch Overview -> History -> Overview by label.
     Wait Until Page Contains Element    ${TX_HISTORY_TAB}    timeout=30s
-    Click Element    ${TX_HISTORY_TAB}
+    common.Tap Until Screen Changes    ${TX_HISTORY_TAB}    ${TX_HISTORY_EMPTY_TEXT}    timeout=20s
     Wait Until Page Contains Element    ${TX_HISTORY_EMPTY_TEXT}    timeout=45s
-    Click Element    ${TX_OVERVIEW_TAB}
+    common.Tap Until Screen Changes    ${TX_OVERVIEW_TAB}    ${TX_MORE_BUTTON}    timeout=20s
     Wait Until Page Contains Element    ${TX_MORE_BUTTON}    timeout=20s
     Safe Screenshot
 
@@ -56,7 +64,7 @@ Verify NFTs Empty State
     [Documentation]    TX-04: on a fresh (no-NFT) account the NFTs tab shows the "NFT Gallery" empty
     ...                state. Tab tapped by label.
     Wait Until Page Contains Element    ${TX_NFTS_TAB}    timeout=30s
-    Click Element    ${TX_NFTS_TAB}
+    common.Tap Until Screen Changes    ${TX_NFTS_TAB}    ${TX_NFT_EMPTY_TEXT}    timeout=20s
     # NFTs is a lazy tab that renders a LoadingView spinner before the empty state settles; allow a
     # longer wait to poll through it (same gating as the History empty state, TX-01).
     Wait Until Page Contains Element    ${TX_NFT_EMPTY_TEXT}    timeout=45s
@@ -67,7 +75,7 @@ Open Notifications Center
     ...                (Inbox / Notifications tabs). The pager may default to the Notifications tab;
     ...                tap tab_inbox to bring inbox_screen on-screen when present.
     Wait Until Page Contains Element    ${TX_NOTIFICATIONS_ICON}    timeout=30s
-    Click Element    ${TX_NOTIFICATIONS_ICON}
+    common.Tap Until Screen Changes    ${TX_NOTIFICATIONS_ICON}    ${TX_MESSAGES_ANY}
     Wait Until Page Contains Element    ${TX_MESSAGES_ANY}    timeout=20s
     ${inbox_tab}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${TX_INBOX_TAB}    timeout=8s
@@ -115,7 +123,7 @@ Verify Funded Notification Rows
     ...                so a quiet account may legitimately have none this run -> skip, never fail. Also
     ...                checks the Inbox tab's asa_inbox_item when a pending ASA transfer exists.
     Wait Until Page Contains Element    ${TX_NOTIFICATIONS_ICON}    timeout=30s
-    Click Element    ${TX_NOTIFICATIONS_ICON}
+    common.Tap Element Onscreen    ${TX_NOTIFICATIONS_ICON}
     Wait Until Page Contains Element    ${TX_MESSAGES_ANY}    timeout=20s
     common.Click If Present    ${TX_NOTIFICATIONS_TAB}
     Sleep    2s
