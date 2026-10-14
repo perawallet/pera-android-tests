@@ -581,7 +581,21 @@ Create New Test Account
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
     Dismiss PIN Prompt If Present
     Dismiss Banners Carousel Modal If Present
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+    # Not a bare wait any more. On alpha.2 a device probe showed Home rendering four seconds after
+    # Finish WITH the analytics consent prompt already over it, and this keyword never declined that
+    # prompt - so a single 30s wait that lost the race failed SUITE SETUP and took all ten cases of
+    # CloudBackupTest with it. Sweep whatever arrived late, then re-check; only then give up.
+    FOR    ${i}    IN RANGE    3
+        ${home}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=15s
+        IF    ${home}    RETURN
+        Log    Home not up after wallet creation (pass ${i}); sweeping late prompts    level=WARN
+        Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
+        Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+        Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+        Run Keyword And Ignore Error    Dismiss Blocking Overlays
+    END
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=20s
 
 Import Test Account
     [Documentation]    Imports an account using the 25-word mnemonic from environment.
@@ -612,14 +626,35 @@ Import Test Account
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
     Dismiss PIN Prompt If Present
     Dismiss Banners Carousel Modal If Present
-    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
+    # Not a bare wait any more. On alpha.2 a device probe showed Home rendering four seconds after
+    # Finish WITH the analytics consent prompt already over it, and this keyword never declined that
+    # prompt - so a single 30s wait that lost the race failed SUITE SETUP and took all ten cases of
+    # CloudBackupTest with it. Sweep whatever arrived late, then re-check; only then give up.
+    FOR    ${i}    IN RANGE    3
+        ${home}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=15s
+        IF    ${home}    RETURN
+        Log    Home not up after wallet creation (pass ${i}); sweeping late prompts    level=WARN
+        Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
+        Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+        Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+        Run Keyword And Ignore Error    Dismiss Blocking Overlays
+    END
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=20s
 
 Dismiss PIN Prompt If Present
     [Documentation]    Dismisses the "Increase your security with a PIN" prompt that appears
     ...                ~3s after wallet creation/import. Taps "Don't ask again" (persists
     ...                suppression). No-op if not shown.
-    ${shown}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${PIN_DONT_ASK_BUTTON}    timeout=20s
+    # Polled, not waited on. A blocking 20s wait is paid IN FULL on the build where the prompt
+    # never appears at all (alpha.2 raises no PIN prompt), and this keyword runs in the setup of
+    # every suite - so the common case was the expensive one. The poll returns the instant the
+    # prompt shows and costs ~8s at worst instead of 20s.
+    FOR    ${i}    IN RANGE    8
+        ${shown}=    common.Element Is Present    ${PIN_DONT_ASK_BUTTON}
+        IF    ${shown}    BREAK
+        Sleep    1s
+    END
     IF    ${shown}
         # Tolerate the click: the prompt can auto-dismiss between the check above and the tap,
         # and a vanished prompt is the outcome this keyword wanted anyway.
@@ -632,10 +667,15 @@ Dismiss Banners Carousel Modal If Present
     ...                first wallet creation (remote-config announcement, e.g. "This is a test"). It
     ...                covers account_selection_button, so the Home wait times out unless it is closed.
     ...                Tap the X if present; no-op when absent (later launches / suppressed).
-    ${shown}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${BANNERS_CAROUSEL_MODAL_CLOSE}    timeout=8s
+    # Polled for the same reason as the PIN prompt: on builds that never raise the carousel the
+    # blocking wait was pure cost in every suite setup.
+    FOR    ${i}    IN RANGE    5
+        ${shown}=    common.Element Is Present    ${BANNERS_CAROUSEL_MODAL_CLOSE}
+        IF    ${shown}    BREAK
+        Sleep    1s
+    END
     IF    ${shown}
-        Click Element    ${BANNERS_CAROUSEL_MODAL_CLOSE}
+        Run Keyword And Ignore Error    Click Element    ${BANNERS_CAROUSEL_MODAL_CLOSE}
         Sleep    1s
     END
     # v7.1.0-rc.2 replaced/【supplemented】 the carousel with an in-page banner strip on Home:
@@ -645,8 +685,7 @@ Dismiss Banners Carousel Modal If Present
     # never opened and account_menu_add_account_button timed out. That single gap accounted
     # for 25 failures in the 2026-08-20 rc.2 run. Dismiss each if present; no-op otherwise.
     FOR    ${closer}    IN    ${BANNER_PROMPT_CLOSE}    ${BANNER_CARD_DISMISS}
-        ${present}=    Run Keyword And Return Status
-        ...    Wait Until Page Contains Element    ${closer}    timeout=5s
+        ${present}=    common.Element Is Present    ${closer}
         IF    ${present}
             Run Keyword And Ignore Error    Click Element    ${closer}
             Sleep    1s
@@ -834,10 +873,12 @@ Dismiss Analytics Consent If Present
     ...                decline path is the one that leaves no state behind.
     ...
     ...                Tolerant by design - builds before v7.2.0 never show it.
-    ${shown}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element
-    ...    xpath=//*[@resource-id='analytics_consent_prompt_decline_button' or @content-desc='analytics_consent_prompt_decline_button']
-    ...    timeout=8s
+    FOR    ${i}    IN RANGE    5
+        ${shown}=    common.Element Is Present
+        ...    xpath=//*[@resource-id='analytics_consent_prompt_decline_button' or @content-desc='analytics_consent_prompt_decline_button']
+        IF    ${shown}    BREAK
+        Sleep    1s
+    END
     IF    not ${shown}    RETURN    ${False}
     Run Keyword And Ignore Error
     ...    Click Element
@@ -895,13 +936,23 @@ Assert Home Is Interactive
     ...                This is the guard that would have turned v7.2.0-alpha.1's 154 failures into
     ...                one line. The tab bar is the thing every suite needs; if it is absent after
     ...                the overlay sweep, something is on top of it, and the message says what.
+    ...
+    ...                The locator is LITERAL, not ${MENU_TAB}. That variable is defined in
+    ...                locators/settings.resource and locators/stake.resource, neither of which
+    ...                this file imports - so in any suite that imports common.resource without
+    ...                one of those (AccountsExecutionTest, for one) the guard resolved to nothing
+    ...                and failed on an undefined variable instead of reporting what it was built
+    ...                to report. check_variable_scope.py has been naming it; a guard that fails on
+    ...                its own variable is worse than no guard.
     [Arguments]    ${timeout}=30s
+    ${menu_tab}=    Set Variable
+    ...    xpath=//*[@resource-id='tab_menu_button' or @content-desc='tab_menu_button']
     ${ok}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${MENU_TAB}    timeout=${timeout}
+    ...    Wait Until Page Contains Element    ${menu_tab}    timeout=${timeout}
     IF    ${ok}    RETURN    ${True}
     Dismiss Blocking Overlays
     ${ok}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${MENU_TAB}    timeout=10s
+    ...    Wait Until Page Contains Element    ${menu_tab}    timeout=10s
     IF    ${ok}    RETURN    ${True}
     ${src}=    Get Source
     ${prompts}=    Evaluate
@@ -926,7 +977,12 @@ Click If Present
     # absent, which is the common case here and the whole reason this keyword exists.
     ${present}=    Element Is Present    ${locator}
     IF    not ${present}    RETURN    ${False}
+    # Same reason as the probe: a click that loses a race to a disappearing prompt is a TOLERATED
+    # failure, and AppiumLibrary still takes an on-failure screenshot on the way out - about four
+    # seconds each on BrowserStack.
+    ${prev_failure_kw}=    Register Keyword To Run On Failure    No Operation
     ${ok}=    Run Keyword And Return Status    Click Element    ${locator}
+    Register Keyword To Run On Failure    ${prev_failure_kw}
     RETURN    ${ok}
 
 Element Is Present
@@ -945,11 +1001,21 @@ Element Is Present
     ...
     ...                Restores the previous timeout even when the probe throws, so a missing
     ...                element can never leave the suite running on a 1s timeout.
+    ...
+    ...                Also suppresses the on-failure screenshot for the duration of the probe.
+    ...                AppiumLibrary runs `Capture Page Screenshot` on EVERY keyword failure, and a
+    ...                probe whose answer is "no" IS a failure - caught by Run Keyword And Return
+    ...                Status, but only after the screenshot has been taken. Measured on the 18-case
+    ...                Cloud Backup run of 2026-10-14: 161 screenshots, 613 seconds, 37% of a
+    ...                27-minute run, almost none of them from a case that actually failed. Making
+    ...                probes cheap in query time while leaving this on simply moved the cost.
     [Arguments]    ${locator}    ${probe_timeout}=1
     ${old}=    Get Appium Timeout
+    ${prev_failure_kw}=    Register Keyword To Run On Failure    No Operation
     Set Appium Timeout    ${probe_timeout}
     ${found}=    Run Keyword And Return Status    Page Should Contain Element    ${locator}
     Set Appium Timeout    ${old}
+    Register Keyword To Run On Failure    ${prev_failure_kw}
     RETURN    ${found}
 
 Element Is Absent
