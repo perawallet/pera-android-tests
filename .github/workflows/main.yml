@@ -194,6 +194,13 @@ jobs:
           rm -rf gh_publish && mkdir -p gh_publish
           cp -a results/. gh_publish/ 2>/dev/null || true
           rm -f gh_publish/output.xml gh_publish/results_rerun/output.xml
+          # A few KB of machine-readable result, published BECAUSE output.xml cannot be:
+          # it is dropped just above for the 100MB limit and otherwise survives only in a run
+          # artifact, which another repository cannot read. Without this there is nowhere for a
+          # cross-platform report to read this run from, which is why Android and iOS have only
+          # ever been reported separately.
+          python3 "$GITHUB_WORKSPACE/scripts/combined_report.py" json \
+            "android=results/output.xml" > gh_publish/summary.json || true
           find gh_publish -type f -size +95M | while read -r f; do
             echo "dropped oversized (>95MB, kept in artifact): $f"
             rm -f "$f"

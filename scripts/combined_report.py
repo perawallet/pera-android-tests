@@ -12,7 +12,14 @@ Usage:
     combined_report.py slack android=results/*/output.xml ios=ios-results/*/output.xml
     combined_report.py md     android=results/output.xml
 
-Modes: slack (payload JSON on stdout) | md (step summary) | exitcode (1 if any failed).
+Modes: slack (payload JSON on stdout) | md (step summary) | exitcode (1 if any
+failed) | json (a small machine-readable summary on stdout).
+
+`json` exists because nothing publishes a machine-readable result today. The CI
+drops output.xml before the gh-pages push (it has reached 207MB and GitHub
+rejects anything over 100MB) and keeps it only in a run artifact, which another
+repository cannot read. A per-scenario summary is a few KB, so it can sit beside
+the HTML report and be read later by whatever produces the cross-platform view.
 
 A platform may be given several result files — one per suite, as CI produces when
 it runs a process per suite — and they are merged. Context comes from the
@@ -44,10 +51,24 @@ def scenario_id(test):
 
 
 def read(paths):
-    """Merge several output.xml files into {scenario: status} plus counts."""
+    """Merge result files into {scenario: status} plus counts.
+
+    Takes Robot output.xml, or a summary.json this script wrote earlier. The
+    second form is what lets the cross-platform report be produced somewhere
+    that cannot read the other platform's run artifact — it reads the small
+    summary each run published instead.
+    """
     status, counts, missing = OrderedDict(), {"PASS": 0, "FAIL": 0, "SKIP": 0}, []
     for path in paths:
         try:
+            if path.endswith(".json"):
+                with open(path) as handle:
+                    payload = json.load(handle)
+                for entry in payload.get("platforms", {}).values():
+                    for name, state in entry.get("scenarios", {}).items():
+                        counts[state] = counts.get(state, 0) + 1
+                        status[name] = state
+                continue
             root = parse(path).getroot()
         except Exception as exc:
             missing.append(f"{path} ({exc.__class__.__name__})")
@@ -105,6 +126,22 @@ def main(argv):
 
     if mode == "exitcode":
         return 1 if (total_fail or no_results) else 0
+
+    if mode == "json":
+        json.dump(
+            {
+                "build": os.environ.get("BUILD_LABEL", ""),
+                "run_url": os.environ.get("RUN_URL", ""),
+                "platforms": {
+                    name: {"counts": counts, "scenarios": status}
+                    for name, (status, counts, _) in results.items()
+                },
+            },
+            sys.stdout,
+            indent=1,
+            sort_keys=True,
+        )
+        return 0
 
     build = os.environ.get("BUILD_LABEL", "")
     run_url = os.environ.get("RUN_URL", "")
