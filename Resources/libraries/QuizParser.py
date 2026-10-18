@@ -72,3 +72,39 @@ class QuizParser:
         for m in OPTION_RE.finditer(xml):
             out.setdefault(int(m.group(1)), []).append(m.group(2))
         return out
+
+    @keyword("Choose Quiz Answers")
+    def choose_quiz_answers(self, xml, words):
+        """Returns {item_index: word} — the answer to tap for each quiz item.
+
+        Prefers the OPTIONS over the label. buildQuestions draws each item's
+        distractors from the wordlist with the correct words removed, so an
+        item's three options contain exactly one of the three words the quiz is
+        asking about. Intersecting an item's options with the passphrase
+        therefore usually identifies the answer outright, with no dependence on
+        pairing an item to its "Select word #N" label — which is the part that
+        breaks, because the label is a sibling on Android and a child on iOS and
+        a virtualised list can drop either.
+
+        The intersection is not always unique: the passphrase has twelve words
+        and only three are correct, so a distractor may happen to be one of the
+        other nine. That is rare (roughly one run in forty) but real, so where
+        more than one option is a passphrase word the label decides between
+        them, and the label is only consulted then.
+        """
+        pairs = self.parse_quiz_challenge(xml)
+        options = self.parse_quiz_options(xml)
+        answers = {}
+        for item, offered in options.items():
+            candidates = [w for w in offered if w in words]
+            if len(candidates) == 1:
+                answers[item] = candidates[0]
+                continue
+            position = pairs.get(item)
+            if position is None or position > len(words):
+                continue
+            expected = words[position - 1]
+            answers[item] = expected if expected in offered else (
+                candidates[0] if candidates else expected
+            )
+        return answers

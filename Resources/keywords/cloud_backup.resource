@@ -105,49 +105,49 @@ Answer Cloud Backup Verify Quiz
     END
 
 Answer Cloud Backup Verify Quiz Once
-    [Documentation]    ONE pass over the items, pairing each item with its OWN "Select word #N"
-    ...                label by document order over a single page source.
+    [Documentation]    ONE pass over the items, choosing each answer from the OPTIONS the app
+    ...                rendered rather than from a label pairing.
     ...
-    ...                The previous version asked each item for its label with
-    ...                `following-sibling::...[starts-with(@text,'Select word')])[1]`. Android
-    ...                flattens the tree, so the label is a SIBLING, and that locator is correct
-    ...                only while every item's own label is in the tree. The quiz is a virtualised
-    ...                list: once the screen has been scrolled - which the wrong-answer case does -
-    ...                the rows above the viewport are dropped, and item 0's query then returns
-    ...                ITEM 1's label. Measured on v7.2.0-alpha.2, 2026-10-14: items 0 and 1 both
-    ...                read "Select word #4" while item 2 read "#8". pickDistinctIndexes guarantees
-    ...                distinct positions, so two items sharing one is proof the PAIRING was wrong,
-    ...                not the app. The word computed for item 0 was never among its options, the
-    ...                item stayed unanswered, and the suite reported "the verify step stayed
-    ...                blocked after every word was answered" - nine failures blaming the app for a
-    ...                locator that guessed.
+    ...                buildQuestions draws an item's distractors from the wordlist with the
+    ...                correct words removed, so each item offers exactly one of the three words
+    ...                the quiz is asking about. Finding it needs no pairing at all - which is the
+    ...                part that keeps breaking, because "Select word #N" is a SIBLING of its item
+    ...                on Android (the tree is flattened) and a child on iOS, and a virtualised
+    ...                list can drop either. The sibling form cost nine failures here on
+    ...                v7.2.0-alpha.2 when items 0 and 1 both read "Select word #4".
     ...
-    ...                Reading one source and walking it in order cannot make that mistake: an item
-    ...                takes the first label that follows IT and precedes the next item, and an item
-    ...                with no label at all is reported instead of silently given its neighbour's.
+    ...                The label still decides where an item happens to offer two passphrase words
+    ...                - the quiz asks about three of twelve, so a distractor can be one of the
+    ...                other nine - but only then.
     [Arguments]    @{words}
-    ${pairs}=    Read Quiz Challenge
-    ${count}=    Get Length    ${pairs}
-    Should Be True    ${count} > 0
-    ...    msg=The verify screen rendered no items, so nothing is actually checked before the backup key is accepted.
-    FOR    ${i}    IN    @{pairs}
-        ${n}=    Get From Dictionary    ${pairs}    ${i}
-        ${zero_based}=    Evaluate    ${n} - 1
-        ${word}=    Get From List    ${words}    ${zero_based}
+    ${src}=    Read Quiz Source
+    ${answers}=    Choose Quiz Answers    ${src}    ${words}
+    ${count}=    Get Length    ${answers}
+    Should Be True
+    ...    ${count} > 0
+    ...    msg=The verify screen rendered no answerable items, so nothing is actually checked before the backup key is accepted.
+    FOR    ${i}    IN    @{answers}
+        ${word}=    Get From Dictionary    ${answers}    ${i}
         ${option}=    Set Variable
         ...    xpath=//*[@resource-id='cloud_backup_verify_item_${i}_option_${word}' or @content-desc='cloud_backup_verify_item_${i}_option_${word}']
-        # Tolerant: a missing option means the challenge re-rolled under this pass, which the
-        # caller's loop handles by reading it again.
         ${found}=    Run Keyword And Return Status
         ...    common.Scroll Until Element Present    ${option}
         IF    ${found}
             common.Tap Element Onscreen    ${option}
         ELSE
-            Log
-            ...    Option ${word} not offered for item ${i} (asked for word #${n}); re-reading the challenge.
-            ...    level=WARN
+            Log    Option ${word} not offered for item ${i}; re-reading the challenge.    level=WARN
         END
     END
+
+Read Quiz Source
+    [Documentation]    Scrolls the quiz back to the top and returns one page source for the whole
+    ...                challenge, so every item is read from the same snapshot.
+    FOR    ${j}    IN RANGE    4
+        common.Swipe By Percent    50    35    50    75
+        Sleep    0.4s
+    END
+    ${src}=    Get Source
+    RETURN    ${src}
 
 Read Quiz Challenge
     [Documentation]    Returns {item index: word position} for the quiz as it stands, scrolling the
@@ -202,27 +202,18 @@ Reach Home From Cloud Backup
     common.Reach Home Or Relaunch
 
 Answer Cloud Backup Verify Quiz With One Wrong Word
-    [Documentation]    Answers the quiz exactly as the correct-answer path does, except that ONE
-    ...                item is given a deliberately incorrect word. Returns the wrong word used.
-    ...
-    ...                Deliberately fills the wrong answer FIRST rather than answering correctly
-    ...                and then replacing one selection. Selection state is expressed only as a
-    ...                STYLE on the option (BackupQuizItem sets no accessibilityState and no
-    ...                selected attribute), so the tree cannot be read back to confirm a REPLACED
-    ...                selection actually took. The earlier version did exactly that and, when the
-    ...                app advanced, there was no way to tell "the quiz accepted a wrong answer"
-    ...                from "the replacement tap never landed" - two findings a world apart, one a
-    ...                p0 and one a test bug. One tap per item removes the question entirely.
+    [Documentation]    Answers the quiz as the correct path does, except that ONE item is given a
+    ...                deliberately incorrect word. Returns the wrong word used.
     [Arguments]    ${wrong_index}    @{words}
-    ${pairs}=    Read Quiz Challenge
-    ${count}=    Get Length    ${pairs}
-    Should Be True    ${count} > 0
-    ...    msg=The verify screen rendered no items, so nothing is actually checked before the backup key is accepted.
+    ${src}=    Read Quiz Source
+    ${answers}=    Choose Quiz Answers    ${src}    ${words}
+    ${count}=    Get Length    ${answers}
+    Should Be True
+    ...    ${count} > 0
+    ...    msg=The verify screen rendered no answerable items, so nothing is actually checked before the backup key is accepted.
     ${wrong_word}=    Set Variable    ${EMPTY}
-    FOR    ${i}    IN    @{pairs}
-        ${n}=    Get From Dictionary    ${pairs}    ${i}
-        ${zero_based}=    Evaluate    ${n} - 1
-        ${correct}=    Get From List    ${words}    ${zero_based}
+    FOR    ${i}    IN    @{answers}
+        ${correct}=    Get From Dictionary    ${answers}    ${i}
         IF    ${i} == ${wrong_index}
             ${word}=    Pick A Distractor For Quiz Item    ${i}    ${correct}
             ${wrong_word}=    Set Variable    ${word}
