@@ -90,3 +90,8 @@ results_*/
 # symlink to the newest run_android_guard.sh output dir
 results_and_latest
 .chunkplan.tsv
+
+# Throwaway on-device probes: a probe dumps the view tree to explain a failure and is
+# never part of the suite. Named so it is impossible to sweep into a commit by accident.
+Tests/ZZProbe*.robot
+results_probe*
