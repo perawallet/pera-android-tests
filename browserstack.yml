@@ -1,6 +1,10 @@
 framework: robot
 
-app: bs://4ee4446fbc7b5b9dfbfcc4ce455a51b06681857c
+# pera-android-v7.2.0-alpha.2-ffb6386.apk.
+# This is the default on purpose: the id used to live in a side config that every
+# run had to remember to point BROWSERSTACK_CONFIG_FILE at, so forgetting it ran a
+# build five releases old and reported the results as if they were current.
+app: bs://1688d7ed9d4b845e0576e8a0fe655a590c548e7c
 
 platforms:
   - platformName: android
@@ -15,7 +19,7 @@ platforms:
 
 buildIdentifier: ${DATE_TIME}
 projectName: "Pera Algo Wallet Android"
-buildName: "RN RC v7.1.8-rc.3"
+buildName: "v7.2.0-alpha.2"
 automationName: "UIAutomator2"
 browserstackLocal: false
 percy: false
