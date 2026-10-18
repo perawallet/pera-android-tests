@@ -41,7 +41,10 @@ ${SR_SEND_CONFIRM_SLIDE}                accessibility_id=send_confirm_button
 ${SR_ARC59_CONFIRM_SLIDE}               accessibility_id=arc59_send_confirm_slide
 ${SR_ARC59_GO_BACK}                     accessibility_id=arc59_go_back_button
 ${SR_CLOSE_ACCOUNT_WARNING}             accessibility_id=close_account_warning
-${SR_RECIPIENT_BELOW_MBR_WARNING}       accessibility_id=recipient_below_mbr_warning
+# RecipientWarning renders one generic box for any ChainNotice - below-MBR included - under
+# the single id recipient_warning. There is no per-notice id, so assert the warning is shown
+# and read its text for which notice it is.
+${SR_RECIPIENT_BELOW_MBR_WARNING}       xpath=//*[@resource-id='recipient_warning' or @content-desc='recipient_warning']
 
 # ─── Send: add-note sheet ────────────────────────────────────────────────────
 ${SR_ADD_NOTE_INPUT}                    accessibility_id=add_note_input
