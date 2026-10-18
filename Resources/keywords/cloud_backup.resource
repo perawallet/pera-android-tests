@@ -139,31 +139,34 @@ Answer Cloud Backup Verify Quiz Once
     END
 
 Read Quiz Answers
-    [Documentation]    Returns {item index: word to tap}, gathered across the WHOLE list.
+    [Documentation]    Returns {item index: word to tap}, swept across the WHOLE list.
     ...
-    ...                One snapshot is not enough, and that is a regression this keyword exists to
-    ...                undo. The quiz is virtualised, so a source taken at the top holds only the
-    ...                items currently on screen; reading once left the items below the fold with
-    ...                no answer at all, the quiz part-filled and Proceed disabled. CB-08 reported
-    ...                it as blocked and CB-10's wrong-word submit did nothing, because there was
-    ...                nothing to submit. Android went 18/18 to 7/18 on exactly that.
+    ...                Twice now this has been got wrong in the same way, so it is worth stating
+    ...                plainly: the quiz is a virtualised list and NOTHING about it can be read
+    ...                from one position. A single source at the top holds only the items then on
+    ...                screen, and `Get WebElements` counts only those too — so iterating over that
+    ...                count silently skips any item below the fold, which leaves the quiz
+    ...                part-filled, Proceed disabled, and two cases reporting it as the app's
+    ...                fault: CB-08 as a blocked verify step, and the wrong-word case as a quiz
+    ...                that failed to refuse an answer it never actually received.
     ...
-    ...                Each item is scrolled into view and read where it is, then merged.
+    ...                Scrolling the whole list and merging what each position shows depends on no
+    ...                count at all. Items already seen simply reappear.
     [Arguments]    @{words}
-    @{items}=    Get WebElements    ${CB_VERIFY_ITEM_ANY}
-    ${count}=    Get Length    ${items}
     ${answers}=    Create Dictionary
-    FOR    ${i}    IN RANGE    ${count}
-        ${item}=    Set Variable
-        ...    xpath=//*[@resource-id='cloud_backup_verify_item_${i}' or @content-desc='cloud_backup_verify_item_${i}']
-        Run Keyword And Ignore Error    common.Scroll Until Element Present    ${item}
+    FOR    ${j}    IN RANGE    4
+        common.Swipe By Percent    50    35    50    75
+        Sleep    0.3s
+    END
+    FOR    ${sweep}    IN RANGE    6
         ${src}=    Get Source
         ${here}=    Choose Quiz Answers    ${src}    ${words}
-        ${has}=    Run Keyword And Return Status    Dictionary Should Contain Key    ${here}    ${i}
-        IF    ${has}
-            ${word}=    Get From Dictionary    ${here}    ${i}
-            Set To Dictionary    ${answers}    ${i}    ${word}
+        FOR    ${k}    IN    @{here}
+            ${w}=    Get From Dictionary    ${here}    ${k}
+            Set To Dictionary    ${answers}    ${k}    ${w}
         END
+        common.Swipe By Percent    50    70    50    40
+        Sleep    0.3s
     END
     RETURN    ${answers}
 
