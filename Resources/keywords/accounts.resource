@@ -257,6 +257,11 @@ Open Account Options Panel
     # Deliberately no relaunch here — it re-triggers the PIN prompt, which cascades further.
     FOR    ${attempt}    IN RANGE    3
         Run Keyword And Ignore Error    Peel Open Bottom Sheets
+        # A promo banner is a full-screen modal, not a bottom sheet, so peeling backdrops
+        # leaves it up and every tap below lands on it instead. Same failure on both
+        # platforms; the iOS screenshot at the failure showed the "Pera 7.0" card over an
+        # otherwise healthy account screen.
+        Run Keyword And Ignore Error    common.Dismiss Banners Carousel Modal If Present
         Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=40s
         common.Click If Present    ${ACC_MORE_BUTTON}
         ${opened}=    Run Keyword And Return Status
