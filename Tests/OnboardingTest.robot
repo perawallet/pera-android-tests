@@ -49,7 +49,7 @@ Existing Wallet Indicator Should Show With Add Account Option
     [Tags]    Onboarding    regression    p1    severity:blocker    reliability:stable
     Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
     Click Element    ${CREATE_WALLET_BUTTON}
-    Handle Terms Gate If Present
+    Handle Terms Gate If Present    timeout=30s
     Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=30s
     Input Text    ${ACCOUNT_NAME_INPUT}    ${TEST_ACCOUNT_NAME}
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}

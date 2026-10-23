@@ -221,15 +221,21 @@ Wait For Welcome Screen
     Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=60s
 
 Handle Terms Gate If Present
-    [Documentation]    PERA-4468: tapping Create/Import on a fresh install opens a Terms &
-    ...                Conditions bottom sheet that must be accepted before the flow proceeds.
-    ...                Tolerant no-op once the current terms version is already accepted.
-    ...                The wait is generous because the sheet renders the full legal document and
-    ...                on a cold, freshly wiped install it can take well over the 8s this used to
-    ...                allow — after which the flow silently continued with the gate still up.
+    [Documentation]    Tapping Create/Import on a fresh install opens a Terms & Conditions bottom
+    ...                sheet that must be accepted before the flow proceeds. Tolerant no-op once the
+    ...                current terms version is already accepted.
     ...
+    ...                ${timeout} is an argument, not a constant, because this keyword is called in
+    ...                two very different places. Right after a Create/Import tap the sheet is
+    ...                genuinely expected, and on a cold, freshly wiped install it renders the full
+    ...                legal document and can take well over 8s to appear — so those callers pass a
+    ...                generous value. But it is ALSO called on every pass of the welcome/home
+    ...                overlay sweep, where the gate is NOT up; there a 30s wait per pass turned a
+    ...                60-pass sweep into a 30-minute hang that was SIGTERMed and read as a product
+    ...                crash. Those callers take the short default so an absent gate costs seconds.
+    [Arguments]    ${timeout}=4s
     ${shown}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${TERMS_AGREE_BUTTON}    timeout=30s
+    ...    Wait Until Page Contains Element    ${TERMS_AGREE_BUTTON}    timeout=${timeout}
     Return From Keyword If    not ${shown}
     # Let the sheet finish animating in before tapping. The element enters the tree while it is
     # still sliding up, so a tap at its final coordinates lands on the BACKDROP instead — which
@@ -568,7 +574,7 @@ Create New Test Account
     FOR    ${attempt}    IN RANGE    3
         Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
         Click Element    ${CREATE_WALLET_BUTTON}
-        Handle Terms Gate If Present
+        Handle Terms Gate If Present    timeout=30s
         Dismiss LogBox If Present
         ${reached}=    Run Keyword And Return Status
         ...    Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=25s
@@ -601,7 +607,7 @@ Import Test Account
     [Documentation]    Imports an account using the 25-word mnemonic from environment.
     Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
     Click Element    ${IMPORT_WALLET_BUTTON}
-    Handle Terms Gate If Present
+    Handle Terms Gate If Present    timeout=30s
     # Recent builds insert an ImportAccountOptions screen (choose "recover wallet") between the
     # Import button and the algo25/universal option sheet. Tolerant: click it if shown, then
     # re-check the terms gate (it can surface here instead), else proceed straight to algo25.
@@ -609,7 +615,7 @@ Import Test Account
     ...    Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=15s
     IF    ${recover_shown}
         Click Element    ${IMPORT_OPTION_RECOVER_WALLET}
-        Handle Terms Gate If Present
+        Handle Terms Gate If Present    timeout=30s
     END
     Wait Until Page Contains Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}    timeout=30s
     Click Element    ${IMPORT_OPTIONS_ALGO25_BUTTON}

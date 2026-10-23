@@ -18,7 +18,7 @@ User Should Be Able To Create A New Wallet
     [Documentation]    Creates a new wallet and names it.
     Wait Until Page Contains Element    ${CREATE_WALLET_BUTTON}    timeout=30s
     Click Element    ${CREATE_WALLET_BUTTON}
-    Handle Terms Gate If Present
+    Handle Terms Gate If Present    timeout=30s
     Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=30s
     Input Text    ${ACCOUNT_NAME_INPUT}    ${TEST_ACCOUNT_NAME}
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
@@ -43,7 +43,7 @@ User Should See Import Options
     ...                shows recover-wallet / QR / ledger / pera-web, not the mnemonic-type buttons).
     Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
     Click Element    ${IMPORT_WALLET_BUTTON}
-    Handle Terms Gate If Present
+    Handle Terms Gate If Present    timeout=30s
     Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
     Safe Screenshot
 
@@ -138,7 +138,7 @@ Select Recover Wallet Then Type
     ...                then pick the mnemonic type on "Select your mnemonic type" — HD=24-word,
     ...                Algo25=25-word. Pass the type button to tap.
     [Arguments]    ${type_button}
-    Handle Terms Gate If Present
+    Handle Terms Gate If Present    timeout=30s
     Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
     Click Element    ${IMPORT_OPTION_RECOVER_WALLET}
     Wait Until Page Contains Element    ${type_button}    timeout=30s
@@ -258,7 +258,7 @@ Verify All Import Account Options Accessible
     ...                option on this screen).
     Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
     Click Element    ${IMPORT_WALLET_BUTTON}
-    Handle Terms Gate If Present
+    Handle Terms Gate If Present    timeout=30s
     Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
     Page Should Contain Element    ${IMPORT_OPTION_RECOVER_QR}
     Page Should Contain Element    ${IMPORT_OPTION_PAIR_LEDGER}
