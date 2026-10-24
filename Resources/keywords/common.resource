@@ -475,26 +475,46 @@ Wait For App Ready
     ...                cleared on every pass because the dev-launcher intro, the RN dev menu and a
     ...                LogBox error can each appear part-way through that load.
     [Arguments]    ${timeout_passes}=60
+    ${miss}=    Set Variable    ${0}
     FOR    ${i}    IN RANGE    ${timeout_passes}
-        Dismiss System Permission Dialog If Present
-        Dismiss Dev Launcher Overlays If Present
-        Dismiss LogBox If Present
-        # The PIN prompt, the banners carousel and the T&C gate each cover both landmarks, so
-        # without clearing them this polls for three minutes against a screen it can never
-        # recognise and then fails as though the app never started — the whole of RekeyTest and
-        # OnrampTest went down that way in one run.
-        Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
-        Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
-        Run Keyword And Ignore Error    Dismiss Blocking Overlays
-        Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
-        Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
-        Run Keyword And Ignore Error    Dismiss Blocking Overlays
-        Run Keyword And Ignore Error    Handle Terms Gate If Present
-        ${welcome}=    Run Keyword And Return Status
-        ...    Page Should Contain Element    ${CREATE_WALLET_BUTTON}
-        ${home}=    Run Keyword And Return Status
-        ...    Page Should Contain Element    ${ACCOUNT_SELECTION_BUTTON}
-        Return From Keyword If    ${welcome} or ${home}
+        # Check first whether the app is even running. A clean-install startup crash leaves the
+        # BrowserStack wrapper (or the launcher) in front, and running the whole dismiss-and-locate
+        # pass against that dead screen just burns each keyword's timeout — roughly 80s a pass — so a
+        # crash took ten minutes to surface as a vague "never reached welcome". Detecting it up front
+        # lets a crashed build fail in well under a minute with a message that names the cause, and
+        # costs a healthy launch only one extra Get Source per pass until welcome appears. Three
+        # CONSECUTIVE misses are required (the counter resets below on any live pass), so a one-off
+        # transient — a relaunch flicker, a Get Source that catches the home screen mid-swap — never
+        # trips it. A clean-install startup crash is precisely what the release gate exists to catch.
+        ${crashed}=    App Appears To Have Crashed
+        IF    ${crashed}
+            ${miss}=    Evaluate    $miss + 1
+            IF    ${miss} >= 3
+                Fail
+                ...    App under test (${APP_PACKAGE}) is not running after launch — the device fell back to the BrowserStack wrapper/launcher, so the app crashed on a clean install before drawing any UI. This is an app startup crash, not a locator miss: pull the session devicelogs and search for 'FATAL EXCEPTION'.
+            END
+        ELSE
+            ${miss}=    Set Variable    ${0}
+            Dismiss System Permission Dialog If Present
+            Dismiss Dev Launcher Overlays If Present
+            Dismiss LogBox If Present
+            # The PIN prompt, the banners carousel and the T&C gate each cover both landmarks, so
+            # without clearing them this polls for three minutes against a screen it can never
+            # recognise and then fails as though the app never started — the whole of RekeyTest and
+            # OnrampTest went down that way in one run.
+            Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
+            Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
+            Run Keyword And Ignore Error    Dismiss Blocking Overlays
+            Run Keyword And Ignore Error    Dismiss Banners Carousel Modal If Present
+            Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
+            Run Keyword And Ignore Error    Dismiss Blocking Overlays
+            Run Keyword And Ignore Error    Handle Terms Gate If Present
+            ${welcome}=    Run Keyword And Return Status
+            ...    Page Should Contain Element    ${CREATE_WALLET_BUTTON}
+            ${home}=    Run Keyword And Return Status
+            ...    Page Should Contain Element    ${ACCOUNT_SELECTION_BUTTON}
+            Return From Keyword If    ${welcome} or ${home}
+        END
         # A wedged app never recovers by waiting; relaunch once, halfway through the budget.
         ${halfway}=    Evaluate    int(${timeout_passes} / 2)
         IF    ${i} == ${halfway}
@@ -506,6 +526,22 @@ Wait For App Ready
         Sleep    3s
     END
     Fail    App did not reach welcome or home within ${timeout_passes} passes
+
+App Appears To Have Crashed
+    [Documentation]    True only when the app under test is gone AND the device has fallen back to the
+    ...                BrowserStack wrapper or the launcher — the signature of a startup crash that
+    ...                left no UI. Uses Get Source, the one introspection that works on every
+    ...                BrowserStack Appium node (mobile: queryAppState is rejected as unknown on some).
+    ...                Deliberately conservative: a missing app package alone is NOT a crash, because a
+    ...                system permission dialog or a slow splash also hides it — the wrapper or the
+    ...                launcher must be in front before we call it a crash, so a live-but-busy app is
+    ...                never failed by mistake.
+    ${status}    ${src}=    Run Keyword And Ignore Error    Get Source
+    Return From Keyword If    '${status}' != 'PASS'    ${False}
+    ${alive}=    Evaluate    "com.algorand" in $src
+    ${gone_to_shell}=    Evaluate    ("com.android.browserstack" in $src) or ("launcher" in $src.lower())
+    ${crashed}=    Evaluate    (not $alive) and $gone_to_shell
+    RETURN    ${crashed}
 
 Setup Test Account
     [Documentation]    Creates or imports a test account and lands on the account screen.
