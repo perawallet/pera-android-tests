@@ -95,3 +95,19 @@ ${CARD_WALLET_CLAIM_CTA}            xpath=//*[@resource-id='card-wallet-balance-
 ${NUMPAD_1}                         xpath=//*[@resource-id='numpad_key_1' or @content-desc='numpad_key_1']
 ${NUMPAD_0}                         xpath=//*[@resource-id='numpad_key_0' or @content-desc='numpad_key_0']
 ${NUMPAD_DELETE}                    xpath=//*[@resource-id='numpad_key_delete' or @content-desc='numpad_key_delete']
+
+# ---- Tier 3 dashboard / card management (read-only asserts; never freeze/report-confirm) ----
+# Most of these ship already; the tab buttons + account-details sheet are in the app testID PR.
+${CARD_DASH_MORE}                   xpath=//*[@resource-id='pera_card_account_more_button' or @content-desc='pera_card_account_more_button']
+${CARD_TAB_OVERVIEW}                xpath=//*[@resource-id='pera_card_tab_overview' or @content-desc='pera_card_tab_overview']
+${CARD_TAB_DETAILS}                 xpath=//*[@resource-id='pera_card_tab_details' or @content-desc='pera_card_tab_details']
+${CARD_REVEAL_BTN}                  xpath=//*[@resource-id='pera_card_reveal_button' or @content-desc='pera_card_reveal_button']
+${CARD_FUNDING_ACCOUNT_ROW}         xpath=//*[@resource-id='pera_card_funding_account_row' or @content-desc='pera_card_funding_account_row']
+${CARD_ACCOUNTS_DETAILS_ROW}        xpath=//*[@resource-id='pera_card_accounts_details_row' or @content-desc='pera_card_accounts_details_row']
+${CARD_SET_PIN_ROW}                 xpath=//*[@resource-id='pera_card_set_pin_row' or @content-desc='pera_card_set_pin_row']
+${CARD_FREEZE_ROW}                  xpath=//*[@resource-id='pera_card_freeze_row' or @content-desc='pera_card_freeze_row']
+${CARD_REPORT_LOST_ROW}             xpath=//*[@resource-id='pera_card_report_lost_row' or @content-desc='pera_card_report_lost_row']
+${CARD_REPORT_SUSPICIOUS_ROW}       xpath=//*[@resource-id='pera_card_report_suspicious_row' or @content-desc='pera_card_report_suspicious_row']
+${CARD_ACCOUNT_DETAILS_SHEET}       xpath=//*[@resource-id='card_account_details_sheet' or @content-desc='card_account_details_sheet']
+${CARD_TX_SCREEN}                   xpath=//*[@resource-id='card_transactions_screen' or @content-desc='card_transactions_screen']
+${CARD_TX_EMPTY}                    xpath=//*[@resource-id='card_transactions_empty' or @content-desc='card_transactions_empty']
