@@ -1,7 +1,7 @@
 # Pera Algo Wallet — Android Test Automation
 
 Robot Framework + Appium E2E automation for the Pera Algo Wallet **Android** app, running on
-BrowserStack App Automate. **20 suites / ~190 cases.** (iOS lives in `pera-ios-tests`.)
+BrowserStack App Automate. **39 suites / 294 cases** (208 run in CI). (iOS lives in `pera-ios-tests`.)
 
 ## Stack
 
