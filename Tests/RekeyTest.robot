@@ -44,14 +44,14 @@ RK-03 Rekey To Shared Intro Opens From Account Options
     ...                never offered and the case can only Skip. Skipping mid-flow (after the options
     ...                sheet is open) is fragile and can cascade into the next case, so exclude it
     ...                until a fixture with a multisig account exists — same tier as RK-08/09/10.
-    [Tags]    Rekey    rekey_shared    regression    ExcludeFromCI
+    [Tags]    Rekey    rekey_shared    regression    ExcludeFromCI    needs-funded
     Open Rekey Option    ${RK_OPT_TO_SHARED}
     Verify Rekey Intro Screen    ${RK_SHR_INTRO_SCREEN}    ${RK_SHR_INTRO_START}
 
 RK-04 Rekey To Shared Intro Reaches Target Selection
     [Documentation]    Starting the shared rekey advances to the shared-account picker.
     ...                ExcludeFromCI: needs a shared/multisig account (see RK-03).
-    [Tags]    Rekey    rekey_shared    regression    ExcludeFromCI
+    [Tags]    Rekey    rekey_shared    regression    ExcludeFromCI    needs-funded
     Open Rekey Option    ${RK_OPT_TO_SHARED}
     Verify Rekey Intro Screen    ${RK_SHR_INTRO_SCREEN}    ${RK_SHR_INTRO_START}
     Start Rekey From Intro    ${RK_SHR_INTRO_START}    ${RK_SHR_SELECT_TARGET_SCREEN}
@@ -99,7 +99,7 @@ RK-07 Rescan Can Be Skipped
 RK-08 Rekey To Ledger Intro Opens From Account Options
     [Documentation]    The ledger destination opens its intro screen. Advancing past it needs a
     ...                paired Ledger over BLE, so this stops at the intro and the rest is excluded.
-    [Tags]    Rekey    rekey_ledger    ExcludeFromCI
+    [Tags]    Rekey    rekey_ledger    ExcludeFromCI    needs-ledger
     Open Rekey Option    ${RK_OPT_TO_LEDGER}    ${RK_TYPE_LEDGER}
     Verify Rekey Intro Screen    ${RK_LDG_INTRO_SCREEN}    ${RK_LDG_INTRO_START}
 
@@ -112,7 +112,7 @@ RK-09 Rekey To Standard Reaches Confirmation
     ...                picker is empty and the fee-bearing confirm can't be reached — this belongs to
     ...                the funded execution tier (cf. REK-01, which asserts the underfunded guard
     ...                instead). Run it once a funded 2-account fixture exists.
-    [Tags]    Rekey    rekey_standard    critical    mnemonic    ExcludeFromCI
+    [Tags]    Rekey    rekey_standard    critical    mnemonic    ExcludeFromCI    needs-funded
     Open Rekey Option    ${RK_OPT_TO_STANDARD}    ${RK_TYPE_STANDARD}
     Start Rekey From Intro    ${RK_STD_INTRO_START}    ${RK_STD_SELECT_TARGET_SCREEN}
     Click Element    ${RK_TARGET_ROW_ANY}
@@ -127,7 +127,7 @@ RK-10 Undo Rekey Confirmation Opens For A Rekeyed Account
     ...                MNEMONIC_24_REKEYED_ACCOUNT) AND still needs its own navigation authored — the
     ...                body only waits for the undo-confirm screen without opening it. Excluded until
     ...                the fixture + the navigation to the account info card → undo-rekey are added.
-    [Tags]    Rekey    undo_rekey    critical    mnemonic    ExcludeFromCI
+    [Tags]    Rekey    undo_rekey    critical    mnemonic    ExcludeFromCI    wip
     Wait Until Page Contains Element    ${RK_UNDO_CONFIRM_SCREEN}    timeout=20s
     Page Should Contain Element    ${RK_UNDO_CONFIRM_CTA}
     Safe Screenshot

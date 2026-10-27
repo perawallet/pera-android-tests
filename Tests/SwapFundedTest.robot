@@ -21,7 +21,7 @@ Suite Teardown      Close App
 Test Setup          Ensure Swap Anchor
 Test Teardown       Return To Clean Swap Form
 
-Force Tags          Swap    Tier2    funded    ExcludeFromCI
+Force Tags          Swap    Tier2    funded    ExcludeFromCI    needs-funded
 
 
 *** Test Cases ***

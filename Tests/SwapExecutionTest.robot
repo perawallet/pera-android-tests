@@ -24,7 +24,7 @@ Suite Setup         Reach Funded Mainnet Account For Swap
 Suite Teardown      Close App
 Test Teardown       Return To Clean Swap Form
 
-Force Tags          Swap    Tier2    mainnet-exec    ExcludeFromCI
+Force Tags          Swap    Tier2    mainnet-exec    ExcludeFromCI    needs-funded
 
 
 *** Test Cases ***

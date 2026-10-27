@@ -23,7 +23,7 @@ Resource            ../Resources/keywords/assets_execution.resource
 Suite Setup         Reach Funded Testnet Account For Assets
 Suite Teardown      Close App
 
-Force Tags          Assets    Tier2    testnet-exec    ExcludeFromCI
+Force Tags          Assets    Tier2    testnet-exec    ExcludeFromCI    needs-funded
 
 
 *** Test Cases ***

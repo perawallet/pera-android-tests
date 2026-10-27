@@ -39,7 +39,11 @@ machine-readable, not buried in docstrings:
 |-----------|--------------|
 | `needs-testid` | Blocked on app testIDs (PERA-4686) — un-park when a build carries them. |
 | `needs-harness` | Needs the local `wc-harness` dApp bridge (WC connect/session cases). |
-| `needs-funded` | Needs a funded account / on-chain execution (fees). |
+| `needs-funded` | Needs a funded account / on-chain execution (fees). Also covers an account fixture that must be provisioned on chain. |
+| `needs-rekeyed-account` | Needs a pre-rekeyed account fixture already present in the wallet. |
+| `needs-ledger` | Needs a paired hardware Ledger over BLE — not automatable on BrowserStack. |
+| `needs-sandbox` | Needs a flag-on Pera Card build plus a Baanx sandbox backend. |
+| `needs-tx-testids` | Blocked specifically on transaction-row / detail testIDs. |
 | `env-limited` | BrowserStack automation artifact (not an app bug). |
 | `wip` | Coverage not finished yet. |
 

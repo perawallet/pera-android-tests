@@ -21,7 +21,7 @@ Suite Setup         Open Application For Tests
 Suite Teardown      Close App
 Test Teardown       Return To Account Home
 
-Force Tags          PeraCard    ExcludeFromCI
+Force Tags          PeraCard    ExcludeFromCI    needs-sandbox
 
 
 *** Test Cases ***

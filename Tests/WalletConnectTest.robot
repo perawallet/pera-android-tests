@@ -25,7 +25,7 @@ Suite Setup         WC Suite Setup
 Suite Teardown      WC Suite Teardown
 Test Teardown       Reset WC State
 
-Force Tags          WalletConnect    ExcludeFromCI
+Force Tags          WalletConnect    ExcludeFromCI    needs-harness
 
 
 *** Test Cases ***

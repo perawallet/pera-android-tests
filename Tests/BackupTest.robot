@@ -24,9 +24,9 @@ Documentation       Passphrase backup reminder - PERA-5850.
 ...
 ...                 Funding a throwaway wallet to reach it would mean sending to a new address,
 ...                 which the standing send-address rule forbids (sends only between the two known
-...                 accounts). So the wizard cases are parked, tagged needs-funded-account, rather
+...                 accounts). So the wizard cases are parked, tagged needs-funded, rather
 ...                 than quietly deleted - the gap stays countable:
-...                 grep -rc needs-funded-account Tests/
+...                 grep -rc needs-funded Tests/
 ...
 ...                 Chained, like ContactsTest: the flow is a wizard and each case continues where
 ...                 the last stopped. Cases that inherit state therefore open with a guard rather
@@ -60,7 +60,7 @@ BK-01 Backup Reminder Banner Is Correctly Absent On An Unfunded Wallet
     Page Should Not Contain Element    ${BK_BANNER_CTA}
 
 BK-02 Banner CTA Opens The Backup Info Screen
-    [Tags]    Backup    p1    severity:major    ExcludeFromCI    needs-funded-account
+    [Tags]    Backup    p1    severity:major    ExcludeFromCI    needs-funded
     Open Backup Flow From Banner
     Wait Until Page Contains Element    ${BK_INFO_SCREEN}    timeout=20s
     Page Should Contain Element    ${BK_INFO_CONTINUE}
@@ -69,7 +69,7 @@ BK-03 Write Down Screen Renders The Whole Passphrase
     [Documentation]    The count is the point: a grid that renders a screen but no words, or a
     ...                truncated phrase, is unrecoverable for the user and would pass any
     ...                existence-only check.
-    [Tags]    Backup    p1    severity:blocker    ExcludeFromCI    needs-funded-account
+    [Tags]    Backup    p1    severity:blocker    ExcludeFromCI    needs-funded
     Reach Mnemonic Screen
     ${n}=    Count Passphrase Words
     Should Be True
@@ -80,7 +80,7 @@ BK-04 Every Passphrase Word Is Readable
     [Documentation]    Guards the exposure trap: if an id is ever moved from the grid CELL onto the
     ...                word's PWText, getTestProps overwrites the word on Android content-desc and
     ...                every cell reads back blank while the screen still looks correct.
-    [Tags]    Backup    p1    severity:blocker    ExcludeFromCI    needs-funded-account
+    [Tags]    Backup    p1    severity:blocker    ExcludeFromCI    needs-funded
     @{words}=    Collect Passphrase Words
     Set Suite Variable    @{PASSPHRASE}    @{words}
     FOR    ${w}    IN    @{words}
@@ -92,12 +92,12 @@ BK-04 Every Passphrase Word Is Readable
     END
 
 BK-05 Continue Reaches The Verification Quiz
-    [Tags]    Backup    p1    severity:major    ExcludeFromCI    needs-funded-account
+    [Tags]    Backup    p1    severity:major    ExcludeFromCI    needs-funded
     common.Tap Element Onscreen    ${BK_MNEMONIC_CONTINUE}
     Wait Until Page Contains Element    ${BK_VERIFICATION_SCREEN}    timeout=20s
 
 BK-06 Verification Offers Quiz Items To Answer
-    [Tags]    Backup    p2    severity:major    ExcludeFromCI    needs-funded-account
+    [Tags]    Backup    p2    severity:major    ExcludeFromCI    needs-funded
     Wait Until Page Contains Element    ${BK_VERIFICATION_SCREEN}    timeout=20s
     @{items}=    Get WebElements    ${BK_QUIZ_ITEM_ANY}
     ${n}=    Get Length    ${items}
@@ -108,21 +108,21 @@ BK-06 Verification Offers Quiz Items To Answer
 BK-07 Next Is Disabled Until Every Word Is Answered
     [Documentation]    The CTA is bound to isFilled, so a build that let Next through on an
     ...                unanswered quiz would mark a wallet "backed up" without verifying anything.
-    [Tags]    Backup    p1    severity:blocker    ExcludeFromCI    needs-funded-account
+    [Tags]    Backup    p1    severity:blocker    ExcludeFromCI    needs-funded
     Wait Until Page Contains Element    ${BK_VERIFICATION_SCREEN}    timeout=20s
     ${enabled}=    Verification Next Is Enabled
     Should Be Equal    ${enabled}    false
     ...    msg=Next was enabled before any quiz item was answered - verification can be bypassed.
 
 BK-08 Answering Every Word Correctly Enables Next
-    [Tags]    Backup    p1    severity:blocker    ExcludeFromCI    needs-funded-account
+    [Tags]    Backup    p1    severity:blocker    ExcludeFromCI    needs-funded
     Answer Verification Quiz Correctly    @{PASSPHRASE}
     ${enabled}=    Verification Next Is Enabled
     Should Be Equal    ${enabled}    true
     ...    msg=Next stayed disabled after every quiz item was answered from the passphrase the app itself displayed.
 
 BK-09 Completing Verification Reaches The Success Screen
-    [Tags]    Backup    p1    severity:major    ExcludeFromCI    needs-funded-account
+    [Tags]    Backup    p1    severity:major    ExcludeFromCI    needs-funded
     common.Tap Element Onscreen    ${BK_VERIFICATION_NEXT}
     Wait Until Page Contains Element    ${BK_SUCCESS_SCREEN}    timeout=25s
     Page Should Contain Element    ${BK_SUCCESS_DONE}
@@ -131,6 +131,6 @@ BK-10 Backup Reminder Banner Is Gone Once The Wallet Is Backed Up
     [Documentation]    The end-to-end proof that the flow actually CHANGED something: the banner is
     ...                driven by useShouldPromptMnemonicBackup, so its disappearance is the app's
     ...                own statement that the backup was persisted.
-    [Tags]    Backup    p1    severity:blocker    ExcludeFromCI    needs-funded-account
+    [Tags]    Backup    p1    severity:blocker    ExcludeFromCI    needs-funded
     common.Tap Element Onscreen    ${BK_SUCCESS_DONE}
     Wait Until Page Does Not Contain Element    ${BK_BANNER}    timeout=30s
