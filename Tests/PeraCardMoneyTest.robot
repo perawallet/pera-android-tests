@@ -30,7 +30,7 @@ Force Tags          PeraCard    PeraCardMoney    ExcludeFromCI
 *** Test Cases ***
 PCARD-T3-M01 Add Funds Opens From Dashboard
     [Documentation]    The dashboard Add Funds button opens the Add Funds screen.
-    [Tags]    regression    p1    severity:normal    reliability:stable
+    [Tags]    regression    p1    severity:major    reliability:stable
     Reach Pera Card Dashboard
     Click Element    ${CARD_DASH_ADD_FUNDS}
     Wait Until Page Contains Element    ${CARD_ADD_FUNDS_SCREEN}    timeout=30s
@@ -38,7 +38,7 @@ PCARD-T3-M01 Add Funds Opens From Dashboard
 
 PCARD-T3-M02 Add Funds Deposit Is Disabled At Zero Amount
     [Documentation]    With no amount entered, Deposit is disabled — proven without moving funds.
-    [Tags]    regression    p1    severity:normal    reliability:stable
+    [Tags]    regression    p1    severity:major    reliability:stable
     Reach Pera Card Dashboard
     Click Element    ${CARD_DASH_ADD_FUNDS}
     Wait Until Page Contains Element    ${CARD_ADD_FUNDS_SCREEN}    timeout=30s
@@ -48,7 +48,7 @@ PCARD-T3-M02 Add Funds Deposit Is Disabled At Zero Amount
 PCARD-T3-M03 Add Funds Asset Selector Opens
     [Documentation]    The asset chip opens the swappable-asset picker. Selecting only sets state;
     ...                no funds move.
-    [Tags]    regression    p2    severity:normal    reliability:stable
+    [Tags]    regression    p2    severity:minor    reliability:stable
     Reach Pera Card Dashboard
     Click Element    ${CARD_DASH_ADD_FUNDS}
     Wait Until Page Contains Element    ${CARD_ADD_FUNDS_ASSET_SEL}    timeout=30s
@@ -59,7 +59,7 @@ PCARD-T3-M03 Add Funds Asset Selector Opens
 PCARD-T3-M04 Withdraw Button Opens Withdraw Or Status
     [Documentation]    The dashboard Withdraw button opens the withdraw form (no pending request)
     ...                or the status screen (a request already exists). Asserts whichever is shown.
-    [Tags]    regression    p1    severity:normal    reliability:stable
+    [Tags]    regression    p1    severity:major    reliability:stable
     Reach Pera Card Dashboard
     Click Element    ${CARD_DASH_WITHDRAW}
     ${form}=    Run Keyword And Return Status
@@ -72,7 +72,7 @@ PCARD-T3-M04 Withdraw Button Opens Withdraw Or Status
 PCARD-T3-M05 Withdraw Is Disabled At Zero Amount
     [Documentation]    With no amount, Withdraw is disabled — proven without moving funds. Skips
     ...                cleanly when the account is already on the status screen (a pending request).
-    [Tags]    regression    p2    severity:normal    reliability:stable
+    [Tags]    regression    p2    severity:minor    reliability:stable
     Reach Pera Card Dashboard
     Click Element    ${CARD_DASH_WITHDRAW}
     ${form}=    Run Keyword And Return Status
@@ -87,7 +87,7 @@ PCARD-T3-M05 Withdraw Is Disabled At Zero Amount
 PCARD-T3-M06 Rewards Wallet Opens From Dashboard
     [Documentation]    The Rewards credit row opens its wallet balance screen (claim stays disabled
     ...                on a zero balance; never claimed here).
-    [Tags]    regression    p2    severity:normal    reliability:stable
+    [Tags]    regression    p2    severity:minor    reliability:stable
     Reach Pera Card Dashboard
     Click Element    ${CARD_DASH_REWARDS_ROW}
     Wait Until Page Contains Element    ${CARD_WALLET_CLAIM_CTA}    timeout=30s

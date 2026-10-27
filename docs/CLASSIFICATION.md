@@ -29,6 +29,7 @@ plus sub-area tags (`creation`, `quote`, `import`, `currency`, …).
 |-----|---------|
 | `reliability:stable` | Deterministic on BrowserStack; a red is a real signal. |
 | `reliability:env-limited` | Passes on-device manually but flaky under Appium/BrowserStack automation (e.g. the WC sign-sheet renders ~1/7). A red may be an environment artifact, not an app bug. |
+| `reliability:unverified` | Scaffolded and dry-run clean, but not yet run on a real device. A red is not yet a trustworthy signal; these cases stay `ExcludeFromCI` and out of the `rc` set until a first green device run promotes them to `stable`. |
 
 ## Control tags (why a case is / isn't in CI)
 CI runs `--exclude ExcludeFromCI`. Every excluded case also carries a **reason** tag so the exclusion is

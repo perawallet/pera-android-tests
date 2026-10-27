@@ -30,7 +30,7 @@ Force Tags          PeraCard    PeraCardDashboard    ExcludeFromCI
 *** Test Cases ***
 PCARD-T3-D01 Overview Shows The Action Buttons
     [Documentation]    The Overview tab exposes Add Funds and Withdraw (or the auto-funding variant).
-    [Tags]    regression    p1    severity:normal    reliability:stable
+    [Tags]    regression    p1    severity:major    reliability:stable
     Reach Pera Card Dashboard
     ${add}=    common.Element Is Present    ${CARD_DASH_ADD_FUNDS}
     ${fund_linked}=    common.Element Is Present    ${CARD_DASH_WITHDRAW}
@@ -39,7 +39,7 @@ PCARD-T3-D01 Overview Shows The Action Buttons
 
 PCARD-T3-D02 Card Details Shows The Management Rows
     [Documentation]    The Card Details tab lists the account-details and the freeze / report rows.
-    [Tags]    regression    p1    severity:normal    reliability:stable
+    [Tags]    regression    p1    severity:major    reliability:stable
     Reach Pera Card Dashboard
     Click Element    ${CARD_TAB_DETAILS}
     Wait Until Page Contains Element    ${CARD_ACCOUNTS_DETAILS_ROW}    timeout=20s
@@ -48,7 +48,7 @@ PCARD-T3-D02 Card Details Shows The Management Rows
 
 PCARD-T3-D03 Accounts Details Sheet Opens
     [Documentation]    The Accounts Details row opens its read-only profile / KYC-status sheet.
-    [Tags]    regression    p2    severity:normal    reliability:stable
+    [Tags]    regression    p2    severity:minor    reliability:stable
     Reach Pera Card Dashboard
     Click Element    ${CARD_TAB_DETAILS}
     Wait Until Page Contains Element    ${CARD_ACCOUNTS_DETAILS_ROW}    timeout=20s
@@ -58,7 +58,7 @@ PCARD-T3-D03 Accounts Details Sheet Opens
 
 PCARD-T3-D04 Show All Opens The Transactions List
     [Documentation]    "Show all" opens the full transactions screen (empty or populated).
-    [Tags]    regression    p2    severity:normal    reliability:stable
+    [Tags]    regression    p2    severity:minor    reliability:stable
     Reach Pera Card Dashboard
     Click Element    ${CARD_DASH_SHOW_ALL_TX}
     Wait Until Page Contains Element    ${CARD_TX_SCREEN}    timeout=30s
@@ -67,7 +67,7 @@ PCARD-T3-D04 Show All Opens The Transactions List
 PCARD-T3-D05 Card Details Offers Reveal Or An Issuance Notice
     [Documentation]    When the card is ready the Reveal control shows; otherwise an issuance notice
     ...                does. Asserts the details tab is in one of those two states — never reveals.
-    [Tags]    regression    p2    severity:normal    reliability:stable
+    [Tags]    regression    p2    severity:minor    reliability:stable
     Reach Pera Card Dashboard
     Click Element    ${CARD_TAB_DETAILS}
     Wait Until Page Contains Element    ${CARD_FUNDING_ACCOUNT_ROW}    timeout=20s
