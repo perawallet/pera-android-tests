@@ -25,6 +25,8 @@ ${EVM_UNREACHABLE_NOTE}             xpath=//*[@resource-id='account_networks_unr
 ${EVM_UNREACHABLE_LEARN_MORE}       xpath=//*[@resource-id='account_networks_unreachable_learn_more' or @content-desc='account_networks_unreachable_learn_more']
 
 # --- Wallet structure (multichain) ---
+# 'See wallet structure' toggle has no testID — tap by its label.
+${EVM_SEE_WALLET_STRUCTURE}         xpath=//*[@text='See wallet structure' or @content-desc='See wallet structure']
 ${EVM_STRUCTURE_ROW_ANY}            xpath=//*[starts-with(@resource-id,'account_structure_row_') or starts-with(@content-desc,'account_structure_row_')]
 ${EVM_STRUCTURE_ADDR_ETH}           xpath=//*[@resource-id='account_structure_address_ethereum' or @content-desc='account_structure_address_ethereum']
 ${EVM_CHAIN_ICON_ETH}               xpath=//*[@resource-id='chain_icon_ethereum' or @content-desc='chain_icon_ethereum' or @resource-id='chain_icon_stack_ethereum' or @content-desc='chain_icon_stack_ethereum']

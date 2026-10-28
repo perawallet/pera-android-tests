@@ -96,3 +96,14 @@ EVM-09 Add Asset Shows Network Chips
     Page Should Contain Element    ${EVM_ADD_ASSET_FILTER_ALGO}
     Page Should Contain Element    ${EVM_ADD_ASSET_FILTER_ETH}
     Robust Back
+
+EVM-10 Wallet Structure Shows Chain Icons After Adding Ethereum
+    [Documentation]    With the account on two chains, "See wallet structure" reveals the structure
+    ...                tree — member rows with a chain-icon stack that includes the Ethereum icon.
+    ...                (#2121 multichain display. The toggle has no testID, so it is tapped by label.)
+    [Tags]    regression    evm    p2    severity:minor    reliability:unverified
+    Ensure Ethereum Network Added
+    Wait Until Page Contains Element    ${EVM_SEE_WALLET_STRUCTURE}    timeout=15s
+    Tap Element Onscreen    ${EVM_SEE_WALLET_STRUCTURE}
+    Wait Until Page Contains Element    ${EVM_STRUCTURE_ROW_ANY}    timeout=15s
+    Page Should Contain Element    ${EVM_CHAIN_ICON_ETH}
