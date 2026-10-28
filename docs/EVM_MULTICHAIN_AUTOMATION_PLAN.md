@@ -51,7 +51,27 @@ Present: `account_network_<chain>` + `_add`/`_copy`/`_qr`/`_expand`, `account_ne
 Gaps (assert-by-text for now; small testID PR optional): add-network **success toast**,
 "Viewing" badge, See-wallet-structure toggle, info-sheet body texts.
 
-## Status
-Phase-1 suite SHIPPED parked (`ExcludeFromCI`, `reliability:unverified`) — dry-run clean, NOT yet
-device-verified (the current nightly build is broken app-side). Un-park after one green device run
-on a clean multichain staging build.
+## Phase 3 — needs a funded EVM account + a WalletConnect dApp peer (design, not built)
+The EVM dApp transaction-review surface (#2105/#2125/#2116/#2104). Reaching it means a connected
+dApp sends an EVM transaction over WalletConnect — so it needs the wc-harness (needs-harness) AND a
+funded EVM account (needs-funded). Review surface testIDs for when that env exists:
+`ethereum_review_amount`, `ethereum_detail_from`/`_to`/`_amount`, `ethereum_max_fee`,
+`ethereum_view_details`, `transaction_preview_row`; token-approval review:
+`ethereum_approval_asset`/`_spender`/`_revoke_note` + **`ethereum_contract_call_warning`** (the
+unlimited-allowance / collection-wide-approval warning, #2125); raw contract call:
+`ethereum_contract_call_to`/`_value`/`_data`/`_selector`. Also funded value checks on the network
+filter (`asset_group_row_*`, `chain_label_ethereum`) and the portfolio partial-total notice
+(`portfolio_total_partial_notice`), and `account_chain_unavailable` via the remote-config kill switch.
+
+## testID gaps (optional app PR — none block Phase 1/2)
+Assert-by-text for now; a small testID PR would firm them up: add-network **success toast**,
+"Viewing" badge (`AccountStructureTreeRow`), **See-wallet-structure toggle** (`AccountInfoCard` —
+blocks a clean multichain-wallet-structure case), info-sheet body texts.
+
+## Status (2026-10-28)
+- **Phase 1 SHIPPED** parked — `EvmMultichainTest.robot` (7 cases, incl. EVM-09 add-asset chips).
+- **Phase 2 SHIPPED** parked — `EvmMultichainPart2Test.robot` (watch account; iOS also Algo25).
+- All `ExcludeFromCI` + `reliability:unverified` + `wip` — dry-run clean, NOT yet device-verified
+  (the current nightly build is broken app-side). Un-park after one green device run on a clean
+  multichain staging build (`chains.enabled` includes `ethereum`, the default).
+- **Phase 3** designed above; deferred behind the wc-harness + a funded EVM account.
