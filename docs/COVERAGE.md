@@ -1,6 +1,6 @@
 # Coverage Matrix — Android
 
-Generated from the suite tags (`docs/CLASSIFICATION.md`) via a dry-run — regenerate with `python3 scripts/gen_coverage.py`. **41 suites · 301 cases · 208 run in CI · 25 in the RC mandatory set.**
+Generated from the suite tags (`docs/CLASSIFICATION.md`) via a dry-run — regenerate with `python3 scripts/gen_coverage.py`. **41 suites · 302 cases · 208 run in CI · 25 in the RC mandatory set.**
 
 | Suite | Total | p0 | p1 | p2 | rc | In CI |
 |---|---:|---:|---:|---:|---:|---:|
@@ -18,7 +18,7 @@ Generated from the suite tags (`docs/CLASSIFICATION.md`) via a dry-run — regen
 | DuressPinTest | 4 | 2 | 1 | 1 | 2 | 4 |
 | DuressPinWipeTest | 3 | 2 | 1 | 0 | 1 | 3 |
 | EvmMultichainPart2Test | 1 | 0 | 1 | 0 | 0 | 0 |
-| EvmMultichainTest | 6 | 0 | 3 | 3 | 0 | 0 |
+| EvmMultichainTest | 7 | 0 | 3 | 4 | 0 | 0 |
 | FeatureFlagsTest | 4 | 0 | 4 | 0 | 0 | 4 |
 | MultisigPart2Test | 7 | 0 | 7 | 0 | 0 | 7 |
 | MultisigPart3Test | 2 | 0 | 2 | 0 | 0 | 2 |
@@ -45,4 +45,4 @@ Generated from the suite tags (`docs/CLASSIFICATION.md`) via a dry-run — regen
 | TransactionsExecutionTest | 4 | 4 | 0 | 0 | 0 | 0 |
 | TransactionsTest | 4 | 2 | 2 | 0 | 2 | 4 |
 | WalletConnectTest | 8 | 1 | 7 | 0 | 0 | 0 |
-| **Total** | **301** | **51** | **174** | **66** | **25** | **208** |
+| **Total** | **302** | **51** | **174** | **67** | **25** | **208** |

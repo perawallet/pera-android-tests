@@ -17,6 +17,7 @@ Documentation       EVM / multichain — Android. Fund-free slice of the new mul
 Library             AppiumLibrary
 Resource            ../Resources/keywords/common.resource
 Resource            ../Resources/keywords/accounts.resource
+Resource            ../Resources/keywords/assets.resource
 Resource            ../Resources/keywords/evm.resource
 Resource            ../Resources/locators/evm.resource
 
@@ -85,3 +86,13 @@ EVM-06 Account Type Info Sheet Opens
     Wait Until Page Contains Element    ${EVM_TYPE_INFO_BUTTON}    timeout=30s
     Tap Element Onscreen    ${EVM_TYPE_INFO_BUTTON}
     Wait Until Page Contains Element    ${EVM_TYPE_INFO_LEARN_MORE}    timeout=15s
+
+EVM-09 Add Asset Shows Network Chips
+    [Documentation]    On a multichain build the Add Asset search shows network chips (Algorand /
+    ...                Ethereum) — driven by build config (which chains can search assets), not by
+    ...                funds or the account's own chains.
+    [Tags]    regression    evm    p2    severity:minor    reliability:unverified
+    Open Add Asset Search
+    Page Should Contain Element    ${EVM_ADD_ASSET_FILTER_ALGO}
+    Page Should Contain Element    ${EVM_ADD_ASSET_FILTER_ETH}
+    Robust Back

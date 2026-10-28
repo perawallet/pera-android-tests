@@ -35,5 +35,9 @@ ${EVM_ASSET_FILTER_ALL}             xpath=//*[@resource-id='asset_network_filter
 ${EVM_ASSET_FILTER_ALGO}            xpath=//*[@resource-id='asset_network_filter_algorand' or @content-desc='asset_network_filter_algorand']
 ${EVM_ASSET_FILTER_ETH}             xpath=//*[@resource-id='asset_network_filter_ethereum' or @content-desc='asset_network_filter_ethereum']
 
+# --- Add-asset network chips (Add Asset search; from build config, fund-free) ---
+${EVM_ADD_ASSET_FILTER_ALGO}        xpath=//*[@resource-id='add_asset_network_filter_algorand' or @content-desc='add_asset_network_filter_algorand']
+${EVM_ADD_ASSET_FILTER_ETH}         xpath=//*[@resource-id='add_asset_network_filter_ethereum' or @content-desc='add_asset_network_filter_ethereum']
+
 # The add-network success toast carries no testID — assert by text.
 ${EVM_TOAST_ETH_ADDED}              Ethereum added
