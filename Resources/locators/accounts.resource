@@ -18,7 +18,10 @@ ${ACC_HOME_TAB}                     accessibility_id=Home
 ${ACC_BUTTON_PANEL}                 accessibility_id=button_panel
 ${ACC_SEND_BUTTON}                  accessibility_id=send_button
 ${ACC_RECEIVE_BUTTON}               accessibility_id=receive_button
-${ACC_MORE_BUTTON}                  accessibility_id=more_button
+# more_button is an icon button: latest main exposes it as resource-id with an EMPTY content-desc
+# (device-verified 2026-10-29 on the main staging build), so accessibility_id is blind. Match on
+# resource-id, keeping content-desc as a fallback for builds that still label it.
+${ACC_MORE_BUTTON}                  xpath=//*[@resource-id='more_button' or @content-desc='more_button']
 
 # --- Account switcher / list (bottom sheet) ---
 # add-account is a touchable -> accessibility_id works. search/close are ICON buttons -> Android
@@ -52,6 +55,11 @@ ${ACC_OPT_REMOVE}                   xpath=//*[@resource-id='account_option_remov
 ${ACC_OPT_RENAME}                   xpath=//*[@resource-id='account_option_rename-account' or @content-desc='account_option_rename-account']
 ${ACC_OPT_VIEW_PASSPHRASE}          xpath=//*[@resource-id='account_option_view-passphrase' or @content-desc='account_option_view-passphrase']
 ${ACC_OPT_COPY_ADDRESS}             xpath=//*[@resource-id='account_option_copy-address' or @content-desc='account_option_copy-address']
+# The #2175 redesign dropped the generic copy-address option (copy is now per-network:
+# account_network_<chain>_copy). The always-present sheet-open anchor is the header title
+# (device-verified 2026-10-29 against the main staging build; matches the app's own
+# account-options-networks integration spec).
+${ACC_OPT_HEADER}                   xpath=//*[@resource-id='account_options_header-title' or @content-desc='account_options_header-title']
 # --- Rename sheet (PERA-4686) ---
 ${ACC_RENAME_INPUT}                 accessibility_id=rename_account_input
 ${ACC_RENAME_SAVE}                  accessibility_id=rename_account_save_button

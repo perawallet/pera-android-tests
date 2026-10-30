@@ -265,12 +265,12 @@ Open Account Options Panel
         Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=40s
         common.Click If Present    ${ACC_MORE_BUTTON}
         ${opened}=    Run Keyword And Return Status
-        ...    Wait Until Page Contains Element    ${ACC_OPT_COPY_ADDRESS}    timeout=10s
+        ...    Wait Until Page Contains Element    ${ACC_OPT_HEADER}    timeout=10s
         IF    ${opened}    BREAK
         Log    Account-options sheet did not open (attempt ${attempt}); retrying    level=WARN
         Sleep    1s
     END
-    Wait Until Page Contains Element    ${ACC_OPT_COPY_ADDRESS}    timeout=15s
+    Wait Until Page Contains Element    ${ACC_OPT_HEADER}    timeout=15s
     Safe Screenshot
 
 Scroll Options Sheet Until Visible
