@@ -1033,10 +1033,15 @@ Element State Is
     ...                Expect Element replaces the deprecated Element Should Be * keywords, but it
     ...                is not a drop-in for a probe: it retries until its timeout, while the old
     ...                keywords answered once. A probe's caller is already deciding what to do with
-    ...                a False, so retrying inside it only delays that decision - and the retry loop
-    ...                sleeps one whole retry_interval after its last failed attempt before giving
-    ...                up. A timeout this short runs the loop exactly once, which is what the
-    ...                keyword it replaced did.
+    ...                a False, so retrying inside it only delays that decision.
+    ...
+    ...                retry_interval is deliberately EQUAL to timeout, and must stay >= it. The
+    ...                retry loop sleeps the interval and only THEN re-checks the elapsed time, so
+    ...                an interval of 0 does not mean "do not retry" - it spins, re-finding the
+    ...                element until the timeout is up. Measured at 151032 finds in 0.1s against an
+    ...                instant finder. Equal values give exactly one attempt, which is what the
+    ...                keyword this replaced did, at a cost of ~10ms of dead time on a negative and
+    ...                nothing at all when the state matches.
     ...
     ...                This does NOT make a negative answer cheap: the element finder still pays the
     ...                implicit Appium timeout, so a "no" costs the full wait. Element Is Visible Now
@@ -1044,7 +1049,7 @@ Element State Is
     ...
     ...                ${state} is visible, not visible, enabled or disabled.
     [Arguments]    ${locator}    ${state}
-    Expect Element    ${locator}    ${state}    timeout=0.1s    retry_interval=0s
+    Expect Element    ${locator}    ${state}    timeout=0.01s    retry_interval=0.01s
 
 Element Is Present
     [Documentation]    Fast presence probe: True/False in about a second, whatever the answer.
