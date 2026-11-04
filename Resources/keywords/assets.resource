@@ -6,6 +6,10 @@ Documentation       Keywords for the Assets feature — Android. Fund-independen
 Library             AppiumLibrary
 Resource            ../locators/assets.resource
 Resource            ../keywords/common.resource
+# For Close Account Switcher: the add-asset button sits on the account overview, which the open
+# account-switcher drawer covers, so it must be dismissed before the tap (no import cycle — accounts
+# does not import assets, and the keyword names do not collide).
+Resource            ../keywords/accounts.resource
 
 
 *** Keywords ***
@@ -40,6 +44,10 @@ Open Add Asset Search
     ...                wait had nothing to wait for. Dismissing the prompt afterwards is not enough
     ...                on its own - the tap that happened while it was up did nothing, so it has to
     ...                be repeated once the way is clear.
+    # The add-asset button is on the account overview, which the open account-switcher drawer covers;
+    # when the drawer is open the tap is swallowed and the sheet never opens (device-proven: EVM-09
+    # failed exactly this way on a run where the drawer was left open). Close it first.
+    Run Keyword And Ignore Error    Close Account Switcher
     Wait Until Page Contains Element    ${AST_ADD_ASSET_BUTTON}    timeout=30s
     common.Tap Until Screen Changes    ${AST_ADD_ASSET_BUTTON}    ${AST_SEARCH_INPUT}
     Wait Until Page Contains Element    ${AST_SEARCH_INPUT}    timeout=20s

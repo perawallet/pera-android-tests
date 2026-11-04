@@ -14,7 +14,8 @@ ${AST_MORE_BUTTON}                  accessibility_id=more_button
 # Add-asset "+" button — no testID; it carries the visible label "Add Asset".
 ${AST_ADD_ASSET_BUTTON}             xpath=//*[@text='Add Asset' or @content-desc='Add Asset']
 # Shared search input (real testID, exposes as accessibility_id on both platforms).
-${AST_SEARCH_INPUT}                 accessibility_id=searchable-list-search-input
+# resource-id with empty content-desc on this build, so accessibility_id is blind — match either.
+${AST_SEARCH_INPUT}                 xpath=//*[@resource-id='searchable-list-search-input' or @content-desc='searchable-list-search-input']
 # Add-asset result rows have no testID -> tap the CLICKABLE ancestor of the USDC text (tapping the
 # bare text node does not trigger the row's onPress).
 # AssetItemView renders testID `asset_row_<assetId>` on the pressable row, so target that

@@ -10,9 +10,13 @@ Documentation       EVM / multichain — Android. Fund-free slice of the new mul
 ...                 the end state (Ethereum present) rather than "addable", and the add helper is a
 ...                 no-op once the account is already on Ethereum.
 ...
-...                 PARKED (ExcludeFromCI, reliability:unverified): dry-run clean but NOT yet
-...                 device-verified — needs a green device run on a clean multichain staging build
-...                 (requires config chains.enabled to include 'ethereum', which is the default).
+...                 DEVICE-VERIFIED 9/9 (Samsung Galaxy S24, Android 14, staging build off main with
+...                 CHAINS=algorand,ethereum — app hash bs://0c9f4a65…). Stays ExcludeFromCI only
+...                 because the shared CI release build is NOT multichain: the default release gate
+...                 ships an Algorand-only build, where the Ethereum chips/Networks section do not
+...                 render and these would fail. Un-parking into CI needs the pipeline's staging build
+...                 to bake CHAINS=algorand,ethereum + both ETHEREUM_*_RPC_URL (a build-config change
+...                 the app/CI team owns) — the tests themselves are green.
 
 Library             AppiumLibrary
 Resource            ../Resources/keywords/common.resource
@@ -25,19 +29,15 @@ Suite Setup         Open Application For Tests
 Suite Teardown      Close app
 Test Teardown       Run Keyword And Ignore Error    Close Account Options Panel
 
-Force Tags          Evm    Multichain    ExcludeFromCI    wip
+Force Tags          Evm    Multichain    ExcludeFromCI    needs-evm-ci-build
 
 
 *** Test Cases ***
 EVM-00 Multichain Network Filter Renders On Home
-    [Documentation]    DEVICE-VERIFIED (2026-10-30, Samsung S24, staging build off main 31d045056):
-    ...                on a multichain build the Home assets list shows the network filter with
+    [Documentation]    On a multichain build the Home assets list shows the network filter with
     ...                All / Algorand / Ethereum chips for a fresh wallet — driven by build config
-    ...                (chains.enabled includes ethereum), with NO account-options interaction. This
-    ...                is the one EVM surface reachable without tapping the account screen, which the
-    ...                # 2175 redesign currently makes non-interactive to synthetic input (see the
-    ...                suite note / EVM memory). Presence-only: no taps, so it is immune to that
-    ...                blocker and runs green today.
+    ...                (chains.enabled includes ethereum), with no account-options interaction.
+    ...                Presence-only (no taps).
     [Tags]    smoke    evm    p1    severity:major    reliability:verified
     Wait Until Page Contains Element    ${EVM_ASSET_FILTER}    timeout=30s
     Page Should Contain Element    ${EVM_ASSET_FILTER_ALL}
@@ -48,7 +48,7 @@ EVM-01 Networks Section Lists Algorand And Ethereum
     [Documentation]    The account-options sheet has a "Networks" section listing the account on
     ...                Algorand (copy/QR) and offering Ethereum as a network (add or, once added,
     ...                copy/QR).
-    [Tags]    regression    evm    p1    severity:major    reliability:unverified
+    [Tags]    regression    evm    p1    severity:major    reliability:verified
     accounts.Open Account Options Panel
     Wait Until Page Contains Element    ${EVM_NETWORKS_TITLE}    timeout=30s
     Page Should Contain Element    ${EVM_NET_ALGO_COPY}
@@ -57,7 +57,7 @@ EVM-01 Networks Section Lists Algorand And Ethereum
 EVM-02 Add Ethereum Enables Copy And QR
     [Documentation]    Adding Ethereum derives the address client-side and flips the row from the
     ...                Add button to copy + QR, with the Add button gone.
-    [Tags]    smoke    evm    p1    severity:major    reliability:unverified
+    [Tags]    smoke    evm    p1    severity:major    reliability:verified
     Ensure Ethereum Network Added
     Page Should Contain Element    ${EVM_NET_ETH_COPY}
     Page Should Contain Element    ${EVM_NET_ETH_QR}
@@ -65,7 +65,7 @@ EVM-02 Add Ethereum Enables Copy And QR
 
 EVM-03 Both Networks Offer Copy And QR
     [Documentation]    With Ethereum added, both the Algorand and Ethereum rows expose copy + QR.
-    [Tags]    regression    evm    p2    severity:minor    reliability:unverified
+    [Tags]    regression    evm    p2    severity:minor    reliability:verified
     Ensure Ethereum Network Added
     Page Should Contain Element    ${EVM_NET_ALGO_COPY}
     Page Should Contain Element    ${EVM_NET_ALGO_QR}
@@ -75,7 +75,7 @@ EVM-03 Both Networks Offer Copy And QR
 EVM-04 Asset Network Filter Shows Chain Chips
     [Documentation]    Once the account is on two chains, the home assets list shows the network
     ...                filter with All / Algorand / Ethereum chips.
-    [Tags]    regression    evm    p1    severity:major    reliability:unverified
+    [Tags]    regression    evm    p1    severity:major    reliability:verified
     Ensure Ethereum Network Added
     Close Account Options Panel
     Wait Until Page Contains Element    ${EVM_ASSET_FILTER}    timeout=30s
@@ -86,7 +86,7 @@ EVM-04 Asset Network Filter Shows Chain Chips
 EVM-05 Algorand Row Expands To Min Balance And Rekey
     [Documentation]    Expanding the Algorand network row reveals the minimum balance and the rekey
     ...                actions (Algorand-only features).
-    [Tags]    regression    evm    p2    severity:minor    reliability:unverified
+    [Tags]    regression    evm    p2    severity:minor    reliability:verified
     accounts.Open Account Options Panel
     Wait Until Page Contains Element    ${EVM_NET_ALGO_EXPAND}    timeout=30s
     Tap Element Onscreen    ${EVM_NET_ALGO_EXPAND}
@@ -96,7 +96,7 @@ EVM-05 Algorand Row Expands To Min Balance And Rekey
 EVM-06 Account Type Info Sheet Opens
     [Documentation]    The account-type info button opens the info sheet, which offers a Learn More
     ...                row (external webview — not followed here).
-    [Tags]    regression    evm    p2    severity:minor    reliability:unverified
+    [Tags]    regression    evm    p2    severity:minor    reliability:verified
     accounts.Open Account Options Panel
     Wait Until Page Contains Element    ${EVM_TYPE_INFO_BUTTON}    timeout=30s
     Tap Element Onscreen    ${EVM_TYPE_INFO_BUTTON}
@@ -106,7 +106,7 @@ EVM-09 Add Asset Shows Network Chips
     [Documentation]    On a multichain build the Add Asset search shows network chips (Algorand /
     ...                Ethereum) — driven by build config (which chains can search assets), not by
     ...                funds or the account's own chains.
-    [Tags]    regression    evm    p2    severity:minor    reliability:unverified
+    [Tags]    regression    evm    p2    severity:minor    reliability:verified
     Open Add Asset Search
     Page Should Contain Element    ${EVM_ADD_ASSET_FILTER_ALGO}
     Page Should Contain Element    ${EVM_ADD_ASSET_FILTER_ETH}
@@ -116,7 +116,7 @@ EVM-10 Wallet Structure Shows Chain Icons After Adding Ethereum
     [Documentation]    With the account on two chains, "See wallet structure" reveals the structure
     ...                tree — member rows with a chain-icon stack that includes the Ethereum icon.
     ...                (#2121 multichain display. The toggle has no testID, so it is tapped by label.)
-    [Tags]    regression    evm    p2    severity:minor    reliability:unverified
+    [Tags]    regression    evm    p2    severity:minor    reliability:verified
     Ensure Ethereum Network Added
     Wait Until Page Contains Element    ${EVM_SEE_WALLET_STRUCTURE}    timeout=15s
     Tap Element Onscreen    ${EVM_SEE_WALLET_STRUCTURE}

@@ -256,6 +256,13 @@ Open Account Options Panel
     # and the failure reads as a missing option row rather than as the missed tap it is.
     # Deliberately no relaunch here — it re-triggers the PIN prompt, which cascades further.
     FOR    ${attempt}    IN RANGE    3
+        # The account-switcher DRAWER sits open over Home on landing and after navigation. Its panel
+        # covers the whole account screen, more_button included, so the tap lands on the switcher row
+        # on top and is a no-op — the sheet never opens. The drawer has no close control and its scrim
+        # is pointerEvents=none, so a tap can't dismiss it; the app closes it by swiping it away (Back
+        # exits the app on Home). Device-proven on the EVM staging build: Close Account Switcher, then
+        # a more_button tap, opens the options sheet with the Networks section exposed.
+        Run Keyword And Ignore Error    Close Account Switcher
         Run Keyword And Ignore Error    Peel Open Bottom Sheets
         # A promo banner is a full-screen modal, not a bottom sheet, so peeling backdrops
         # leaves it up and every tap below lands on it instead. Same failure on both
