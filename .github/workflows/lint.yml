@@ -1,8 +1,8 @@
 name: Lint
 
-# Fast, BrowserStack-free gate on every push/PR: formatting must be clean and the send-address
-# security rule must hold. Robocop lint findings are reported but non-blocking for now (tightened
-# over time as the existing debt is paid down).
+# Fast, BrowserStack-free gate on every push/PR: formatting, variable scope, the send-address
+# security rule, and the value-assertion + tap-safety quality rules must hold. Robocop lint findings
+# are reported but non-blocking for now (tightened over time as the existing debt is paid down).
 on:
   push:
   pull_request:
@@ -46,3 +46,17 @@ jobs:
 
       - name: Send-address security gate (blocking)
         run: python3 scripts/check_send_addresses.py
+
+      # A test that reaches a balance/amount/fee screen must assert the VALUE, not just that the
+      # screen rendered — the "money values are never asserted" blind spot the audit flagged.
+      # Existing debt is tracked in scripts/value_assertions_baseline.txt; this fails only on NEW
+      # money-context tests that assert nothing.
+      - name: Value-assertion gate (blocking)
+        run: python3 scripts/check_value_assertions.py
+
+      # Android-only: Appium reports a below-viewport element as displayed+clickable, so a bare
+      # Click Element on a scrollable row taps the system navigation bar and presses HOME, dropping
+      # the app to the launcher. iOS has no such nav bar and no at-risk taps, so this gate is
+      # Android-specific. Existing debt is tracked in scripts/tap_safety_baseline.txt.
+      - name: Tap-safety gate (blocking)
+        run: python3 scripts/check_tap_safety.py
