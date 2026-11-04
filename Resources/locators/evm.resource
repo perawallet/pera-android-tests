@@ -46,9 +46,9 @@ ${EVM_TOAST_ETH_ADDED}              Ethereum added
 
 # --- Phase 3: EVM dApp transaction review (needs wc-harness + a funded EVM account) ---
 ${EVM_REVIEW_AMOUNT}                xpath=//*[@resource-id='ethereum_review_amount' or @content-desc='ethereum_review_amount']
-${EVM_REVIEW_FROM}                  xpath=//*[@resource-id='ethereum_detail_from' or @content-desc='ethereum_detail_from']
-${EVM_REVIEW_TO}                    xpath=//*[@resource-id='ethereum_detail_to' or @content-desc='ethereum_detail_to']
-${EVM_REVIEW_MAX_FEE}               xpath=//*[@resource-id='ethereum_max_fee' or @content-desc='ethereum_max_fee']
+${EVM_REVIEW_SENDER}                xpath=//*[@resource-id='ethereum_review_sender' or @content-desc='ethereum_review_sender']
+${EVM_REVIEW_ASSET}                 xpath=//*[@resource-id='ethereum_review_asset' or @content-desc='ethereum_review_asset']
+${EVM_REVIEW_FEE}                   xpath=//*[@resource-id='ethereum_review_fee' or @content-desc='ethereum_review_fee']
 ${EVM_REVIEW_VIEW_DETAILS}          xpath=//*[@resource-id='ethereum_view_details' or @content-desc='ethereum_view_details']
 ${EVM_REVIEW_PREVIEW_ROW}           xpath=//*[@resource-id='transaction_preview_row' or @content-desc='transaction_preview_row']
 ${EVM_APPROVAL_ASSET}               xpath=//*[@resource-id='ethereum_approval_asset' or @content-desc='ethereum_approval_asset']

@@ -21,15 +21,18 @@ Force Tags          Evm    Dapp    ExcludeFromCI    needs-harness    needs-funde
 
 
 *** Test Cases ***
-EVM-R1 Transfer Review Shows Amount From To And Fee
-    [Documentation]    An EVM transfer sent by a dApp opens a review sheet with the amount, the from
-    ...                and to addresses, and the max fee.
+EVM-R1 Transfer Review Shows Amount Sender Asset And Fee
+    [Documentation]    An EVM transfer sent by a dApp opens a review sheet with the amount, the sender
+    ...                (the app renders the "from" party as the sender row), the transferred asset, and
+    ...                the fee. The review sheet has no discrete recipient testID — the counterparty is
+    ...                conveyed via the pay/receive action rows — so this asserts the surfaces that exist.
     [Tags]    regression    evm    dapp    p1    severity:critical    reliability:unverified
     Reach EVM Transaction Review
-    Page Should Contain Element    ${EVM_REVIEW_AMOUNT}
-    Page Should Contain Element    ${EVM_REVIEW_FROM}
-    Page Should Contain Element    ${EVM_REVIEW_TO}
-    Page Should Contain Element    ${EVM_REVIEW_MAX_FEE}
+    Page Should Contain Element    ${EVM_REVIEW_SENDER}
+    Page Should Contain Element    ${EVM_REVIEW_ASSET}
+    Page Should Contain Element    ${EVM_REVIEW_FEE}
+    ${amount}=    Get Text    ${EVM_REVIEW_AMOUNT}
+    Should Match Regexp    ${amount}    [0-9]    EVM review should show a numeric transfer amount (got '${amount}')
 
 EVM-R2 Token Approval Review Warns On Unlimited Allowance
     [Documentation]    # 2125: an unlimited or collection-wide approval shows the spender and a

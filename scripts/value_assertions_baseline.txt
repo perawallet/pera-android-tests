@@ -13,6 +13,5 @@ SwapFundedTest::S-F-02 High Price Impact Warning For Large Amount  # 3 existence
 SwapProviderHistoryTest::S-E-01 Provider Row Shown With Quote  # 4 existence-only assertion(s)
 SwapProviderHistoryTest::S-E-02 Open Provider Sheet And Apply Auto  # 6 existence-only assertion(s)
 SwapProviderHistoryTest::S-E-03 Provider Can Be Selected Manually  # 4 existence-only assertion(s)
-EvmDappReviewTest::EVM-R1 Transfer Review Shows Amount From To And Fee  # 4 existence-only assertion(s)
 EvmDappReviewTest::EVM-R2 Token Approval Review Warns On Unlimited Allowance  # 2 existence-only assertion(s)
 EvmDappReviewTest::EVM-R3 Review Opens Full Transaction Details  # 1 existence-only assertion(s)
