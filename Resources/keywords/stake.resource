@@ -125,7 +125,7 @@ Verify Staking Disclaimer Appears
 
 Verify Disclaimer Accept Button Disabled
     [Documentation]    Accept button is disabled until the disclaimer is scrolled to the bottom.
-    Element Should Be Disabled    ${STAKING_DISCLAIMER_ACCEPT_BUTTON}
+    Expect Element    ${STAKING_DISCLAIMER_ACCEPT_BUTTON}    disabled
 
 Scroll Staking Disclaimer To Bottom
     [Documentation]    Scroll the disclaimer content to the bottom (3 swipes cover its length).
@@ -135,7 +135,7 @@ Scroll Staking Disclaimer To Bottom
 
 Verify Disclaimer Accept Button Enabled
     [Documentation]    Accept button is enabled after scrolling to the bottom.
-    Element Should Be Enabled    ${STAKING_DISCLAIMER_ACCEPT_BUTTON}
+    Expect Element    ${STAKING_DISCLAIMER_ACCEPT_BUTTON}    enabled
     Safe Screenshot
 
 Dismiss Staking Disclaimer Without Accepting

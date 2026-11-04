@@ -5,6 +5,7 @@ Library     RequestsLibrary
 Library     String
 Resource    ../locators/onboarding.resource
 Resource    ../variables/common.resource
+Resource    common.resource
 
 
 *** Keywords ***
@@ -56,11 +57,9 @@ Pass Select Addresses Screen If Present
     Return From Keyword If    not ${select}
     common.Click If Present    ${IMPORT_SELECT_ITEM_CHECKBOX_ANY}
     Sleep    1s
-    ${enabled}=    Run Keyword And Return Status
-    ...    Element Should Be Enabled    ${IMPORT_SELECT_CONTINUE_BUTTON}
+    ${enabled}=    Run Keyword And Return Status    Element State Is    ${IMPORT_SELECT_CONTINUE_BUTTON}    enabled
     Run Keyword If    not ${enabled}    Click Element    ${SELECT_ALL_CHECKBOX}
-    Wait Until Keyword Succeeds    5x    1s
-    ...    Element Should Be Enabled    ${IMPORT_SELECT_CONTINUE_BUTTON}
+    Expect Element    ${IMPORT_SELECT_CONTINUE_BUTTON}    enabled    timeout=5s    retry_interval=1s
     Click Element    ${IMPORT_SELECT_CONTINUE_BUTTON}
 
 Pass Rekeyed Addresses Screen If Present
@@ -78,8 +77,7 @@ Pass Rekeyed Addresses Screen If Present
     Dismiss Banners Carousel Modal If Present
     common.Click If Present    ${REKEYED_ITEM_CHECKBOX_ANY}
     Sleep    1s
-    Wait Until Keyword Succeeds    5x    1s
-    ...    Element Should Be Enabled    ${REKEYED_CONTINUE_BUTTON}
+    Expect Element    ${REKEYED_CONTINUE_BUTTON}    enabled    timeout=5s    retry_interval=1s
     Click Element    ${REKEYED_CONTINUE_BUTTON}
 
 Finish Import And Reach Home
@@ -320,7 +318,7 @@ Change Node To Testnet And Restore Mainnet
     Click Element    ${ONB_MENU_SETTINGS}
     # Developer Settings sits near the bottom of the settings list — scroll it into view.
     FOR    ${i}    IN RANGE    5
-        ${vis}=    Run Keyword And Return Status    Element Should Be Visible    ${ONB_SETTINGS_DEVELOPER}
+        ${vis}=    Run Keyword And Return Status    Element State Is    ${ONB_SETTINGS_DEVELOPER}    visible
         IF    ${vis}    BREAK
         Scroll Settings List Down
         Sleep    1s

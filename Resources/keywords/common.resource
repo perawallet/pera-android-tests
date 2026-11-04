@@ -1027,6 +1027,25 @@ Click If Present
     Register Keyword To Run On Failure    ${prev_failure_kw}
     RETURN    ${ok}
 
+Element State Is
+    [Documentation]    One immediate check of whether ${locator} is ${state}, with no retrying.
+    ...
+    ...                Expect Element replaces the deprecated Element Should Be * keywords, but it
+    ...                is not a drop-in for a probe: it retries until its timeout, while the old
+    ...                keywords answered once. A probe's caller is already deciding what to do with
+    ...                a False, so retrying inside it only delays that decision - and the retry loop
+    ...                sleeps one whole retry_interval after its last failed attempt before giving
+    ...                up. A timeout this short runs the loop exactly once, which is what the
+    ...                keyword it replaced did.
+    ...
+    ...                This does NOT make a negative answer cheap: the element finder still pays the
+    ...                implicit Appium timeout, so a "no" costs the full wait. Element Is Visible Now
+    ...                is the keyword that drops the timeout for the probe and restores it after.
+    ...
+    ...                ${state} is visible, not visible, enabled or disabled.
+    [Arguments]    ${locator}    ${state}
+    Expect Element    ${locator}    ${state}    timeout=0.1s    retry_interval=0s
+
 Element Is Present
     [Documentation]    Fast presence probe: True/False in about a second, whatever the answer.
     ...

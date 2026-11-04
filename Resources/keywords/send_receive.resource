@@ -199,13 +199,13 @@ Enter Amount On Numpad
         Click Element    ${loc}
         Sleep    0.2s
     END
-    Wait Until Keyword Succeeds    5x    1s    Element Should Be Enabled    ${SR_INPUT_NEXT_BUTTON}
+    Expect Element    ${SR_INPUT_NEXT_BUTTON}    enabled    timeout=5s    retry_interval=1s
 
 Tap Max Amount
     Dismiss Send Info Sheet
     Wait Until Page Contains Element    ${SR_INPUT_MAX_BUTTON}    timeout=10s
     Click Element    ${SR_INPUT_MAX_BUTTON}
-    Wait Until Keyword Succeeds    5x    1s    Element Should Be Enabled    ${SR_INPUT_NEXT_BUTTON}
+    Expect Element    ${SR_INPUT_NEXT_BUTTON}    enabled    timeout=5s    retry_interval=1s
 
 Proceed To Destination
     Wait Until Page Contains Element    ${SR_INPUT_NEXT_BUTTON}    timeout=10s

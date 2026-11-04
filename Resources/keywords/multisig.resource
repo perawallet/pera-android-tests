@@ -26,8 +26,7 @@ Open Account Menu
         # so its add button is in the page source the whole time. Breaking on presence meant
         # concluding the drawer was already open, never opening it, and then tapping an
         # off-screen element — every tap silently did nothing.
-        ${has_add}=    Run Keyword And Return Status
-        ...    Element Should Be Visible    ${ACCOUNT_MENU_ADD_BUTTON}
+        ${has_add}=    Run Keyword And Return Status    Element State Is    ${ACCOUNT_MENU_ADD_BUTTON}    visible
         IF    ${has_add}    BREAK
         common.Click If Present    ${ACCOUNT_SELECTION_BUTTON}
         ${has_add}=    Run Keyword And Return Status
@@ -126,8 +125,7 @@ Open Participant Search
     # pass because a handled network error can cover the sheet in a development build.
     FOR    ${i}    IN RANGE    6
         Dismiss LogBox If Present
-        ${visible}=    Run Keyword And Return Status
-        ...    Element Should Be Visible    ${ADD_PARTICIPANT_BUTTON}
+        ${visible}=    Run Keyword And Return Status    Element State Is    ${ADD_PARTICIPANT_BUTTON}    visible
         IF    not ${visible}
             Swipe By Percent    50    75    50    30
             Sleep    1s
@@ -151,7 +149,7 @@ Add Participant By Address
     Safe Screenshot
     ${row}=    Set Variable
     ...    xpath=//*[contains(@content-desc,'account_result_row_${address}') or contains(@name,'account_result_row_${address}')]
-    ${icon}=    Run Keyword And Return Status    Element Should Be Visible    ${ADDRESS_SEARCH_ADD_ICON}
+    ${icon}=    Run Keyword And Return Status    Element State Is    ${ADDRESS_SEARCH_ADD_ICON}    visible
     IF    ${icon}
         Click Element    ${ADDRESS_SEARCH_ADD_ICON}
     ELSE
@@ -360,7 +358,7 @@ Continue Disabled With One Participant Test
     [Documentation]    A-12: Continue is disabled with only one participant.
     Navigate To Create Multisig Screen
     Add Participant By Address    ${PARTICIPANT_1}
-    Element Should Be Disabled    ${CREATE_MULTISIG_CONTINUE_BUTTON}
+    Expect Element    ${CREATE_MULTISIG_CONTINUE_BUTTON}    disabled
     Navigate Back To Home
 
 Max 16 Participants Enforced Test
@@ -385,13 +383,12 @@ Threshold Increment Disabled At Max Test
     Add Participant By Address    ${PARTICIPANT_3}
     Proceed To Set Threshold Screen
     FOR    ${i}    IN RANGE    16
-        ${enabled}=    Run Keyword And Return Status
-        ...    Element Should Be Enabled    ${THRESHOLD_INCREMENT_BUTTON}
+        ${enabled}=    Run Keyword And Return Status    Element State Is    ${THRESHOLD_INCREMENT_BUTTON}    enabled
         IF    not ${enabled}    BREAK
         Click Element    ${THRESHOLD_INCREMENT_BUTTON}
         Sleep    0.3s
     END
-    Element Should Be Disabled    ${THRESHOLD_INCREMENT_BUTTON}
+    Expect Element    ${THRESHOLD_INCREMENT_BUTTON}    disabled
     Navigate Back To Home
 
 Threshold Decrement Disabled At One Test
@@ -405,7 +402,7 @@ Threshold Decrement Disabled At One Test
     Sleep    0.3s
     Click Element    ${THRESHOLD_DECREMENT_BUTTON}
     Sleep    0.3s
-    Element Should Be Disabled    ${THRESHOLD_DECREMENT_BUTTON}
+    Expect Element    ${THRESHOLD_DECREMENT_BUTTON}    disabled
     Navigate Back To Home
 
 Custom Name Persists On Home Screen Test
@@ -447,7 +444,7 @@ Add Own Wallet Account As Participant
     Wait Until Page Contains Element    ${OWN_ACCOUNT_PARTICIPANT_ROW}    timeout=15s
     Click Element    ${OWN_ACCOUNT_PARTICIPANT_ROW}
     Sleep    2s
-    Wait Until Keyword Succeeds    5x    2s    Element Should Be Visible    ${CREATE_MULTISIG_CONTINUE_BUTTON}
+    Expect Element    ${CREATE_MULTISIG_CONTINUE_BUTTON}    visible    timeout=10s    retry_interval=2s
 
 Invalid Address Shows No Add Icon
     [Documentation]    A-07: typing an invalid address yields no result row / add icon, so the
@@ -484,8 +481,8 @@ Remove Participant Test
     ...                Accounts section — is wallet-resident, so it gets a remove affordance.)
     Navigate To Create Multisig Screen
     Add Own Wallet Account As Participant
-    Element Should Be Visible    ${PARTICIPANT_ITEM_FIRST}
-    Element Should Be Visible    ${PARTICIPANT_REMOVE_FIRST}
+    Expect Element    ${PARTICIPANT_ITEM_FIRST}    visible
+    Expect Element    ${PARTICIPANT_REMOVE_FIRST}    visible
     Click Element    ${PARTICIPANT_REMOVE_FIRST}
     Sleep    1s
     Page Should Not Contain Element    ${PARTICIPANT_ITEM_FIRST}
@@ -499,7 +496,7 @@ Create Shared Account All Own Accounts Test
     Add Own Wallet Account As Participant
     Wait Until Page Contains Element    ${PARTICIPANT_ITEM_FIRST}    timeout=10s
     Wait Until Page Contains Element    ${PARTICIPANT_ITEM_SECOND}    timeout=10s
-    Element Should Be Enabled    ${CREATE_MULTISIG_CONTINUE_BUTTON}
+    Expect Element    ${CREATE_MULTISIG_CONTINUE_BUTTON}    enabled
     Proceed To Set Threshold Screen
     Proceed To Before You Create Sheet
     Proceed To Name Screen
@@ -510,7 +507,7 @@ Edit Participant Name Test
     ...                to the edit-name screen (contact_name_input).
     Navigate To Create Multisig Screen
     Add Participant By Address    ${PARTICIPANT_1}
-    Element Should Be Visible    ${PARTICIPANT_EDIT_FIRST}
+    Expect Element    ${PARTICIPANT_EDIT_FIRST}    visible
     Click Element    ${PARTICIPANT_EDIT_FIRST}
     Wait Until Page Contains Element    ${CONTACT_NAME_INPUT}    timeout=15s
     Safe Screenshot
@@ -612,7 +609,7 @@ Duplicate Participant Accepted Test
     Add Participant By Address    ${PARTICIPANT_1}
     Wait Until Page Contains Element    ${PARTICIPANT_ITEM_FIRST}    timeout=10s
     Wait Until Page Contains Element    ${PARTICIPANT_ITEM_SECOND}    timeout=10s
-    Element Should Be Enabled    ${CREATE_MULTISIG_CONTINUE_BUTTON}
+    Expect Element    ${CREATE_MULTISIG_CONTINUE_BUTTON}    enabled
     Navigate Back To Home
 
 Create Shared Account 1 Of 8 Test
@@ -632,13 +629,12 @@ Create Shared Account 1 Of 8 Test
     ${count}=    Get Text    ${PARTICIPANT_COUNT_VALUE}
     Should Be Equal As Strings    ${count}    8
     FOR    ${i}    IN RANGE    16
-        ${enabled}=    Run Keyword And Return Status
-        ...    Element Should Be Enabled    ${THRESHOLD_DECREMENT_BUTTON}
+        ${enabled}=    Run Keyword And Return Status    Element State Is    ${THRESHOLD_DECREMENT_BUTTON}    enabled
         IF    not ${enabled}    BREAK
         Click Element    ${THRESHOLD_DECREMENT_BUTTON}
         Sleep    0.3s
     END
-    Element Should Be Disabled    ${THRESHOLD_DECREMENT_BUTTON}
+    Expect Element    ${THRESHOLD_DECREMENT_BUTTON}    disabled
     Proceed To Before You Create Sheet
     Proceed To Name Screen
     Complete Creation With Default Name
@@ -684,7 +680,7 @@ Shared Account Detail Shows M Of N Test
     ...                P1+P3+P4 setup account) and a visible threshold value.
     Open Account Options For Account    ${PHASE2_SETUP_ACCOUNT_NAME}
     Navigate To Shared Account Details
-    Element Should Be Visible    ${SHARED_ACCOUNT_THRESHOLD}
+    Expect Element    ${SHARED_ACCOUNT_THRESHOLD}    visible
     ${count}=    Get Text    ${SHARED_ACCOUNT_PARTICIPANT_COUNT}
     Should Be Equal As Strings    ${count}    3
     Safe Screenshot
@@ -704,7 +700,7 @@ Export Share Account Opens Export Sheet Test
     [Documentation]    E-04: tapping Export/Share Account opens the export sheet (Copy URL action).
     Open Account Options For Account    ${PHASE2_SETUP_ACCOUNT_NAME}
     ${ex}=    Set Variable    xpath=//*[contains(@text,'Export') or contains(@content-desc,'Export')]
-    ${visible}=    Run Keyword And Return Status    Element Should Be Visible    ${ex}
+    ${visible}=    Run Keyword And Return Status    Element State Is    ${ex}    visible
     IF    not ${visible}
         Swipe By Percent    50    80    50    40
         Sleep    1s
@@ -730,7 +726,7 @@ Remove Shared Account Test
     Open Account Options For Account    ${PHASE2_SETUP_ACCOUNT_NAME}
     # 'Remove Account' sits at the bottom of the options sheet — scroll it into view first.
     ${rm}=    Set Variable    xpath=//*[contains(@text,'Remove Account') or contains(@content-desc,'Remove Account')]
-    ${visible}=    Run Keyword And Return Status    Element Should Be Visible    ${rm}
+    ${visible}=    Run Keyword And Return Status    Element State Is    ${rm}    visible
     IF    not ${visible}
         Swipe By Percent    50    80    50    30
         Sleep    1s
@@ -799,8 +795,8 @@ Import Shared Account Screen Loads Test
     [Documentation]    B-01: deeplinking a known multisig address shows the import screen with
     ...                Ignore and Add buttons visible.
     Open Import Shared Account Via Deeplink    ${PHASE4_KNOWN_MSIG_ADDRESS}
-    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
-    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}
+    Expect Element    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}    visible
+    Expect Element    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}    visible
     Safe Screenshot
 
 Import Screen Lists All Participants Test
@@ -816,7 +812,7 @@ Import Screen Lists All Participants Test
 Import Ignore Dismisses Without Adding Test
     [Documentation]    B-03: tapping Ignore dismisses the import screen and returns Home without adding.
     Open Import Shared Account Via Deeplink    ${PHASE4_KNOWN_MSIG_ADDRESS}
-    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
+    Expect Element    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}    visible
     Click Element    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=15s
 
@@ -824,14 +820,14 @@ Non Participant Can Import Shared Account Test
     [Documentation]    F-05: a wallet that is not a participant can still import the shared account
     ...                (read-only). The import screen shows normally with Add + Ignore.
     Open Import Shared Account Via Deeplink    ${PHASE4_KNOWN_MSIG_ADDRESS}
-    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}
-    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
+    Expect Element    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}    visible
+    Expect Element    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}    visible
 
 Import Tap Add Saves Account Test
     [Documentation]    B-02: tapping Add advances to the Name screen; Finish saves the account and
     ...                returns Home. Must run before F-04 (duplicate check depends on this).
     Open Import Shared Account Via Deeplink    ${PHASE4_KNOWN_MSIG_ADDRESS}
-    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}
+    Expect Element    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}    visible
     Click Element    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}
     Wait Until Page Contains Element    ${NAME_ACCOUNT_FINISH_BUTTON}    timeout=15s
     Click Element    ${NAME_ACCOUNT_FINISH_BUTTON}
@@ -842,8 +838,8 @@ Import Duplicate Already In Wallet Test
     [Documentation]    F-04: deeplinking an address already in the wallet (added by B-02) shows the
     ...                import screen with the Add button DISABLED. Ignore dismisses back to Home.
     Open Import Shared Account Via Deeplink    ${PHASE4_KNOWN_MSIG_ADDRESS}
-    Element Should Be Disabled    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}
-    Element Should Be Visible    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
+    Expect Element    ${IMPORT_SHARED_ACCOUNT_ADD_BUTTON}    disabled
+    Expect Element    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}    visible
     Click Element    ${IMPORT_SHARED_ACCOUNT_IGNORE_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=15s
 
