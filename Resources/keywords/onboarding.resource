@@ -4,6 +4,9 @@ Library     OperatingSystem
 Library     RequestsLibrary
 Library     String
 Resource    ../locators/onboarding.resource
+# Account-switcher locators (ACC_SELECTION_BUTTON / ACC_MENU_ADD_BUTTON) for the hermetic
+# watch-import entry. A locators file only — no keywords, so no keyword-name collisions.
+Resource    ../locators/accounts.resource
 Resource    ../variables/common.resource
 Resource    common.resource
 
@@ -296,6 +299,48 @@ Import Watch Account Via Direct Address
     Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
     common.Tap Element Onscreen    ${ADD_ACCOUNT_WATCH_BUTTON}
     # Tapping Watch opens an info screen — tap its "Create a Watch Account" button to reach the input.
+    Wait Until Page Contains Element    ${CREATE_WATCH_ACCOUNT_BUTTON}    timeout=15s
+    Click Element    ${CREATE_WATCH_ACCOUNT_BUTTON}
+    Wait Until Page Contains Element    ${WATCH_ADDRESS_INPUT}    timeout=30s
+    Input Text    ${WATCH_ADDRESS_INPUT}    ${WATCH_ACCOUNT_ADDRESS}
+    Sleep    2s
+    Click Element    ${WATCH_ADDRESS_SUBMIT}
+    Finish Import And Reach Home
+    Safe Screenshot
+
+Import Watch Account From Existing Home
+    [Documentation]    Hermetic watch-account import for a device that already has an account.
+    ...                BrowserStack does not wipe between runs, so the app opens on Home (not
+    ...                Welcome) and the fresh-onboarding entry (Create Wallet And Open Add Account
+    ...                Screen) fails — onboarding_create_wallet_button is absent once a wallet
+    ...                exists. This enters from the existing Home instead: account switcher ->
+    ...                Add Account -> reveal Watch -> enter a direct address -> finish to Home.
+    ...                Pairs with Open Application For Tests (lands Home with one account), the
+    ...                same tolerant setup Phase 1 is verified on.
+    # Open the account switcher. On the redesigned Home the switcher DRAWER is frequently already
+    # open (device-proven: the add button is present on Home without any tap), and while it is open
+    # the toolbar account_selection_button is covered/absent — so only tap the selector to open the
+    # switcher when its add control is NOT already there. Then tap the add control (it lives inside
+    # the drawer panel, so it is tappable even when the drawer covers the account content behind it).
+    ${switcher_open}=    Run Keyword And Return Status
+    ...    Page Should Contain Element    ${ACC_MENU_ADD_BUTTON}
+    IF    not ${switcher_open}
+        Wait Until Page Contains Element    ${ACC_SELECTION_BUTTON}    timeout=30s
+        Click Element    ${ACC_SELECTION_BUTTON}
+        Wait Until Page Contains Element    ${ACC_MENU_ADD_BUTTON}    timeout=15s
+    END
+    # Open Add Account, RETRYING the tap until the always-present Import option proves the screen
+    # actually opened: a single tap on the drawer's add control gets swallowed (device-proven — the
+    # view stayed on the switcher), exactly like the other drawer taps.
+    common.Tap Until Screen Changes    ${ACC_MENU_ADD_BUTTON}    ${ACC_ADD_IMPORT_BUTTON}
+    # Reveal the Watch option. It sits behind See Other Options while the extra options are
+    # collapsed; the screen can also open already expanded, so this is ignore-error. Scroll it into
+    # view first — Watch renders below the fold on this screen.
+    Run Keyword And Ignore Error    common.Tap Element Onscreen    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
+    Sleep    2s
+    Run Keyword And Ignore Error    common.Swipe By Percent    50    70    50    35
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
+    common.Tap Element Onscreen    ${ADD_ACCOUNT_WATCH_BUTTON}
     Wait Until Page Contains Element    ${CREATE_WATCH_ACCOUNT_BUTTON}    timeout=15s
     Click Element    ${CREATE_WATCH_ACCOUNT_BUTTON}
     Wait Until Page Contains Element    ${WATCH_ADDRESS_INPUT}    timeout=30s
