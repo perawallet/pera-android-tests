@@ -144,6 +144,12 @@ Verify Account Detail Screen
 
 Open Account Switcher
     [Documentation]    Tap the top-left account selector to open the account menu bottom sheet.
+    ...                Idempotent: the switcher DRAWER is often ALREADY open (e.g. right after a
+    ...                deeplink add/select), and while it is open the toolbar account_selection_button
+    ...                is covered — so tapping it would time out. Return early when the switcher's add
+    ...                control is already present (the drawer is open).
+    ${already_open}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MENU_ADD_BUTTON}
+    Return From Keyword If    ${already_open}
     Wait Until Page Contains Element    ${ACC_SELECTION_BUTTON}    timeout=30s
     Click Element    ${ACC_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ACC_MENU_ADD_BUTTON}    timeout=15s
@@ -420,8 +426,17 @@ Switch Account Via Switcher Row
     [Documentation]    ACC-P2-1: add a 2nd account, open the switcher, assert 2+ per-account rows
     ...                (account_switcher_row_<address>), tap one to select it, and confirm the account
     ...                home returns. Fund-free, non-destructive (the switcher row testID is the point).
-    Add Account To Wallet
-    Open Account Switcher
+    ...
+    ...                The 2nd account is added by DEEPLINK (Add Watch Account By Deeplink) rather than
+    ...                the switcher '+': the drawer's add control swallows synthetic taps (PERA-6321),
+    ...                so the switcher-add path is dead on the redesigned build. The row TAP this case
+    ...                actually tests is unaffected by that bypass.
+    Add Watch Account By Deeplink
+    # After the deeplink add the switcher DRAWER is typically already open (its add control + rows are
+    # present), and while it is open the toolbar account_selection_button is covered — so Open Account
+    # Switcher (which taps that selector) would time out. Open it only when it is not already open.
+    ${switcher_open}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MENU_ADD_BUTTON}
+    IF    not ${switcher_open}    Open Account Switcher
     ${rows}=    Get WebElements    ${ACC_SWITCHER_ROW_ANY}
     ${n}=    Get Length    ${rows}
     Should Be True    ${n} >= 2    Expected 2+ switcher rows, found ${n}
@@ -436,7 +451,21 @@ Remove Account Executes
     ...                backup-warning Continue (remove_account_backup_continue_button; key accounts hit
     ...                this first) -> remove_account_confirm_button. Verify the switcher row count drops
     ...                by exactly one. Destructive but self-contained (nets to the prior account count).
-    Add Account To Wallet
+    ...
+    ...                The account to remove is added AND selected by DEEPLINK (the switcher '+' is
+    ...                swallowed by the drawer, PERA-6321). Selecting it is essential: a deeplink-added
+    ...                account is not auto-active, so without the select the ACTIVE (and thus removed)
+    ...                account would be the keyed HD wallet, not the throwaway watch. Removing a watch
+    ...                account skips the backup-warning (no key), which the tolerant ${warn} already
+    ...                handles.
+    ...
+    ...                The add is ignore-error so the case is isolation-safe: an earlier case in the
+    ...                suite (ACC-P2-1) may already have added this watch address, and re-adding the
+    ...                same address is a duplicate the WatchAccount screen refuses (submit disabled).
+    ...                Either way the Select + remove below target the existing watch, and the count
+    ...                assertion (counted AFTER ensuring it exists) still proves a real removal.
+    Run Keyword And Ignore Error    Add Watch Account By Deeplink
+    Select Account By Deeplink    ${WATCH_ACCOUNT_ADDRESS}
     ${before}=    Count Switcher Rows
     Close Account Switcher
     Open Account Options Panel

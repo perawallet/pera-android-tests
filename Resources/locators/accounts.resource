@@ -49,7 +49,7 @@ ${ACC_OPT_REMOVE_LABEL}             xpath=//*[@text='Remove Account' or @content
 ${ACC_OPT_RENAME_LABEL}             xpath=//*[@text='Rename Account' or @content-desc='Rename Account']
 ${ACC_OPT_COPY_LABEL}               xpath=//*[@text='Copy Address' or @content-desc='Copy Address']
 # Remove-account CONFIRMATION button (this one DOES ship a testID)
-${ACC_REMOVE_CONFIRM_BUTTON}        accessibility_id=remove_account_confirm_button
+${ACC_REMOVE_CONFIRM_BUTTON}        xpath=//*[@resource-id='remove_account_confirm_button' or @content-desc='remove_account_confirm_button']
 # --- Account-options ROWS (PERA-4686 testIDs on the touchables → accessibility_id on Android) ---
 ${ACC_OPT_REMOVE}                   xpath=//*[@resource-id='account_option_remove-account' or @content-desc='account_option_remove-account']
 ${ACC_OPT_RENAME}                   xpath=//*[@resource-id='account_option_rename-account' or @content-desc='account_option_rename-account']
@@ -61,16 +61,19 @@ ${ACC_OPT_COPY_ADDRESS}             xpath=//*[@resource-id='account_option_copy-
 # account-options-networks integration spec).
 ${ACC_OPT_HEADER}                   xpath=//*[@resource-id='account_options_header-title' or @content-desc='account_options_header-title']
 # --- Rename sheet (PERA-4686) ---
-${ACC_RENAME_INPUT}                 accessibility_id=rename_account_input
-${ACC_RENAME_SAVE}                  accessibility_id=rename_account_save_button
-# --- View-passphrase flow (existing app testIDs; container may be resource-id on Android) ---
+# Android exposes these RN testIDs as resource-id with EMPTY content-desc on the redesigned build,
+# so accessibility_id is blind (device-proven: ACC-R2/R3 failed waiting on them). Dual-xpath matches
+# the id whether it lands on resource-id or content-desc.
+${ACC_RENAME_INPUT}                 xpath=//*[@resource-id='rename_account_input' or @content-desc='rename_account_input']
+${ACC_RENAME_SAVE}                  xpath=//*[@resource-id='rename_account_save_button' or @content-desc='rename_account_save_button']
+# --- View-passphrase flow (existing app testIDs; resource-id on Android) ---
 ${ACC_PASSPHRASE_ACK_SHEET}         xpath=//*[@resource-id='passphrase_acknowledge_bottom_sheet' or @content-desc='passphrase_acknowledge_bottom_sheet']
-${ACC_PASSPHRASE_ACK_REVEAL}        accessibility_id=passphrase_acknowledge_bottom_sheet_reveal
-${ACC_PASSPHRASE_ACK_CANCEL}        accessibility_id=passphrase_acknowledge_bottom_sheet_cancel
-${ACC_PASSPHRASE_ACK_ROW0}          accessibility_id=passphrase_acknowledge_bottom_sheet_row_0
-${ACC_PASSPHRASE_ACK_ROW1}          accessibility_id=passphrase_acknowledge_bottom_sheet_row_1
-${ACC_PASSPHRASE_ACK_ROW2}          accessibility_id=passphrase_acknowledge_bottom_sheet_row_2
-${ACC_PASSPHRASE_ACK_ROW3}          accessibility_id=passphrase_acknowledge_bottom_sheet_row_3
+${ACC_PASSPHRASE_ACK_REVEAL}        xpath=//*[@resource-id='passphrase_acknowledge_bottom_sheet_reveal' or @content-desc='passphrase_acknowledge_bottom_sheet_reveal']
+${ACC_PASSPHRASE_ACK_CANCEL}        xpath=//*[@resource-id='passphrase_acknowledge_bottom_sheet_cancel' or @content-desc='passphrase_acknowledge_bottom_sheet_cancel']
+${ACC_PASSPHRASE_ACK_ROW0}          xpath=//*[@resource-id='passphrase_acknowledge_bottom_sheet_row_0' or @content-desc='passphrase_acknowledge_bottom_sheet_row_0']
+${ACC_PASSPHRASE_ACK_ROW1}          xpath=//*[@resource-id='passphrase_acknowledge_bottom_sheet_row_1' or @content-desc='passphrase_acknowledge_bottom_sheet_row_1']
+${ACC_PASSPHRASE_ACK_ROW2}          xpath=//*[@resource-id='passphrase_acknowledge_bottom_sheet_row_2' or @content-desc='passphrase_acknowledge_bottom_sheet_row_2']
+${ACC_PASSPHRASE_ACK_ROW3}          xpath=//*[@resource-id='passphrase_acknowledge_bottom_sheet_row_3' or @content-desc='passphrase_acknowledge_bottom_sheet_row_3']
 ${ACC_PASSPHRASE_GRID}              xpath=//*[@resource-id='view_passphrase_bottom_sheet_grid' or @content-desc='view_passphrase_bottom_sheet_grid']
 ${ACC_PASSPHRASE_SHEET}             xpath=//*[@resource-id='view_passphrase_bottom_sheet' or @content-desc='view_passphrase_bottom_sheet']
 # The rekey target sheet (standard / ledger / quantum). Named here because the shared Home check
@@ -83,7 +86,7 @@ ${ACC_REMOVE_CANCEL_LABEL}          xpath=//*[@text='No, keep account' or @conte
 # --- Phase-2 (PERA-4686) NEW testIDs: switcher-row select + remove-execute confirmations ---
 ${ACC_SWITCHER_ROW_ANY}             xpath=//*[starts-with(@resource-id,'account_switcher_row_') or starts-with(@content-desc,'account_switcher_row_')]
 ${ACC_REMOVE_CANCEL_BUTTON}         accessibility_id=remove_account_cancel_button
-${ACC_REMOVE_BACKUP_CONTINUE}       accessibility_id=remove_account_backup_continue_button
+${ACC_REMOVE_BACKUP_CONTINUE}       xpath=//*[@resource-id='remove_account_backup_continue_button' or @content-desc='remove_account_backup_continue_button']
 ${ACC_REMOVE_BACKUP_CANCEL}         accessibility_id=remove_account_backup_cancel_button
 
 # --- Receive QR (shared with send/receive) ---

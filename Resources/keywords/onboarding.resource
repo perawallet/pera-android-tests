@@ -305,17 +305,16 @@ Import Watch Account Via Direct Address
     Finish Import And Reach Home
     Safe Screenshot
 
-Import Watch Account Via Deeplink
-    [Documentation]    Add a watch account by DEEPLINK, bypassing the account-switcher drawer whose
-    ...                add control (account_menu_add_account_button) swallows synthetic taps
-    ...                (PERA-6321 — device-proven: the Add Account screen never opens). The app
+Add Watch Account By Deeplink
+    [Documentation]    Add a WATCH (view-only) account by DEEPLINK, bypassing the account-switcher
+    ...                drawer whose add control (account_menu_add_account_button) swallows synthetic
+    ...                taps (PERA-6321 — device-proven: the Add Account screen never opens). The app
     ...                registers perawallet://app/add-watch-account/?address= (DeeplinkType.
-    ...                ADD_WATCH_ACCOUNT in useDeepLink.ts) which navigates straight to the
-    ...                WatchAccount screen with the address PREFILLED (route param prefillAddress),
-    ...                so this only submits and finishes. Android only (mobile:deepLink via
-    ...                UIAutomator2; iOS Appium lacks it, and the resigned IPA loses deeplink
-    ...                foregrounding). Watch import is view-only (no key, no send) — the address is a
-    ...                public read-only one, so it does not touch the sends-only-KQB4/46BWX rule.
+    ...                ADD_WATCH_ACCOUNT, useDeepLink.ts) → the WatchAccount screen with the address
+    ...                PREFILLED. Does NOT select the new account (it is not auto-active). Android
+    ...                only (mobile:deepLink via UIAutomator2; iOS Appium lacks it). View-only — no
+    ...                key, no send; the address is a public read-only one, so it does not touch the
+    ...                sends-only-KQB4/46BWX rule. A reusable drawer-free "add a 2nd account".
     ${add_url}=    Set Variable    perawallet://app/add-watch-account/?address=${WATCH_ACCOUNT_ADDRESS}
     # mobile:deepLink flakes with "Error attempting to start URI" when the app is not the foreground
     # activity; re-activate + retry (proven pattern from the shared-account import).
@@ -327,12 +326,24 @@ Import Watch Account Via Deeplink
     Sleep    3s
     common.Tap Until Screen Changes    ${WATCH_ADDRESS_SUBMIT}    ${ACCOUNT_NAME_FINISH_BUTTON}
     Finish Import And Reach Home
-    # The watch account is now added but NOT active — the HD account from setup stays selected, so the
-    # account-options panel would show the HD account's networks (which DO offer Ethereum, device-
-    # proven). Select the watch account by deeplink (account-detail -> selectAccountByAddress ->
-    # setSelectedAccountId, useDeepLink.ts), again bypassing the drawer.
-    ${sel_url}=    Set Variable    perawallet://app/account-detail/?address=${WATCH_ACCOUNT_ADDRESS}
+
+Select Account By Deeplink
+    [Documentation]    Make the account with ${address} active by DEEPLINK, bypassing the switcher
+    ...                drawer: perawallet://app/account-detail/?address= → selectAccountByAddress →
+    ...                setSelectedAccountId (useDeepLink.ts), landing on that account's Home. A newly
+    ...                added account is NOT auto-selected, so callers that must read a specific
+    ...                account's screen select it with this. Android only (mobile:deepLink).
+    [Arguments]    ${address}
+    ${sel_url}=    Set Variable    perawallet://app/account-detail/?address=${address}
     Wait Until Keyword Succeeds    5x    5s    Fire App Deeplink And Wait    ${sel_url}    ${ACCOUNT_SELECTION_BUTTON}
+
+Import Watch Account Via Deeplink
+    [Documentation]    EVM-07 helper: add a watch account AND select it, so the account-options panel
+    ...                reads the WATCH account (a newly added account is not auto-active — the HD
+    ...                account from setup otherwise stays selected and shows Ethereum + passphrase).
+    ...                Entirely drawer-free.
+    Add Watch Account By Deeplink
+    Select Account By Deeplink    ${WATCH_ACCOUNT_ADDRESS}
     Safe Screenshot
 
 Fire App Deeplink And Wait
