@@ -11,16 +11,19 @@ Documentation       EVM / multichain Part 2 — Android. Account-state cases tha
 ...                 forces a wipe to Welcome, but BrowserStack does not wipe between runs, so the app
 ...                 opens on Home and the fresh-onboarding create-wallet tap fails (device-proven).
 ...
-...                 BLOCKED (ExcludeFromCI + reliability:unverified) on PERA-6321, NOT on a build:
-...                 device runs (2026-11-04) drove the setup down to the real wall — adding the watch
-...                 account needs a tap on account_menu_add_account_button, which lives INSIDE the open
-...                 account-switcher drawer, and that drawer swallows synthetic taps (the Add Account
-...                 screen never opens; Tap Until Screen Changes retried and the view stayed on the
-...                 switcher). This is the same gesture issue as PERA-6321 and is what parked the
-...                 Accounts Phase-2 cases (ACC-P2). The swipe-close workaround cannot help here — the
-...                 control is in the drawer, so closing it removes the button. There is no add-account
-...                 / watch deeplink to bypass it. Un-blocks when the app fixes the drawer gesture
-...                 handling (PERA-6321); the keyword below is otherwise correct and drawer-aware.
+...                 The watch account is added by DEEPLINK, not through the switcher drawer. Device
+...                 runs (2026-11-04) proved the drawer's own add control (account_menu_add_account_
+...                 button) swallows synthetic taps — the Add Account screen never opens, same gesture
+...                 issue as PERA-6321 / ACC-P2, and the swipe-close workaround cannot help (the
+...                 control is IN the drawer). The way through came from the app source: it registers
+...                 perawallet://app/add-watch-account/?address= (DeeplinkType.ADD_WATCH_ACCOUNT,
+...                 useDeepLink.ts) which navigates straight to the WatchAccount screen with the
+...                 address prefilled, then perawallet://app/account-detail/?address= selects the new
+...                 watch account (selectAccountByAddress) so its options are what the test reads —
+...                 both bypassing the drawer entirely (same deeplink mechanism the shared-account
+...                 import uses). DEVICE-VERIFIED 1/1 (Samsung Galaxy S24, Android 14, multichain
+...                 staging APK). Kept ExcludeFromCI only because the shared CI gate build is
+...                 Algorand-only (needs-evm-ci-build) — the test itself is green.
 
 Library             AppiumLibrary
 Resource            ../Resources/keywords/common.resource
@@ -32,17 +35,17 @@ Resource            ../Resources/locators/evm.resource
 Test Setup          Open Application For Tests
 Test Teardown       Close App
 
-Force Tags          Evm    Multichain    ExcludeFromCI    blocked-pera-6321
+Force Tags          Evm    Multichain    ExcludeFromCI    needs-evm-ci-build
 
 
 *** Test Cases ***
 EVM-07 Watch Account Offers No Ethereum And No Key Actions
     [Documentation]    A watch (view-only) account lists only Algorand with copy, offers no Ethereum
-    ...                to add, and shows no passphrase or rekey actions — it holds no key.
-    ...                BLOCKED on PERA-6321: the watch account cannot be added because the add control
-    ...                sits inside the switcher drawer, which swallows synthetic taps (see suite doc).
-    [Tags]    regression    evm    watch    p1    severity:major    reliability:unverified    blocked-pera-6321
-    Import Watch Account From Existing Home
+    ...                to add, and shows no passphrase or rekey actions — it holds no key. The watch
+    ...                account is added by deeplink (perawallet://app/add-watch-account/?address=),
+    ...                which bypasses the switcher drawer whose add control swallows synthetic taps.
+    [Tags]    regression    evm    watch    p1    severity:major    reliability:verified
+    Import Watch Account Via Deeplink
     accounts.Open Account Options Panel
     Page Should Contain Element    ${EVM_NET_ALGO_COPY}
     Page Should Not Contain Element    ${EVM_NET_ETH_ROW}

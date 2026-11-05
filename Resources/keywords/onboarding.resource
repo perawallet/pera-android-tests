@@ -4,9 +4,6 @@ Library     OperatingSystem
 Library     RequestsLibrary
 Library     String
 Resource    ../locators/onboarding.resource
-# Account-switcher locators (ACC_SELECTION_BUTTON / ACC_MENU_ADD_BUTTON) for the hermetic
-# watch-import entry. A locators file only — no keywords, so no keyword-name collisions.
-Resource    ../locators/accounts.resource
 Resource    ../variables/common.resource
 Resource    common.resource
 
@@ -308,47 +305,47 @@ Import Watch Account Via Direct Address
     Finish Import And Reach Home
     Safe Screenshot
 
-Import Watch Account From Existing Home
-    [Documentation]    Hermetic watch-account import for a device that already has an account.
-    ...                BrowserStack does not wipe between runs, so the app opens on Home (not
-    ...                Welcome) and the fresh-onboarding entry (Create Wallet And Open Add Account
-    ...                Screen) fails — onboarding_create_wallet_button is absent once a wallet
-    ...                exists. This enters from the existing Home instead: account switcher ->
-    ...                Add Account -> reveal Watch -> enter a direct address -> finish to Home.
-    ...                Pairs with Open Application For Tests (lands Home with one account), the
-    ...                same tolerant setup Phase 1 is verified on.
-    # Open the account switcher. On the redesigned Home the switcher DRAWER is frequently already
-    # open (device-proven: the add button is present on Home without any tap), and while it is open
-    # the toolbar account_selection_button is covered/absent — so only tap the selector to open the
-    # switcher when its add control is NOT already there. Then tap the add control (it lives inside
-    # the drawer panel, so it is tappable even when the drawer covers the account content behind it).
-    ${switcher_open}=    Run Keyword And Return Status
-    ...    Page Should Contain Element    ${ACC_MENU_ADD_BUTTON}
-    IF    not ${switcher_open}
-        Wait Until Page Contains Element    ${ACC_SELECTION_BUTTON}    timeout=30s
-        Click Element    ${ACC_SELECTION_BUTTON}
-        Wait Until Page Contains Element    ${ACC_MENU_ADD_BUTTON}    timeout=15s
-    END
-    # Open Add Account, RETRYING the tap until the always-present Import option proves the screen
-    # actually opened: a single tap on the drawer's add control gets swallowed (device-proven — the
-    # view stayed on the switcher), exactly like the other drawer taps.
-    common.Tap Until Screen Changes    ${ACC_MENU_ADD_BUTTON}    ${ACC_ADD_IMPORT_BUTTON}
-    # Reveal the Watch option. It sits behind See Other Options while the extra options are
-    # collapsed; the screen can also open already expanded, so this is ignore-error. Scroll it into
-    # view first — Watch renders below the fold on this screen.
-    Run Keyword And Ignore Error    common.Tap Element Onscreen    ${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}
-    Sleep    2s
-    Run Keyword And Ignore Error    common.Swipe By Percent    50    70    50    35
-    Wait Until Page Contains Element    ${ADD_ACCOUNT_WATCH_BUTTON}    timeout=15s
-    common.Tap Element Onscreen    ${ADD_ACCOUNT_WATCH_BUTTON}
-    Wait Until Page Contains Element    ${CREATE_WATCH_ACCOUNT_BUTTON}    timeout=15s
-    Click Element    ${CREATE_WATCH_ACCOUNT_BUTTON}
-    Wait Until Page Contains Element    ${WATCH_ADDRESS_INPUT}    timeout=30s
-    Input Text    ${WATCH_ADDRESS_INPUT}    ${WATCH_ACCOUNT_ADDRESS}
-    Sleep    2s
-    Click Element    ${WATCH_ADDRESS_SUBMIT}
+Import Watch Account Via Deeplink
+    [Documentation]    Add a watch account by DEEPLINK, bypassing the account-switcher drawer whose
+    ...                add control (account_menu_add_account_button) swallows synthetic taps
+    ...                (PERA-6321 — device-proven: the Add Account screen never opens). The app
+    ...                registers perawallet://app/add-watch-account/?address= (DeeplinkType.
+    ...                ADD_WATCH_ACCOUNT in useDeepLink.ts) which navigates straight to the
+    ...                WatchAccount screen with the address PREFILLED (route param prefillAddress),
+    ...                so this only submits and finishes. Android only (mobile:deepLink via
+    ...                UIAutomator2; iOS Appium lacks it, and the resigned IPA loses deeplink
+    ...                foregrounding). Watch import is view-only (no key, no send) — the address is a
+    ...                public read-only one, so it does not touch the sends-only-KQB4/46BWX rule.
+    ${add_url}=    Set Variable    perawallet://app/add-watch-account/?address=${WATCH_ACCOUNT_ADDRESS}
+    # mobile:deepLink flakes with "Error attempting to start URI" when the app is not the foreground
+    # activity; re-activate + retry (proven pattern from the shared-account import).
+    Wait Until Keyword Succeeds    5x    5s    Fire App Deeplink And Wait    ${add_url}    ${WATCH_ADDRESS_SUBMIT}
+    # The address is prefilled, but submit no-ops until the field validates onto a watchable chain
+    # (handleWatchAccount early-returns while watchChainId is undefined — device-proven: a single
+    # immediate click created no account). Let it settle, then retry submit until the NameAccount
+    # screen appears, which proves the watch account was actually created.
+    Sleep    3s
+    common.Tap Until Screen Changes    ${WATCH_ADDRESS_SUBMIT}    ${ACCOUNT_NAME_FINISH_BUTTON}
     Finish Import And Reach Home
+    # The watch account is now added but NOT active — the HD account from setup stays selected, so the
+    # account-options panel would show the HD account's networks (which DO offer Ethereum, device-
+    # proven). Select the watch account by deeplink (account-detail -> selectAccountByAddress ->
+    # setSelectedAccountId, useDeepLink.ts), again bypassing the drawer.
+    ${sel_url}=    Set Variable    perawallet://app/account-detail/?address=${WATCH_ACCOUNT_ADDRESS}
+    Wait Until Keyword Succeeds    5x    5s    Fire App Deeplink And Wait    ${sel_url}    ${ACCOUNT_SELECTION_BUTTON}
     Safe Screenshot
+
+Fire App Deeplink And Wait
+    [Documentation]    Fire a perawallet://app/... deeplink and settle on ${anchor}. mobile:deepLink
+    ...                is Android/UIAutomator2 only; re-activate the app first (it flakes "Error
+    ...                attempting to start URI" when the app is not foreground).
+    [Arguments]    ${url}    ${anchor}
+    Run Keyword And Ignore Error    Activate Application    ${STAGING_BUNDLE_ID}
+    Sleep    1s
+    Execute Script    mobile: deepLink    url=${url}    package=${STAGING_BUNDLE_ID}
+    Sleep    2s
+    Dismiss PIN Prompt If Present
+    Wait Until Page Contains Element    ${anchor}    timeout=20s
 
 Change Node To Testnet And Restore Mainnet
     [Documentation]    Creates a wallet, then Settings → Developer Settings → Node, switches to
