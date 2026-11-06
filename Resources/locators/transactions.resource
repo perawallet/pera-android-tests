@@ -14,7 +14,11 @@ Library             AppiumLibrary
 # the session setup found Home through this dual xpath while the swap suite's accessibility_id
 # form timed out twice on the same screen.
 ${TX_ACCOUNT_SELECTION}         xpath=//*[@resource-id='account_selection_button' or @content-desc='account_selection_button']
-${TX_MORE_BUTTON}               accessibility_id=more_button
+# more_button is an icon button: the redesigned main staging build exposes it as resource-id with an
+# EMPTY content-desc (device-verified in the accounts suite 2026-10-29), so accessibility_id is blind.
+# This suite HARD-waits on it (Open History Tab / Verify Account Tabs Switch), so a blind form sinks
+# TX-01/TX-02. Dual-xpath matches the id whether it lands on resource-id or content-desc.
+${TX_MORE_BUTTON}               xpath=//*[@resource-id='more_button' or @content-desc='more_button']
 # In-screen material-top tabs on the account detail (Overview / NFTs / History) — no testID; tapped
 # by their visible label (like the bottom-nav labels). Match content-desc/text as a fallback.
 ${TX_OVERVIEW_TAB}              xpath=//*[@content-desc='Overview' or @text='Overview']
