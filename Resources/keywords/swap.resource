@@ -3,6 +3,10 @@ Library     AppiumLibrary
 Library     Collections
 Resource    ../locators/swap.resource
 Resource    ../keywords/common.resource
+# For Close Account Switcher: the account-switcher drawer sits open over Home and swallows the
+# tap on the Swap tab, so it must be dismissed before navigating (no import cycle - accounts
+# does not import swap, and the keyword names do not collide).
+Resource    ../keywords/accounts.resource
 
 
 *** Keywords ***
@@ -41,6 +45,11 @@ Navigate To Swap
         Run Keyword And Ignore Error    Reset Swap App By Relaunch
         Wait Until Page Contains Element    ${SWAP_TAB}    timeout=30s
     END
+    # The account-switcher drawer is left open over Home (pw_drawer_content) and its gesture layer
+    # swallows the tab tap: a device probe on 2026-11-06 tapped Swap and the page source still showed
+    # account_screen with no swap element on it. Dismissing it first is the same fix the account and
+    # asset suites already carry (PERA-6321).
+    Run Keyword And Ignore Error    Close Account Switcher
     Click Element    ${SWAP_TAB}
     Dismiss Swap Age Gate If Present
     Dismiss Swap Introduction If Present
@@ -1183,23 +1192,40 @@ Get Provider Row Text
 # as a probe that Skips and reports green.
 
 Pay Asset Picker Offers No Chain Filter On A Single Network
-    [Documentation]    SW-CF-01: with one network enabled there is nothing to filter between, so
-    ...                the pay picker shows its list with no chain accessory. Asserts the picker
-    ...                itself opened, so a missing filter cannot be confused with a missing screen.
-    Open Pay Asset Selector
+    [Documentation]    SW-CF-01: with one network enabled there is nothing to filter
+    ...                between, so the pay picker shows its list with no chain accessory.
+    ...                toChainFilterOptions returns [] below two chains, so the accessory is absent by
+    ...                design here and this fails if it ever renders unprompted.
+    ...
+    ...                The picker is opened inline rather than through Open Pay Asset Selector,
+    ...                because that keyword ends by dismissing the sheet - the assertion has to run
+    ...                while it is still open.
+    Navigate To Swap
+    Wait Until Page Contains Element    ${SWAP_PAY_ASSET_SELECTOR}    timeout=20s
+    Click Element    ${SWAP_PAY_ASSET_SELECTOR}
     Wait Until Page Contains Element    ${SWAP_ASSET_SEARCH}    timeout=20s
     Page Should Not Contain Element    ${SWAP_FROM_CHAIN_FILTER}
     ...    message=The pay picker rendered a chain filter on a single-network build.
     Safe Screenshot
+    Dismiss Asset Picker
 
 Receive Asset Picker Offers No Chain Filter On A Single Network
-    [Documentation]    SW-CF-02: the same for the receive picker, which builds its options from the
-    ...                destination chains rather than the account's own.
-    Open Receive Asset Selector
+    [Documentation]    SW-CF-02: with one network enabled there is nothing to filter
+    ...                between, so the receive picker shows its list with no chain accessory.
+    ...                toChainFilterOptions returns [] below two chains, so the accessory is absent by
+    ...                design here and this fails if it ever renders unprompted.
+    ...
+    ...                The picker is opened inline rather than through Open Receive Asset Selector,
+    ...                because that keyword ends by dismissing the sheet - the assertion has to run
+    ...                while it is still open.
+    Navigate To Swap
+    Wait Until Page Contains Element    ${SWAP_RECEIVE_ASSET_SELECTOR}    timeout=20s
+    Click Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
     Wait Until Page Contains Element    ${SWAP_ASSET_SEARCH}    timeout=20s
     Page Should Not Contain Element    ${SWAP_TO_CHAIN_FILTER}
     ...    message=The receive picker rendered a chain filter on a single-network build.
     Safe Screenshot
+    Dismiss Asset Picker
 
 Pay Asset Picker Chain Filter Lists All And Each Network
     [Documentation]    SW-CF-03: with more than one network the pay picker carries the filter, an

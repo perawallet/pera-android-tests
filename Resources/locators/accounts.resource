@@ -13,7 +13,11 @@ Library             AppiumLibrary
 # only (accessibilityLabel-override family), NOT accessibility_id. So we anchor "on Home" on
 # account_selection_button + the button-panel actions (which DO expose as accessibility_id, proven by
 # the send/receive suite), not on account_screen.
-${ACC_SELECTION_BUTTON}             accessibility_id=account_selection_button
+# account_selection_button exposes as a bare resource-id with an EMPTY content-desc on the
+# redesigned Home, so accessibility_id is blind to it - proven on device 2026-11-06: in one run
+# the session setup found Home through this dual xpath while the swap suite's accessibility_id
+# form timed out twice on the same screen.
+${ACC_SELECTION_BUTTON}             xpath=//*[@resource-id='account_selection_button' or @content-desc='account_selection_button']
 ${ACC_HOME_TAB}                     accessibility_id=Home
 ${ACC_BUTTON_PANEL}                 accessibility_id=button_panel
 ${ACC_SEND_BUTTON}                  accessibility_id=send_button

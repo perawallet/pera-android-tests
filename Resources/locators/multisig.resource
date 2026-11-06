@@ -4,7 +4,11 @@ Library     AppiumLibrary
 
 *** Variables ***
 # ── Entry / navigation (cross-platform testIDs via getTestProps) ─────────────
-${ACCOUNT_SELECTION_BUTTON}                 accessibility_id=account_selection_button
+# account_selection_button exposes as a bare resource-id with an EMPTY content-desc on the
+# redesigned Home, so accessibility_id is blind to it - proven on device 2026-11-06: in one run
+# the session setup found Home through this dual xpath while the swap suite's accessibility_id
+# form timed out twice on the same screen.
+${ACCOUNT_SELECTION_BUTTON}                 xpath=//*[@resource-id='account_selection_button' or @content-desc='account_selection_button']
 ${ACCOUNT_MENU_ADD_BUTTON}                  accessibility_id=account_menu_add_account_button
 ${ACCOUNT_MENU_CLOSE_BUTTON}                accessibility_id=account_menu_close_button
 ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}       accessibility_id=add_account_create_multisig_button

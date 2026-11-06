@@ -29,11 +29,11 @@ Force Tags          Swap    Multichain
 
 *** Test Cases ***
 SW-CF-01 Pay Asset Picker Offers No Chain Filter On A Single Network
-    [Tags]    AssetSelection    p2    severity:minor    reliability:unverified    ExcludeFromCI    needs-device-verify
+    [Tags]    AssetSelection    p2    severity:minor    reliability:verified
     Pay Asset Picker Offers No Chain Filter On A Single Network
 
 SW-CF-02 Receive Asset Picker Offers No Chain Filter On A Single Network
-    [Tags]    AssetSelection    p2    severity:minor    reliability:unverified    ExcludeFromCI    needs-device-verify
+    [Tags]    AssetSelection    p2    severity:minor    reliability:verified
     Receive Asset Picker Offers No Chain Filter On A Single Network
 
 SW-CF-03 Pay Asset Picker Chain Filter Lists All And Each Network

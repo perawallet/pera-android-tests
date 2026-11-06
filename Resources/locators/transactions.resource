@@ -9,7 +9,11 @@ Library             AppiumLibrary
 
 
 *** Variables ***
-${TX_ACCOUNT_SELECTION}         accessibility_id=account_selection_button
+# account_selection_button exposes as a bare resource-id with an EMPTY content-desc on the
+# redesigned Home, so accessibility_id is blind to it - proven on device 2026-11-06: in one run
+# the session setup found Home through this dual xpath while the swap suite's accessibility_id
+# form timed out twice on the same screen.
+${TX_ACCOUNT_SELECTION}         xpath=//*[@resource-id='account_selection_button' or @content-desc='account_selection_button']
 ${TX_MORE_BUTTON}               accessibility_id=more_button
 # In-screen material-top tabs on the account detail (Overview / NFTs / History) — no testID; tapped
 # by their visible label (like the bottom-nav labels). Match content-desc/text as a fallback.
