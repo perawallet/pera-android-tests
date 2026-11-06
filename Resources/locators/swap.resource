@@ -137,3 +137,24 @@ ${SWAP_CONFIG_BALANCE_ERROR}            xpath=//*[contains(@text,'Balance percen
 # Accept the drawer surface first; keep the menu ids for any screen that does use that component.
 ${SWAP_ACCOUNT_MENU_OPEN}               xpath=//*[@resource-id='pw_drawer_gesture_surface' or @content-desc='pw_drawer_gesture_surface' or @resource-id='account_menu_add_account_button' or @content-desc='account_menu_add_account_button' or @resource-id='account_menu_close_button' or @content-desc='account_menu_close_button']
 ${SWAP_ACCOUNT_ROW_ANY}                 xpath=//*[starts-with(@content-desc,'account_switcher_row_') or starts-with(@resource-id,'account_switcher_row_')]
+
+# ── Multichain swap (PERA-5921..5924) ────────────────────────────────────────
+# The chain filter is a FilterSelection whose chips are <prefix>_all and <prefix>_<chainId>.
+# toChainFilterOptions returns [] for fewer than two chains, so on a single-network build the
+# whole accessory is absent - that absence is the only part of this testable without one.
+${SWAP_FROM_CHAIN_FILTER}               xpath=//*[@content-desc='swap_from_chain_filter' or @resource-id='swap_from_chain_filter']
+${SWAP_TO_CHAIN_FILTER}                 xpath=//*[@content-desc='swap_to_chain_filter' or @resource-id='swap_to_chain_filter']
+${SWAP_FROM_CHAIN_CHIP_ALL}             xpath=//*[@content-desc='swap_from_chain_filter_all' or @resource-id='swap_from_chain_filter_all']
+${SWAP_TO_CHAIN_CHIP_ALL}               xpath=//*[@content-desc='swap_to_chain_filter_all' or @resource-id='swap_to_chain_filter_all']
+${SWAP_FROM_CHAIN_CHIP_ANY}             xpath=//*[starts-with(@content-desc,'swap_from_chain_filter_') or starts-with(@resource-id,'swap_from_chain_filter_')]
+${SWAP_TO_CHAIN_CHIP_ANY}               xpath=//*[starts-with(@content-desc,'swap_to_chain_filter_') or starts-with(@resource-id,'swap_to_chain_filter_')]
+# Confirmation detail rows carry the quote's own numbers; they need a priced quote to exist.
+${SWAP_CONFIRM_ROUTE}                   xpath=//*[@content-desc='swap-confirm-route' or @resource-id='swap-confirm-route']
+${SWAP_CONFIRM_NETWORK_FEE}             xpath=//*[@content-desc='swap-confirm-network-fee' or @resource-id='swap-confirm-network-fee']
+${SWAP_CONFIRM_PROVIDER_FEE}            xpath=//*[@content-desc='swap-confirm-provider-fee' or @resource-id='swap-confirm-provider-fee']
+${SWAP_CONFIRM_RECEIVE_ACCOUNT}         xpath=//*[@content-desc='swap-confirm-receive-account' or @resource-id='swap-confirm-receive-account']
+${SWAP_CONFIRM_CROSS_CHAIN_NOTE}        xpath=//*[@content-desc='swap-confirm-cross-chain-note' or @resource-id='swap-confirm-cross-chain-note']
+${SWAP_CONFIRM_SPEND_APPROVAL_NOTE}     xpath=//*[@content-desc='swap-confirm-spend-approval-note' or @resource-id='swap-confirm-spend-approval-note']
+${SWAP_CONFIRM_INSUFFICIENT_FEE}        xpath=//*[@content-desc='swap-confirm-insufficient-fee' or @resource-id='swap-confirm-insufficient-fee']
+${SWAP_RECEIVING_ACCOUNT}               xpath=//*[@content-desc='swap_receiving_account' or @resource-id='swap_receiving_account']
+${SWAP_TRACKED_ORDERS}                  xpath=//*[@content-desc='swap_tracked_orders' or @resource-id='swap_tracked_orders']

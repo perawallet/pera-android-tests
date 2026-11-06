@@ -104,6 +104,10 @@ Open Manage Assets Sheet
     # Relaunching is the only deterministic way back to a clean account screen, and it costs
     # nothing here — no state these cases need survives in the sheet anyway.
     Relaunch App
+    # Relaunch lands on Home with the account-switcher DRAWER open, covering the account overview
+    # (manage_assets_button is behind it), so the tap is swallowed. Close it first (device-proven,
+    # same drawer blocker as the account/EVM suites).
+    Run Keyword And Ignore Error    Close Account Switcher
     Wait Until Page Contains Element    ${AST_MANAGE_BUTTON}    timeout=30s
     # Retry through Click Element Center: the manage control is an icon-only button whose touch
     # target a plain Click Element can miss entirely — the sheet then never opens and the failure

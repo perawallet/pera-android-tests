@@ -1174,3 +1174,104 @@ Get Provider Row Text
     END
     ${joined}=    Evaluate    ' '.join(${parts})
     RETURN    ${joined}
+
+# ─── Multichain swap (PERA-5921..5924) ───────────────────────────────────────
+# The chain filter only exists with two or more chains to choose between
+# (toChainFilterOptions returns [] below that), and the confirmation detail rows only exist once a
+# quote has been priced. On a single-network, fund-free run the honest assertion is that the filter
+# is absent; everything else here is parked on the build or the funds it needs, rather than written
+# as a probe that Skips and reports green.
+
+Pay Asset Picker Offers No Chain Filter On A Single Network
+    [Documentation]    SW-CF-01: with one network enabled there is nothing to filter between, so
+    ...                the pay picker shows its list with no chain accessory. Asserts the picker
+    ...                itself opened, so a missing filter cannot be confused with a missing screen.
+    Open Pay Asset Selector
+    Wait Until Page Contains Element    ${SWAP_ASSET_SEARCH}    timeout=20s
+    Page Should Not Contain Element    ${SWAP_FROM_CHAIN_FILTER}
+    ...    message=The pay picker rendered a chain filter on a single-network build.
+    Safe Screenshot
+
+Receive Asset Picker Offers No Chain Filter On A Single Network
+    [Documentation]    SW-CF-02: the same for the receive picker, which builds its options from the
+    ...                destination chains rather than the account's own.
+    Open Receive Asset Selector
+    Wait Until Page Contains Element    ${SWAP_ASSET_SEARCH}    timeout=20s
+    Page Should Not Contain Element    ${SWAP_TO_CHAIN_FILTER}
+    ...    message=The receive picker rendered a chain filter on a single-network build.
+    Safe Screenshot
+
+Pay Asset Picker Chain Filter Lists All And Each Network
+    [Documentation]    SW-CF-03: with more than one network the pay picker carries the filter, an
+    ...                All chip and one chip per network. Needs a multichain build (PERA-6321).
+    Open Pay Asset Selector
+    Wait Until Page Contains Element    ${SWAP_FROM_CHAIN_FILTER}    timeout=20s
+    Page Should Contain Element    ${SWAP_FROM_CHAIN_CHIP_ALL}
+    ${chips}=    Get Webelements    ${SWAP_FROM_CHAIN_CHIP_ANY}
+    ${n}=    Get Length    ${chips}
+    Should Be True    ${n} > 2
+    ...    The chain filter rendered ${n} chip(s); All plus two networks is the minimum that makes it appear.
+    Safe Screenshot
+
+Receive Asset Picker Chain Filter Lists All And Each Network
+    [Documentation]    SW-CF-04: the same for the receive picker. Needs a multichain build.
+    Open Receive Asset Selector
+    Wait Until Page Contains Element    ${SWAP_TO_CHAIN_FILTER}    timeout=20s
+    Page Should Contain Element    ${SWAP_TO_CHAIN_CHIP_ALL}
+    ${chips}=    Get Webelements    ${SWAP_TO_CHAIN_CHIP_ANY}
+    ${n}=    Get Length    ${chips}
+    Should Be True    ${n} > 2    The receive chain filter rendered only ${n} chip(s).
+    Safe Screenshot
+
+Confirmation Shows Route And Both Fee Lines
+    [Documentation]    SW-CF-05: a priced quote's confirmation names the route it will take and
+    ...                breaks the cost into a network fee and a provider fee, each carrying a
+    ...                number rather than a placeholder. Needs a funded account to get a quote.
+    Open Swap Confirmation For Quote
+    Wait Until Page Contains Element    ${SWAP_CONFIRM_ROUTE}    timeout=30s
+    Page Should Contain Element    ${SWAP_CONFIRM_NETWORK_FEE}
+    Page Should Contain Element    ${SWAP_CONFIRM_PROVIDER_FEE}
+    ${net}=    Get Text    ${SWAP_CONFIRM_NETWORK_FEE}
+    ${num}=    Extract First Number    ${net}
+    Should Not Be Equal    ${num}    ${None}    The network fee row carries no figure: ${net}
+    Safe Screenshot
+
+Cross Chain Confirmation Names The Receiving Account
+    [Documentation]    SW-CF-06: a cross-chain quote settles into the user's own account on the
+    ...                other chain, so the confirmation names that account and carries the
+    ...                cross-chain note. Needs a funded account on both chains.
+    Open Swap Confirmation For Cross Chain Quote
+    Wait Until Page Contains Element    ${SWAP_CONFIRM_RECEIVE_ACCOUNT}    timeout=30s
+    Page Should Contain Element    ${SWAP_CONFIRM_CROSS_CHAIN_NOTE}
+    ${acct}=    Get Text    ${SWAP_CONFIRM_RECEIVE_ACCOUNT}
+    Should Not Be Empty    ${acct}    The cross-chain confirmation names no receiving account.
+    Safe Screenshot
+
+Ethereum Swap Confirmation Warns About The Spend Approval
+    [Documentation]    SW-CF-07: swapping an ERC-20 needs an allowance first, and the confirmation
+    ...                says so before signing. Needs a funded Ethereum account on a multichain build.
+    Open Swap Confirmation For Ethereum Quote
+    Wait Until Page Contains Element    ${SWAP_CONFIRM_SPEND_APPROVAL_NOTE}    timeout=30s
+    ${note}=    Get Text    ${SWAP_CONFIRM_SPEND_APPROVAL_NOTE}
+    Should Not Be Empty    ${note}    The spend-approval note rendered with no text.
+    Safe Screenshot
+
+Open Swap Confirmation For Quote
+    [Documentation]    Precondition for SW-CF-05. A confirmation sheet only exists once a provider
+    ...                has priced a quote, which needs a funded account on a chain with a live swap
+    ...                market. Android already has that flow in swap_execution.resource (Reach
+    ...                Funded Mainnet Account For Swap -> Ensure USDC Receive Asset -> Enter Swap
+    ...                Pay Amount And Get Quote -> Open Swap Confirmation); wire this to it when the
+    ...                case is un-parked. It fails here rather than probing and skipping, so running
+    ...                it deliberately says what is missing instead of reporting a false green.
+    Fail    SW-CF-05 needs a funded account and a priced quote; wire this to the funded swap flow before un-parking.
+
+Open Swap Confirmation For Cross Chain Quote
+    [Documentation]    Precondition for SW-CF-06. Needs funded accounts on BOTH chains of the pair
+    ...                and a multichain build, so the router can quote a cross-chain route.
+    Fail    SW-CF-06 needs a multichain build and funds on both chains of the pair.
+
+Open Swap Confirmation For Ethereum Quote
+    [Documentation]    Precondition for SW-CF-07. Needs a funded Ethereum account on a multichain
+    ...                build, holding an ERC-20 whose allowance is not yet granted.
+    Fail    SW-CF-07 needs a multichain build and a funded Ethereum account holding an un-approved ERC-20.

@@ -22,7 +22,9 @@ ${AST_SEARCH_INPUT}                 xpath=//*[@resource-id='searchable-list-sear
 # rather than guessing at a clickable ancestor containing the text 'USDC' — that heuristic
 # matched a CONTAINER, and tapping it did nothing, so the opt-in sheet never opened.
 # First row after a USDC search. Tapping the row is what requests the opt-in confirmation.
-${AST_USDC_RESULT}                  xpath=(//*[starts-with(@content-desc,'asset_row_')])[1]
+# Result rows carry the testID on resource-id (content-desc is the human asset text, e.g.
+# "Algo, ALGO, ..."), so a content-desc starts-with match is blind on this build — match resource-id too.
+${AST_USDC_RESULT}                  xpath=(//*[starts-with(@resource-id,'asset_row_') or starts-with(@content-desc,'asset_row_')])[1]
 # Opt-in confirmation sheet. PWSlideToConfirm routes its testID through getTestProps, which sets
 # accessibilityLabel too, so these ARE reachable as accessibility_id — the earlier comment claiming
 # resource-id only was wrong. That matters: a wildcard //*[...] xpath does not resolve on these
@@ -49,7 +51,8 @@ ${AST_BOTTOM_SHEET_BACKDROP}        xpath=//*[@content-desc='Bottom sheet backdr
 ${AST_APP_PACKAGE}                  %{APP_PACKAGE=com.algorand.perarn.staging}
 
 # --- Manage sheet + sort/filter/remove (PERA-4686 manage button + existing inner testIDs) ---
-${AST_MANAGE_BUTTON}                accessibility_id=manage_assets_button
+# resource-id with EMPTY content-desc on this build (device-proven) → accessibility_id is blind.
+${AST_MANAGE_BUTTON}                xpath=//*[@resource-id='manage_assets_button' or @content-desc='manage_assets_button']
 # These rows are PWTouchableOpacity with a plain testID. On Android RN maps testID to
 # resource-id, while accessibility_id matches content-desc — which is only set from
 # accessibilityLabel. So accessibility_id never matched them, which is why every manage-sheet
