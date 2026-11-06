@@ -29,8 +29,9 @@ ${AST_USDC_RESULT}                  xpath=(//*[starts-with(@resource-id,'asset_r
 # accessibilityLabel too, so these ARE reachable as accessibility_id — the earlier comment claiming
 # resource-id only was wrong. That matters: a wildcard //*[...] xpath does not resolve on these
 # asset screens (same failure as the T&C gate), so the native strategy is the reliable one.
-${AST_OPT_IN_CONFIRM}               accessibility_id=opt_in_confirm
-${AST_OPT_IN_FEE}                   accessibility_id=opt_in_fee
+# resource-id with NO content-desc on the redesigned build (device-proven) → accessibility_id blind.
+${AST_OPT_IN_CONFIRM}               xpath=//*[@resource-id='opt_in_confirm' or @content-desc='opt_in_confirm']
+${AST_OPT_IN_FEE}                   xpath=//*[@resource-id='opt_in_fee' or @content-desc='opt_in_fee']
 ${AST_OPT_IN_COPY_ID}               accessibility_id=opt_in_copy_id
 # Opt-out confirmation (funded/testnet execution): slide + cancel are raw testIDs -> resource-id.
 ${AST_OPT_OUT_CONFIRM}              xpath=//*[@resource-id='opt_out_confirm' or @content-desc='opt_out_confirm']
