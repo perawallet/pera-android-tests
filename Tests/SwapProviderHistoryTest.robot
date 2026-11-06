@@ -26,18 +26,18 @@ S-E-02 Open Provider Sheet And Apply Auto
     [Tags]    Swap    Provider    p2    severity:minor    reliability:stable
     Open Provider Sheet And Apply Auto
 
-S-H-03 Top Pairs Render On Form
+S-H-03 Swap History Pair Strip Is Absent Without Swap History
     [Tags]    Swap    History    p2    severity:minor    reliability:stable
-    Top Pairs Render On Form
+    Swap History Pair Strip Is Absent Without Swap History
 
 S-E-03 Provider Can Be Selected Manually
     [Tags]    Swap    provider    p1    severity:major    reliability:stable
     Select Provider Manually
     [Teardown]    Reset Swap App By Relaunch
 
-S-T-01 Top Pair Populates Swap Form
-    [Tags]    Swap    toppairs    p1    severity:major    reliability:stable
-    Tap Top Pair Populates Form
+S-T-01 Swap History Pair Populates Swap Form
+    [Tags]    Swap    p1    severity:major    reliability:unverified    ExcludeFromCI    needs-swap-history
+    Tap Swap History Pair Populates Form
     [Teardown]    Reset Swap App By Relaunch
 
 S-E-04 Dismissing Provider Sheet Discards Selection
@@ -49,9 +49,9 @@ S-E-05 Selected Provider Persists Across Reopen
     Selected Provider Persists Across Reopen
     [Teardown]    Reset Swap App By Relaunch
 
-S-T-02 Top Pair Row Shows Rank Label And Volume
-    [Tags]    SwapV2    Swap    toppairs    p1    severity:major    reliability:stable
-    Top Pair Row Shows Rank Label And Volume
+S-T-02 Swap History Pair Chip Shows Its Pair Label
+    [Tags]    SwapV2    Swap    p1    severity:major    reliability:unverified    ExcludeFromCI    needs-swap-history
+    Swap History Pair Chip Shows Its Pair Label
 
 S-E-06 Provider Sheet Lists A Price Per Provider
     [Tags]    SwapV2    Swap    Provider    p1    severity:major    reliability:stable

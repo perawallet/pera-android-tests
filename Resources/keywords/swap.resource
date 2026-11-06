@@ -503,17 +503,21 @@ Swap History Opens From See All
     Wait Until Page Contains Element    ${SWAP_HISTORY_LIST}    timeout=15s
     Safe Screenshot
 
-Top Pairs Render On Form
-    [Documentation]    S-H-03: the trending/top-pairs section renders on the swap form. Trending
-    ...                pairs are backend-driven (24h volume) and may be empty on some networks/
-    ...                accounts — skip gracefully if not present.
+Swap History Pair Strip Is Absent Without Swap History
+    [Documentation]    S-H-03: the pair strip above the swap form shows the pairs THIS account has
+    ...                already swapped on the selected chain, and renders nothing when there are
+    ...                none. A fund-free wallet has swapped nothing, so the assertion is that the
+    ...                strip is absent and the form is still usable without it.
+    ...
+    ...                This used to assert a global "Top 5 Swaps" section and skip when it was
+    ...                missing. PERA-5921 replaced that with per-account history, so the old case
+    ...                skipped on every run - green, and testing nothing.
     Navigate To Swap
-    ${present}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${SWAP_TOP_PAIRS}    timeout=20s
-    Run Keyword If    not ${present}    Skip
-    ...    Top/trending pairs not available here (backend-driven, can be empty on this network/account).
+    Wait Until Page Contains Element    ${SWAP_PAY_ASSET_SELECTOR}    timeout=20s
+    Page Should Not Contain Element    ${SWAP_PAIR_HISTORY_WIDGET}
+    ...    message=The pair strip rendered on an account with no swap history.
+    Page Should Contain Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
     Safe Screenshot
-# ─── PERA-3065 Main Swap UI ───────────────────────────────────────────────────
 
 Open Swap Info Support
     [Documentation]    S-A-02 (PERA-3065 / Main-Swap-UI #3): the info icon opens the Pera swap support
@@ -581,20 +585,17 @@ Select Provider Manually
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=15s
     Safe Screenshot
 
-Tap Top Pair Populates Form
-    [Documentation]    Top-5: tapping a top-pair populates it into the swap form. Top pairs are
-    ...                backend-driven (24h volume) — skip if the section is empty on this run.
+Tap Swap History Pair Populates Form
+    [Documentation]    S-T-01: tapping a pair the account has swapped before refills both legs of
+    ...                the form. Needs an account with at least one settled swap on the selected
+    ...                chain - the strip is that account's own history, so a fund-free wallet never
+    ...                renders it. Parked on needs-swap-history until a funded run provides one.
     Navigate To Swap
-    ${present}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element
-    ...    ${SWAP_TOP_PAIR_FIRST}
-    ...    timeout=20s
-    Run Keyword If    not ${present}    Skip    Top-5 pairs absent (backend 24h-volume data) on this run.
-    Click Element    ${SWAP_TOP_PAIR_FIRST}
+    Wait Until Page Contains Element    ${SWAP_PAIR_CHIP_FIRST}    timeout=20s
+    Click Element    ${SWAP_PAIR_CHIP_FIRST}
     Wait Until Page Contains Element    ${SWAP_PAY_ASSET_SELECTOR}    timeout=15s
     Page Should Contain Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
     Safe Screenshot
-# ─── Swap-V2 Batch-2: local-currency / quote-error (need app testIDs) ───
 
 Toggle Use Local Currency
     [Documentation]    Swap-Settings: open configuration, toggle USE LOCAL CURRENCY, assert it flips.
@@ -796,18 +797,25 @@ Asset Search Shows No Matching Assets Empty State
     Should Be True    ${shown}    Search with no matches did not show the "No Matching Assets" empty state.
 
 Configuration Custom Balance Percentage Applies
-    [Documentation]    S-D-07: the balance-percentage custom option accepts an in-range value and
-    ...                Apply closes the sheet back to the form. The resulting pay amount is
-    ...                balance-dependent (0 on an unfunded account), so the assertion is on the
-    ...                sheet accepting the value, not on the number it produces.
+    [Documentation]    S-D-07: the balance-percentage field accepts an in-range custom value, keeps
+    ...                it, raises no range error, and Apply closes the sheet back to the form.
+    ...
+    ...                There is no custom CHIP to press first. BALANCE_PRESETS is [25,50,75,100] and
+    ...                anything else is typed straight into the input; only slippage has a custom
+    ...                chip. This case used to probe swap-config-balance-chip-custom for 10s and
+    ...                carry on when it was not there - a testID that has never existed on main, so
+    ...                the probe was dead weight on every run and the case only looked thorough.
+    ...
+    ...                The pay amount it produces is balance-dependent (0 on an unfunded account),
+    ...                so the value asserted is the one the field holds, not the one it computes.
     Open Swap Configuration Sheet
-    ${custom}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${SWAP_CONFIG_BALANCE_CUSTOM}    timeout=10s
-    Run Keyword If    ${custom}    Click Element    ${SWAP_CONFIG_BALANCE_CUSTOM}
     Wait Until Page Contains Element    ${SWAP_CONFIG_BALANCE_INPUT}    timeout=10s
     Clear Text    ${SWAP_CONFIG_BALANCE_INPUT}
     Input Text    ${SWAP_CONFIG_BALANCE_INPUT}    40
     Sleep    1s
+    ${held}=    Get Text    ${SWAP_CONFIG_BALANCE_INPUT}
+    Should Contain    ${held}    40
+    ...    The balance field did not keep the custom percentage that was typed: ${held}
     Page Should Not Contain Element    ${SWAP_CONFIG_BALANCE_ERROR}
     Expect Element    ${SWAP_CONFIG_APPLY}    enabled
     Click Element    ${SWAP_CONFIG_APPLY}
@@ -898,32 +906,30 @@ Swap History Back Returns To Form
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
     Safe Screenshot
 
-Top Pair Row Shows Rank Label And Volume
-    [Documentation]    S-T-02 (PERA-2795 3.2): a top-pair row carries its rank, the "X to Y" pair
-    ...                label and a 24h volume figure. Asserts the section heading plus a populated
-    ...                row, then that the row's own text contains both the pair label and a number
-    ...                — the volume is the only numeric field on the row besides the rank.
+Swap History Pair Chip Shows Its Pair Label
+    [Documentation]    S-T-02: a pair chip carries the "<in> to <out>" label built from the two unit
+    ...                names. Needs an account with swap history, as above.
+    ...
+    ...                This case used to assert a rank and a 24h volume figure as well. Neither
+    ...                exists any more: SwapPairChip renders a pair icon and that label and nothing
+    ...                else, so those assertions could not pass on any build and are gone rather
+    ...                than carried forward.
     Navigate To Swap
-    ${present}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${SWAP_TOP_PAIR_FIRST}    timeout=25s
-    Run Keyword If    not ${present}    Skip
-    ...    Top-5 pairs absent (backend 24h-volume data) on this run.
-    Page Should Contain Element    ${SWAP_TOP_PAIRS_TITLE}
-    ${rows}=    Get Webelements    ${SWAP_TOP_PAIR_ANY}
-    ${n}=    Get Length    ${rows}
-    Should Be True    ${n} > 0    Top-5 section rendered no pair rows.
-    ${text}=    Get Top Pair Row Text
-    Should Contain    ${text}    to    The top-pair row shows no "X to Y" pair label: ${text}
-    ${vol}=    Extract First Number    ${text}
-    Should Not Be Equal    ${vol}    ${None}    The top-pair row shows no 24h volume figure: ${text}
+    Wait Until Page Contains Element    ${SWAP_PAIR_CHIP_FIRST}    timeout=25s
+    Page Should Contain Element    ${SWAP_PAIR_HISTORY_TITLE}
+    ${chips}=    Get Webelements    ${SWAP_PAIR_CHIP_ANY}
+    ${n}=    Get Length    ${chips}
+    Should Be True    ${n} > 0    The pair strip rendered no chips.
+    ${text}=    Get Swap History Chip Text
+    Should Contain    ${text}    to    The pair chip shows no "<in> to <out>" label: ${text}
     Safe Screenshot
 
-Get Top Pair Row Text
-    [Documentation]    Concatenate the visible text of the first top-pair row. The row's own
-    ...                content-desc is the testID, so the rank/label/volume have to be read from
+Get Swap History Chip Text
+    [Documentation]    Concatenate the visible text of the first pair chip. The row's own
+    ...                content-desc is the testID, so the label has to be read from
     ...                its descendant text nodes.
     ${parts}=    Create List
-    ${els}=    Get Webelements    xpath=(//*[starts-with(@content-desc,'swap-top-pair-')])[1]//android.widget.TextView
+    ${els}=    Get Webelements    xpath=(//*[starts-with(@content-desc,'swap-pair-chip-')])[1]//android.widget.TextView
     FOR    ${el}    IN    @{els}
         ${ok}    ${t}=    Run Keyword And Ignore Error    Get Text    ${el}
         Run Keyword If    '${ok}' == 'PASS'    Append To List    ${parts}    ${t}
@@ -1157,7 +1163,7 @@ Get Provider Row Text
     ...                content-desc is its testID, so the amount lives in a descendant text node.
     ${parts}=    Create List
     # Get Webelements raises on no match rather than returning an empty list, so an
-    # absent row crashed the case instead of reporting nothing to read.
+    # absent chip crashed the case instead of reporting nothing to read.
     ${ok}    ${els}=    Run Keyword And Ignore Error
     ...    Get Webelements
     ...    xpath=(//*[starts-with(@content-desc,'swap-provider-option-') and @content-desc!='swap-provider-option-auto'])[1]//android.widget.TextView

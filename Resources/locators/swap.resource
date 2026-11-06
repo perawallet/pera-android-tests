@@ -48,7 +48,6 @@ ${SWAP_PROVIDER_APPLY}                  accessibility_id=swap-provider-apply
 ${SWAP_CONFIRM}                         accessibility_id=swap-confirm
 ${SWAP_CONFIRM_WARNING}                 accessibility_id=swap-confirm-warning
 ${SWAP_CONFIRM_SLIDE}                   accessibility_id=swap-confirm-slide
-${SWAP_CONFIRM_SLIDE_THUMB}             accessibility_id=swap-confirm-slide_thumb
 ${SWAP_SLIDE_LOTTIE}                    accessibility_id=pw-slide-to-confirm-lottie
 ${SWAP_SLIDE_SUCCESS_CHECK}             accessibility_id=pw-slide-to-confirm-check
 # Confirm-sheet detail rows have no testIDs — assert by visible text.
@@ -66,10 +65,9 @@ ${SWAP_USDC_RECEIVE_ROW}                xpath=//*[@content-desc='swap-asset-item
 ${SWAP_RECEIVE_IS_USDC}                 xpath=//*[contains(@text,'USDC')]
 
 # ── History & pairs ──────────────────────────────────────────────────────────
-${SWAP_PAIR_HISTORY_WIDGET}             accessibility_id=swap-pair-history-widget
+${SWAP_PAIR_HISTORY_WIDGET}             xpath=//*[@content-desc='swap-pair-history-widget' or @resource-id='swap-pair-history-widget']
 ${SWAP_PAIR_HISTORY_SEE_ALL}            accessibility_id=swap-pair-history-see-all
 ${SWAP_HISTORY_LIST}                    accessibility_id=swap-history-list
-${SWAP_TOP_PAIRS}                       xpath=//*[@content-desc='swap-top-pairs' or @resource-id='swap-top-pairs']
 
 # ── PERA-3065 Main Swap UI additions ─────────────────────────────────────────
 ${SWAP_INFO_BUTTON}                     xpath=//*[@resource-id='swap_info_button' or @content-desc='swap_info_button']
@@ -85,10 +83,12 @@ ${SWAP_ACCOUNT_SELECT_TITLE}            xpath=//*[contains(@text,'Select') or co
 
 # ── Swap-V2 gap coverage: provider manual-select + Top-5 ─────────────────────
 ${SWAP_PROVIDER_OPTION_NONAUTO}         xpath=(//*[starts-with(@content-desc,'swap-provider-option-') and @content-desc!='swap-provider-option-auto'])[1]
-# Top-pair rows are swap-top-pair-1..5 (the app passes index+1, so there is no -0). Match by
-# prefix: the trailing hyphen keeps 'swap-top-pairs-skeleton-N' out.
-${SWAP_TOP_PAIR_FIRST}                  xpath=(//*[starts-with(@content-desc,'swap-top-pair-') or starts-with(@resource-id,'swap-top-pair-')])[1]
-${SWAP_TOP_PAIR_ANY}                    xpath=//*[starts-with(@content-desc,'swap-top-pair-') or starts-with(@resource-id,'swap-top-pair-')]
+# The swap form's pair strip is the user's OWN swap history on the selected chain
+# (useDistinctPairsHistoryQuery), not a global top-5: PERA-5921 replaced swap-top-pairs /
+# swap-top-pair-N with swap-pair-history-widget / swap-pair-chip-<assetIn>-<assetOut>.
+# The widget renders nothing at all when that history is empty, which is every fund-free run.
+${SWAP_PAIR_CHIP_FIRST}                 xpath=(//*[starts-with(@content-desc,'swap-pair-chip-') or starts-with(@resource-id,'swap-pair-chip-')])[1]
+${SWAP_PAIR_CHIP_ANY}                   xpath=//*[starts-with(@content-desc,'swap-pair-chip-') or starts-with(@resource-id,'swap-pair-chip-')]
 
 # ── Swap-V2 Batch-2 (need app testIDs shipping via swap-ui-testids PR) ────────
 ${SWAP_QUOTE_ERROR}                     accessibility_id=swap_quote_error
@@ -112,13 +112,14 @@ ${SWAP_EMPTY_STATE_ANY}                 xpath=//*[@text='Nothing to swap' or @te
 ${SWAP_INSUFFICIENT_BALANCE}            accessibility_id=swap_insufficient_balance
 ${SWAP_NO_MATCHING_ASSETS}              xpath=//*[@text='No Matching Assets']
 ${SWAP_HISTORY_EMPTY_TITLE}             xpath=//*[@text='No swaps yet']
-${SWAP_TOP_PAIRS_TITLE}                 xpath=//*[@text='Top 5 Swaps']
+${SWAP_PAIR_HISTORY_TITLE}              xpath=//*[@text='Swap History']
 
 # History rows are swap-history-item-<uuid> — match by prefix, the id is server-side.
 ${SWAP_HISTORY_ROW_ANY}                 xpath=(//*[starts-with(@content-desc,'swap-history-item-')])[1]
 
-# Configuration: custom balance percentage.
-${SWAP_CONFIG_BALANCE_CUSTOM}           accessibility_id=swap-config-balance-chip-custom
+# Configuration: custom balance percentage. There is no custom CHIP - BALANCE_PRESETS is
+# [25,50,75,100] and the free-form value goes straight into the input below. Only slippage has a
+# custom chip. A swap-config-balance-chip-custom locator sat here and has never matched anything.
 ${SWAP_CONFIG_BALANCE_ERROR}            xpath=//*[contains(@text,'Balance percentage must be between')]
 
 # Account-selection rows, for the balance-sort assertion.
