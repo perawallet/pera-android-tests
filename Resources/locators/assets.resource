@@ -14,7 +14,7 @@ Library             AppiumLibrary
 # the session setup found Home through this dual xpath while the swap suite's accessibility_id
 # form timed out twice on the same screen.
 ${AST_ACCOUNT_SELECTION_BUTTON}     xpath=//*[@resource-id='account_selection_button' or @content-desc='account_selection_button']
-${AST_MORE_BUTTON}                  accessibility_id=more_button
+${AST_MORE_BUTTON}                  xpath=//*[@resource-id='more_button' or @content-desc='more_button']
 # Add-asset "+" button — no testID; it carries the visible label "Add Asset".
 ${AST_ADD_ASSET_BUTTON}             xpath=//*[@text='Add Asset' or @content-desc='Add Asset']
 # Shared search input (real testID, exposes as accessibility_id on both platforms).

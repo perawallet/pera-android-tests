@@ -24,15 +24,15 @@ ${RK_OPT_SCAN_REKEYED}              xpath=//*[@resource-id='account_option_scan-
 # suites run against) still show the old rows, so both shapes are kept and the keyword
 # tries the new one first.
 ${RK_OPT_REKEY_ACCOUNT}             xpath=//*[@resource-id='account_option_rekey-account' or @content-desc='account_option_rekey-account']
-${RK_TYPE_STANDARD}                 accessibility_id=rekey_option_standard
+${RK_TYPE_STANDARD}                 xpath=//*[@resource-id='rekey_option_standard' or @content-desc='rekey_option_standard']
 ${RK_TYPE_LEDGER}                   accessibility_id=rekey_option_ledger
 # Quantum is gated on the enable_quantum_accounts remote-config flag (default false), so
 # its ABSENCE means the flag is off — not that the locator is stale.
-${RK_TYPE_QUANTUM}                  accessibility_id=rekey_option_quantum
+${RK_TYPE_QUANTUM}                  xpath=//*[@resource-id='rekey_option_quantum' or @content-desc='rekey_option_quantum']
 
 # ── Rekey to quantum ──────────────────────────────────────────────────────────
 ${RK_QTM_INTRO_SCREEN}              xpath=//*[@resource-id='rekey-to-quantum-intro-screen' or @content-desc='rekey-to-quantum-intro-screen']
-${RK_QTM_INTRO_START}               accessibility_id=rekey-to-quantum-intro-start
+${RK_QTM_INTRO_START}               xpath=//*[@resource-id='rekey-to-quantum-intro-start' or @content-desc='rekey-to-quantum-intro-start']
 ${RK_QTM_SELECT_TARGET_SCREEN}      xpath=//*[@resource-id='rekey-to-quantum-select-target-screen' or @content-desc='rekey-to-quantum-select-target-screen']
 ${RK_QTM_CONFIRM_SCREEN}            xpath=//*[@resource-id='rekey-to-quantum-confirm-screen' or @content-desc='rekey-to-quantum-confirm-screen']
 ${RK_QTM_CONFIRM_CTA}               accessibility_id=rekey-to-quantum-confirm-cta
@@ -43,10 +43,10 @@ ${RK_STD_PREV_REKEY_WARNING}        xpath=//*[@resource-id='rekey-to-standard-pr
 ${RK_QUANTUM_DOWNGRADE_WARNING}     xpath=//*[@resource-id='quantum-downgrade-warning-sheet' or @content-desc='quantum-downgrade-warning-sheet']
 # ── Rekey to standard ──────────────────────────────────────────────────────────
 ${RK_STD_INTRO_SCREEN}              xpath=//*[@resource-id='rekey-to-standard-intro-screen' or @content-desc='rekey-to-standard-intro-screen']
-${RK_STD_INTRO_START}               accessibility_id=rekey-to-standard-intro-start
+${RK_STD_INTRO_START}               xpath=//*[@resource-id='rekey-to-standard-intro-start' or @content-desc='rekey-to-standard-intro-start']
 ${RK_STD_SELECT_TARGET_SCREEN}      xpath=//*[@resource-id='rekey-to-standard-select-target-screen' or @content-desc='rekey-to-standard-select-target-screen']
 ${RK_STD_CONFIRM_SCREEN}            xpath=//*[@resource-id='rekey-to-standard-confirm-screen' or @content-desc='rekey-to-standard-confirm-screen']
-${RK_STD_CONFIRM_CTA}               accessibility_id=rekey-to-standard-confirm-cta
+${RK_STD_CONFIRM_CTA}               xpath=//*[@resource-id='rekey-to-standard-confirm-cta' or @content-desc='rekey-to-standard-confirm-cta']
 ${RK_STD_UNDERFUNDED_NOTICE}        xpath=//*[@resource-id='rekey-to-standard-underfunded-notice' or @content-desc='rekey-to-standard-underfunded-notice']
 ${RK_STD_SUCCESS_SCREEN}            xpath=//*[@resource-id='rekey-to-standard-success-screen' or @content-desc='rekey-to-standard-success-screen']
 ${RK_STD_SUCCESS_DONE}              accessibility_id=rekey-to-standard-success-done

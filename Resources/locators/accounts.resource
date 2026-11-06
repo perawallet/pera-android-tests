@@ -28,9 +28,11 @@ ${ACC_RECEIVE_BUTTON}               accessibility_id=receive_button
 ${ACC_MORE_BUTTON}                  xpath=//*[@resource-id='more_button' or @content-desc='more_button']
 
 # --- Account switcher / list (bottom sheet) ---
-# add-account is a touchable -> accessibility_id works. search/close are ICON buttons -> Android
-# exposes them as resource-id ONLY (not accessibility_id), so match on resource-id.
-${ACC_MENU_ADD_BUTTON}              accessibility_id=account_menu_add_account_button
+# add/search/close all match on resource-id OR content-desc. add-account was an accessibility_id
+# until 2026-11-06: the same testID is dual-xpath in onboarding.resource, and because Robot
+# resolves a colliding variable from the FIRST imported resource file, which form a suite got
+# depended on its import order. Matching both attributes makes the form irrelevant.
+${ACC_MENU_ADD_BUTTON}              xpath=//*[@resource-id='account_menu_add_account_button' or @content-desc='account_menu_add_account_button']
 # The drawer renamed the search trigger; keep the old id too so this works either way.
 ${ACC_MENU_SEARCH_BUTTON}           xpath=//*[@resource-id='account_drawer_search_button' or @content-desc='account_drawer_search_button' or @resource-id='account_menu_search_button' or @content-desc='account_menu_search_button']
 ${ACC_MENU_CLOSE_BUTTON}            xpath=//*[@resource-id='account_menu_close_button' or @content-desc='account_menu_close_button']
@@ -39,15 +41,15 @@ ${ACC_MENU_CLOSE_BUTTON}            xpath=//*[@resource-id='account_menu_close_b
 # wallet is offered 'add account', one that does not is offered 'create universal wallet'
 # (useAddAccountScreen: hasHDWallet && ... / !hasHDWallet && ...). Callers that just want a second
 # account must accept whichever is showing.
-${ACC_ADD_ADD_BUTTON}               accessibility_id=add_account_add_button
+${ACC_ADD_ADD_BUTTON}               xpath=//*[@resource-id='add_account_add_button' or @content-desc='add_account_add_button']
 ${ACC_ADD_CREATE_WALLET_BUTTON}     accessibility_id=add_account_create_universal_wallet_button
-${ACC_ADD_IMPORT_BUTTON}            accessibility_id=add_account_import_button
-${ACC_ADD_WATCH_BUTTON}             accessibility_id=add_account_watch_button
-${ACC_ADD_SEE_OTHER_BUTTON}         accessibility_id=add_account_see_other_options_button
+${ACC_ADD_IMPORT_BUTTON}            xpath=//*[@resource-id='add_account_import_button' or @content-desc='add_account_import_button']
+${ACC_ADD_WATCH_BUTTON}             xpath=//*[@resource-id='add_account_watch_button' or @content-desc='add_account_watch_button']
+${ACC_ADD_SEE_OTHER_BUTTON}         xpath=//*[@resource-id='add_account_see_other_options_button' or @content-desc='add_account_see_other_options_button']
 # close is an icon button -> resource-id only on Android
 ${ACC_ADD_CLOSE_BUTTON}             xpath=//*[@resource-id='add_account_close_button' or @content-desc='add_account_close_button']
 # --- Account-options sheet (more_button) ---
-${ACC_TYPE_INFO_BUTTON}             accessibility_id=account-type-info-button
+${ACC_TYPE_INFO_BUTTON}             xpath=//*[@resource-id='account-type-info-button' or @content-desc='account-type-info-button']
 # Option rows have NO testID (app blocker) -> tapped by exact label text (en). See needs-accounts-testids.
 ${ACC_OPT_REMOVE_LABEL}             xpath=//*[@text='Remove Account' or @content-desc='Remove Account']
 ${ACC_OPT_RENAME_LABEL}             xpath=//*[@text='Rename Account' or @content-desc='Rename Account']
@@ -107,7 +109,7 @@ ${ACC_RECEIVE_SHARE_ADDRESS}        accessibility_id=receive_share_address_butto
 # NOT switch tabs. (Home/Discover/Swap have no testID and navigate via their content-desc label.)
 ${ACC_MENU_TAB}                     xpath=//*[@resource-id='tab_menu_button' or @content-desc='tab_menu_button']
 ${ACC_MENU_SCREEN}                  accessibility_id=menu_screen
-${ACC_MENU_SETTINGS_BUTTON}         accessibility_id=menu_settings_button
+${ACC_MENU_SETTINGS_BUTTON}         xpath=//*[@resource-id='menu_settings_button' or @content-desc='menu_settings_button']
 ${ACC_MENU_STAKING_BUTTON}          accessibility_id=menu_staking_button
 ${ACC_MENU_CONTACTS_BUTTON}         accessibility_id=menu_contacts_button
 ${ACC_SETTINGS_SECURITY_ITEM}       accessibility_id=settings_item_security

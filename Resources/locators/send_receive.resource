@@ -10,11 +10,11 @@ Library     AppiumLibrary
 # ─── Account overview entry (ButtonPanel funded / NoFundsButtonPanel unfunded) ───
 ${SR_SEND_BUTTON}                       accessibility_id=send_button
 ${SR_RECEIVE_BUTTON}                    accessibility_id=receive_button
-${SR_MORE_BUTTON}                       accessibility_id=more_button
+${SR_MORE_BUTTON}                       xpath=//*[@resource-id='more_button' or @content-desc='more_button']
 ${SR_SHOW_QR_BUTTON}                    accessibility_id=show_qr_button
 
 # ─── Receive flow ────────────────────────────────────────────────────────────
-${SR_RECEIVE_QR_CODE}                   accessibility_id=receive_qr_code
+${SR_RECEIVE_QR_CODE}                   xpath=//*[@resource-id='receive_qr_code' or @content-desc='receive_qr_code']
 ${SR_RECEIVE_COPY_ADDRESS}              accessibility_id=receive_copy_address_button
 ${SR_RECEIVE_SHARE_ADDRESS}             accessibility_id=receive_share_address_button
 # Receive account-selection rows (only when canSelectAccount, e.g. from Menu receive)
@@ -33,7 +33,7 @@ ${SR_INPUT_NOTE_BUTTON}                 accessibility_id=send_input_note_button
 
 # ─── Send: destination ───────────────────────────────────────────────────────
 ${SR_ADDRESS_SEARCH_INPUT}              accessibility_id=address_search_input
-${SR_ADDRESS_ADD_ICON}                  accessibility_id=address-search-add-icon
+${SR_ADDRESS_ADD_ICON}                  xpath=//*[@resource-id='address-search-add-icon' or @content-desc='address-search-add-icon']
 ${SR_ACCOUNT_RESULT_ROW_ANY}            xpath=//*[starts-with(@content-desc,'account_result_row_')]
 
 # ─── Send: confirmation ──────────────────────────────────────────────────────

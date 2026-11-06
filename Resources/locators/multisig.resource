@@ -3,15 +3,22 @@ Library     AppiumLibrary
 
 
 *** Variables ***
+# Six names here also exist in onboarding.resource (MORE_BUTTON, PIN_DONT_ASK_BUTTON,
+# WATCH_ADDRESS_SUBMIT, ADD_ACCOUNT_WATCH_BUTTON, ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON,
+# ADD_ACCOUNT_CREATE_MULTISIG_BUTTON). Robot resolves a colliding variable from the FIRST
+# imported resource file, so this file's form only wins where onboarding.resource is not
+# imported - measured on RF 6.1.1, 2026-11-06. They held accessibility_id here and the dual
+# xpath there, which made the locator depend on import order. Both forms are now identical,
+# so the order no longer matters; keep them in step when either side changes.
 # ── Entry / navigation (cross-platform testIDs via getTestProps) ─────────────
 # account_selection_button exposes as a bare resource-id with an EMPTY content-desc on the
 # redesigned Home, so accessibility_id is blind to it - proven on device 2026-11-06: in one run
 # the session setup found Home through this dual xpath while the swap suite's accessibility_id
 # form timed out twice on the same screen.
 ${ACCOUNT_SELECTION_BUTTON}                 xpath=//*[@resource-id='account_selection_button' or @content-desc='account_selection_button']
-${ACCOUNT_MENU_ADD_BUTTON}                  accessibility_id=account_menu_add_account_button
-${ACCOUNT_MENU_CLOSE_BUTTON}                accessibility_id=account_menu_close_button
-${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}       accessibility_id=add_account_create_multisig_button
+${ACCOUNT_MENU_ADD_BUTTON}                  xpath=//*[@resource-id='account_menu_add_account_button' or @content-desc='account_menu_add_account_button']
+${ACCOUNT_MENU_CLOSE_BUTTON}                xpath=//*[@resource-id='account_menu_close_button' or @content-desc='account_menu_close_button']
+${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}       xpath=//*[@resource-id='add_account_create_multisig_button' or @content-desc='add_account_create_multisig_button']
 ${MULTISIG_BACK_BUTTON}                     accessibility_id=navigation_back_button
 
 # ── Introduction dialog ─────────────────────────────────────────────────────
@@ -53,9 +60,9 @@ ${CONTACT_NAME_INPUT}                       accessibility_id=contact_name_input
 ${KNOWN_MAINNET_MULTISIG_ADDRESS}           TODO_FILL_KNOWN_MAINNET_MULTISIG_ADDRESS
 
 # ── Name screen ─────────────────────────────────────────────────────────────
-${NAME_ACCOUNT_INPUT}                       accessibility_id=name_account_name_input
+${NAME_ACCOUNT_INPUT}                       xpath=//*[@resource-id='name_account_name_input' or @content-desc='name_account_name_input']
 ${NAME_ACCOUNT_CLEAR_BUTTON}                accessibility_id=name_account_clear_button
-${NAME_ACCOUNT_FINISH_BUTTON}               accessibility_id=name_account_finish_button
+${NAME_ACCOUNT_FINISH_BUTTON}               xpath=//*[@resource-id='name_account_finish_button' or @content-desc='name_account_finish_button']
 
 # ── Bottom sheets (account menu, options, detail all use @gorhom bottom-sheet) ──
 # Back-key does NOT dismiss these; swipe the handle down / the backdrop is the open-signal.
@@ -63,12 +70,12 @@ ${BOTTOM_SHEET_BACKDROP}                    xpath=//*[@content-desc='Bottom shee
 ${BOTTOM_SHEET_HANDLE}                      xpath=//*[@content-desc='Bottom sheet handle']
 
 # ── Account options / shared-account details ────────────────────────────────
-${MORE_BUTTON}                              accessibility_id=more_button
+${MORE_BUTTON}                              xpath=//*[@resource-id='more_button' or @content-desc='more_button']
 ${SHARED_ACCOUNT_THRESHOLD}                 accessibility_id=shared_account_threshold
 # ParticipantCount sets accessibilityLabel=<number>, so content-desc is the count value
 # (e.g. "3"), not the testID — the testID is exposed only as resource-id on Android.
 ${SHARED_ACCOUNT_PARTICIPANT_COUNT}         xpath=//*[@resource-id='shared_account_participant_count' or @content-desc='shared_account_participant_count']
-${ACCOUNT_TYPE_INFO_BUTTON}                 accessibility_id=account-type-info-button
+${ACCOUNT_TYPE_INFO_BUTTON}                 xpath=//*[@resource-id='account-type-info-button' or @content-desc='account-type-info-button']
 # The remove confirmation dialog's confirm button is exactly "Remove" (Cancel is the other) —
 # match EXACTLY so it doesn't also hit the "Remove Account" option row / dialog title.
 ${REMOVE_ACCOUNT_CONFIRM_BUTTON}            xpath=//*[@content-desc='Remove' or @text='Remove']
@@ -91,15 +98,15 @@ ${IMPORT_SHARED_ACCOUNT_ADDRESS}            accessibility_id=import-shared-accou
 ${PHASE4_KNOWN_MSIG_ADDRESS}                XUYLM5AGYOJ2JDHUKZVQFSP47K447G54BS36MRAEHSILEMEX2CWW3SHU64
 
 # ── Watch-account import (for A-08: watch account cannot be a participant) ───
-${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}     accessibility_id=add_account_see_other_options_button
-${ADD_ACCOUNT_WATCH_BUTTON}                 accessibility_id=add_account_watch_button
+${ADD_ACCOUNT_SEE_OTHER_OPTIONS_BUTTON}     xpath=//*[@resource-id='add_account_see_other_options_button' or @content-desc='add_account_see_other_options_button']
+${ADD_ACCOUNT_WATCH_BUTTON}                 xpath=//*[@resource-id='add_account_watch_button' or @content-desc='add_account_watch_button']
 ${CREATE_WATCH_ACCOUNT_BUTTON}              xpath=//*[(@content-desc='Create a Watch Account' or @text='Create a Watch Account') and @clickable='true']
 ${WATCH_ADDRESS_INPUT}                      xpath=//android.widget.EditText
-${WATCH_ADDRESS_SUBMIT}                     accessibility_id=watch_account_submit_button
+${WATCH_ADDRESS_SUBMIT}                     xpath=//*[@resource-id='watch_account_submit_button' or @content-desc='watch_account_submit_button']
 ${WATCH_ACCOUNT_ADDRESS}                    UUZB34HTTJ6GM2XB44YSL333AWASFH7K3HSAK7R2AOJ4POGUXQSZIUM5XM
 
 # ── PIN prompt ──────────────────────────────────────────────────────────────
-${PIN_DONT_ASK_BUTTON}                      accessibility_id=pin_security_prompt_dont_ask_button
+${PIN_DONT_ASK_BUTTON}                      xpath=//*[@resource-id='pin_security_prompt_dont_ask_button' or @content-desc='pin_security_prompt_dont_ask_button']
 
 # ── App / test data ─────────────────────────────────────────────────────────
 ${STAGING_BUNDLE_ID}                        %{APP_PACKAGE=com.algorand.perarn.staging}

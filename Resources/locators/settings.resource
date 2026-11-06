@@ -9,7 +9,7 @@ Library     AppiumLibrary
 # reports success but never navigates, which silently killed this whole suite on
 # v7.1.0-rc.2. Mirrors ${ACC_MENU_TAB} in accounts.resource.
 ${MENU_TAB}                                     xpath=//*[@resource-id='tab_menu_button' or @content-desc='tab_menu_button']
-${MENU_SETTINGS_BUTTON}                         accessibility_id=menu_settings_button
+${MENU_SETTINGS_BUTTON}                         xpath=//*[@resource-id='menu_settings_button' or @content-desc='menu_settings_button']
 # Uniquely named to avoid collision with common/onboarding ${BACK_BUTTON} (native "Navigate up")
 ${SETTINGS_BACK_BUTTON}                         accessibility_id=navigation_back_button
 
@@ -20,7 +20,7 @@ ${SETTINGS_ITEM_WALLET_CONNECT}                 accessibility_id=settings_item_w
 ${SETTINGS_ITEM_PASSKEYS}                       accessibility_id=settings_item_passkeys
 ${SETTINGS_ITEM_CURRENCY}                       accessibility_id=settings_item_currency
 ${SETTINGS_ITEM_THEME}                          accessibility_id=settings_item_theme
-${SETTINGS_ITEM_DEVELOPER}                      accessibility_id=settings_item_developer_settings
+${SETTINGS_ITEM_DEVELOPER}                      xpath=//*[@resource-id='settings_item_developer_settings' or @content-desc='settings_item_developer_settings']
 # Raw <Pressable testID='settings_app_version'>, NOT getTestProps - so on Android it lands as
 # resource-id ONLY and never as content-desc. accessibility_id maps to content-desc, so the
 # plain form can never match: FF-01 failed twice with "did not match any elements" on a row
@@ -45,7 +45,7 @@ ${SETTINGS_SECURITY_REKEY_TOGGLE}               accessibility_id=settings_securi
 ${SETTINGS_SECURITY_DURESS_TOGGLE}              accessibility_id=settings_security_duress_pin_toggle
 ${SETTINGS_SECURITY_SHAKE_TOGGLE}               accessibility_id=settings_security_shake_to_lock_toggle
 ${PIN_EDIT_VIEW}                                accessibility_id=settings_security_pin_edit_view
-${PIN_EDIT_CLOSE}                               accessibility_id=close-button
+${PIN_EDIT_CLOSE}                               xpath=//*[@resource-id='close-button' or @content-desc='close-button']
 # The PIN sheet has one testID for the whole view and none per step, so the step is
 # identified by its title text. Titles carry a newline ("Choose your\n6-digit PIN"),
 # hence contains() on the first line only.
@@ -73,7 +73,7 @@ ${SETTINGS_CURRENCY_ITEM_USD}                   accessibility_id=settings_curren
 ${SETTINGS_CURRENCY_ITEM_EUR}                   accessibility_id=settings_currency_item_eur
 
 # ── Developer / Node settings ───────────────────────────────────────────────
-${DEVELOPER_SETTINGS_NODE_ITEM}                 accessibility_id=developer_settings_node_item
+${DEVELOPER_SETTINGS_NODE_ITEM}                 xpath=//*[@resource-id='developer_settings_node_item' or @content-desc='developer_settings_node_item']
 # Node-settings network rows were renamed PER CHAIN as part of the chain-abstraction refactor:
 #    node_settings_${chainId}_${networkId}_radio    e.g. node_settings_algorand_testnet_radio
 # There is no MAINNET radio any more - mainnet is the non-developer default and only the
