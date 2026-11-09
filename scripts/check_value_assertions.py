@@ -70,8 +70,15 @@ def is_money_context(text):
 # S-B-09 reads the receive amount with Get Text and asserts a decimal point; S-E-06 pulls the row
 # text through Extract Price and asserts it is not None. Both are exactly what this gate wants, and
 # both were wrongly flagged when it matched on a hand-listed set of assertion keywords.
+# The `(?:\.\.\.\s+)?` is load-bearing and must match ANY_ASSERT_RE's. Without it a
+# `Page Should Contain Element` written on a CONTINUATION line escaped this filter while
+# ANY_ASSERT_RE (which always allowed the prefix) still credited it -- so an existence check
+# counted as a value assertion purely because of where it sat on the line. Measured 2026-11-09:
+# `Close Account Switcher` carries one as the argument of Run Keyword And Return Status, and the
+# moment that keyword entered `Navigate To Swap` as the drawer workaround it silently credited
+# TWELVE swap tests, five of which asserted no value whatsoever.
 EXISTENCE_RE = re.compile(
-    r"^\s*(Page Should Contain Element|Page Should Not Contain Element"
+    r"^\s*(?:\.\.\.\s+)?(Page Should Contain Element|Page Should Not Contain Element"
     r"|Wait Until Page Contains Element|Wait Until Page Does Not Contain Element"
     r"|Wait Until Element Is Visible|Wait Until Element Is Not Visible"
     r"|Element Should Be Visible|Element Should Not Be Visible)\b",

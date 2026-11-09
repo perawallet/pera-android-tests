@@ -9,6 +9,14 @@
 # removed that credit and showed what was always true: e.g. "Send Max Button Populates
 # Amount" only ever asserted that Next became enabled, never that the field took the
 # balance. These are real debt that was hidden, not debt this change created.
+#
+# 2026-11-09: five SwapFormTest entries left this file for real (S-B-02/04/05/07/08 now read the
+# pay field, the receive amount and the error text). The same day the gate itself was found to be
+# leaking: EXISTENCE_RE did not allow the `...` continuation prefix that ANY_ASSERT_RE always
+# allowed, so a `Page Should Contain Element` written as a continuation argument counted as a VALUE
+# assertion. `Close Account Switcher` carries one, and when the drawer workaround put that keyword
+# into `Navigate To Swap`, twelve swap tests silently dropped out of this file without a single
+# assertion being added. Seven of them are back below where they belong.
 EvmDappReviewTest::EVM-R2 Token Approval Review Warns On Unlimited Allowance  # 2 existence-only assertion(s)
 EvmDappReviewTest::EVM-R3 Review Opens Full Transaction Details  # 1 existence-only assertion(s)
 SendReceiveTest::Send Amount Entry Reaches Destination  # 7 existence-only assertion(s)
@@ -19,11 +27,6 @@ SendReceiveTest::Send Recipient Search Shows Own Account  # 9 existence-only ass
 SwapAssetConfigTest::S-D-04 Configuration Balance Preset Applies  # 7 existence-only assertion(s)
 SwapExecutionTest::S-G-01 Execute Real ALGO To USDC Swap On Mainnet  # 10 existence-only assertion(s)
 SwapExecutionTest::S-G-02 Confirmation Sheet Shows Quote Details  # 12 existence-only assertion(s)
-SwapFormTest::S-B-02 Invalid Amount Shows No Swap CTA  # 4 existence-only assertion(s)
-SwapFormTest::S-B-04 Zero Amount Shows No Swap CTA  # 4 existence-only assertion(s)
-SwapFormTest::S-B-05 Clearing Amount Clears Quote  # 5 existence-only assertion(s)
-SwapFormTest::S-B-07 Swap Button Appears With Valid Quote  # 4 existence-only assertion(s)
-SwapFormTest::S-B-08 Invalid Amount Shows Quote Error  # 4 existence-only assertion(s)
 SwapFundedTest::S-F-02 High Price Impact Warning For Large Amount  # 3 existence-only assertion(s)
 SwapProviderHistoryTest::S-E-01 Provider Row Shown With Quote  # 4 existence-only assertion(s)
 SwapProviderHistoryTest::S-E-02 Open Provider Sheet And Apply Auto  # 6 existence-only assertion(s)

@@ -99,8 +99,21 @@ Enter Pay Amount Produces A Quote
 
 Swap Button Appears With Valid Quote
     [Documentation]    S-B-07: once a quote is present, the Swap CTA renders/enables.
+    ...
+    ...                "A quote is present" has to mean a quote with a NUMBER in it. Ensure Quote Or
+    ...                Skip only waits for the receive-amount ELEMENT to exist, so a spinner stuck
+    ...                mid-fetch, an empty field or a quote of 0 all satisfied the precondition —
+    ...                and this case then proved the CTA appears with no valid quote behind it,
+    ...                which is the opposite of what it claims.
     Navigate To Swap
     Ensure Quote Or Skip    1
+    ${raw}=    Get Text    ${SWAP_RECEIVE_AMOUNT}
+    ${num}=    Extract First Number    ${raw}
+    Run Keyword If    $num is None    Fail
+    ...    Receive amount is not a readable number: "${raw}" — there is no valid quote for this case to test against.
+    Should Be True
+    ...    $num > 0
+    ...    Receive amount is ${num} — a valid quote must be greater than zero, so the CTA assertion would prove nothing.
     Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
     Safe Screenshot
 
@@ -185,31 +198,69 @@ Max Button Is Interactive
 
 Zero Amount Shows No Swap CTA
     [Documentation]    S-B-04: entering 0 yields no quote and the Swap CTA is not shown.
+    ...
+    ...                An absent CTA is also what an untouched form shows, so the CTA alone never
+    ...                separated "0 produced no quote" from "the 0 never reached the field". Two
+    ...                checks make it a real case: the field carries no non-zero digit, and — the
+    ...                money half — no live receive amount is left on the form.
     Navigate To Swap
     Clear Text    ${SWAP_PAY_INPUT}
     Input Text    ${SWAP_PAY_INPUT}    0
     Sleep    3s
+    ${typed}=    Get Text    ${SWAP_PAY_INPUT}
+    Should Match Regexp    ${typed}    ^[^1-9]*$
+    ...    msg=The pay input reads "${typed}" after typing 0 — it holds an amount this case never entered.
     Page Should Not Contain Element    ${SWAP_BUTTON}
+    ...    message=A Swap CTA is offered for a pay amount of 0.
+    Assert No Live Quote Value    a pay amount of 0
     Safe Screenshot
 
 Clearing Amount Clears Quote
     [Documentation]    S-B-05: after a quote, clearing the pay amount removes the quote/Swap CTA.
+    ...
+    ...                Both halves need a value. Before: the quote has to be a real number, or
+    ...                "cleared" is measured against nothing. After: the receive amount has to be
+    ...                gone or zero — a CTA that disappears while a stale quote stays on screen is
+    ...                exactly the defect this case exists to catch, and the CTA check alone could
+    ...                not see it.
     Navigate To Swap
     Ensure Quote Or Skip    1
     Wait Until Page Contains Element    ${SWAP_BUTTON}    timeout=30s
+    ${before_raw}=    Get Text    ${SWAP_RECEIVE_AMOUNT}
+    ${before}=    Extract First Number    ${before_raw}
+    Run Keyword If
+    ...    $before is None or $before <= 0
+    ...    Skip
+    ...    No readable quote to clear on this run (receive amount read "${before_raw}") — backend / liquidity, not an app defect.
     Clear Text    ${SWAP_PAY_INPUT}
     Sleep    2s
+    ${typed}=    Get Text    ${SWAP_PAY_INPUT}
+    Should Match Regexp
+    ...    ${typed}
+    ...    ^[^1-9]*$
+    ...    msg=The pay input still reads "${typed}" after Clear Text — the amount was never cleared, so everything below tests nothing.
     Page Should Not Contain Element    ${SWAP_BUTTON}
+    ...    message=The Swap CTA is still offered after the pay amount was cleared.
+    Assert No Live Quote Value    a cleared pay amount (the quote was ${before_raw})
     Safe Screenshot
 
 Invalid Amount Shows No Swap CTA
     [Documentation]    S-B-02: a non-numeric / malformed pay amount produces no quote, so the Swap CTA
     ...                is not shown (the input is numeric-only; garbage is filtered/ignored).
+    ...
+    ...                The claim is that the field FILTERS the garbage, and that is the half that was
+    ...                never checked: an absent CTA is also what an untouched form shows, so this case
+    ...                passed identically whether "abc" was filtered or never delivered.
     Navigate To Swap
     Clear Text    ${SWAP_PAY_INPUT}
     Input Text    ${SWAP_PAY_INPUT}    abc
     Sleep    3s
+    ${typed}=    Get Text    ${SWAP_PAY_INPUT}
+    Should Not Contain    ${typed}    abc
+    ...    The pay input kept the non-numeric text "${typed}" — a numeric-only amount field must filter it.
     Page Should Not Contain Element    ${SWAP_BUTTON}
+    ...    message=A Swap CTA is offered for a pay amount of "${typed}".
+    Assert No Live Quote Value    a non-numeric pay amount
     Safe Screenshot
 # ─── S-C Asset selection ─────────────────────────────────────────────────────
 
@@ -639,7 +690,13 @@ Invalid Amount Shows Quote Error
     ...    not ${err}
     ...    Skip
     ...    No quote-error surfaced for the large amount on this run (backend returned a quote).
-    Page Should Contain Element    ${SWAP_QUOTE_ERROR}
+    # Read the message. The element existing only proved an error SLOT rendered: an empty node, or
+    # one holding a spinner glyph, shipped the user a blank error and still passed this case.
+    ${err_text}=    Get Text    ${SWAP_QUOTE_ERROR}
+    Should Not Be Empty    ${err_text}
+    ...    The quote-error element rendered with nothing in it — the user is shown a blank error.
+    Should Match Regexp    ${err_text}    [A-Za-z]
+    ...    msg=The quote error reads "${err_text}" — a readable message has words in it.
     Safe Screenshot
 
 Verify Choose An Asset Empty State
@@ -720,6 +777,23 @@ Collect Account Balances
         Run Keyword If    $num is not None    Append To List    ${texts}    ${num}
     END
     RETURN    ${texts}
+
+Assert No Live Quote Value
+    [Documentation]    Assert the form is showing no spendable receive amount.
+    ...
+    ...                The negative amount cases (S-B-02 / S-B-04 / S-B-05) all used to assert only
+    ...                that the Swap CTA was absent. That misses the half that costs money: the CTA
+    ...                gone while a stale quote stays on screen. The receive element is allowed to be
+    ...                absent OR to hold a zero/unreadable value — what it may not hold is a positive
+    ...                number the user could act on.
+    [Arguments]    ${context}
+    ${absent}=    common.Element Is Absent    ${SWAP_RECEIVE_AMOUNT}
+    IF    not ${absent}
+        ${raw}=    Get Text    ${SWAP_RECEIVE_AMOUNT}
+        ${num}=    Extract First Number    ${raw}
+        Should Be True    $num is None or $num == 0
+        ...    The form still shows a live receive amount of "${raw}" for ${context}.
+    END
 
 Extract First Number
     [Documentation]    Pull the first number out of a display string, tolerating thousands
