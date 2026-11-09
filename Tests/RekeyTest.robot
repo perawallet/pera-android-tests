@@ -7,17 +7,19 @@ Documentation       Rekey — Android. Fund-free slice of the rekey module (prev
 ...
 ...                 ┌─ BLOCKED ON CI (ExcludeFromCI, whole suite) ─────────────────────────────┐
 ...                 Every running case reaches the rekey entry through Open Account Options Panel /
-...                 Open Rescan Rekeyed Flow (the account 'more' control) or, for REK-01, through the
-...                 add-account '+' — both sit behind the account-switcher drawer. On the redesigned
-...                 main staging build (bs://1688d7ed) that drawer regressed: it can no longer be
-...                 reliably dismissed, so the controls behind it are unreachable and the options panel
-...                 (account_options_header-title) never appears. Device-proven 2026-11-09 — all 11
-...                 running cases FAIL at the drawer, matching AccountsTest ACC-05/ACC-06 on the same
-...                 build. APP-SIDE drawer/gesture regression, not a test defect, not fixable in
-...                 testID-only scope. Same root cause as QuantumTest. UN-PARK (drop ExcludeFromCI from
-...                 Force Tags; the per-case needs-funded/needs-ledger/needs-rekeyed-account exclusions
-...                 then still stand) once the drawer gains a working dismiss primitive. Tracking:
-...                 PERA-6321.
+...                 Open Rescan Rekeyed Flow (the account 'more' control) or, for REK-01, the add '+' —
+...                 all behind the account-switcher drawer. SAME ROOT CAUSE as QuantumTest (2026-11-09):
+...                 the shared drawer oracle keyed on account_menu_add_account_button / pw_drawer_content,
+...                 which the app keeps MOUNTED when the 92%-width edge drawer closes, so Close Account
+...                 Switcher's relaunch fired on every call and bounced callers off-screen. The real
+...                 dismiss is a tap on the pw_drawer_gesture_surface sliver; a correct fix is on branch
+...                 fix/drawer-sliver-oracle-pending-build.
+...                 WHY STILL PARKED: the CI build bs://1688d7ed is STALE and has no
+...                 pw_drawer_gesture_surface in its a11y tree (AccountsTest ACC-04/05/06 time out), so
+...                 the fix cannot be verified here and would break drawer-dependent CI on this build.
+...                 NOT a testID-scope issue. UN-PARK: merge the branch + drop ExcludeFromCI (the per-case
+...                 needs-funded/needs-ledger/needs-rekeyed-account exclusions then still stand) once a
+...                 CURRENT staging build is available. Tracking: PERA-6321.
 ...                 └──────────────────────────────────────────────────────────────────────────┘
 
 Library             AppiumLibrary

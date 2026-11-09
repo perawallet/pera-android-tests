@@ -2,19 +2,21 @@
 Documentation       Quantum (post-quantum / Falcon-1024) accounts — Android.
 ...
 ...                 ┌─ BLOCKED ON CI (ExcludeFromCI, whole suite) ─────────────────────────────┐
-...                 Every case here reaches its subject through Open Add Account Screen, which
-...                 taps the add '+' INSIDE the account-switcher drawer. On the redesigned main
-...                 staging build (bs://1688d7ed) that drawer regressed: it can no longer be
-...                 reliably dismissed AND its internal '+' swallows synthetic taps. Device-proven
-...                 2026-11-09 — AccountsTest ACC-05 (drawer won't close) and ACC-06 (the '+' never
-...                 opens Add Account) both FAIL on this build, so all 5 cases below fail before they
-...                 reach anything quantum. This is an APP-SIDE drawer/gesture regression, not a test
-...                 defect, and not fixable in testID-only scope (the '+' already has a testID; the
-...                 tap is eaten by the gorhom gesture surface, and no ADD_ACCOUNT deeplink exists to
-...                 bypass it). The older EVM APK (bs://0c9f4a65) could swipe-close the drawer — the
-...                 redesign changed it. UN-PARK (drop ExcludeFromCI from Force Tags) the day the
-...                 drawer gains a working dismiss primitive or an add-account affordance/deeplink.
-...                 Tracking: PERA-6321.
+...                 Every case reaches its subject through Open Add Account Screen → the account-
+...                 switcher drawer. ROOT CAUSE (2026-11-09): the shared drawer open/closed oracle
+...                 keyed on account_menu_add_account_button / pw_drawer_content, which the app keeps
+...                 MOUNTED when the 92%-width edge drawer (PWDrawer) closes — so "is it open" was
+...                 always true and Close Account Switcher's relaunch fired on every call, bouncing
+...                 callers off-screen. The real dismiss is a tap on pw_drawer_gesture_surface (the
+...                 sliver), as the app's own green e2e suite does. A correct sliver-based fix is
+...                 written on branch fix/drawer-sliver-oracle-pending-build.
+...                 WHY STILL PARKED: the CI build bs://1688d7ed is STALE and has NO
+...                 pw_drawer_gesture_surface in its a11y tree (AccountsTest ACC-04/05/06 time out in
+...                 Tap Selector Until Drawer Open; a drawer-open source dump lacks it). It predates
+...                 the dismiss affordance the current app ships, so the fix cannot be verified here
+...                 and would break drawer-dependent CI if landed on this build. NOT a testID-scope
+...                 issue. UN-PARK: merge the branch + drop ExcludeFromCI once a CURRENT staging build
+...                 is available to verify against. Tracking: PERA-6321.
 ...                 └──────────────────────────────────────────────────────────────────────────┘
 ...
 ...                 Numbering follows QUANTUM-COVERAGE-PLAN.md. Rekey-to-quantum is NOT repeated
