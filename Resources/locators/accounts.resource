@@ -36,6 +36,19 @@ ${ACC_MENU_ADD_BUTTON}              xpath=//*[@resource-id='account_menu_add_acc
 # The drawer renamed the search trigger; keep the old id too so this works either way.
 ${ACC_MENU_SEARCH_BUTTON}           xpath=//*[@resource-id='account_drawer_search_button' or @content-desc='account_drawer_search_button' or @resource-id='account_menu_search_button' or @content-desc='account_menu_search_button']
 ${ACC_MENU_CLOSE_BUTTON}            xpath=//*[@resource-id='account_menu_close_button' or @content-desc='account_menu_close_button']
+# The drawer container + panel. WARNING: these are NOT reliable open/closed markers. The switcher
+# is a 92%-width EDGE drawer (app PWDrawer); when it closes the panel stays MOUNTED, so
+# pw_drawer_content / pw_drawer_panel (and account_menu_add_account_button) linger in the tree
+# either way. Keying "closed" on them reports a clean dismissal as a failure.
+${ACC_DRAWER_CONTENT}               xpath=//*[@resource-id='pw_drawer_content' or @content-desc='pw_drawer_content']
+${ACC_DRAWER_PANEL}                 xpath=//*[@resource-id='pw_drawer_panel' or @content-desc='pw_drawer_panel']
+# The ONLY honest open/closed marker, and the dismiss affordance. The drawer has no close control
+# and a pointerEvents=none scrim, so it is dismissed by TAPPING pw_drawer_gesture_surface — the 87px
+# sliver right of the panel, which carries a Gesture.Tap -> onClose while open (app PWDrawerGesture-
+# Surface, hasTapToClose=isOpen). The sliver renders ONLY while the drawer is open and leaves on
+# close. Open = tap the selector until it appears; closed = it is gone. Device-proven present on open
+# (swap.resource rc.3 probe), and the app's own green e2e suite dismisses with it (app.resource:41).
+${ACC_DRAWER_SLIVER}                xpath=//*[@resource-id='pw_drawer_gesture_surface' or @content-desc='pw_drawer_gesture_surface']
 # --- Add-account options screen ---
 # The first slot on Add Account is one of two entries, never both: a wallet that already has an HD
 # wallet is offered 'add account', one that does not is offered 'create universal wallet'

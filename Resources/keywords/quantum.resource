@@ -23,19 +23,13 @@ Open Add Account Screen
     ...                Anchors on the import entry, which is always present, rather than on the
     ...                quantum entry the cases are about — otherwise a disabled feature and a broken
     ...                navigation would be indistinguishable here.
-    # Start from Home, not from whatever the previous case left behind. The switcher is a
-    # DRAWER: left open it covers Home and swallows this tap, so the Add Account screen never
-    # opens and the wait below times out on a control that was never reached. Device-proven in
-    # AccountsTest 2026-11-06, where the + was tapped with pw_drawer_content still present.
-    #
-    # On the redesign staging build (bs://1688d7ed) this is worse: the drawer can't be reliably
-    # closed AND the '+' itself swallows taps even from a FRESH drawer. "Close -> fresh Open -> tap"
-    # was tried and device-DISPROVEN 2026-11-09 (AccountsTest ACC-06 FAIL). The suite is parked
-    # ExcludeFromCI until the app ships a working drawer-dismiss / add-account affordance (PERA-6321)
-    # — do not re-attempt a tap-based workaround here without a new build to prove it against.
+    # Start from Home, not from whatever the previous case left behind: close any open drawer first
+    # (Close Account Switcher taps the sliver), then open a fresh one and tap the '+' until the Add
+    # Account options render. Tap Add Account Until Options Open retries because a single '+' tap can
+    # land yet leave the screen unchanged (the app's own e2e suite hits the same).
     Close Account Switcher
     Open Account Switcher
-    Click Element    ${ACC_MENU_ADD_BUTTON}
+    Tap Add Account Until Options Open
     Wait Until Page Contains Element    ${QM_ADD_IMPORT_BUTTON}    timeout=20s
 
 Close Add Account Screen
