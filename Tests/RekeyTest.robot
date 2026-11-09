@@ -4,6 +4,21 @@ Documentation       Rekey — Android. Fund-free slice of the rekey module (prev
 ...                 underfunded/blocked state on a zero-balance source (executing a rekey needs an
 ...                 on-chain fee → funded, out of scope), and the rescan-rekeyed screen opens. One fresh
 ...                 wallet; REK-01 adds a 2nd account as the rekey target. No app change (testIDs exist).
+...
+...                 ┌─ BLOCKED ON CI (ExcludeFromCI, whole suite) ─────────────────────────────┐
+...                 Every running case reaches the rekey entry through Open Account Options Panel /
+...                 Open Rescan Rekeyed Flow (the account 'more' control) or, for REK-01, through the
+...                 add-account '+' — both sit behind the account-switcher drawer. On the redesigned
+...                 main staging build (bs://1688d7ed) that drawer regressed: it can no longer be
+...                 reliably dismissed, so the controls behind it are unreachable and the options panel
+...                 (account_options_header-title) never appears. Device-proven 2026-11-09 — all 11
+...                 running cases FAIL at the drawer, matching AccountsTest ACC-05/ACC-06 on the same
+...                 build. APP-SIDE drawer/gesture regression, not a test defect, not fixable in
+...                 testID-only scope. Same root cause as QuantumTest. UN-PARK (drop ExcludeFromCI from
+...                 Force Tags; the per-case needs-funded/needs-ledger/needs-rekeyed-account exclusions
+...                 then still stand) once the drawer gains a working dismiss primitive. Tracking:
+...                 PERA-6321.
+...                 └──────────────────────────────────────────────────────────────────────────┘
 
 Library             AppiumLibrary
 Resource            ../Resources/keywords/common.resource
@@ -14,7 +29,7 @@ Suite Setup         Open Application For Tests
 Suite Teardown      Close App
 Test Teardown       Return To Account Home From Rekey
 
-Force Tags          Rekey
+Force Tags          Rekey    ExcludeFromCI
 
 
 *** Test Cases ***

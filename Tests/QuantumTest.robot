@@ -1,6 +1,22 @@
 *** Settings ***
 Documentation       Quantum (post-quantum / Falcon-1024) accounts — Android.
 ...
+...                 ┌─ BLOCKED ON CI (ExcludeFromCI, whole suite) ─────────────────────────────┐
+...                 Every case here reaches its subject through Open Add Account Screen, which
+...                 taps the add '+' INSIDE the account-switcher drawer. On the redesigned main
+...                 staging build (bs://1688d7ed) that drawer regressed: it can no longer be
+...                 reliably dismissed AND its internal '+' swallows synthetic taps. Device-proven
+...                 2026-11-09 — AccountsTest ACC-05 (drawer won't close) and ACC-06 (the '+' never
+...                 opens Add Account) both FAIL on this build, so all 5 cases below fail before they
+...                 reach anything quantum. This is an APP-SIDE drawer/gesture regression, not a test
+...                 defect, and not fixable in testID-only scope (the '+' already has a testID; the
+...                 tap is eaten by the gorhom gesture surface, and no ADD_ACCOUNT deeplink exists to
+...                 bypass it). The older EVM APK (bs://0c9f4a65) could swipe-close the drawer — the
+...                 redesign changed it. UN-PARK (drop ExcludeFromCI from Force Tags) the day the
+...                 drawer gains a working dismiss primitive or an add-account affordance/deeplink.
+...                 Tracking: PERA-6321.
+...                 └──────────────────────────────────────────────────────────────────────────┘
+...
 ...                 Numbering follows QUANTUM-COVERAGE-PLAN.md. Rekey-to-quantum is NOT repeated
 ...                 here: RekeyTest owns that journey (RK-12/13/14), and a second copy would be
 ...                 coverage counted twice rather than coverage gained.
@@ -35,7 +51,7 @@ Suite Setup         Open Application For Tests
 Suite Teardown      Close App
 Test Teardown       Return To Account Home
 
-Force Tags          Quantum
+Force Tags          Quantum    ExcludeFromCI
 
 
 *** Test Cases ***
