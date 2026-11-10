@@ -492,11 +492,38 @@ Rescan For Rekeyed Accounts From Home
     Sleep    1s
     Wait Until Page Contains Element    ${SCAN_NEW_ADDRESSES_BUTTON}    timeout=30s
     Click Element    ${SCAN_NEW_ADDRESSES_BUTTON}
-    # A rescan that finds a rekeyed account shows the same selection screen → select + continue.
-    ${found}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${REKEYED_CONTINUE_BUTTON}    timeout=90s
-    Run Keyword If    ${found}    Pass Rekeyed Addresses Screen If Present
+    ${outcome}=    Wait For Scan Outcome
+    IF    '${outcome}' == 'rekeyed'
+        Pass Rekeyed Addresses Screen If Present
+    ELSE
+        Click Element    ${SCAN_ACCOUNTS_RESULT_PRIMARY}
+    END
     Safe Screenshot
+
+Wait For Scan Outcome
+    [Documentation]    Waits until "Scan new addresses" lands somewhere, and returns WHERE:
+    ...                'rekeyed' for the rekeyed-address selection screen, 'result' for the scan
+    ...                result screen. Fails if neither arrives.
+    ...
+    ...                Both are accepted because the two shapes belong to different builds: a scan
+    ...                now always ends on a result screen, where it used to drop straight onto the
+    ...                selection. Requiring ONE of them is the point. The previous version waited
+    ...                tolerantly for the selection screen and did nothing at all when it did not
+    ...                appear, so a scan that ended anywhere - including an error, or Home - still
+    ...                reported PASS. A rescan test that cannot fail is worse than no rescan test,
+    ...                because it is counted as coverage.
+    ...
+    ...                One Get Source per attempt rather than two element probes: a probe that
+    ...                misses pays the full implicit Appium timeout and has AppiumLibrary take a
+    ...                screenshot, and here one of the two MUST miss on every attempt.
+    FOR    ${i}    IN RANGE    45
+        ${src}=    Get Source
+        Return From Keyword If    'scan_accounts_result' in $src    result
+        Return From Keyword If    'import_rekeyed_addresses_continue_button' in $src    rekeyed
+        Sleep    2s
+    END
+    Fail
+    ...    The scan reached neither the rekeyed-address selection nor the scan result screen within 90s — it did not simply find nothing, it ended somewhere this keyword does not recognise.
 
 Scan For Rekeyed Accounts After Importing
     [Documentation]    iOS A-08-equivalent (scan-after-import): import a rekeyed account, then

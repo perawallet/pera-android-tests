@@ -151,6 +151,11 @@ ${REKEYED_ITEM_CHECKBOX_ANY}                xpath=//*[contains(@content-desc,'im
 ${MORE_BUTTON}                              xpath=//*[@resource-id='more_button' or @content-desc='more_button']
 ${SEE_WALLET_STRUCTURE_BUTTON}              xpath=//*[@content-desc='See wallet structure' or @text='See wallet structure']
 ${SCAN_NEW_ADDRESSES_BUTTON}                xpath=//*[@content-desc='Scan new addresses' or @text='Scan new addresses']
+# A scan now always ends on a result screen (ScanAccountsResultScreen, a PWResultView), whether it
+# found anything or not. PWResultView composes its buttons as `${testID}-primary`/`-secondary`, so
+# the id below is real even though that exact string appears nowhere in the app source.
+${SCAN_ACCOUNTS_RESULT}                     xpath=//*[@resource-id='scan_accounts_result' or @content-desc='scan_accounts_result']
+${SCAN_ACCOUNTS_RESULT_PRIMARY}             xpath=//*[@resource-id='scan_accounts_result-primary' or @content-desc='scan_accounts_result-primary']
 ${ADD_ACCOUNT_IMPORT_BUTTON}                xpath=//*[@resource-id='add_account_import_button' or @content-desc='add_account_import_button']
 
 # Algorand Secure Backup import
