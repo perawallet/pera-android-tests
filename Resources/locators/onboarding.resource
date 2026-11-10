@@ -20,13 +20,25 @@ ${TERMS_AGREE_BUTTON}                       xpath=//*[@resource-id='terms_agree_
 # Account naming
 ${ACCOUNT_NAME_INPUT}                       xpath=//*[@resource-id='name_account_name_input' or @content-desc='name_account_name_input']
 ${ACCOUNT_NAME_FINISH_BUTTON}               xpath=//*[@resource-id='name_account_finish_button' or @content-desc='name_account_finish_button']
+# NameAccountForm renders the clear icon as `value ? <PWTouchableIcon .../> : undefined`, so this
+# element's ABSENCE is the app's own statement that the field is empty - a better oracle than
+# reading the input back, which on Android returns the testID rather than the typed text.
+${ACCOUNT_NAME_CLEAR_BUTTON}                xpath=//*[@resource-id='name_account_clear_button' or @content-desc='name_account_clear_button']
+# The duplicate-name error has no testID of its own (NameAccountForm passes it to PWInput as
+# errorMessage), so match the sentence. A fragment, not the whole string: the copy is a full
+# sentence that a wording change would break without the behaviour changing.
+${ACCOUNT_NAME_TAKEN_ERROR}                 xpath=//*[contains(@text,'already have an account with this name')]
 ${TEST_ACCOUNT_NAME}                        Ashish
+${SECOND_ACCOUNT_NAME}                      Ashish Second
 
 # Wallet creation confirmation
 ${CONFETTI_ANIMATION}                       xpath=//*[@resource-id='confetti_animation' or @content-desc='confetti_animation']
 
 # Account home / menu
 ${ADD_ACCOUNT_BUTTON}                       xpath=//*[@resource-id='account_menu_add_account_button' or @content-desc='account_menu_add_account_button']
+# The first row of the AddAccountOptions step, and the one that actually builds the account.
+# add_account_add_button no longer creates anything - it pushes this step.
+${ADD_ACCOUNT_OPTIONS_MULTICHAIN_BUTTON}    xpath=//*[@resource-id='add_account_options_multichain_button' or @content-desc='add_account_options_multichain_button']
 ${ACCOUNT_SCREEN}                           xpath=//*[@resource-id='account_screen' or @content-desc='account_screen']
 ${ACCOUNT_SELECTION_BUTTON}                 xpath=//*[@resource-id='account_selection_button' or @content-desc='account_selection_button']
 

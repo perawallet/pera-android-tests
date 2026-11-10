@@ -367,6 +367,14 @@ Add Account To Wallet
     ...    Wait Until Page Contains Element    ${ACC_ADD_ADD_BUTTON}    timeout=15s
     IF    ${has_add}
         Click Element    ${ACC_ADD_ADD_BUTTON}
+        # Tolerant: builds from before the AddAccountOptions step go straight to naming. Nothing is
+        # asserted here, and the naming screen is still waited for below, so a tap that does not
+        # land fails there rather than passing quietly.
+        ${options}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ACC_ADD_OPTIONS_BUTTON}    timeout=12s
+        IF    ${options}
+            common.Tap Element Onscreen    ${ACC_ADD_OPTIONS_BUTTON}
+        END
     ELSE
         Wait Until Page Contains Element    ${ACC_ADD_CREATE_WALLET_BUTTON}    timeout=20s
         Click Element    ${ACC_ADD_CREATE_WALLET_BUTTON}

@@ -43,6 +43,10 @@ ${ACC_MENU_CLOSE_BUTTON}            xpath=//*[@resource-id='account_menu_close_b
 # account must accept whichever is showing.
 ${ACC_ADD_ADD_BUTTON}               xpath=//*[@resource-id='add_account_add_button' or @content-desc='add_account_add_button']
 ${ACC_ADD_CREATE_WALLET_BUTTON}     accessibility_id=add_account_create_universal_wallet_button
+# add_account_add_button stopped creating the account: it pushes an AddAccountOptions step whose
+# first row builds it. add_account_create_universal_wallet_button still creates directly, so only
+# the add_account_add_button branch needs this.
+${ACC_ADD_OPTIONS_BUTTON}           xpath=//*[@resource-id='add_account_options_multichain_button' or @content-desc='add_account_options_multichain_button']
 ${ACC_ADD_IMPORT_BUTTON}            xpath=//*[@resource-id='add_account_import_button' or @content-desc='add_account_import_button']
 ${ACC_ADD_WATCH_BUTTON}             xpath=//*[@resource-id='add_account_watch_button' or @content-desc='add_account_watch_button']
 ${ACC_ADD_SEE_OTHER_BUTTON}         xpath=//*[@resource-id='add_account_see_other_options_button' or @content-desc='add_account_see_other_options_button']

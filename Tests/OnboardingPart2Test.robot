@@ -54,3 +54,45 @@ Scan For Rekeyed Accounts When Skipped Earlier
     Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
     Click Element    ${IMPORT_WALLET_BUTTON}
     Scan For Rekeyed Accounts When Skipped Earlier
+
+Duplicate Account Name Is Refused
+    [Documentation]    A second account cannot take the name the first already uses: the app shows
+    ...                the name-taken error and keeps Finish disabled, then releases both once a
+    ...                free name is typed.
+    ...
+    ...                PARKED: ExcludeFromCI until a build newer than the duplicate-name gate. The
+    ...                naming screen in the build this suite runs against passes neither
+    ...                errorMessage nor isDisabled to NameAccountForm, so Finish is never disabled
+    ...                and no error can appear. Drop ExcludeFromCI once the suite runs a build
+    ...                whose onboarding NameAccountScreen computes isNameTaken.
+    [Tags]    Onboarding    regression    p1    severity:major    reliability:unverified    ExcludeFromCI
+    Open Naming Screen For A Second Account
+    Account Name Should Be Refused As Taken    ${TEST_ACCOUNT_NAME}
+    Account Name Should Be Accepted    ${SECOND_ACCOUNT_NAME}
+
+Duplicate Name Check Ignores Case And Padding
+    [Documentation]    The clash is on the normalised name, so a differently-cased, space-padded
+    ...                copy is refused too. Without this a user types " ashish " and gets a second
+    ...                account that reads as identical everywhere the name is shown.
+    ...
+    ...                PARKED for the same reason as Duplicate Account Name Is Refused.
+    [Tags]    Onboarding    regression    p2    severity:major    reliability:unverified    ExcludeFromCI
+    Open Naming Screen For A Second Account
+    Account Name Should Be Refused As Taken    ${SPACE}${SPACE}ashish${SPACE}${SPACE}
+
+Clear Button Empties The Account Name And Blocks Finish
+    [Documentation]    The clear icon empties the name field and Finish goes back to disabled, so
+    ...                an account cannot be created nameless.
+    ...
+    ...                PARKED: the clear icon itself is old, but Finish disabling on an empty name
+    ...                arrived with the same change as the duplicate-name gate, so this cannot pass
+    ...                on an older build either. Un-park with the two cases above.
+    [Tags]    Onboarding    regression    p2    severity:minor    reliability:unverified    ExcludeFromCI
+    Open Naming Screen For A Second Account
+    Type Account Name    ${SECOND_ACCOUNT_NAME}
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_CLEAR_BUTTON}    timeout=15s
+    Click Element    ${ACCOUNT_NAME_CLEAR_BUTTON}
+    # The clear icon is rendered only while the field has a value, so its disappearance is the
+    # app's own statement that the field is now empty.
+    Wait Until Page Does Not Contain Element    ${ACCOUNT_NAME_CLEAR_BUTTON}    timeout=10s
+    Expect Element    ${ACCOUNT_NAME_FINISH_BUTTON}    disabled    timeout=10s    retry_interval=1s

@@ -277,11 +277,65 @@ Add New Account To Existing Wallet
     ...                add_account_add_button is the create-new-account equivalent.)
     Create Wallet And Open Add Account Screen
     Click Element    ${ADD_ACCOUNT_ADD_BUTTON}
+    Pass Add Account Options Step If Present
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=60s
     Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
     Dismiss PIN Prompt If Showing
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
     Safe Screenshot
+
+Pass Add Account Options Step If Present
+    [Documentation]    "Add account" on the AddAccount screen no longer creates the account: its
+    ...                onPress pushes an AddAccountOptions step, and the first row of that step
+    ...                (add_account_options_multichain_button) is what builds the account and moves
+    ...                on to naming. Tapping Add and then waiting for the naming screen therefore
+    ...                waits for a screen that never arrives.
+    ...
+    ...                Tolerant on purpose, in the same shape as Pass Select Addresses Screen If
+    ...                Present: builds from before that step go straight to naming, and one suite
+    ...                that works across the rollout beats a flag day. It cannot hide a drifted id -
+    ...                nothing is asserted here, and every caller still has to reach the naming
+    ...                screen immediately afterwards, so a tap that does not land fails there.
+    ${present}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${ADD_ACCOUNT_OPTIONS_MULTICHAIN_BUTTON}    timeout=12s
+    Return From Keyword If    not ${present}
+    common.Tap Element Onscreen    ${ADD_ACCOUNT_OPTIONS_MULTICHAIN_BUTTON}
+
+Open Naming Screen For A Second Account
+    [Documentation]    Creates a wallet named ${TEST_ACCOUNT_NAME}, then adds a SECOND account to
+    ...                that same wallet and stops on its naming screen, so a test can work on a
+    ...                name the wallet already uses.
+    Create Wallet And Open Add Account Screen
+    Click Element    ${ADD_ACCOUNT_ADD_BUTTON}
+    Pass Add Account Options Step If Present
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=60s
+
+Type Account Name
+    [Documentation]    Replaces whatever the naming field holds with ${name}. The field arrives
+    ...                pre-filled with the app's own suggestion, so clearing first is not optional.
+    [Arguments]    ${name}
+    Clear Text    ${ACCOUNT_NAME_INPUT}
+    Input Text    ${ACCOUNT_NAME_INPUT}    ${name}
+
+Account Name Should Be Refused As Taken
+    [Documentation]    Proves the app REFUSES ${name}: the name-taken error shows AND Finish is
+    ...                disabled. Both halves matter - an error message that does not actually block
+    ...                the tap would still let a user end up with two accounts called the same
+    ...                thing, which is the failure this guards against, because the account picker
+    ...                is then the only thing standing between them and a send from the wrong one.
+    [Arguments]    ${name}
+    Type Account Name    ${name}
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_TAKEN_ERROR}    timeout=15s
+    Expect Element    ${ACCOUNT_NAME_FINISH_BUTTON}    disabled    timeout=10s    retry_interval=1s
+
+Account Name Should Be Accepted
+    [Documentation]    The complement of Account Name Should Be Refused As Taken: the error clears
+    ...                and Finish comes back. Without this the refusal test would also pass against
+    ...                a screen that refuses every name.
+    [Arguments]    ${name}
+    Type Account Name    ${name}
+    Wait Until Page Does Not Contain Element    ${ACCOUNT_NAME_TAKEN_ERROR}    timeout=10s
+    Expect Element    ${ACCOUNT_NAME_FINISH_BUTTON}    enabled    timeout=10s    retry_interval=1s
 
 Import Watch Account Via Direct Address
     [Documentation]    Adds a watch-only account using a direct Algorand address (no mnemonic):
