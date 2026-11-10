@@ -30,8 +30,19 @@
 # spendable figure in the field, the confirmation screen must show THIS amount and THIS
 # recipient before the slide is swiped, and the recipient row is chosen by its exact address
 # instead of whichever row came first. No app change was required.
+#
+# 2026-11-10 (3): S-D-04 and the two SwapExecution cases left. S-D-04 now reads the balance
+# field back after the 50% chip is pressed (the chip IS a write of "50" into that field:
+# BalancePercentageSection gives each preset onPress={() => onTextChange(String(preset))}).
+# S-G-02's "quote breakdown" turned out to be three xpath matches on the words "Rate",
+# "Minimum Received" and "Pera Fee" — static row LABELS that render whether or not a quote ever
+# arrived — so the values behind them are now read, and S-G-01 asserts the same before its drag
+# rather than after: that drag submits a REAL mainnet swap and is deliberately never retried.
+#
+# The two EvmDappReview entries are deliberately NOT being cleared. Reach EVM Transaction
+# Review calls `Skip If` when the review sheet is unreachable, and without the wc-harness and a
+# funded EVM account it is unreachable on every run — so both cases Skip, always. Giving them
+# assertions would remove them from this file without changing one executed line, which is
+# exactly the kind of green this gate exists to prevent. They stay until the harness exists.
 EvmDappReviewTest::EVM-R2 Token Approval Review Warns On Unlimited Allowance  # 2 existence-only assertion(s)
 EvmDappReviewTest::EVM-R3 Review Opens Full Transaction Details  # 1 existence-only assertion(s)
-SwapAssetConfigTest::S-D-04 Configuration Balance Preset Applies  # 7 existence-only assertion(s)
-SwapExecutionTest::S-G-01 Execute Real ALGO To USDC Swap On Mainnet  # 10 existence-only assertion(s)
-SwapExecutionTest::S-G-02 Confirmation Sheet Shows Quote Details  # 12 existence-only assertion(s)

@@ -420,11 +420,30 @@ Configuration Slippage Preset Applies
     Safe Screenshot
 
 Configuration Balance Preset Applies
-    [Documentation]    S-D-04: a balance-% preset chip is selectable; Apply closes the sheet.
+    [Documentation]    S-D-04: the 50% balance preset chip puts 50 in the balance-percentage field,
+    ...                and Apply closes the sheet.
+    ...
+    ...                It used to tap the chip and assert only that the sheet closed, which a chip
+    ...                wired to nothing passes. The chip is not a separate control from the field:
+    ...                BalancePercentageSection gives each preset
+    ...                onPress={() => onTextChange(String(preset))}, so pressing 50% IS a write of
+    ...                "50" into swap-config-balance-input — the same field S-D-07 reads back after
+    ...                typing into it. Reading it here asserts the press actually carried its
+    ...                percentage.
+    ...
+    ...                The resulting pay amount is balance-dependent (0 on an unfunded account), so
+    ...                as in S-D-07 the value asserted is the one the field holds, not the one it
+    ...                computes.
     Open Swap Configuration Sheet
     Wait Until Page Contains Element    accessibility_id=swap-config-balance-chip-50    timeout=10s
     Click Element    accessibility_id=swap-config-balance-chip-50
     Sleep    1s
+    ${held}=    Get Text    ${SWAP_CONFIG_BALANCE_INPUT}
+    ${pct}=    Extract First Number    ${held}
+    Should Be True    $pct is not None
+    ...    The balance field shows no readable percentage after the 50% chip was pressed: "${held}".
+    Should Be True    $pct == 50
+    ...    The 50% chip left the balance percentage at ${pct} — the chip did not apply its own value.
     Click Element    ${SWAP_CONFIG_APPLY}
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
     Safe Screenshot

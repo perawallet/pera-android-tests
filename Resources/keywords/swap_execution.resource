@@ -78,6 +78,10 @@ Execute Swap Via Slide
     ...                prefer a clean failure over any risk of double-spend.
     ...                (The in-slide check/lottie icons are raw testIDs -> Android resource-id only, so
     ...                they are NOT used as the signal.)
+    # Assert the deal BEFORE the drag. Afterwards the swap is submitted on MAINNET and a blank
+    # or zero quote discovered later has already cost real funds — and this keyword deliberately
+    # never retries the drag, so there is no second chance to check.
+    Assert Swap Confirmation States A Deal
     Drag Swap Slide
     # S-G-03: the executing state is transient — it only exists between the drag landing and the
     # sheet dismissing, so it has to be sampled here rather than in a case of its own. Giving it a
@@ -97,12 +101,38 @@ Execute Swap Via Slide
 Verify Swap Confirmation Details
     [Documentation]    Assert the Confirm Swap sheet renders the full quote breakdown (correct assets +
     ...                rate/min-received/fee rows + the slide control). Read-only — does NOT execute.
+    ...
+    ...                ${SWAP_CONFIRM_RATE}, ${SWAP_CONFIRM_MIN_RECEIVED} and ${SWAP_CONFIRM_PERA_FEE}
+    ...                are xpath matches on the words "Rate", "Minimum Received" and "Pera Fee" —
+    ...                the row LABELS, which are static strings in the layout. They render whether
+    ...                or not a quote ever arrived, so a sheet with three empty values passed this
+    ...                case exactly as a correct one did. The labels are still asserted (they prove
+    ...                the rows are laid out), but the deal itself is now read.
     Page Should Contain Element    ${SWAP_CONFIRM_HEADER}
     Page Should Contain Element    ${SWAP_CONFIRM_SLIDE}
     Page Should Contain Element    ${SWAP_CONFIRM_RATE}
     Page Should Contain Element    ${SWAP_CONFIRM_MIN_RECEIVED}
     Page Should Contain Element    ${SWAP_CONFIRM_PERA_FEE}
+    Assert Swap Confirmation States A Deal
     Safe Screenshot
+
+Assert Swap Confirmation States A Deal
+    [Documentation]    Assert the confirm sheet quotes a rate and a minimum received that is
+    ...                actually worth signing — the smallest set of values that must be true before
+    ...                any swap is executed.
+    ...
+    ...                Minimum received is the floor on what comes back; at 0 the swap authorises
+    ...                losing the whole input, which is the one outcome no case should ever slide
+    ...                past. Both testIDs sit on a PWText (DetailRow applies its testID to the
+    ...                VALUE text, not the row), so they read directly.
+    ${rate}=    Confirmation Value Should Be Present    ${SWAP_CONFIRM_RATE_VALUE}    Rate
+    ${min_raw}=    Confirmation Value Should Be Present    ${SWAP_CONFIRM_MIN_RECEIVED_VALUE}    Minimum received
+    ${min}=    Extract First Number    ${min_raw}
+    Should Be True    $min is not None
+    ...    Minimum received is not a readable number: "${min_raw}".
+    Should Be True
+    ...    $min > 0
+    ...    The confirmation sheet quotes a minimum received of ${min} — signing it would authorise losing the entire pay amount.
 
 Close Swap Confirmation Without Executing
     [Documentation]    Back out of the (non-dismissible) confirm sheet WITHOUT sliding — used by the
