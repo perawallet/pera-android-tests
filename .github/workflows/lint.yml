@@ -60,3 +60,13 @@ jobs:
       # Android-specific. Existing debt is tracked in scripts/tap_safety_baseline.txt.
       - name: Tap-safety gate (blocking)
         run: python3 scripts/check_tap_safety.py
+
+      # Structural dryrun over EVERY suite, parked ones INCLUDED. A dryrun executes nothing: it
+      # resolves imports and keyword names, so excluding ExcludeFromCI buys no speed and costs
+      # coverage. Parked cases are exactly the ones that rot unseen - nothing runs them for weeks,
+      # so a keyword renamed out from under them surfaces only on the day someone un-parks, which
+      # is the worst moment to discover it. The local pre-push hook ran this with
+      # --exclude ExcludeFromCI and CI did not run it at all, leaving 125 of 317 cases with no
+      # structural check anywhere.
+      - name: Structural dryrun, parked suites included (blocking)
+        run: python3 -m robot --dryrun --output NONE --report NONE --log NONE Tests/
