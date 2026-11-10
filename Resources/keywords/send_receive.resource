@@ -200,12 +200,43 @@ Enter Amount On Numpad
         Sleep    0.2s
     END
     Expect Element    ${SR_INPUT_NEXT_BUTTON}    enabled    timeout=5s    retry_interval=1s
+    # Next going enabled only proves SOME amount registered. Read the figure back: the keys are
+    # tapped by testID and the decimal is a differently-named key (numpad_key_decimal, not
+    # numpad_key_.), so a drift there types 0001 instead of 0.001 — a thousand-fold send that
+    # enables Next exactly the same way.
+    ${shown}=    Read Entered Amount
+    ${expected}=    Convert To Number    ${amount}
+    Should Be True    $shown is not None
+    ...    The amount screen shows no readable figure after typing ${amount}.
+    Should Be True
+    ...    abs($shown - $expected) < 1e-9
+    ...    The amount screen reads ${shown} after typing ${amount} — the send would not be for the amount this test entered.
 
 Tap Max Amount
     Dismiss Send Info Sheet
     Wait Until Page Contains Element    ${SR_INPUT_MAX_BUTTON}    timeout=10s
     Click Element    ${SR_INPUT_MAX_BUTTON}
     Expect Element    ${SR_INPUT_NEXT_BUTTON}    enabled    timeout=5s    retry_interval=1s
+    # The claim is "Max fills the amount from the available balance", and Next enabling is not
+    # that claim: a Max that filled nothing, or zero, would enable nothing and still pass here
+    # if the field were never read. No exact balance is asserted — the account is topped up by
+    # hand, so the stable, meaningful property is that Max put a spendable figure in the field.
+    ${shown}=    Read Entered Amount
+    Should Be True    $shown is not None
+    ...    The amount screen shows no readable figure after tapping Max.
+    Should Be True    $shown > 0
+    ...    Max left the send amount at ${shown} — it did not populate the field from the balance.
+
+Read Entered Amount
+    [Documentation]    Return the figure currently on the NumberPad screen as a number, or None.
+    ...
+    ...                Reads the DESCENDANT text of send_input_amount, not the element itself:
+    ...                that testID sits on the PWView wrapping the figure and carries an
+    ...                accessibilityLabel, so on Android it surfaces as a resource-id whose own
+    ...                text is empty while the digits sit in a Text node beneath it.
+    ${raw}=    Get Text    ${SR_INPUT_AMOUNT_TEXT}
+    ${num}=    Extract First Number    ${raw}
+    RETURN    ${num}
 
 Proceed To Destination
     Wait Until Page Contains Element    ${SR_INPUT_NEXT_BUTTON}    timeout=10s
@@ -220,20 +251,63 @@ Enter Recipient Address
     Safe Screenshot
 
 Select Own Account As Recipient
-    [Documentation]    Enters the account's own address (self-send) and taps its result row.
-    ...                Positional Tap for the bottom-sheet result row (see Select First Send Asset).
+    [Documentation]    Enters the account's own address (self-send) and taps the result row for
+    ...                THAT address. Positional Tap for the bottom-sheet result row (see Select
+    ...                First Send Asset).
+    ...
+    ...                It used to tap ${SR_ACCOUNT_RESULT_ROW_ANY} — the first row matching the
+    ...                account_result_row_ prefix, whatever account that was. A search that
+    ...                stopped filtering, or ranked another account first, would then send to
+    ...                whoever happened to be on top and every assertion in this file still
+    ...                passed. AddressSearchRow puts the FULL address in the row's testID, so the
+    ...                intended row is directly addressable and the destination is pinned at the
+    ...                point of the tap rather than hoped for afterwards.
     Enter Recipient Address    ${SR_SELF_ADDRESS}
-    Wait Until Page Contains Element    ${SR_ACCOUNT_RESULT_ROW_ANY}    timeout=15s
-    Tap    ${SR_ACCOUNT_RESULT_ROW_ANY}
+    ${row}=    Set Variable
+    ...    xpath=//*[@resource-id='account_result_row_${SR_SELF_ADDRESS}' or @content-desc='account_result_row_${SR_SELF_ADDRESS}']
+    Wait Until Page Contains Element    ${row}    timeout=15s
+    Tap    ${row}
 
 Reach Send Confirmation
     Wait Until Page Contains Element    ${SR_SEND_CONFIRM_SLIDE}    timeout=25s
+    Verify Send Confirmation Values    ${SR_SEND_AMOUNT}
     Safe Screenshot
+
+Verify Send Confirmation Values
+    [Documentation]    Assert the confirmation screen shows the amount this test entered and the
+    ...                recipient it chose — the last screen before a signature, and the one whose
+    ...                whole purpose is to state what is about to leave the account.
+    ...
+    ...                Until now this screen was asserted by the presence of its slide-to-confirm
+    ...                control alone, so a build that rendered the wrong amount, or a different
+    ...                recipient, signed it with every test green.
+    [Arguments]    ${expected_amount}
+    ${raw}=    Get Text    ${SR_CONFIRM_AMOUNT}
+    ${shown}=    Extract First Number    ${raw}
+    ${expected}=    Convert To Number    ${expected_amount}
+    Should Be True    $shown is not None
+    ...    The confirmation screen shows no readable amount — it reads "${raw}".
+    Should Be True    abs($shown - $expected) < 1e-9
+    ...    The confirmation screen is about to send ${shown}, not the ${expected_amount} this test entered.
+    # The recipient is shown as a name over the 5...5 truncation of the address, so match the
+    # first and last five characters rather than a longer prefix: the receive screen prints the
+    # address in full and asserts eight, which would fail here.
+    ${head}=    Get Substring    ${SR_SELF_ADDRESS}    0    5
+    ${tail}=    Get Substring    ${SR_SELF_ADDRESS}    -5
+    ${to_text}=    Get Text    ${SR_CONFIRM_RECIPIENT_TEXT}
+    Should Contain    ${to_text}    ${head}
+    ...    msg=The confirmation screen's recipient reads "${to_text}", which is not the address this test selected.
+    Should Contain    ${to_text}    ${tail}
+    ...    msg=The confirmation screen's recipient reads "${to_text}", which is not the address this test selected.
 
 Execute Send Via Slide
     [Documentation]    Drives the slide-to-confirm (a gesture-handler pan) by swiping the slider from
     ...                left to right, then verifies the Success screen — a real testnet transaction.
     Wait Until Page Contains Element    ${SR_SEND_CONFIRM_SLIDE}    timeout=25s
+    # Assert BEFORE the slide, not after: once the gesture completes the transaction is signed
+    # and broadcast, and a wrong amount or recipient discovered on the success screen has
+    # already cost real funds.
+    Verify Send Confirmation Values    ${SR_SEND_AMOUNT}
     ${loc}=    Get Element Location    ${SR_SEND_CONFIRM_SLIDE}
     ${size}=    Get Element Size    ${SR_SEND_CONFIRM_SLIDE}
     ${y}=    Evaluate    int($loc['y'] + $size['height'] / 2)

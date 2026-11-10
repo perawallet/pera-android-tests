@@ -1134,3 +1134,17 @@ Tap Until Screen Changes
     END
     Wait Until Page Contains Element    ${expected}    timeout=10s
     RETURN    ${True}
+
+Extract First Number
+    [Documentation]    Pull the first number out of a display string, tolerating thousands
+    ...                separators and a currency prefix. Returns None when there is none.
+    ...
+    ...                Lives here rather than beside the swap keywords that first needed it: the
+    ...                send flow has to read the figure it is about to sign, and importing swap
+    ...                from send_receive to borrow one string helper would be a nonsense dependency.
+    [Arguments]    ${raw}
+    # [.] rather than \. — a backslash does not survive the trip into Evaluate, and an
+    # unescaped dot matches a SPACE, so "Vestige V4 0.09" yielded "4 0" and crashed float().
+    ${num}=    Evaluate
+    ...    (lambda m: float(m.group(0).replace(',', '')) if m else None)(__import__('re').search(r'[0-9][0-9,]*(?:[.][0-9]+)?', r'''${raw}'''))
+    RETURN    ${num}

@@ -28,6 +28,11 @@ ${SR_ASSET_ROW_ANY}                     xpath=//*[starts-with(@content-desc,'ass
 ${SR_SEND_INFO_UNDERSTAND}              xpath=//*[@text='I Understand']
 ${SR_INPUT_NEXT_BUTTON}                 accessibility_id=send_input_next_button
 ${SR_INPUT_MAX_BUTTON}                  accessibility_id=send_input_max_button
+# The figure the user is about to send. send_input_amount sits on the PWView WRAPPING the
+# amount (InputScreen.tsx) and carries an accessibilityLabel, so on Android it surfaces as a
+# resource-id with the label - not the digits - in content-desc. The digits live in a Text
+# BELOW it, so read the descendant rather than the container, which has no text of its own.
+${SR_INPUT_AMOUNT_TEXT}                 xpath=//*[@resource-id='send_input_amount']//*[string-length(@text)>0]
 ${SR_INPUT_NOTE_BUTTON}                 accessibility_id=send_input_note_button
 # NumberPad keys: accessibility_id=numpad_key_<digit> | numpad_key_decimal | numpad_key_delete
 
@@ -38,6 +43,15 @@ ${SR_ACCOUNT_RESULT_ROW_ANY}            xpath=//*[starts-with(@content-desc,'acc
 
 # ─── Send: confirmation ──────────────────────────────────────────────────────
 ${SR_SEND_CONFIRM_SLIDE}                accessibility_id=send_confirm_button
+# Confirmation values. Unlike send_input_amount, send_confirm_amount lands on a TEXT node:
+# AssetAmount forwards it to CurrencyAmount, which spreads {...rest} onto a PWText in EVERY
+# render branch, never onto the container - so this reads directly with Get Text.
+${SR_CONFIRM_AMOUNT}                    xpath=//*[@resource-id='send_confirm_amount' or @content-desc='send_confirm_amount']
+# The recipient testID is on the touchable WRAPPING AddressDisplay, which renders the account
+# name plus the 5...5 truncated address beneath it, so read its descendant text. Scoped to the
+# recipient on purpose: this suite self-sends, so the sender row shows the SAME address and a
+# page-wide address match would pass even if the destination were wrong.
+${SR_CONFIRM_RECIPIENT_TEXT}            xpath=//*[@resource-id='send_confirm_recipient' or @content-desc='send_confirm_recipient']//*[string-length(@text)>0]
 ${SR_ARC59_CONFIRM_SLIDE}               accessibility_id=arc59_send_confirm_slide
 ${SR_ARC59_GO_BACK}                     accessibility_id=arc59_go_back_button
 ${SR_CLOSE_ACCOUNT_WARNING}             accessibility_id=close_account_warning

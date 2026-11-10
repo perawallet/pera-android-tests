@@ -22,13 +22,16 @@
 # read through Extract Price and asserted positive (new Assert Provider Row Quotes A Price),
 # the manual selection must actually change the row, and the price-impact warning must carry
 # words rather than render an empty slot. Fixed on BOTH platforms in the same shape.
+#
+# 2026-11-10 (2): the five SendReceive entries left — the money path, and the weakest place in
+# either repo. The app already carried every testID needed (send_input_amount,
+# send_confirm_amount, send_confirm_recipient, account_result_row_<full address>); the suite had
+# simply never read them. The amount typed on the NumberPad is now read back, Max must put a
+# spendable figure in the field, the confirmation screen must show THIS amount and THIS
+# recipient before the slide is swiped, and the recipient row is chosen by its exact address
+# instead of whichever row came first. No app change was required.
 EvmDappReviewTest::EVM-R2 Token Approval Review Warns On Unlimited Allowance  # 2 existence-only assertion(s)
 EvmDappReviewTest::EVM-R3 Review Opens Full Transaction Details  # 1 existence-only assertion(s)
-SendReceiveTest::Send Amount Entry Reaches Destination  # 7 existence-only assertion(s)
-SendReceiveTest::Send Max Button Populates Amount  # 5 existence-only assertion(s)
-SendReceiveTest::Send Money Executes On Testnet  # 11 existence-only assertion(s)
-SendReceiveTest::Send Reaches Confirmation Screen  # 10 existence-only assertion(s)
-SendReceiveTest::Send Recipient Search Shows Own Account  # 9 existence-only assertion(s)
 SwapAssetConfigTest::S-D-04 Configuration Balance Preset Applies  # 7 existence-only assertion(s)
 SwapExecutionTest::S-G-01 Execute Real ALGO To USDC Swap On Mainnet  # 10 existence-only assertion(s)
 SwapExecutionTest::S-G-02 Confirmation Sheet Shows Quote Details  # 12 existence-only assertion(s)
