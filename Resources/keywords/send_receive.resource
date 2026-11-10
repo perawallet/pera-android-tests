@@ -113,6 +113,7 @@ Open Receive Flow
     ...                not the QR SVG.
     Wait Until Page Contains Element    ${SR_RECEIVE_BUTTON}    timeout=30s
     Click Element    ${SR_RECEIVE_BUTTON}
+    Pass Chain Selection If Present    ${SR_RECEIVE_CHAIN_ALGORAND}    Receive
     ${on_account_sel}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SR_RECEIVE_ACCOUNT_ROW_ANY}    timeout=8s
     IF    ${on_account_sel}    Click Element    ${SR_RECEIVE_ACCOUNT_ROW_ANY}
@@ -150,6 +151,7 @@ Open Send Flow
     ...                tap doesn't land on the backdrop (which would dismiss the sheet).
     Wait Until Page Contains Element    ${SR_SEND_BUTTON}    timeout=30s
     Click Element    ${SR_SEND_BUTTON}
+    Pass Chain Selection If Present    ${SR_SEND_CHAIN_ALGORAND}    Send
     Wait Until Page Contains Element    ${SR_ASSET_ROW_ANY}    timeout=20s
     Sleep    1.5s
 
@@ -316,3 +318,23 @@ Execute Send Via Slide
     Swipe    start_x=${x1}    start_y=${y}    end_x=${x2}    end_y=${y}    duration=1500
     Wait Until Page Contains Element    ${SR_SUCCESS_DONE}    timeout=45s
     Safe Screenshot
+
+Pass Chain Selection If Present
+    [Documentation]    Both money flows gained a chain-picker first step: the navigator takes
+    ...                ChainSelection as its INITIAL route when needsChainSelection holds, which is
+    ...                `options.length > 1 || options.some(o => !o.isEnabled)` — true for a
+    ...                Universal wallet that merely LISTS an EVM chain, enabled or not. So Send
+    ...                stopped opening on asset selection and Receive stopped opening on the QR
+    ...                view, and every case in this suite would have timed out on its first step.
+    ...
+    ...                Algorand is pinned by chain id, never "the first row": this is a money flow,
+    ...                and picking whatever row happens to be on top could put the user - and the
+    ...                assertion - on an EVM chain. Tolerant, so builds without the step are
+    ...                unaffected; nothing is asserted here and the caller still has to reach its
+    ...                own next screen, so a tap that does not land fails there.
+    [Arguments]    ${algorand_row}    ${flow}
+    ${present}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${algorand_row}    timeout=10s
+    Return From Keyword If    not ${present}
+    common.Tap Element Onscreen    ${algorand_row}
+    Log    ${flow} flow: picked the Algorand chain on the chain-selection step.

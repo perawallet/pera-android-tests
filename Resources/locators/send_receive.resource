@@ -26,6 +26,16 @@ ${SR_ASSET_ROW_ANY}                     xpath=//*[starts-with(@content-desc,'ass
 # ─── Send: amount entry (NumberPad — no free-text field) ─────────────────────
 # Auto-opened transaction-info sheet that covers the NumberPad. No testID -> match by visible text.
 ${SR_SEND_INFO_UNDERSTAND}              xpath=//*[@text='I Understand']
+# A new first step in BOTH money flows: SendFundsRoutes and useReceiveFundsRoutes now choose
+# ChainSelection as the INITIAL route whenever `needsChainSelection(options)` holds, which is
+# `options.length > 1 || options.some(o => !o.isEnabled)` — true for a Universal wallet with any
+# EVM chain listed, enabled or not. So Send no longer opens on asset selection and Receive no
+# longer opens on the QR view.
+# ChainSelectionList composes `${testIDPrefix}_row_${chainId}`, and ALGORAND_CHAIN_ID is the
+# literal 'algorand'. Pinned to Algorand on purpose: tapping "whatever row is first" on a money
+# flow could pick an EVM chain and send on the wrong network.
+${SR_SEND_CHAIN_ALGORAND}               xpath=//*[@resource-id='send_chain_row_algorand' or @content-desc='send_chain_row_algorand']
+${SR_RECEIVE_CHAIN_ALGORAND}            xpath=//*[@resource-id='receive_chain_row_algorand' or @content-desc='receive_chain_row_algorand']
 ${SR_INPUT_NEXT_BUTTON}                 accessibility_id=send_input_next_button
 ${SR_INPUT_MAX_BUTTON}                  accessibility_id=send_input_max_button
 # The figure the user is about to send. MEASURED on device 2026-11-10 (Galaxy S24 / uiautomator2)

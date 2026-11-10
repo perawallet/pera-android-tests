@@ -8,6 +8,14 @@ Resource    ../variables/common.resource
 Resource    common.resource
 
 
+*** Variables ***
+# The only real seed these suites have. The re-import cases need A seed, not a funded one, and
+# nothing here spends - but this is the seed we hold, so it is the one they use. Same %{...=}
+# form as send_receive.resource; when it is unset the cases FAIL rather than skip, because a run
+# that was asked for them and silently did nothing is the failure mode this repo keeps hitting.
+${ONB_SEED_MNEMONIC}    %{SEND_TESTNET_MNEMONICS=}
+
+
 *** Keywords ***
 UI Should Prompt To Create Or Import Wallet
     [Documentation]    Verifies the welcome screen shows both wallet entry points.
@@ -610,3 +618,66 @@ Reveal Other Import Options If Hidden
     Return From Keyword If    not ${present}
     common.Tap Element Onscreen    ${IMPORT_OPTION_SEE_OTHER_BUTTON}
     Wait Until Page Does Not Contain Element    ${IMPORT_OPTION_SEE_OTHER_BUTTON}    timeout=15s
+
+Seed Mnemonic Must Be Available
+    [Documentation]    Fails loudly when SEND_TESTNET_MNEMONICS is unset, rather than typing an
+    ...                empty passphrase and blaming the app for the import that follows.
+    Should Not Be Empty
+    ...    ${ONB_SEED_MNEMONIC}
+    ...    SEND_TESTNET_MNEMONICS is not set — `set -a; source .test-secrets.env` before running the seed cases. Without it this case cannot import anything, and passing would mean nothing.
+
+Import The Seed Wallet From Welcome
+    [Documentation]    Fresh install -> Import -> recover an HD wallet from the seed -> Home.
+    Seed Mnemonic Must Be Available
+    Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=60s
+    Click Element    ${IMPORT_WALLET_BUTTON}
+    Select Recover Wallet Then Type    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
+    Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
+    Enter Mnemonic Words    ${ONB_SEED_MNEMONIC}
+    Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_BUTTON}
+    Finish Import And Reach Home
+
+Reimport The Seed Wallet From Add Account
+    [Documentation]    From Home, import the SAME seed again: Add account -> Import -> recover an
+    ...                HD wallet -> the same passphrase. Every address it derives is already held,
+    ...                which is the state the caller then asserts on.
+    Seed Mnemonic Must Be Available
+    Dismiss PIN Prompt If Showing
+    Dismiss Banners Carousel Modal If Present
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_BUTTON}    timeout=20s
+    Click Element    ${ADD_ACCOUNT_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_IMPORT_BUTTON}    timeout=20s
+    common.Tap Element Onscreen    ${ADD_ACCOUNT_IMPORT_BUTTON}
+    Select Recover Wallet Then Type    ${IMPORT_OPTIONS_HD_WALLET_BUTTON}
+    Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
+    Enter Mnemonic Words    ${ONB_SEED_MNEMONIC}
+    Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_BUTTON}
+
+Open HD Wallet Picker With Two Wallets
+    [Documentation]    Creates a wallet, imports the seed as a SECOND one, then asks for another
+    ...                account. With two seeds held the app must ASK which one to derive from
+    ...                (useAddAccountOptionsScreen: hasMultipleHdSeeds -> push SelectHDWallet)
+    ...                instead of auto-selecting, which is what it does for a single wallet.
+    User Should Be Able To Create A New Wallet
+    Dismiss PIN Prompt If Showing
+    Dismiss Banners Carousel Modal If Present
+    Import The Seed Wallet From Add Account
+    Dismiss PIN Prompt If Showing
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_BUTTON}    timeout=20s
+    Click Element    ${ADD_ACCOUNT_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_ADD_BUTTON}    timeout=20s
+    Click Element    ${ADD_ACCOUNT_ADD_BUTTON}
+    Pass Add Account Options Step If Present
+
+Import The Seed Wallet From Add Account
+    [Documentation]    Adds the seed wallet as a second HD wallet beside one already held.
+    Reimport The Seed Wallet From Add Account
+    Pass Select Addresses Screen If Present
+    Pass Rekeyed Addresses Screen If Present
+    Run Keyword And Ignore Error    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s

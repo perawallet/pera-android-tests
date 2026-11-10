@@ -96,3 +96,45 @@ Clear Button Empties The Account Name And Blocks Finish
     # app's own statement that the field is now empty.
     Wait Until Page Does Not Contain Element    ${ACCOUNT_NAME_CLEAR_BUTTON}    timeout=10s
     Expect Element    ${ACCOUNT_NAME_FINISH_BUTTON}    disabled    timeout=10s    retry_interval=1s
+
+Reimporting A Wallet Already In Pera Says So
+    [Documentation]    Importing the same seed twice must land on "Already in your wallet" rather
+    ...                than offering a list of addresses to add again. Without this the user is
+    ...                shown an import they cannot complete, or worse, a duplicate of an account
+    ...                they already hold.
+    ...
+    ...                Asserts the TITLE, which has read the same since long before the build this
+    ...                suite runs against — so unlike the button-label case below, this one is live.
+    ...                Device-verified on the current build. ExcludeFromCI only because it needs
+    ...                SEND_TESTNET_MNEMONICS, which CI does not hold — not because it is unproven.
+    [Tags]    Onboarding    regression    p1    severity:major    reliability:stable    ExcludeFromCI    needs-seed
+    Import The Seed Wallet From Welcome
+    Reimport The Seed Wallet From Add Account
+    Wait Until Page Contains Element    ${IMPORT_ALL_IMPORTED_TITLE}    timeout=90s
+
+Nothing Left To Import Offers Go To Wallet Instead
+    [Documentation]    On that same screen the action must read "Go to wallet", not "Import
+    ...                accounts": there is nothing to import, so an Import button is a dead end.
+    ...
+    ...                PARKED: ExcludeFromCI until a build carrying the relabel. The build this
+    ...                suite runs against still titles the button from import_button, so the case
+    ...                would fail for the build's age rather than for a defect. Un-park together
+    ...                with the naming cases in OnboardingPart2Test.
+    [Tags]    Onboarding    regression    p2    severity:minor    reliability:unverified    ExcludeFromCI    needs-seed
+    Import The Seed Wallet From Welcome
+    Reimport The Seed Wallet From Add Account
+    Wait Until Page Contains Element    ${IMPORT_ALL_IMPORTED_TITLE}    timeout=90s
+    Page Should Contain Element    ${IMPORT_GO_TO_WALLET_LABEL}
+
+Two Wallets Make The App Ask Which One To Derive From
+    [Documentation]    Holding two HD seeds, asking for another account must open the wallet
+    ...                picker. With one wallet the screen auto-selects and renders nothing, so the
+    ...                picker appearing is the whole assertion: the alternative is the app quietly
+    ...                deriving the account from a seed the user did not choose.
+    ...
+    ...                PARKED: ExcludeFromCI until a build where Add Account reaches the picker.
+    ...                In the build this suite runs against SelectHDWallet is reachable only from
+    ...                the Pera Card flow, so this would fail for the route not existing yet.
+    [Tags]    Onboarding    regression    p1    severity:major    reliability:unverified    ExcludeFromCI    needs-seed
+    Open HD Wallet Picker With Two Wallets
+    Wait Until Page Contains Element    ${SELECT_HD_WALLET_CREATE_NEW}    timeout=60s

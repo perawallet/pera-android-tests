@@ -167,6 +167,17 @@ ${ADD_ACCOUNT_IMPORT_BUTTON}                xpath=//*[@resource-id='add_account_
 ${BACKUP_FILE_UPLOAD_BUTTON}                xpath=//android.view.ViewGroup[contains(@resource-id,":id/fileUploadView")]
 ${SELECT_ALL_CHECKBOX}                      xpath=//*[@resource-id='import_select_addresses_select_all_checkbox' or @content-desc='import_select_addresses_select_all_checkbox']
 ${IMPORT_SELECT_CONTINUE_BUTTON}            xpath=//*[@resource-id='import_select_addresses_continue_button' or @content-desc='import_select_addresses_continue_button']
+# Re-importing a wallet every address of which is already held. The EmptyView title is the
+# build-stable half of this screen: the copy has read "Already in your wallet" since long before
+# the current build, while the BUTTON's label only became "Go to wallet" later - hence two
+# locators and two cases, so the stable behaviour is not parked behind the new wording.
+${IMPORT_ALL_IMPORTED_TITLE}                xpath=//*[@text='Already in your wallet' or @content-desc='Already in your wallet']
+${IMPORT_GO_TO_WALLET_LABEL}                xpath=//*[@text='Go to wallet' or @content-desc='Go to wallet']
+# Shown only when the user holds MORE THAN ONE HD seed: with a single wallet the screen
+# auto-selects it and renders nothing (`isAutoSelecting`). So this element appearing is the
+# assertion - it means the app ASKED which wallet the new account should come from instead of
+# silently deriving it from whichever seed it picked.
+${SELECT_HD_WALLET_CREATE_NEW}              xpath=//*[@resource-id='select_hd_wallet_create_new' or @content-desc='select_hd_wallet_create_new']
 # Per-address checkbox on the "Select addresses to add" screen (selecting it enables Continue).
 ${IMPORT_SELECT_ITEM_CHECKBOX_ANY}          xpath=//*[contains(@content-desc,'import_select_addresses_item_checkbox_') or contains(@name,'import_select_addresses_item_checkbox_')]
 
