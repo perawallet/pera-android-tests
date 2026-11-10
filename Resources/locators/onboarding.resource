@@ -30,6 +30,7 @@ ${ACCOUNT_NAME_CLEAR_BUTTON}                xpath=//*[@resource-id='name_account
 ${ACCOUNT_NAME_TAKEN_ERROR}                 xpath=//*[contains(@text,'already have an account with this name')]
 ${TEST_ACCOUNT_NAME}                        Ashish
 ${SECOND_ACCOUNT_NAME}                      Ashish Second
+${THIRD_ACCOUNT_NAME}                       Ashish Third
 
 # Wallet creation confirmation
 ${CONFETTI_ANIMATION}                       xpath=//*[@resource-id='confetti_animation' or @content-desc='confetti_animation']
@@ -44,6 +45,11 @@ ${ACCOUNT_SELECTION_BUTTON}                 xpath=//*[@resource-id='account_sele
 
 # PIN security prompt (appears ~3s after wallet creation, covers Home)
 ${STAGING_BUNDLE_ID}                        %{APP_PACKAGE=com.algorand.perarn.staging}
+# The prompt's own container, so the dismissal can prove the sheet is GONE rather than that a tap
+# was issued at it. Measured on the current-main build: both this and the account drawer were
+# still on screen after the old dismissal returned, and together they swallowed every later tab
+# tap - which is how the entire funded suite came to fail in setup on a step that looked unrelated.
+${PIN_PROMPT_CONTAINER}                     xpath=//*[@resource-id='pin_security_prompt' or @content-desc='pin_security_prompt']
 ${PIN_DONT_ASK_BUTTON}                      xpath=//*[@resource-id='pin_security_prompt_dont_ask_button' or @content-desc='pin_security_prompt_dont_ask_button']
 # Promo "banners carousel" modal — a remote-config announcement that pops full-screen over Home
 # after the first wallet creation (v7.0.2+). Covers account_selection_button, so the Home wait times

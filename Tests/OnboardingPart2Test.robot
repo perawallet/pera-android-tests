@@ -60,34 +60,45 @@ Duplicate Account Name Is Refused
     ...                the name-taken error and keeps Finish disabled, then releases both once a
     ...                free name is typed.
     ...
-    ...                PARKED: ExcludeFromCI until a build newer than the duplicate-name gate. The
-    ...                naming screen in the build this suite runs against passes neither
-    ...                errorMessage nor isDisabled to NameAccountForm, so Finish is never disabled
-    ...                and no error can appear. Drop ExcludeFromCI once the suite runs a build
-    ...                whose onboarding NameAccountScreen computes isNameTaken.
-    [Tags]    Onboarding    regression    p1    severity:major    reliability:unverified    ExcludeFromCI
+    ...                Device-verified on current main (app 00aa6d037). ExcludeFromCI STAYS: CI
+    ...                pins a build that predates the duplicate-name gate, where this would fail
+    ...                for the build's age rather than for a defect. Drop it when CI's pinned
+    ...                build moves past that change.
+    [Tags]    Onboarding    regression    p1    severity:major    reliability:stable    ExcludeFromCI
+    # The name has to be held by ANOTHER account, so it is given to one and then typed on the
+    # next. Typing the name of the account being named proves nothing: isTakenByAnother exempts
+    # an account's own stored name on purpose, so the app accepts it and the test would read that
+    # correct behaviour as a missing guard. Device-measured — the first version did exactly that.
     Open Naming Screen For A Second Account
-    Account Name Should Be Refused As Taken    ${TEST_ACCOUNT_NAME}
-    Account Name Should Be Accepted    ${SECOND_ACCOUNT_NAME}
+    Name This Account And Finish    ${SECOND_ACCOUNT_NAME}
+    Open Naming Screen For Another Account
+    Account Name Should Be Refused As Taken    ${SECOND_ACCOUNT_NAME}
+    Account Name Should Be Accepted    ${THIRD_ACCOUNT_NAME}
 
 Duplicate Name Check Ignores Case And Padding
     [Documentation]    The clash is on the normalised name, so a differently-cased, space-padded
     ...                copy is refused too. Without this a user types " ashish " and gets a second
     ...                account that reads as identical everywhere the name is shown.
     ...
-    ...                PARKED for the same reason as Duplicate Account Name Is Refused.
-    [Tags]    Onboarding    regression    p2    severity:major    reliability:unverified    ExcludeFromCI
+    ...                Device-verified on current main (app 00aa6d037). ExcludeFromCI STAYS: CI
+    ...                pins a build that predates the duplicate-name gate, where this would fail
+    ...                for the build's age rather than for a defect. Drop it when CI's pinned
+    ...                build moves past that change.
+    [Tags]    Onboarding    regression    p2    severity:major    reliability:stable    ExcludeFromCI
     Open Naming Screen For A Second Account
-    Account Name Should Be Refused As Taken    ${SPACE}${SPACE}ashish${SPACE}${SPACE}
+    Name This Account And Finish    ${SECOND_ACCOUNT_NAME}
+    Open Naming Screen For Another Account
+    Account Name Should Be Refused As Taken    ${SPACE}${SPACE}ashish second${SPACE}${SPACE}
 
 Clear Button Empties The Account Name And Blocks Finish
     [Documentation]    The clear icon empties the name field and Finish goes back to disabled, so
     ...                an account cannot be created nameless.
     ...
-    ...                PARKED: the clear icon itself is old, but Finish disabling on an empty name
-    ...                arrived with the same change as the duplicate-name gate, so this cannot pass
-    ...                on an older build either. Un-park with the two cases above.
-    [Tags]    Onboarding    regression    p2    severity:minor    reliability:unverified    ExcludeFromCI
+    ...                Device-verified on current main (app 00aa6d037). ExcludeFromCI STAYS: CI
+    ...                pins a build that predates the duplicate-name gate, where this would fail
+    ...                for the build's age rather than for a defect. Drop it when CI's pinned
+    ...                build moves past that change.
+    [Tags]    Onboarding    regression    p2    severity:minor    reliability:stable    ExcludeFromCI
     Open Naming Screen For A Second Account
     Type Account Name    ${SECOND_ACCOUNT_NAME}
     Wait Until Page Contains Element    ${ACCOUNT_NAME_CLEAR_BUTTON}    timeout=15s

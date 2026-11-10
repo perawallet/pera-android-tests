@@ -177,18 +177,38 @@ Scroll Settings List Down
 
 Dismiss PIN Prompt If Showing
     [Documentation]    The "Increase your security with a PIN" prompt covers Home ~3s after wallet
-    ...                creation. Tap "Don't ask again" if present (persists across relaunches).
-    ${shown}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${PIN_DONT_ASK_BUTTON}    timeout=20s
-    Run Keyword If    ${shown}    Click Element    ${PIN_DONT_ASK_BUTTON}
-    Run Keyword If    ${shown}    Sleep    1s
+    ...                creation. Tap "Don't ask again" (it persists across relaunches).
+    ...
+    ...                Tap Element Onscreen, never Click Element: the prompt is a bottom sheet and
+    ...                its buttons can sit below the viewport, where Appium still reports them
+    ...                clickable. A plain Click then lands on the system navigation bar, presses
+    ...                HOME, and the prompt is still standing when the app returns - sometimes with
+    ...                the account drawer opened by the stray tap on the way.
+    ...
+    ...                Proves its own work. Device dump on the current-main build showed
+    ...                pin_security_prompt AND pw_drawer_panel both still present after the old
+    ...                version returned "successfully"; they swallowed every later tab tap, so the
+    ...                whole funded suite failed at Menu -> Settings, a step with nothing wrong
+    ...                with it. A dismissal that cannot tell a tap from a dismissal is worse than
+    ...                none, because the failure surfaces somewhere unrelated.
+    FOR    ${attempt}    IN RANGE    3
+        ${shown}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${PIN_DONT_ASK_BUTTON}    timeout=20s
+        Return From Keyword If    not ${shown}
+        common.Tap Element Onscreen    ${PIN_DONT_ASK_BUTTON}
+        Sleep    1s
+        ${gone}=    Run Keyword And Return Status
+        ...    Wait Until Page Does Not Contain Element    ${PIN_PROMPT_CONTAINER}    timeout=6s
+        Return From Keyword If    ${gone}
+    END
+    Fail
+    ...    The PIN prompt is still on screen after three dismissal attempts. Everything after this point taps through it, so the next failure would have been reported against an unrelated screen.
 
 Create Wallet And Open Add Account Screen
     [Documentation]    Creates a fresh wallet, lands Home, then opens the AddAccount screen via the
     ...                account menu. Ends with the "See Other Options" button visible.
     User Should Be Able To Create A New Wallet
-    Dismiss PIN Prompt If Showing
-    Dismiss Banners Carousel Modal If Present
+    Settle First-Run Overlays
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
     Click Element    ${ACCOUNT_SELECTION_BUTTON}
     Wait Until Page Contains Element    ${ADD_ACCOUNT_BUTTON}    timeout=15s
@@ -681,3 +701,47 @@ Import The Seed Wallet From Add Account
     Pass Select Addresses Screen If Present
     Pass Rekeyed Addresses Screen If Present
     Run Keyword And Ignore Error    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+
+Settle First-Run Overlays
+    [Documentation]    Clears every first-run overlay that stands up AFTER a wallet is created, not
+    ...                just the PIN prompt.
+    ...
+    ...                The suites already swept overlays when the app was opened, which is too
+    ...                early: the analytics consent prompt and the PIN prompt both arrive once a
+    ...                wallet exists. A device dump on the current-main build caught
+    ...                analytics_consent_prompt standing over the account drawer, and then
+    ...                pin_security_prompt after it - so a tap meant for the Menu tab or for Add
+    ...                Account hit a prompt instead, and the failure was reported against
+    ...                menu_settings_button and add_account_see_other_options_button, neither of
+    ...                which had anything wrong with them. Dismiss Analytics Consent If Present
+    ...                already documents this exact symptom from an earlier release; it simply was
+    ...                not called on this path.
+    Run Keyword And Ignore Error    common.Dismiss Analytics Consent If Present
+    Dismiss PIN Prompt If Showing
+    Run Keyword And Ignore Error    common.Dismiss Blocking Overlays
+    Dismiss Banners Carousel Modal If Present
+
+Open Naming Screen For Another Account
+    [Documentation]    From Home, add one more account to the current wallet and stop on its naming
+    ...                screen. Unlike Open Naming Screen For A Second Account this creates no
+    ...                wallet, so a caller can reach a THIRD naming screen with two accounts
+    ...                already stored.
+    Settle First-Run Overlays
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
+    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_BUTTON}    timeout=20s
+    Click Element    ${ADD_ACCOUNT_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_ADD_BUTTON}    timeout=20s
+    Click Element    ${ADD_ACCOUNT_ADD_BUTTON}
+    Pass Add Account Options Step If Present
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=60s
+
+Name This Account And Finish
+    [Documentation]    Names the account on screen ${name} and completes creation, so that name is
+    ...                afterwards held by an account OTHER than the next one being named.
+    [Arguments]    ${name}
+    Type Account Name    ${name}
+    Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=20s
+    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    Settle First-Run Overlays
+    Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s

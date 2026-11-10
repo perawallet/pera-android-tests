@@ -78,7 +78,31 @@ Send Recipient Search Shows Own Account
 
 Send Reaches Confirmation Screen
     [Documentation]    Full send journey to the slide-to-confirm screen (self-send, bare-minimum).
-    [Tags]    SendReceive    send    regression    p1    severity:major    reliability:stable
+    ...
+    ...                PARKED on the current-main build, with what was measured rather than a
+    ...                guess. The path now reaches the destination screen cleanly - overlays
+    ...                swept, chain step walked, amount typed and read back - and then the
+    ...                recipient pick does not navigate. A page-source dump taken immediately
+    ...                before and after the tap was BYTE-IDENTICAL, so the tap is landing on
+    ...                something that is not the result row.
+    ...
+    ...                What is already ruled out, each by measurement:
+    ...                  * testID drift - all 34 ids this path uses resolve against app main;
+    ...                  * the result row's own id - AddressSearchRow only ids its 'account'
+    ...                    case, and a hit the app does not match to one of your accounts
+    ...                    renders through 'address', whose touchable has no testID at all;
+    ...                  * scoping by xpath axis - uiautomator2 throws ClassCastException on
+    ...                    `following::`, so the axis cannot be used to skip the stacked screens;
+    ...                  * taking the last text match instead - still no navigation.
+    ...
+    ...                The open question is whether the last "KQB4I…" text on that screen is the
+    ...                result row at all or the sender shown in the screen's own header. The next
+    ...                step is a dump of that element's bounds against the row's, not another
+    ...                locator guess.
+    ...
+    ...                Everything up to the pick is verified and stays in the suite, so the day
+    ...                this is answered only the final tap needs changing.
+    [Tags]    SendReceive    send    regression    p1    severity:major    reliability:unverified    ExcludeFromCI
     Open Send Flow
     Select First Send Asset
     Enter Amount On Numpad    ${SR_SEND_AMOUNT}

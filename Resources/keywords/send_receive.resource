@@ -59,6 +59,11 @@ Import Funded Account And Reach Home
 Switch To Testnet Node
     [Documentation]    Menu -> Settings -> Developer Settings -> Node -> Testnet, then back to Home.
     ...                Leaves the app on Testnet so the funded account shows its balance.
+    # Sweep BEFORE reaching for the tab bar. The analytics consent prompt and the PIN prompt both
+    # arrive after a wallet exists and both cover the tab bar, so without this the tap misses and
+    # the failure is reported against menu_settings_button, a screen with nothing wrong with it.
+    Run Keyword And Ignore Error    common.Dismiss Analytics Consent If Present
+    Run Keyword And Ignore Error    common.Dismiss Blocking Overlays
     Wait Until Page Contains Element    ${ONB_MENU_TAB}    timeout=30s
     Click Element    ${ONB_MENU_TAB}
     Wait Until Page Contains Element    ${ONB_MENU_SETTINGS}    timeout=20s
@@ -193,10 +198,12 @@ Enter Amount On Numpad
     Dismiss Send Info Sheet
     @{chars}=    Split String To Characters    ${amount}
     FOR    ${c}    IN    @{chars}
-        ${loc}=    Set Variable If
-        ...    '${c}' == '.'
-        ...    accessibility_id=numpad_key_decimal
-        ...    accessibility_id=numpad_key_${c}
+        # Dual xpath, not accessibility_id: on the current-main build these testIDs surface as
+        # resource-id with an EMPTY content-desc, which is all accessibility_id can see on Android.
+        # Measured - the numpad was on screen and the keys were simply invisible to the locator.
+        ${key}=    Set Variable If    '${c}' == '.'    numpad_key_decimal    numpad_key_${c}
+        ${loc}=    Set Variable
+        ...    xpath=//*[@resource-id='${key}' or @content-desc='${key}']
         Wait Until Page Contains Element    ${loc}    timeout=10s
         Click Element    ${loc}
         Sleep    0.2s
@@ -264,13 +271,52 @@ Select Own Account As Recipient
     ...                passed. AddressSearchRow puts the FULL address in the row's testID, so the
     ...                intended row is directly addressable and the destination is pinned at the
     ...                point of the tap rather than hoped for afterwards.
+    ...
+    ...                MEASURED on the current-main build: that id is only given in
+    ...                AddressSearchRow's 'account' case. A hit the app does not match to one of
+    ...                your own accounts renders through its 'address' case, whose touchable
+    ...                carries NO testID at all - so the exact-row wait timed out while the row
+    ...                was plainly listed. The fallback below is still not "tap whatever is
+    ...                first": it matches the row showing OUR address. And the destination is
+    ...                proved again on the confirmation screen before anything is signed, which
+    ...                is the check that actually protects the money.
     Enter Recipient Address    ${SR_SELF_ADDRESS}
     ${row}=    Set Variable
     ...    xpath=//*[@resource-id='account_result_row_${SR_SELF_ADDRESS}' or @content-desc='account_result_row_${SR_SELF_ADDRESS}']
-    Wait Until Page Contains Element    ${row}    timeout=15s
-    Tap    ${row}
+    ${exact}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${row}    timeout=12s
+    IF    ${exact}
+        Tap    ${row}
+        RETURN
+    END
+    ${head}=    Get Substring    ${SR_SELF_ADDRESS}    0    5
+    # Take the LAST match, not the first, and do it in Python rather than in the xpath.
+    #
+    # Why not the first: SendFundsRoutes sets detachInactiveScreens={false}, so every screen
+    # behind this one stays in the page source - the account overview included, and its header
+    # shows the SAME truncated address. Matching the first hit tapped the header of a screen that
+    # was not even visible; the selection never fired and the dump taken after the tap was
+    # byte-identical to the one taken before it.
+    #
+    # Why not an xpath axis: `following::` is not usable here. uiautomator2's XPath engine throws
+    # `ClassCastException: ArrayList$ListItr cannot be cast to NodeType` on an axis step, so the
+    # scoped locator failed as a server error rather than as a miss. Document order still holds in
+    # the returned list, and the destination screen is the one pushed last, so its row is last.
+    ${by_address}=    Set Variable    xpath=//*[contains(@text,'${head}')]
+    Wait Until Page Contains Element    ${by_address}    timeout=15s
+    @{matches}=    Get Webelements    ${by_address}
+    ${count}=    Get Length    ${matches}
+    Should Be True    ${count} > 0
+    ...    No row on the destination screen shows the sender's own address, so there is nothing safe to tap.
+    ${target}=    Set Variable    ${matches}[-1]
+    Call Method    ${target}    click
 
 Reach Send Confirmation
+    [Documentation]    Walks the gates the send router puts between picking a recipient and the
+    ...                confirmation screen, then asserts what the confirmation screen says.
+    Pass Recipient Poisoning Warning If Present
+    Pass Express Send Step If Present
+    Fail Loudly On Insufficient Balance
     Wait Until Page Contains Element    ${SR_SEND_CONFIRM_SLIDE}    timeout=25s
     Verify Send Confirmation Values    ${SR_SEND_AMOUNT}
     Safe Screenshot
@@ -338,3 +384,44 @@ Pass Chain Selection If Present
     Return From Keyword If    not ${present}
     common.Tap Element Onscreen    ${algorand_row}
     Log    ${flow} flow: picked the Algorand chain on the chain-selection step.
+
+Pass Recipient Poisoning Warning If Present
+    [Documentation]    useSendDestinationRouter screens EVERY recipient before it routes anywhere.
+    ...                When the address scores a risk it raises AddressPoisoningWarningContent,
+    ...                and an unapproved warning makes the router call setDestination(undefined)
+    ...                and return - no navigation, no error, no toast. The suite then waits out
+    ...                its timeout against a screen that was never pushed, and reports the
+    ...                confirmation slide as missing.
+    ...
+    ...                The acknowledgement has to be ticked first: Continue is
+    ...                isConfirmDisabled={!isAcknowledged}. Tolerant - a self-send to an address
+    ...                the wallet itself owns normally scores no risk and raises no sheet.
+    ${shown}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SR_POISONING_WARNING}    timeout=8s
+    Return From Keyword If    not ${shown}
+    common.Tap Element Onscreen    ${SR_POISONING_ACKNOWLEDGE}
+    Expect Element    ${SR_POISONING_CONTINUE}    enabled    timeout=8s    retry_interval=1s
+    common.Tap Element Onscreen    ${SR_POISONING_CONTINUE}
+    Wait Until Page Does Not Contain Element    ${SR_POISONING_WARNING}    timeout=10s
+
+Pass Express Send Step If Present
+    [Documentation]    A non-native asset going to an account this wallet can sign for routes to
+    ...                ExpressSend instead of ConfirmTransaction, so the confirmation slide is one
+    ...                screen further on. A native-asset send skips it, which is why this is
+    ...                tolerant rather than part of the path.
+    ${shown}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${SR_EXPRESS_CONTINUE}    timeout=6s
+    Return From Keyword If    not ${shown}
+    common.Tap Element Onscreen    ${SR_EXPRESS_CONTINUE}
+
+Fail Loudly On Insufficient Balance
+    [Documentation]    The router sends a short account to InsufficientBalance. Landing there is a
+    ...                real condition worth naming: without this the suite would report the
+    ...                confirmation slide as missing and the account's balance would never be
+    ...                mentioned.
+    ${short}=    Run Keyword And Return Status
+    ...    Element State Is    ${SR_INSUFFICIENT_DONE}    visible
+    Run Keyword If
+    ...    ${short}
+    ...    Fail
+    ...    The send flow landed on the Insufficient Balance screen: the funded account cannot cover this send plus its fee. Top up KQB4 on testnet rather than treating this as a test defect.
