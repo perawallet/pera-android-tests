@@ -17,6 +17,11 @@
 # assertion. `Close Account Switcher` carries one, and when the drawer workaround put that keyword
 # into `Navigate To Swap`, twelve swap tests silently dropped out of this file without a single
 # assertion being added. Seven of them are back below where they belong.
+#
+# 2026-11-10: the four provider/price-impact cases left for real — the provider row is now
+# read through Extract Price and asserted positive (new Assert Provider Row Quotes A Price),
+# the manual selection must actually change the row, and the price-impact warning must carry
+# words rather than render an empty slot. Fixed on BOTH platforms in the same shape.
 EvmDappReviewTest::EVM-R2 Token Approval Review Warns On Unlimited Allowance  # 2 existence-only assertion(s)
 EvmDappReviewTest::EVM-R3 Review Opens Full Transaction Details  # 1 existence-only assertion(s)
 SendReceiveTest::Send Amount Entry Reaches Destination  # 7 existence-only assertion(s)
@@ -27,7 +32,3 @@ SendReceiveTest::Send Recipient Search Shows Own Account  # 9 existence-only ass
 SwapAssetConfigTest::S-D-04 Configuration Balance Preset Applies  # 7 existence-only assertion(s)
 SwapExecutionTest::S-G-01 Execute Real ALGO To USDC Swap On Mainnet  # 10 existence-only assertion(s)
 SwapExecutionTest::S-G-02 Confirmation Sheet Shows Quote Details  # 12 existence-only assertion(s)
-SwapFundedTest::S-F-02 High Price Impact Warning For Large Amount  # 3 existence-only assertion(s)
-SwapProviderHistoryTest::S-E-01 Provider Row Shown With Quote  # 4 existence-only assertion(s)
-SwapProviderHistoryTest::S-E-02 Open Provider Sheet And Apply Auto  # 6 existence-only assertion(s)
-SwapProviderHistoryTest::S-E-03 Provider Can Be Selected Manually  # 4 existence-only assertion(s)

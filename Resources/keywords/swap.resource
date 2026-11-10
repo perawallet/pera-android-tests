@@ -465,9 +465,13 @@ Configuration Valid Custom Slippage Is Accepted
 
 Provider Row Shown With Quote
     [Documentation]    S-E-01: after a quote, the provider row (auto-selected best) is shown.
+    ...
+    ...                "Shown" has to mean shown WITH A RATE — see Assert Provider Row Quotes A
+    ...                Price for why the element alone proved nothing.
     Navigate To Swap
     Ensure Quote Or Skip    1
     Wait Until Page Contains Element    ${SWAP_PROVIDER_ROW}    timeout=30s
+    Assert Provider Row Quotes A Price    on the auto-selected provider
     Safe Screenshot
 
 Open Provider Sheet And Apply Auto
@@ -480,6 +484,9 @@ Open Provider Sheet And Apply Auto
     Click Element    ${SWAP_PROVIDER_OPTION_AUTO}
     Click Element    ${SWAP_PROVIDER_APPLY}
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
+    # Applying a provider has to leave a usable quote behind. Ending on the pay input existing was
+    # true even when the apply wiped the quote off the form.
+    Assert Provider Row Quotes A Price    after applying Auto
     Safe Screenshot
 # ─── S-F Quote details & price impact ────────────────────────────────────────
 
@@ -540,6 +547,13 @@ High Price Impact Warning For Large Amount
     ...    ${SWAP_CONFIRM_WARNING}
     ...    timeout=8s
     Run Keyword If    not ${warn}    Skip    Price impact below the warning threshold for this pair/amount.
+    # Read the warning. The element existing only proved a warning SLOT rendered — a blank one
+    # tells the user nothing about their money while this case reported the protection as working.
+    ${warn_text}=    Get Text    ${SWAP_CONFIRM_WARNING}
+    Should Not Be Empty    ${warn_text}
+    ...    The price-impact warning rendered with nothing in it — the user is shown a blank warning.
+    Should Match Regexp    ${warn_text}    [A-Za-z]
+    ...    msg=The price-impact warning reads "${warn_text}" — a readable warning has words in it.
     Safe Screenshot
 # ─── S-H History & pairs ─────────────────────────────────────────────────────
 
@@ -625,6 +639,10 @@ Select Provider Manually
     Ensure Quote Or Skip    1
     ${row}=    Run Keyword And Return Status    Wait Until Page Contains Element    ${SWAP_PROVIDER_ROW}    timeout=20s
     Run Keyword If    not ${row}    Skip    No provider row (no quote) — provider selection needs a live quote.
+    # Hold the row's text so the selection can be proven to have CHANGED something. Two providers
+    # quoting a byte-identical row would read as a failure here; that is rare enough to be worth
+    # knowing about, and the message says so.
+    ${before}=    Get Text    ${SWAP_PROVIDER_ROW}
     Click Element    ${SWAP_PROVIDER_ROW}
     ${opened}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element
@@ -643,6 +661,14 @@ Select Provider Manually
     Run Keyword If    ${alt}    Click Element    ${SWAP_PROVIDER_OPTION_NONAUTO}
     Click Element    ${SWAP_PROVIDER_APPLY}
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=15s
+    Assert Provider Row Quotes A Price    after applying a manually chosen provider
+    IF    ${alt}
+        ${after}=    Get Text    ${SWAP_PROVIDER_ROW}
+        Should Not Be Equal
+        ...    ${before}
+        ...    ${after}
+        ...    msg=The provider row still reads "${after}" after a NON-auto provider was applied — either the selection did not take, or both providers quote an identical row.
+    END
     Safe Screenshot
 
 Tap Swap History Pair Populates Form
@@ -777,6 +803,22 @@ Collect Account Balances
         Run Keyword If    $num is not None    Append To List    ${texts}    ${num}
     END
     RETURN    ${texts}
+
+Assert Provider Row Quotes A Price
+    [Documentation]    Assert the provider row carries a readable, positive rate.
+    ...
+    ...                The S-E cases all used to end on the row ELEMENT existing. A row that
+    ...                rendered blank, mid-fetch, or quoting zero passed every one of them, which
+    ...                is the whole thing a provider row is for. Extract Price rather than Extract
+    ...                First Number: a row reads "Vestige V4 0.092281 USDC" and a plain first-number
+    ...                scan returns the 4 of "V4".
+    [Arguments]    ${context}
+    ${raw}=    Get Text    ${SWAP_PROVIDER_ROW}
+    ${price}=    Extract Price    ${raw}
+    Run Keyword If    $price is None    Fail
+    ...    The provider row shows no readable rate ${context}: "${raw}".
+    Should Be True    $price > 0
+    ...    The provider row quotes a rate of ${price} ${context} — a usable provider must quote more than zero.
 
 Assert No Live Quote Value
     [Documentation]    Assert the form is showing no spendable receive amount.
