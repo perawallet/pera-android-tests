@@ -252,14 +252,22 @@ Close Add Account Screen Returns To Home
 
 Verify All Import Account Options Accessible
     [Documentation]    Tapping Import on the welcome screen shows the recovery-method options;
-    ...                verify recover-wallet, QR, ledger and pera-web buttons (Android has no ASB
-    ...                option on this screen).
+    ...                verify recover-wallet, ledger, QR and pera-web buttons (Android has no ASB
+    ...                option on this screen). QR and Pera Web now sit behind the "See other
+    ...                options" reveal, so they are asserted after it.
+    ...
+    ...                Private key and cloud backup are deliberately NOT asserted here even though
+    ...                they are import options: both are conditional (privateKeyChainId, and
+    ...                isCloudBackupAvailable), so requiring them would fail for a build
+    ...                configuration rather than for a defect. Leaving them uncovered is the
+    ...                honest reading; a flaky assertion would be worse than none.
     Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
     Click Element    ${IMPORT_WALLET_BUTTON}
     Handle Terms Gate If Present    timeout=30s
     Wait Until Page Contains Element    ${IMPORT_OPTION_RECOVER_WALLET}    timeout=30s
-    Page Should Contain Element    ${IMPORT_OPTION_RECOVER_QR}
     Page Should Contain Element    ${IMPORT_OPTION_PAIR_LEDGER}
+    Reveal Other Import Options If Hidden
+    Page Should Contain Element    ${IMPORT_OPTION_RECOVER_QR}
     # v7.0.2 added a "Pair Ledger via USB" option, pushing Pera Web below the fold; scroll it into view
     # before asserting so the presence check doesn't fail on a below-the-fold (unrendered) row.
     FOR    ${i}    IN RANGE    4
@@ -585,3 +593,20 @@ Rekeyed Accounts Should Be Detected And Importable
     Safe Screenshot
     # Finish Import handles selecting the rekeyed account + continue → naming → Home.
     Finish Import And Reach Home
+
+Reveal Other Import Options If Hidden
+    [Documentation]    Pera Web, ASB and recover-by-QR moved behind a "See other options" reveal on
+    ...                the import menu; recover-wallet, private key, cloud backup and pair-Ledger
+    ...                stay in view. Without the reveal those three are not merely below the fold,
+    ...                they are not mounted, so scrolling for them never finds them.
+    ...
+    ...                Tolerant, so the suite also works on builds that list everything at once.
+    ...                The reveal is ONE-WAY - the control is rendered as
+    ...                `{!isOtherOptionsVisible && <SeeOtherOptionsButton/>}` and unmounts the
+    ...                moment the options appear - so its disappearance is what proves the tap
+    ...                landed, rather than hunting for a row that may be off-screen.
+    ${present}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${IMPORT_OPTION_SEE_OTHER_BUTTON}    timeout=10s
+    Return From Keyword If    not ${present}
+    common.Tap Element Onscreen    ${IMPORT_OPTION_SEE_OTHER_BUTTON}
+    Wait Until Page Does Not Contain Element    ${IMPORT_OPTION_SEE_OTHER_BUTTON}    timeout=15s

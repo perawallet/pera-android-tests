@@ -62,6 +62,11 @@ ${IMPORT_OPTIONS_ALGO25_BUTTON}             xpath=//*[@resource-id='import_optio
 ${IMPORT_INFO_RECOVER_BUTTON}               xpath=//*[@resource-id='import_info_recover_button' or @content-desc='import_info_recover_button']
 
 # Import-account options screen (recovery methods) — testIDs confirmed in RN source
+# The import menu splits into always-shown options (recover wallet, private key, cloud backup,
+# pair Ledger) and ones behind a one-way reveal (Pera Web, ASB, recover by QR). The reveal control
+# is rendered as `{!isOtherOptionsVisible && <SeeOtherOptionsButton/>}`, so it UNMOUNTS once the
+# options appear - its disappearance is proof the reveal landed.
+${IMPORT_OPTION_SEE_OTHER_BUTTON}           xpath=//*[@resource-id='import_account_options_see_other_options_button' or @content-desc='import_account_options_see_other_options_button']
 ${IMPORT_OPTION_RECOVER_WALLET}             xpath=//*[@resource-id='import_account_options_recover_wallet_button' or @content-desc='import_account_options_recover_wallet_button']
 ${IMPORT_OPTION_RECOVER_QR}                 xpath=//*[@resource-id='import_account_options_recover_qr_button' or @content-desc='import_account_options_recover_qr_button']
 ${IMPORT_OPTION_PAIR_LEDGER}                xpath=//*[@resource-id='import_account_options_pair_ledger_button' or @content-desc='import_account_options_pair_ledger_button']
