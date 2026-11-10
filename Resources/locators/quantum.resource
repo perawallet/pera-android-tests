@@ -42,10 +42,17 @@ ${QM_TYPE_LABEL}                    xpath=//*[@resource-id='account_type_label' 
 
 # ── Passphrase (a quantum mnemonic is 25 words, an ed25519 one 24) ──
 ${QM_PASSPHRASE_GRID}               xpath=//*[@resource-id='view_passphrase_bottom_sheet_grid' or @content-desc='view_passphrase_bottom_sheet_grid']
-# Each word now carries its own id (view_passphrase_bottom_sheet_word_<n>), so the count is the
-# number of word cells rather than a regex over whatever text the sheet renders. The grid-descendant
-# form stays as the fallback for builds without it.
-${QM_PASSPHRASE_WORD_ANY}           xpath=//*[starts-with(@resource-id,'view_passphrase_bottom_sheet_word_') or starts-with(@content-desc,'view_passphrase_bottom_sheet_word_')]
+# Each word cell carries its own id, so the count is the number of cells rather than a regex over
+# whatever text the sheet renders. The grid-descendant form stays as the fallback.
+#
+# The id is `passphrase_word_<n>` (PassphraseGrid), NOT
+# `view_passphrase_bottom_sheet_word_<n>` — that spelling has never existed in the app, so this
+# locator matched nothing and every run silently fell through to the text-scanning fallback.
+# `view_passphrase_bottom_sheet_grid` IS real, which is why the fallback kept working and the
+# drift stayed invisible. PassphraseGrid puts the id on the CELL (a PWView, container test props)
+# precisely so the word stays readable as a child node — a PWText id would set accessibilityLabel
+# and overwrite the word it exists to expose.
+${QM_PASSPHRASE_WORD_ANY}           xpath=//*[starts-with(@resource-id,'passphrase_word_') or starts-with(@content-desc,'passphrase_word_')]
 ${QM_PASSPHRASE_WORD_FALLBACK}      xpath=//*[@resource-id='view_passphrase_bottom_sheet_grid' or @content-desc='view_passphrase_bottom_sheet_grid']//*[@text!='']
 
 # ── Signing restrictions (NOT flag-gated themselves; they need a quantum signer) ──
