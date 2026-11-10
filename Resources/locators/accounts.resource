@@ -22,6 +22,10 @@ ${ACC_HOME_TAB}                     accessibility_id=Home
 ${ACC_BUTTON_PANEL}                 accessibility_id=button_panel
 ${ACC_SEND_BUTTON}                  accessibility_id=send_button
 ${ACC_RECEIVE_BUTTON}               accessibility_id=receive_button
+# Receive now opens on a chain picker whenever needsChainSelection holds
+# (options.length > 1 || any option not enabled) - true for a Universal wallet that
+# merely lists an EVM chain. Pinned to Algorand by chain id, never the first row.
+${ACC_RECEIVE_CHAIN_ALGORAND}       xpath=//*[@resource-id='receive_chain_row_algorand' or @content-desc='receive_chain_row_algorand']
 # more_button is an icon button: latest main exposes it as resource-id with an EMPTY content-desc
 # (device-verified 2026-10-29 on the main staging build), so accessibility_id is blind. Match on
 # resource-id, keeping content-desc as a fallback for builds that still label it.

@@ -215,6 +215,14 @@ Open Receive QR From Panel
     ...                it, so Leave Receive QR If Open relaunches as the guaranteed exit.
     Wait Until Page Contains Element    ${ACC_RECEIVE_BUTTON}    timeout=30s
     Click Element    ${ACC_RECEIVE_BUTTON}
+    # Receive stopped opening straight on the QR view: useReceiveFundsRoutes takes ChainSelection
+    # as the INITIAL route when needsChainSelection holds. Tolerant, and it asserts nothing - the
+    # copy-address wait below is still what proves the QR view was reached.
+    ${chain}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${ACC_RECEIVE_CHAIN_ALGORAND}    timeout=10s
+    IF    ${chain}
+        common.Tap Element Onscreen    ${ACC_RECEIVE_CHAIN_ALGORAND}
+    END
     Wait Until Page Contains Element    ${ACC_RECEIVE_COPY_ADDRESS}    timeout=20s
     Page Should Contain Element    ${ACC_RECEIVE_SHARE_ADDRESS}
     Safe Screenshot
