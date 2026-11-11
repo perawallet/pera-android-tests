@@ -12,10 +12,10 @@ Documentation       EVM / multichain Part 2 — Android. Account-state cases tha
 ...                 opens on Home and the fresh-onboarding create-wallet tap fails (device-proven).
 ...
 ...                 The watch account is added by DEEPLINK, not through the switcher drawer. Device
-...                 runs (2026-11-04) proved the drawer's own add control (account_menu_add_account_
-...                 button) swallows synthetic taps — the Add Account screen never opens, same gesture
-...                 issue as PERA-6321 / ACC-P2, and the swipe-close workaround cannot help (the
-...                 control is IN the drawer). The way through came from the app source: it registers
+...                 runs (2026-11-04) saw the drawer's own add control (account_menu_add_account_
+...                 button) fail to open the Add Account screen — later diagnosed as the account-home
+...                 overlay scrim covering it (PER-3019), not a drawer gesture bug, and a swipe-close
+...                 cannot help (the control is IN the drawer). The way through came from the app source: it registers
 ...                 perawallet://app/add-watch-account/?address= (DeeplinkType.ADD_WATCH_ACCOUNT,
 ...                 useDeepLink.ts) which navigates straight to the WatchAccount screen with the
 ...                 address prefilled, then perawallet://app/account-detail/?address= selects the new
@@ -43,7 +43,7 @@ EVM-07 Watch Account Offers No Ethereum And No Key Actions
     [Documentation]    A watch (view-only) account lists only Algorand with copy, offers no Ethereum
     ...                to add, and shows no passphrase or rekey actions — it holds no key. The watch
     ...                account is added by deeplink (perawallet://app/add-watch-account/?address=),
-    ...                which bypasses the switcher drawer whose add control swallows synthetic taps.
+    ...                which bypasses the switcher drawer and the account-home overlay scrim that blocked the '+' (PER-3019).
     [Tags]    regression    evm    watch    p1    severity:major    reliability:verified
     Import Watch Account Via Deeplink
     accounts.Open Account Options Panel

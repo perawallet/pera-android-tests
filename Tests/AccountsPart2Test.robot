@@ -11,7 +11,7 @@ Library             AppiumLibrary
 Resource            ../Resources/keywords/common.resource
 Resource            ../Resources/keywords/accounts.resource
 # For Add Watch Account By Deeplink: ACC-P2-1/-2 add their 2nd account by deeplink because the
-# switcher '+' is swallowed by the drawer (PERA-6321). No keyword-name collisions with accounts.
+# switcher '+' is blocked by the account-home overlay scrim (PER-3019). No keyword-name collisions with accounts.
 Resource            ../Resources/keywords/onboarding.resource
 
 Suite Setup         Open Application For Tests

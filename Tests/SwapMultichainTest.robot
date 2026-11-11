@@ -7,7 +7,7 @@ Documentation       Multichain swap (PERA-5921..5924) — Android.
 ...
 ...                 Only the first two cases can run on a single-network build. toChainFilterOptions
 ...                 returns [] below two chains, so the filter is absent by design there, and that
-...                 absence is what SW-CF-01/02 assert. The rest need a multichain build (PERA-6321)
+...                 absence is what SW-CF-01/02 assert. The rest need a current multichain CI build
 ...                 or a funded account for a priced quote, and are parked on those rather than
 ...                 written as probes that Skip and report green.
 ...

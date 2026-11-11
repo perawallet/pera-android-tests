@@ -53,7 +53,7 @@ Reach Funded Overview With Recipient Account
     ...                Importing a second account leaves it active, and it is NOT the funded one, so
     ...                the send would start from an empty account. Select Account By Deeplink puts
     ...                the funded account back in front without touching the account-switcher
-    ...                drawer, whose add control swallows synthetic taps on this build (PERA-6321).
+    ...                drawer, whose add control was covered by the account-home overlay scrim on this build (PER-3019).
     Reach Funded Account Overview
     Add Recipient Account To Wallet
     onboarding.Select Account By Deeplink    ${SR_SELF_ADDRESS}

@@ -8,18 +8,19 @@ Documentation       Rekey — Android. Fund-free slice of the rekey module (prev
 ...                 ┌─ BLOCKED ON CI (ExcludeFromCI, whole suite) ─────────────────────────────┐
 ...                 Every running case reaches the rekey entry through Open Account Options Panel /
 ...                 Open Rescan Rekeyed Flow (the account 'more' control) or, for REK-01, the add '+' —
-...                 all behind the account-switcher drawer. SAME ROOT CAUSE as QuantumTest (2026-11-09):
-...                 the shared drawer oracle keyed on account_menu_add_account_button / pw_drawer_content,
-...                 which the app keeps MOUNTED when the 92%-width edge drawer closes, so Close Account
-...                 Switcher's relaunch fired on every call and bounced callers off-screen. The real
-...                 dismiss is a tap on the pw_drawer_gesture_surface sliver; a correct fix is on branch
-...                 fix/drawer-sliver-oracle-pending-build.
-...                 WHY STILL PARKED: the CI build bs://1688d7ed is STALE and has no
-...                 pw_drawer_gesture_surface in its a11y tree (AccountsTest ACC-04/05/06 time out), so
-...                 the fix cannot be verified here and would break drawer-dependent CI on this build.
-...                 NOT a testID-scope issue. UN-PARK: merge the branch + drop ExcludeFromCI (the per-case
-...                 needs-funded/needs-ledger/needs-rekeyed-account exclusions then still stand) once a
-...                 CURRENT staging build is available. Tracking: PERA-6321.
+...                 all behind the account-switcher drawer. SAME ROOT CAUSE as QuantumTest
+...                 (device-proven 2026-11-11, CORRECTED): NOT a drawer oracle bug. The v7.2.0
+...                 "Help improve Pera" analytics-consent sheet renders a few seconds after Home with a
+...                 full-screen scrim that eats the first tap on the selector / 'more' / '+'; declining
+...                 it makes the SAME tap work and pw_drawer_gesture_surface appears, so the sliver
+...                 oracle was right all along. FIX (on main 9ba7ae4): decline-sweep the consent/overlay
+...                 family at every entry point, tolerant and no-op on older builds. Device-verified:
+...                 Rekey RK-01/02/11/12 pass and AccountsTest ACC-04/05/06/07 4/4.
+...                 WHY STILL PARKED: the CI build bs://1688d7ed PREDATES the consent sheet, so the
+...                 sweep cannot prove green there. NOT a testID-scope issue, and no app change is
+...                 needed. UN-PARK: drop ExcludeFromCI (the per-case needs-funded/needs-ledger/
+...                 needs-rekeyed-account exclusions then still stand) once CI runs a CURRENT staging
+...                 build. Tracking: PER-3019.
 ...                 └──────────────────────────────────────────────────────────────────────────┘
 
 Library             AppiumLibrary

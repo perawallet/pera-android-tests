@@ -45,10 +45,9 @@ Navigate To Swap
         Run Keyword And Ignore Error    Reset Swap App By Relaunch
         Wait Until Page Contains Element    ${SWAP_TAB}    timeout=30s
     END
-    # The account-switcher drawer is left open over Home (pw_drawer_content) and its gesture layer
-    # swallows the tab tap: a device probe on 2026-11-06 tapped Swap and the page source still showed
-    # account_screen with no swap element on it. Dismissing it first is the same fix the account and
-    # asset suites already carry (PERA-6321).
+    # The account-switcher drawer can be left open over Home (pw_drawer_content); close it first so the
+    # Swap-tab tap is not aimed at a covered tab. The real first-tap blocker is the consent scrim handled
+    # just below (PER-3019) — a device probe on 2026-11-06 saw Swap tapped with account_screen unchanged.
     Run Keyword And Ignore Error    Close Account Switcher
     # v7.2.0's analytics-consent sheet renders a few seconds after Home with a full-screen scrim
     # that eats the Swap-tab tap (the tab is present behind it, so the wait above passes, then the
@@ -1360,7 +1359,7 @@ Receive Asset Picker Offers No Chain Filter On A Single Network
 
 Pay Asset Picker Chain Filter Lists All And Each Network
     [Documentation]    SW-CF-03: with more than one network the pay picker carries the filter, an
-    ...                All chip and one chip per network. Needs a multichain build (PERA-6321).
+    ...                All chip and one chip per network. Needs a current multichain CI build.
     Open Pay Asset Selector
     Wait Until Page Contains Element    ${SWAP_FROM_CHAIN_FILTER}    timeout=20s
     Page Should Contain Element    ${SWAP_FROM_CHAIN_CHIP_ALL}

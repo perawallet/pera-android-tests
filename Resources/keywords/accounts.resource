@@ -514,7 +514,7 @@ Switch Account Via Switcher Row
     ...                home returns. Fund-free, non-destructive (the switcher row testID is the point).
     ...
     ...                The 2nd account is added by DEEPLINK (Add Watch Account By Deeplink) rather than
-    ...                the switcher '+': the drawer's add control swallows synthetic taps (PERA-6321),
+    ...                the switcher '+': the account-home overlay scrim (v7.2.0 consent sheet) blocked that tap (PER-3019),
     ...                so the switcher-add path is dead on the redesigned build. The row TAP this case
     ...                actually tests is unaffected by that bypass.
     Add Watch Account By Deeplink
@@ -539,7 +539,7 @@ Remove Account Executes
     ...                by exactly one. Destructive but self-contained (nets to the prior account count).
     ...
     ...                The account to remove is added AND selected by DEEPLINK (the switcher '+' is
-    ...                swallowed by the drawer, PERA-6321). Selecting it is essential: a deeplink-added
+    ...                blocked by the account-home overlay scrim, PER-3019). Selecting it is essential: a deeplink-added
     ...                account is not auto-active, so without the select the ACTIVE (and thus removed)
     ...                account would be the keyed HD wallet, not the throwaway watch. Removing a watch
     ...                account skips the backup-warning (no key), which the tolerant ${warn} already

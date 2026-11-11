@@ -397,8 +397,9 @@ Import Watch Account Via Direct Address
 
 Add Watch Account By Deeplink
     [Documentation]    Add a WATCH (view-only) account by DEEPLINK, bypassing the account-switcher
-    ...                drawer whose add control (account_menu_add_account_button) swallows synthetic
-    ...                taps (PERA-6321 — device-proven: the Add Account screen never opens). The app
+    ...                drawer whose add control (account_menu_add_account_button) was covered by the
+    ...                account-home overlay scrim (PER-3019 — the Add Account screen never opened on
+    ...                that build). The app
     ...                registers perawallet://app/add-watch-account/?address= (DeeplinkType.
     ...                ADD_WATCH_ACCOUNT, useDeepLink.ts) → the WatchAccount screen with the address
     ...                PREFILLED. Does NOT select the new account (it is not auto-active). Android

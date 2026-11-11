@@ -3,20 +3,19 @@ Documentation       Quantum (post-quantum / Falcon-1024) accounts — Android.
 ...
 ...                 ┌─ BLOCKED ON CI (ExcludeFromCI, whole suite) ─────────────────────────────┐
 ...                 Every case reaches its subject through Open Add Account Screen → the account-
-...                 switcher drawer. ROOT CAUSE (2026-11-09): the shared drawer open/closed oracle
-...                 keyed on account_menu_add_account_button / pw_drawer_content, which the app keeps
-...                 MOUNTED when the 92%-width edge drawer (PWDrawer) closes — so "is it open" was
-...                 always true and Close Account Switcher's relaunch fired on every call, bouncing
-...                 callers off-screen. The real dismiss is a tap on pw_drawer_gesture_surface (the
-...                 sliver), as the app's own green e2e suite does. A correct sliver-based fix is
-...                 written on branch fix/drawer-sliver-oracle-pending-build.
-...                 WHY STILL PARKED: the CI build bs://1688d7ed is STALE and has NO
-...                 pw_drawer_gesture_surface in its a11y tree (AccountsTest ACC-04/05/06 time out in
-...                 Tap Selector Until Drawer Open; a drawer-open source dump lacks it). It predates
-...                 the dismiss affordance the current app ships, so the fix cannot be verified here
-...                 and would break drawer-dependent CI if landed on this build. NOT a testID-scope
-...                 issue. UN-PARK: merge the branch + drop ExcludeFromCI once a CURRENT staging build
-...                 is available to verify against. Tracking: PERA-6321.
+...                 switcher drawer. ROOT CAUSE (device-proven 2026-11-11, CORRECTED): NOT a drawer
+...                 gesture or oracle bug. The v7.2.0 "Help improve Pera" analytics-consent sheet
+...                 renders a few seconds after Home with a full-screen scrim; the selector / '+' sit
+...                 above it reporting clickable=true, so the first tap lands on the scrim and no-ops
+...                 (page source byte-identical before/after). Declining the sheet makes the SAME tap
+...                 open the drawer and pw_drawer_gesture_surface appears — the sliver oracle was right
+...                 all along. FIX (on main 9ba7ae4): decline-sweep the consent/overlay family at every
+...                 entry point (Open Account Switcher / Open Account Options Panel / Navigate To Swap),
+...                 tolerant and no-op on older builds. Device-verified: AccountsTest ACC-04/05/06/07 4/4.
+...                 WHY STILL PARKED: the CI build bs://1688d7ed PREDATES the consent sheet, so the
+...                 sweep cannot prove green there. NOT a testID-scope issue, and no app change is
+...                 needed. UN-PARK: drop ExcludeFromCI once CI runs a CURRENT staging build.
+...                 Tracking: PER-3019.
 ...                 └──────────────────────────────────────────────────────────────────────────┘
 ...
 ...                 Numbering follows QUANTUM-COVERAGE-PLAN.md. Rekey-to-quantum is NOT repeated
