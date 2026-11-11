@@ -105,7 +105,8 @@ ${SWAP_QUOTE_ERROR}                     xpath=//*[@resource-id='swap_quote_error
 # accessible=false) with the text in a PWText child, so Get Text on the box returns "".
 # The container being accessible=false is exactly why a descendant read works here and does
 # NOT work on an accessibility leaf like send_confirm_recipient — measure, never assume.
-${SWAP_QUOTE_ERROR_TEXT}                xpath=//*[@resource-id='swap_quote_error']//android.widget.TextView[string-length(normalize-space(@text))>0][1]
+${SWAP_QUOTE_ERROR_TEXT}                xpath=//*[@resource-id='swap_quote_error']//*[string-length(normalize-space(@text))>0][1]
+${SWAP_QUOTE_ERROR_DESC}                xpath=//*[@resource-id='swap_quote_error']//*[string-length(normalize-space(@content-desc))>0][1]
 ${SWAP_LOCAL_CURRENCY_TOGGLE}           xpath=//*[@resource-id='swap_local_currency_toggle' or @content-desc='swap_local_currency_toggle']
 ${SWAP_CHOOSE_ASSET}                    xpath=//*[contains(@text,'Choose an asset')]
 

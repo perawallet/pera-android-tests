@@ -27,6 +27,10 @@
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-11"
   },
+  "S-B-02 Invalid Amount Shows No Swap CTA": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
   "S-B-03 Max Button Is Interactive": {
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-11"
@@ -55,7 +59,19 @@
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-11"
   },
+  "S-D-01 Configuration Shows Slippage Presets": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-D-02 Configuration Slippage Preset Applies": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
   "S-D-03 Custom Slippage Out Of Range Shows Error": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-D-04 Configuration Balance Preset Applies": {
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-11"
   },

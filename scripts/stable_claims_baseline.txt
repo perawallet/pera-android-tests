@@ -202,9 +202,6 @@ SwapAssetConfigTest.robot:S-C-03 Asset Search Filters The List
 SwapAssetConfigTest.robot:S-C-04 Select Receive Asset Updates Form
 SwapAssetConfigTest.robot:S-C-07 Pay Picker Excludes Unheld Asset
 SwapAssetConfigTest.robot:S-C-09 Receive Picker Lists A Verified Pool Asset
-SwapAssetConfigTest.robot:S-D-01 Configuration Shows Slippage Presets
-SwapAssetConfigTest.robot:S-D-02 Configuration Slippage Preset Applies
-SwapAssetConfigTest.robot:S-D-04 Configuration Balance Preset Applies
 SwapAssetConfigTest.robot:S-D-08 Local Currency Toggle Reverts
 SwapExecutionTest.robot:S-G-01 Execute Real ALGO To USDC Swap On Mainnet
 SwapExecutionTest.robot:S-G-02 Confirmation Sheet Shows Quote Details
@@ -212,7 +209,6 @@ SwapFormTest.robot:S-A-05 Choose An Asset Empty State
 SwapFormTest.robot:S-A-06 Account List Sorted By Balance
 SwapFormTest.robot:S-A-07 Unfunded Asset Shows Swap Empty State
 SwapFormTest.robot:S-B-01 Enter Pay Amount Produces A Quote
-SwapFormTest.robot:S-B-02 Invalid Amount Shows No Swap CTA
 SwapFormTest.robot:S-B-05 Clearing Amount Clears Quote
 SwapFormTest.robot:S-B-07 Swap Button Appears With Valid Quote
 SwapFormTest.robot:S-B-08 Invalid Amount Shows Quote Error

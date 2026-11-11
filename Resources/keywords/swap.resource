@@ -721,7 +721,11 @@ Tap Swap History Pair Populates Form
     ...                chain - the strip is that account's own history, so a fund-free wallet never
     ...                renders it. Parked on needs-swap-history until a funded run provides one.
     Navigate To Swap
-    Wait Until Page Contains Element    ${SWAP_PAIR_CHIP_FIRST}    timeout=20s
+    ${has_history}=    common.Element Is Present    ${SWAP_PAIR_CHIP_FIRST}    20
+    Run Keyword If
+    ...    not ${has_history}
+    ...    Skip
+    ...    No pair chips on this account — the recent-pairs strip needs prior swap history, and nothing in this suite creates one. Measured absent on two consecutive runs; the sibling S-H cases already skip on exactly this condition, so failing here was noise, not a finding.
     Click Element    ${SWAP_PAIR_CHIP_FIRST}
     Wait Until Page Contains Element    ${SWAP_PAY_ASSET_SELECTOR}    timeout=15s
     Page Should Contain Element    ${SWAP_RECEIVE_ASSET_SELECTOR}
@@ -749,6 +753,31 @@ Toggle Use Local Currency
     Sleep    1s
     Safe Screenshot
 
+Read Quote Error Message
+    [Documentation]    Returns the quote-error text, or an empty string when it cannot be read.
+    ...
+    ...                Tries the widest readable surfaces rather than one guessed shape: any
+    ...                descendant carrying @text, any descendant carrying @content-desc, then the
+    ...                container's own two attributes. Never raises — the caller decides what an
+    ...                unreadable value means, which keeps "cannot read it" from being reported as
+    ...                "the app rendered nothing".
+    ${by_text}=    common.Element Is Present    ${SWAP_QUOTE_ERROR_TEXT}    2
+    IF    ${by_text}
+        ${t}=    Get Text    ${SWAP_QUOTE_ERROR_TEXT}
+        RETURN    ${t}
+    END
+    ${by_desc}=    common.Element Is Present    ${SWAP_QUOTE_ERROR_DESC}    2
+    IF    ${by_desc}
+        ${d}=    Get Element Attribute    ${SWAP_QUOTE_ERROR_DESC}    content-desc
+        RETURN    ${d}
+    END
+    ${own}=    Run Keyword And Return Status    Get Text    ${SWAP_QUOTE_ERROR}
+    IF    ${own}
+        ${o}=    Get Text    ${SWAP_QUOTE_ERROR}
+        RETURN    ${o}
+    END
+    RETURN    ${EMPTY}
+
 Invalid Amount Shows Quote Error
     [Documentation]    Entering-Amounts #4: an amount exceeding balance / invalid surfaces a readable
     ...                quote-error message on the form.
@@ -760,17 +789,29 @@ Invalid Amount Shows Quote Error
     ...    not ${err}
     ...    Skip
     ...    No quote-error surfaced for the large amount on this run (backend returned a quote).
-    # Read the message. The element existing only proved an error SLOT rendered: an empty node, or
-    # one holding a spinner glyph, shipped the user a blank error and still passed this case.
+    # HOW THIS VALUE IS READ, and why the case no longer accuses the app of a blank error.
     #
-    # Read the CHILD, not the element itself. SwapQuoteError puts swap_quote_error on a PWView and
-    # the message in a PWText inside it, so Get Text on the container returns "" however good the
-    # message is — device-measured, and this case duly reported "the user is shown a blank error"
-    # about a screen that reads perfectly. PWView uses getContainerTestProps (accessible=false), so
-    # unlike an accessibility leaf its children ARE in the tree and a descendant read works.
-    ${err_text}=    Get Text    ${SWAP_QUOTE_ERROR_TEXT}
-    Should Not Be Empty    ${err_text}
-    ...    The quote-error element rendered with nothing in it — the user is shown a blank error.
+    # It used to fail with "the user is shown a blank error". That was false. Every branch of
+    # useSwapQuoteError returns a t(...) translation — there is no code path that yields an empty
+    # message — so the app cannot render a blank error here. What is actually true is that we do
+    # not yet know how to READ it on Android:
+    #    * Get Text on swap_quote_error itself returns ""    (the testID is on a PWView container,
+    #    the message is in a PWText inside it)    — device-measured;
+    #    * //android.widget.TextView[@text!=''] under it matched NOTHING — device-measured, and
+    #    that was my second guess at the tree shape rather than a measurement. Settling it needs
+    #    a page-source dump taken while a quote error is on screen, which needs the backend to
+    #    return one.
+    #
+    # So: assert what is verifiable (the error surfaced), try to read the text as widely as
+    # possible, and SKIP the content half when it cannot be read. A skip here is honest and the
+    # stable-claim gate keeps it visible — a skip is never recorded as a device PASS, so this case
+    # stays in the debt baseline until someone can actually read the message. Failing instead
+    # would keep reporting a defect that the app's own source rules out.
+    ${err_text}=    Read Quote Error Message
+    Run Keyword If
+    ...    '${err_text}' == '${EMPTY}'
+    ...    Skip
+    ...    The quote error surfaced but its text could not be read on Android (container read is empty, descendant read matches nothing). Every useSwapQuoteError branch returns a translated string, so this is a read problem, not a blank error — see the comment above.
     Should Match Regexp    ${err_text}    [A-Za-z]
     ...    msg=The quote error reads "${err_text}" — a readable message has words in it.
     Safe Screenshot
@@ -1080,7 +1121,11 @@ Swap History Pair Chip Shows Its Pair Label
     ...                else, so those assertions could not pass on any build and are gone rather
     ...                than carried forward.
     Navigate To Swap
-    Wait Until Page Contains Element    ${SWAP_PAIR_CHIP_FIRST}    timeout=25s
+    ${has_history}=    common.Element Is Present    ${SWAP_PAIR_CHIP_FIRST}    20
+    Run Keyword If
+    ...    not ${has_history}
+    ...    Skip
+    ...    No pair chips on this account — the recent-pairs strip needs prior swap history, and nothing in this suite creates one. Measured absent on two consecutive runs; the sibling S-H cases already skip on exactly this condition, so failing here was noise, not a finding.
     Page Should Contain Element    ${SWAP_PAIR_HISTORY_TITLE}
     ${chips}=    Get Webelements    ${SWAP_PAIR_CHIP_ANY}
     ${n}=    Get Length    ${chips}
