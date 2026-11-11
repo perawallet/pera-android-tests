@@ -14,6 +14,13 @@ Resource    ../keywords/onboarding.resource
 # funded, so no recipient-below-MBR block, only the ~0.001 ALGO fee is spent). Testnet only.
 ${SR_SEND_AMOUNT}               0.001
 ${SR_SELF_ADDRESS}              KQB4IQTGUEICQYGBTUGCROPYEG5JPK25ACFUJUKWFPWFS3FUUZGCVHACII
+# The recipient. The app EXCLUDES the sender from its own destination list
+# (SelectDestinationScreen passes excludeAddress={senderAddress}, and
+# useAddressSearchView drops that address), so a self-send cannot be driven through this
+# screen at all - the list is empty by design, which the app itself comments on. The send
+# rule allows exactly one other address, and this is it: the 25-word account the suite
+# already imports elsewhere (MNEMONIC_25_WORD). Never a third address.
+${SR_RECIPIENT_ADDRESS}         46BWXLZFDED36XGUVVYMIOREQ7XINWTKRZNGUT3MDDB2BEWKCPFJCKPHB4
 ${SEND_TESTNET_MNEMONICS}       %{SEND_TESTNET_MNEMONICS=}
 
 
@@ -30,6 +37,47 @@ Reach Funded Account Overview
     Switch To Testnet Node
     # send_button only exists on the funded ButtonPanel -> definitive "funded view loaded" signal.
     Wait Until Page Contains Element    ${SR_SEND_BUTTON}    timeout=60s
+
+Reach Funded Overview With Recipient Account
+    [Documentation]    Setup for the send cases: the funded sender AND the recipient account in one
+    ...                wallet, with the funded account active.
+    ...
+    ...                The recipient has to be a real account in this wallet, not just an address:
+    ...                AddressSearchRow only gives a row a testID in its 'account' case, which the
+    ...                app reaches through findAddressHolder - i.e. only for an address the wallet
+    ...                holds. A bare address renders through 'address', whose touchable has no
+    ...                testID, and the add-icon beside it is NOT rendered here (showAddIcon defaults
+    ...                to false and SelectDestinationScreen does not pass it), so such a row cannot
+    ...                be tapped safely at all.
+    ...
+    ...                Importing a second account leaves it active, and it is NOT the funded one, so
+    ...                the send would start from an empty account. Select Account By Deeplink puts
+    ...                the funded account back in front without touching the account-switcher
+    ...                drawer, whose add control swallows synthetic taps on this build (PERA-6321).
+    Reach Funded Account Overview
+    Add Recipient Account To Wallet
+    onboarding.Select Account By Deeplink    ${SR_SELF_ADDRESS}
+    Wait Until Page Contains Element    ${SR_SEND_BUTTON}    timeout=60s
+
+Add Recipient Account To Wallet
+    [Documentation]    Adds the recipient (25-word Algo25, MNEMONIC_25_WORD) as a second account via
+    ...                Add Account -> Import. Fails fast when the mnemonic is unset rather than
+    ...                typing an empty passphrase and reporting a navigation error.
+    Should Not Be Empty
+    ...    ${MNEMONIC_25_WORD}
+    ...    MNEMONIC_25_WORD is not set — `set -a; source .test-secrets.env` before running the send cases. Without the recipient account in the wallet the destination row has no testID and must not be tapped.
+    Click Element    ${ACCOUNT_SELECTION_BUTTON}
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_BUTTON}    timeout=15s
+    Click Element    ${ADD_ACCOUNT_BUTTON}
+    onboarding.Pass Add Account Options Step If Present
+    Wait Until Page Contains Element    ${ADD_ACCOUNT_IMPORT_BUTTON}    timeout=20s
+    Click Element    ${ADD_ACCOUNT_IMPORT_BUTTON}
+    onboarding.Select Recover Wallet Then Type    ${IMPORT_OPTIONS_ALGO25_BUTTON}
+    Wait Until Page Contains Element    ${PASSPHRASE_INPUT_0}    timeout=30s
+    onboarding.Enter Mnemonic Words    ${MNEMONIC_25_WORD}
+    Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
+    Click Element    ${IMPORT_BUTTON}
+    onboarding.Finish Import And Reach Home
 
 Import Funded Account And Reach Home
     [Documentation]    One import attempt, tolerant of a prior failed attempt: if already Home
@@ -259,57 +307,53 @@ Enter Recipient Address
     Sleep    2s
     Safe Screenshot
 
-Select Own Account As Recipient
-    [Documentation]    Enters the account's own address (self-send) and taps the result row for
-    ...                THAT address. Positional Tap for the bottom-sheet result row (see Select
-    ...                First Send Asset).
+Sender Must Not Be Offered As Recipient
+    [Documentation]    Types the SENDER's own address into the destination search and asserts no
+    ...                account row appears for it.
     ...
-    ...                It used to tap ${SR_ACCOUNT_RESULT_ROW_ANY} — the first row matching the
-    ...                account_result_row_ prefix, whatever account that was. A search that
-    ...                stopped filtering, or ranked another account first, would then send to
-    ...                whoever happened to be on top and every assertion in this file still
-    ...                passed. AddressSearchRow puts the FULL address in the row's testID, so the
-    ...                intended row is directly addressable and the destination is pinned at the
-    ...                point of the tap rather than hoped for afterwards.
-    ...
-    ...                MEASURED on the current-main build: that id is only given in
-    ...                AddressSearchRow's 'account' case. A hit the app does not match to one of
-    ...                your own accounts renders through its 'address' case, whose touchable
-    ...                carries NO testID at all - so the exact-row wait timed out while the row
-    ...                was plainly listed. The fallback below is still not "tap whatever is
-    ...                first": it matches the row showing OUR address. And the destination is
-    ...                proved again on the confirmation screen before anything is signed, which
-    ...                is the check that actually protects the money.
+    ...                Scoped to the composed account_result_row_<address> id rather than to the
+    ...                address text: only AddressSearchView renders that id, so a background screen
+    ...                cannot satisfy or defeat it. A text-based negative would be meaningless here
+    ...                — the sender's address is printed on several of the screens still mounted
+    ...                behind this one.
     Enter Recipient Address    ${SR_SELF_ADDRESS}
-    ${row}=    Set Variable
+    ${own_row}=    Set Variable
     ...    xpath=//*[@resource-id='account_result_row_${SR_SELF_ADDRESS}' or @content-desc='account_result_row_${SR_SELF_ADDRESS}']
-    ${exact}=    Run Keyword And Return Status
-    ...    Wait Until Page Contains Element    ${row}    timeout=12s
-    IF    ${exact}
-        Tap    ${row}
-        RETURN
-    END
-    ${head}=    Get Substring    ${SR_SELF_ADDRESS}    0    5
-    # Take the LAST match, not the first, and do it in Python rather than in the xpath.
-    #
-    # Why not the first: SendFundsRoutes sets detachInactiveScreens={false}, so every screen
-    # behind this one stays in the page source - the account overview included, and its header
-    # shows the SAME truncated address. Matching the first hit tapped the header of a screen that
-    # was not even visible; the selection never fired and the dump taken after the tap was
-    # byte-identical to the one taken before it.
-    #
-    # Why not an xpath axis: `following::` is not usable here. uiautomator2's XPath engine throws
-    # `ClassCastException: ArrayList$ListItr cannot be cast to NodeType` on an axis step, so the
-    # scoped locator failed as a server error rather than as a miss. Document order still holds in
-    # the returned list, and the destination screen is the one pushed last, so its row is last.
-    ${by_address}=    Set Variable    xpath=//*[contains(@text,'${head}')]
-    Wait Until Page Contains Element    ${by_address}    timeout=15s
-    @{matches}=    Get Webelements    ${by_address}
-    ${count}=    Get Length    ${matches}
-    Should Be True    ${count} > 0
-    ...    No row on the destination screen shows the sender's own address, so there is nothing safe to tap.
-    ${target}=    Set Variable    ${matches}[-1]
-    Call Method    ${target}    click
+    ${offered}=    common.Element Is Present    ${own_row}    3
+    Should Not Be True
+    ...    ${offered}
+    ...    The destination list offers the account the money is leaving. excludeAddress is meant to remove it, so a send could be addressed back to its own source.
+
+Select Recipient Account
+    [Documentation]    Types the recipient address and taps ITS row, by the row's own testID.
+    ...
+    ...                This used to self-send, and could not work: SelectDestinationScreen passes
+    ...                excludeAddress={senderAddress} and useAddressSearchView filters that address
+    ...                out, so the sender is never listed as a destination. The app comments on the
+    ...                case itself - "an excluded address (the send's own account) can leave nothing
+    ...                to list before any query". The suite was waiting for a row the app had
+    ...                deliberately removed.
+    ...
+    ...                It then fell back to the last element whose text contained the address. That
+    ...                was worse than failing. SendFundsRoutes sets detachInactiveScreens={false},
+    ...                so every screen behind this one stays in the page source, and the sender's
+    ...                address is on several of them - the tap landed on a background screen, where
+    ...                it did nothing and reported success. The page source taken before and after
+    ...                that tap was byte-identical, which is what a tap on nothing looks like.
+    ...
+    ...                So: no text matching here, ever. AddressSearchRow gives a testID in its
+    ...                'account' case only - account_result_row_<full address> - and the recipient
+    ...                is one of the wallet's own accounts, so that id exists and is unique. A
+    ...                missing row now fails loudly instead of being worked around.
+    Enter Recipient Address    ${SR_RECIPIENT_ADDRESS}
+    ${row}=    Set Variable
+    ...    xpath=//*[@resource-id='account_result_row_${SR_RECIPIENT_ADDRESS}' or @content-desc='account_result_row_${SR_RECIPIENT_ADDRESS}']
+    ${found}=    Run Keyword And Return Status
+    ...    Wait Until Page Contains Element    ${row}    timeout=20s
+    Should Be True
+    ...    ${found}
+    ...    The destination list has no row for the recipient account. It is listed only when that account is in this wallet (AddressSearchRow's 'account' case); a bare address renders through its 'address' case, which carries no testID and must not be tapped by text.
+    Tap    ${row}
 
 Reach Send Confirmation
     [Documentation]    Walks the gates the send router puts between picking a recipient and the
@@ -340,8 +384,8 @@ Verify Send Confirmation Values
     # The recipient is shown as a name over the 5...5 truncation of the address, so match the
     # first and last five characters rather than a longer prefix: the receive screen prints the
     # address in full and asserts eight, which would fail here.
-    ${head}=    Get Substring    ${SR_SELF_ADDRESS}    0    5
-    ${tail}=    Get Substring    ${SR_SELF_ADDRESS}    -5
+    ${head}=    Get Substring    ${SR_RECIPIENT_ADDRESS}    0    5
+    ${tail}=    Get Substring    ${SR_RECIPIENT_ADDRESS}    -5
     ${to_text}=    Get Text    ${SR_CONFIRM_RECIPIENT_TEXT}
     Should Contain    ${to_text}    ${head}
     ...    msg=The confirmation screen's recipient reads "${to_text}", which is not the address this test selected.

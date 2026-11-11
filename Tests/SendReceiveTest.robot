@@ -1,7 +1,10 @@
 *** Settings ***
 Documentation       Send / Receive funds — genuine end-to-end journeys on a funded testnet account.
-...                 Recipient for send flows is the account's OWN address (self-send): bare-minimum
-...                 testnet spend (~fee only), no recipient-below-MBR block. testnet only.
+...                 Recipient for send flows is the wallet's OTHER account (the 25-word
+...                 MNEMONIC_25_WORD one) — the only other address the send rule allows. It is NOT a
+...                 self-send: the app excludes the sender from its own destination list
+...                 (excludeAddress={senderAddress}), so a self-send cannot be driven through this
+...                 screen at all. Bare-minimum testnet spend (~fee only). testnet only.
 ...
 ...                 Full journey incl. real testnet execution: Receive (QR/copy/share) and Send
 ...                 (asset -> amount -> destination -> confirm -> slide-to-confirm -> Success). The
@@ -67,56 +70,71 @@ Send Max Button Populates Amount
     Select First Send Asset
     Tap Max Amount
 
-Send Recipient Search Shows Own Account
-    [Documentation]    Typing the account's own address surfaces it as a selectable result row.
-    [Tags]    SendReceive    send    regression    p1    severity:major    reliability:stable
+Send Recipient Search Excludes The Sender And Finds The Other Account
+    [Documentation]    The destination search offers the wallet's OTHER account and does NOT offer
+    ...                the account the money is leaving.
+    ...
+    ...                This case used to read "typing the account's own address surfaces it as a
+    ...                selectable result row", tagged stable. The app does the opposite on purpose
+    ...                — SelectDestinationScreen passes excludeAddress={senderAddress} — so the
+    ...                assertion was false, and it passed only because the keyword behind it fell
+    ...                back to tapping whatever element's text contained the address, which on this
+    ...                stack is a screen stacked behind the visible one. It asserted nothing.
+    ...
+    ...                The exclusion is worth a case of its own: without it the app would offer a
+    ...                send to the account the money is leaving.
+    [Tags]    SendReceive    send    regression    p1    severity:major    reliability:unverified    ExcludeFromCI
+    [Setup]    Reach Funded Overview With Recipient Account
     Open Send Flow
     Select First Send Asset
     Enter Amount On Numpad    ${SR_SEND_AMOUNT}
     Proceed To Destination
-    Select Own Account As Recipient
+    Sender Must Not Be Offered As Recipient
+    Select Recipient Account
 
 Send Reaches Confirmation Screen
-    [Documentation]    Full send journey to the slide-to-confirm screen (self-send, bare-minimum).
+    [Documentation]    Full send journey to the slide-to-confirm screen, stopping before signing.
     ...
-    ...                PARKED on the current-main build, with what was measured rather than a
-    ...                guess. The path now reaches the destination screen cleanly - overlays
-    ...                swept, chain step walked, amount typed and read back - and then the
-    ...                recipient pick does not navigate. A page-source dump taken immediately
-    ...                before and after the tap was BYTE-IDENTICAL, so the tap is landing on
-    ...                something that is not the result row.
+    ...                The long-standing failure here was not a locator problem. The case
+    ...                self-sent, and the app excludes the sender from its own destination list:
+    ...                SelectDestinationScreen passes excludeAddress={senderAddress} and
+    ...                useAddressSearchView filters it out, which the app's own comment calls out
+    ...                ("an excluded address ... can leave nothing to list before any query"). The
+    ...                row being waited for had been deliberately removed, and the text fallback
+    ...                that stood in for it tapped a background screen — SendFundsRoutes keeps
+    ...                inactive screens mounted, so the sender's address is on several of them.
+    ...                That is why the page source before and after the tap was byte-identical.
     ...
-    ...                What is already ruled out, each by measurement:
-    ...                  * testID drift - all 34 ids this path uses resolve against app main;
-    ...                  * the result row's own id - AddressSearchRow only ids its 'account'
-    ...                    case, and a hit the app does not match to one of your accounts
-    ...                    renders through 'address', whose touchable has no testID at all;
-    ...                  * scoping by xpath axis - uiautomator2 throws ClassCastException on
-    ...                    `following::`, so the axis cannot be used to skip the stacked screens;
-    ...                  * taking the last text match instead - still no navigation.
+    ...                Now sends to the wallet's other account, whose row carries a real testID
+    ...                (account_result_row_<address>), with no text matching anywhere in the path.
     ...
-    ...                The open question is whether the last "KQB4I…" text on that screen is the
-    ...                result row at all or the sender shown in the screen's own header. The next
-    ...                step is a dump of that element's bounds against the row's, not another
-    ...                locator guess.
-    ...
-    ...                Everything up to the pick is verified and stays in the suite, so the day
-    ...                this is answered only the final tap needs changing.
+    ...                Still reliability:unverified: the rewritten path has not yet run on a
+    ...                device. It needs both mnemonics (`set -a; source .test-secrets.env`).
     [Tags]    SendReceive    send    regression    p1    severity:major    reliability:unverified    ExcludeFromCI
+    [Setup]    Reach Funded Overview With Recipient Account
     Open Send Flow
     Select First Send Asset
     Enter Amount On Numpad    ${SR_SEND_AMOUNT}
     Proceed To Destination
-    Select Own Account As Recipient
+    Select Recipient Account
     Reach Send Confirmation
 
 Send Money Executes On Testnet
     [Documentation]    Complete send-money E2E: amount -> destination -> confirm -> slide-to-confirm
-    ...                -> a real testnet transaction -> Success screen. Bare-minimum self-send.
-    [Tags]    SendReceive    send    critical    p0    severity:critical    reliability:stable
+    ...                -> a real testnet transaction -> Success screen.
+    ...
+    ...                Sends a bare-minimum amount to the wallet's other account, the only other
+    ...                address the send rule allows. It was a self-send, which the app no longer
+    ...                permits through this screen (see Send Reaches Confirmation Screen).
+    ...
+    ...                Dropped from reliability:stable to unverified on purpose: this case signs a
+    ...                real transaction, and its recipient changed. It stays unverified until it
+    ...                has run on a device against the new path.
+    [Tags]    SendReceive    send    critical    p0    severity:critical    reliability:unverified
+    [Setup]    Reach Funded Overview With Recipient Account
     Open Send Flow
     Select First Send Asset
     Enter Amount On Numpad    ${SR_SEND_AMOUNT}
     Proceed To Destination
-    Select Own Account As Recipient
+    Select Recipient Account
     Execute Send Via Slide
