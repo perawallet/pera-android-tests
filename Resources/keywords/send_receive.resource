@@ -232,12 +232,28 @@ Dismiss Send Info Sheet
     ...                ("I Understand") that COVERS the NumberPad — taps land on it, not the keys.
     ...                Dismiss it first so the numpad/MAX/Next controls become tappable. Shown only
     ...                until the user has agreed once; tolerant no-op if absent.
+    ...
+    ...                Matched by TEXT because neither the sheet nor its button carries a testID:
+    ...                SendFundsInfoContent renders a bare PWButton, and getTestProps(undefined)
+    ...                returns {} — there is no auto-injected id to fall back on. Worth an app-side
+    ...                testID; until then this is the only handle.
+    ...
+    ...                That makes the text ambiguous in principle: 'I Understand' is also
+    ...                send_funds.asset_inbox_warning.confirm, in this same flow, and
+    ...                SendFundsRoutes sets detachInactiveScreens={false}, so a visited screen stays
+    ...                in the page source. Today the order saves us — the inbox warning comes after
+    ...                the amount screen, so only one is ever mounted here.
+    ...
+    ...                Deliberately does NOT assert the sheet disappeared. An absence oracle on an
+    ...                ambiguous text locator is the one thing here that can fail spuriously: the
+    ...                day a second 'I Understand' is mounted, the wait can never clear even though
+    ...                the sheet was dismissed correctly. Nothing is lost by dropping it — if the
+    ...                sheet were still covering the numpad the digits would not land, and the
+    ...                amount read-back in Enter Amount On Numpad fails on the figure itself, which
+    ...                is the assertion that actually protects the send.
     ${shown}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SR_SEND_INFO_UNDERSTAND}    timeout=12s
-    IF    ${shown}
-        Click Element    ${SR_SEND_INFO_UNDERSTAND}
-        Wait Until Page Does Not Contain Element    ${SR_SEND_INFO_UNDERSTAND}    timeout=10s
-    END
+    IF    ${shown}    Click Element    ${SR_SEND_INFO_UNDERSTAND}
 
 Enter Amount On Numpad
     [Documentation]    Types ${amount} on the NumberPad (Click by testID — works once the info sheet
