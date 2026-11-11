@@ -413,7 +413,10 @@ Confirmation Recipient Must Be The Chosen Address
     ...                accept any address sharing those ten characters, which is not a check worth
     ...                making on the screen immediately before a signature.
     Wait Until Page Contains Element    ${SR_CONFIRM_RECIPIENT_ROW}    timeout=15s
-    Click Element    ${SR_CONFIRM_RECIPIENT_ROW}
+    # Not a bare Click: the confirmation screen scrolls, and Appium reports a below-viewport row as
+    # clickable — the tap would land on the system nav bar and drop the app to the launcher. It was
+    # in view on the run that verified this, which is exactly why the gate, not the run, caught it.
+    common.Tap Element Onscreen    ${SR_CONFIRM_RECIPIENT_ROW}
     Wait Until Page Contains Element    ${SR_CONFIRM_RECIPIENT_FULL}    timeout=15s
     ${shown}=    Get Text    ${SR_CONFIRM_RECIPIENT_FULL}
     Should Be Equal    ${shown}    ${SR_RECIPIENT_ADDRESS}
