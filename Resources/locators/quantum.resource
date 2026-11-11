@@ -18,8 +18,8 @@ ${QM_IMPORT_ALGO25_BUTTON}          xpath=//*[@resource-id='import_options_algo2
 ${QM_IMPORT_RECOVER_BUTTON}         xpath=//*[@resource-id='import_account_options_recover_wallet_button' or @content-desc='import_account_options_recover_wallet_button']
 
 # ── Rekey-to-quantum (testIDs composed from testIdPrefix='rekey-to-quantum') ──
-${QM_REKEY_OPTION}                  xpath=//*[@resource-id='rekey_option_quantum' or @content-desc='rekey_option_quantum']
-${QM_REKEY_OPTION_STANDARD}         xpath=//*[@resource-id='rekey_option_standard' or @content-desc='rekey_option_standard']
+${QM_REKEY_OPTION}                  xpath=//*[@resource-id='rekey_option_quantum_title' or @content-desc='rekey_option_quantum_title' or @resource-id='rekey_option_quantum' or @content-desc='rekey_option_quantum']
+${QM_REKEY_OPTION_STANDARD}         xpath=//*[@resource-id='rekey_option_standard_title' or @content-desc='rekey_option_standard_title' or @resource-id='rekey_option_standard' or @content-desc='rekey_option_standard']
 ${QM_REKEY_INTRO_SCREEN}            xpath=//*[@resource-id='rekey-to-quantum-intro-screen' or @content-desc='rekey-to-quantum-intro-screen']
 ${QM_REKEY_INTRO_START}             xpath=//*[@resource-id='rekey-to-quantum-intro-start' or @content-desc='rekey-to-quantum-intro-start']
 ${QM_REKEY_SELECT_TARGET}           xpath=//*[@resource-id='rekey-to-quantum-select-target-screen' or @content-desc='rekey-to-quantum-select-target-screen']

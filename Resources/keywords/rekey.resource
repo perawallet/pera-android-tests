@@ -29,7 +29,7 @@ Open Rekey Option
     # the app changed — it would SKIP, blaming wallet composition.
     ${unified}=    Run Keyword And Return Status
     ...    Scroll Options Sheet Until Visible    ${RK_OPT_REKEY_ACCOUNT}
-    IF    ${unified} and '${target_type}' != '${EMPTY}'
+    IF    $unified and $target_type
         # Sheet rows sit low and Appium reports a below-viewport row as displayed/clickable, so a
         # plain tap lands on the system navigation bar and presses HOME. RK-12 failed exactly that
         # way in the full-suite rc.3 run: RK-11 taps a target row, the app dropped to the launcher,

@@ -24,11 +24,14 @@ ${RK_OPT_SCAN_REKEYED}              xpath=//*[@resource-id='account_option_scan-
 # suites run against) still show the old rows, so both shapes are kept and the keyword
 # tries the new one first.
 ${RK_OPT_REKEY_ACCOUNT}             xpath=//*[@resource-id='account_option_rekey-account' or @content-desc='account_option_rekey-account']
-${RK_TYPE_STANDARD}                 xpath=//*[@resource-id='rekey_option_standard' or @content-desc='rekey_option_standard']
-${RK_TYPE_LEDGER}                   accessibility_id=rekey_option_ledger
+# The rekey option rows render as '<type>_title' / '<type>_description' (testID + '_title'):
+# device bundle has ONLY rekey_option_<type>_title/_description, NEVER the bare id. Match _title
+# (the visible label) first, bare id kept as forward-compat fallback. Bundle-confirmed bs://c433df55.
+${RK_TYPE_STANDARD}                 xpath=//*[@resource-id='rekey_option_standard_title' or @content-desc='rekey_option_standard_title' or @resource-id='rekey_option_standard' or @content-desc='rekey_option_standard']
+${RK_TYPE_LEDGER}                   xpath=//*[@resource-id='rekey_option_ledger_title' or @content-desc='rekey_option_ledger_title' or @resource-id='rekey_option_ledger' or @content-desc='rekey_option_ledger']
 # Quantum is gated on the enable_quantum_accounts remote-config flag (default false), so
 # its ABSENCE means the flag is off — not that the locator is stale.
-${RK_TYPE_QUANTUM}                  xpath=//*[@resource-id='rekey_option_quantum' or @content-desc='rekey_option_quantum']
+${RK_TYPE_QUANTUM}                  xpath=//*[@resource-id='rekey_option_quantum_title' or @content-desc='rekey_option_quantum_title' or @resource-id='rekey_option_quantum' or @content-desc='rekey_option_quantum']
 
 # ── Rekey to quantum ──────────────────────────────────────────────────────────
 ${RK_QTM_INTRO_SCREEN}              xpath=//*[@resource-id='rekey-to-quantum-intro-screen' or @content-desc='rekey-to-quantum-intro-screen']

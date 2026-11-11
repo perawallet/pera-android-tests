@@ -50,6 +50,12 @@ Navigate To Swap
     # account_screen with no swap element on it. Dismissing it first is the same fix the account and
     # asset suites already carry (PERA-6321).
     Run Keyword And Ignore Error    Close Account Switcher
+    # v7.2.0's analytics-consent sheet renders a few seconds after Home with a full-screen scrim
+    # that eats the Swap-tab tap (the tab is present behind it, so the wait above passes, then the
+    # tap no-ops and swap-pay-input never loads). The consent handler's own history: this sheet cost
+    # 154 failures naming swap-pay-input. Decline it here, at the tap point, before tapping the tab.
+    Run Keyword And Ignore Error    Dismiss Analytics Consent If Present
+    Run Keyword And Ignore Error    Dismiss Blocking Overlays
     Click Element    ${SWAP_TAB}
     Dismiss Swap Age Gate If Present
     Dismiss Swap Introduction If Present

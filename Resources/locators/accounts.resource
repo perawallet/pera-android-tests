@@ -40,6 +40,23 @@ ${ACC_MENU_ADD_BUTTON}              xpath=//*[@resource-id='account_menu_add_acc
 # The drawer renamed the search trigger; keep the old id too so this works either way.
 ${ACC_MENU_SEARCH_BUTTON}           xpath=//*[@resource-id='account_drawer_search_button' or @content-desc='account_drawer_search_button' or @resource-id='account_menu_search_button' or @content-desc='account_menu_search_button']
 ${ACC_MENU_CLOSE_BUTTON}            xpath=//*[@resource-id='account_menu_close_button' or @content-desc='account_menu_close_button']
+# The drawer container + panel. WARNING: these are NOT reliable open/closed markers. The switcher
+# is a 92%-width EDGE drawer (app PWDrawer); when it closes the panel stays MOUNTED, so
+# pw_drawer_content / pw_drawer_panel (and account_menu_add_account_button) linger in the tree
+# either way. Keying "closed" on them reports a clean dismissal as a failure.
+${ACC_DRAWER_CONTENT}               xpath=//*[@resource-id='pw_drawer_content' or @content-desc='pw_drawer_content']
+${ACC_DRAWER_PANEL}                 xpath=//*[@resource-id='pw_drawer_panel' or @content-desc='pw_drawer_panel']
+# The ONLY honest open/closed marker, and the dismiss affordance. The drawer has no close control
+# and a pointerEvents=none scrim, so it is dismissed by TAPPING pw_drawer_gesture_surface — the 87px
+# sliver right of the panel, which carries a Gesture.Tap -> onClose while open (app PWDrawerGesture-
+# Surface, hasTapToClose=isOpen). The sliver renders ONLY while the drawer is open and leaves on
+# close. Open = tap the selector until it appears; closed = it is gone. Device-proven present on open
+# (swap.resource rc.3 probe), and the app's own green e2e suite dismisses with it (app.resource:41).
+${ACC_DRAWER_SLIVER}                xpath=//*[@resource-id='pw_drawer_gesture_surface' or @content-desc='pw_drawer_gesture_surface']
+# v7.2.0 analytics-consent sheet ("Help improve Pera") — renders a few seconds after Home with a
+# full-screen scrim that eats the selector tap, so the drawer never opens. Declined (never allowed)
+# at the drawer interaction point. Device-confirmed id 2026-11-10 (bs://c433df55).
+${ACC_CONSENT_DECLINE_BUTTON}       xpath=//*[@resource-id='analytics_consent_prompt_decline_button' or @content-desc='analytics_consent_prompt_decline_button']
 # --- Add-account options screen ---
 # The first slot on Add Account is one of two entries, never both: a wallet that already has an HD
 # wallet is offered 'add account', one that does not is offered 'create universal wallet'
@@ -73,7 +90,7 @@ ${ACC_OPT_COPY_ADDRESS}             xpath=//*[@resource-id='account_option_copy-
 # account_network_<chain>_copy). The always-present sheet-open anchor is the header title
 # (device-verified 2026-10-29 against the main staging build; matches the app's own
 # account-options-networks integration spec).
-${ACC_OPT_HEADER}                   xpath=//*[@resource-id='account_options_header-title' or @content-desc='account_options_header-title']
+${ACC_OPT_HEADER}                   xpath=//*[@resource-id='account_options_header' or @content-desc='account_options_header']
 # --- Rename sheet (PERA-4686) ---
 # Android exposes these RN testIDs as resource-id with EMPTY content-desc on the redesigned build,
 # so accessibility_id is blind (device-proven: ACC-R2/R3 failed waiting on them). Dual-xpath matches
@@ -92,7 +109,7 @@ ${ACC_PASSPHRASE_GRID}              xpath=//*[@resource-id='view_passphrase_bott
 ${ACC_PASSPHRASE_SHEET}             xpath=//*[@resource-id='view_passphrase_bottom_sheet' or @content-desc='view_passphrase_bottom_sheet']
 # The rekey target sheet (standard / ledger / quantum). Named here because the shared Home check
 # has to know about it: left open, it covers the account-options rows the next case waits for.
-${ACC_REKEY_TARGET_SHEET}           xpath=//*[@resource-id='rekey_option_standard' or @content-desc='rekey_option_standard']
+${ACC_REKEY_TARGET_SHEET}           xpath=//*[@resource-id='rekey_option_standard_title' or @content-desc='rekey_option_standard_title' or @resource-id='rekey_option_standard' or @content-desc='rekey_option_standard']
 ${ACC_RENAME_NEW_NAME}              E2E Renamed
 # Optional backup-warning "Continue" step before the confirm (fresh un-backed-up wallet)
 ${ACC_REMOVE_CONTINUE_LABEL}        xpath=//*[@text='Yes, continue' or @content-desc='Yes, continue']

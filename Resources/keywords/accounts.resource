@@ -143,16 +143,51 @@ Verify Account Detail Screen
     Safe Screenshot
 
 Open Account Switcher
-    [Documentation]    Tap the top-left account selector to open the account menu bottom sheet.
-    ...                Idempotent: the switcher DRAWER is often ALREADY open (e.g. right after a
-    ...                deeplink add/select), and while it is open the toolbar account_selection_button
-    ...                is covered — so tapping it would time out. Return early when the switcher's add
-    ...                control is already present (the drawer is open).
-    ${already_open}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_MENU_ADD_BUTTON}
-    Return From Keyword If    ${already_open}
+    [Documentation]    Open the account-switcher drawer by tapping the top-left selector until the
+    ...                drawer's SLIVER (pw_drawer_gesture_surface) appears — the only honest open
+    ...                marker. Mirrors the app's own green e2e suite (Tap Until Switcher Open).
+    ...
+    ...                Do NOT key "open" on account_menu_add_account_button: the closed panel stays
+    ...                MOUNTED, so that button is in the tree whether the drawer is open or shut. The
+    ...                old check returned early on a CLOSED drawer, leaving every downstream tap to
+    ...                land on Home — the hidden cause of the Quantum/Rekey/Swap drawer cascade.
+    ...
+    ...                Idempotent: an open drawer covers the selector, so a second tap would hit the
+    ...                drawer — the retry returns as soon as the sliver is up. Home also re-renders
+    ...                after an add/remove and swallows a tap mid-render, which the retry rides out.
+    ...
+    ...                v7.2.0's analytics-consent sheet ("Help improve Pera") renders a FEW SECONDS
+    ...                after Home, with a full-screen scrim that silently eats the selector tap
+    ...                (the selector reports clickable=true above the sheet, so Click Element no-ops
+    ...                against the scrim and the drawer never opens). Device-proven 2026-11-10: the
+    ...                before/after a11y tree was byte-identical until the sheet was declined, then the
+    ...                very same tap opened the drawer and the sliver appeared at [993,0][1080,2109].
+    ...                The launch-time sweep races this late sheet, so it is swept again HERE, at the
+    ...                interaction point (sweep-and-retap), before the first tap.
     Wait Until Page Contains Element    ${ACC_SELECTION_BUTTON}    timeout=30s
+    Run Keyword And Ignore Error    common.Dismiss Analytics Consent If Present
+    Run Keyword And Ignore Error    common.Dismiss Blocking Overlays
+    Wait Until Keyword Succeeds    20s    0.5s    Tap Selector Until Drawer Open
+
+Tap Selector Until Drawer Open
+    [Documentation]    Tap the selector ONCE, then wait patiently (10s) for the sliver. The long
+    ...                wait is deliberate: under parallel BrowserStack load the drawer animation and
+    ...                a11y-tree refresh can exceed 3s, and a premature retry would re-tap — but an
+    ...                open drawer covers the selector, so that second tap lands on the sliver (the
+    ...                close affordance) and toggles the drawer SHUT. One patient tap avoids the
+    ...                open→close→open thrash. A re-tap only ever happens if the sliver is truly
+    ...                absent after 10s, i.e. the drawer never opened, where re-tapping is correct.
+    ...
+    ...                A cheap one-shot consent-decline runs before each tap: if the v7.2.0 sheet
+    ...                appeared between retries it would eat this tap too, so clear it first. Click If
+    ...                Present is a single presence check (no long wait), so it costs nothing when the
+    ...                sheet is absent, which is every build before v7.2.0 and every retry after the
+    ...                sheet is already gone.
+    ${open}=    Run Keyword And Return Status    Page Should Contain Element    ${ACC_DRAWER_SLIVER}
+    Return From Keyword If    ${open}
+    Run Keyword And Ignore Error    common.Click If Present    ${ACC_CONSENT_DECLINE_BUTTON}
     Click Element    ${ACC_SELECTION_BUTTON}
-    Wait Until Page Contains Element    ${ACC_MENU_ADD_BUTTON}    timeout=15s
+    Wait Until Page Contains Element    ${ACC_DRAWER_SLIVER}    timeout=10s
 
 Verify Account Switcher Controls
     [Documentation]    ACC-02: the open switcher exposes the add-account and search controls.
@@ -175,29 +210,46 @@ Close Account Switcher Returns Home
     ...                journey is the swipe, and the assertion is arriving back on the detail
     ...                screen rather than a button that no longer exists.
     Open Account Switcher
-    ${h}=    Get Window Height
-    ${w}=    Get Window Width
-    ${y}=    Evaluate    int(${h} / 2)
-    Run Keyword And Ignore Error    Swipe
-    ...    start_x=${{int(${w} * 0.75)}}    start_y=${y}    end_x=${{int(${w} * 0.05)}}    end_y=${y}    duration=500
-    Sleep    1s
-    common.Click If Present    ${ACC_BOTTOM_SHEET_BACKDROP}
+    Dismiss Account Switcher Drawer
+    # Assert on the SLIVER, the only element that leaves the tree on close. pw_drawer_content and the
+    # add button stay MOUNTED when the drawer shuts, so asserting their absence reports a clean
+    # dismissal as a failure (that wrong oracle is what made this case — and every drawer case — red).
+    Page Should Not Contain Element    ${ACC_DRAWER_SLIVER}
+    ...    message=The account switcher drawer sliver was still present after dismissal — the drawer did not close.
     Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=20s
     Safe Screenshot
 
 Open Add Account From Switcher
     [Documentation]    ACC-04: the switcher "+" opens the Add Account options (create / import / watch).
     ...                Self-closes: close the Add Account screen, then the switcher.
+    # Start from Home, not from whatever the previous case left behind: ACC-05 runs first and a
+    # drawer left open swallows this tap - device-proven 2026-11-06, where the + was tapped with
+    # pw_drawer_content still present and the Add Account screen never opened.
+    Close Account Switcher
     Open Account Switcher
-    Click Element    ${ACC_MENU_ADD_BUTTON}
     # Anchor on an always-present main option rather than add_account_see_other_options_button:
     # that toggle only renders while the extra options are COLLAPSED, and the screen can open with
     # them already expanded — the toggle is then absent although the screen is correct.
-    Wait Until Page Contains Element    ${ACC_ADD_IMPORT_BUTTON}    timeout=20s
+    Tap Add Account Until Options Open
     Safe Screenshot
     common.Click If Present    ${ACC_ADD_CLOSE_BUTTON}
     Sleep    1s
-    common.Click If Present    ${ACC_BOTTOM_SHEET_BACKDROP}
+    Close Account Switcher
+
+Tap Add Account Until Options Open
+    [Documentation]    Tap the switcher '+' until the Add Account options render (anchored on the
+    ...                always-present import entry). A single tap can land — Click reports success,
+    ...                the button is on-screen and enabled — yet the screen simply stays; the app's
+    ...                own green e2e suite hits this and taps again. The earlier "the '+' swallows
+    ...                taps" reading was the relaunch inside Close Account Switcher firing on every
+    ...                call and moving the app between the open and the tap, not a dead button.
+    FOR    ${attempt}    IN RANGE    4
+        common.Click If Present    ${ACC_MENU_ADD_BUTTON}
+        ${open}=    Run Keyword And Return Status
+        ...    Wait Until Page Contains Element    ${ACC_ADD_IMPORT_BUTTON}    timeout=8s
+        Return From Keyword If    ${open}
+    END
+    Wait Until Page Contains Element    ${ACC_ADD_IMPORT_BUTTON}    timeout=10s
 
 Open Account Options Sheet
     [Documentation]    ACC-05: the account-detail "more" opens the account-options sheet (the
@@ -283,6 +335,11 @@ Open Account Options Panel
         # platforms; the iOS screenshot at the failure showed the "Pera 7.0" card over an
         # otherwise healthy account screen.
         Run Keyword And Ignore Error    common.Dismiss Banners Carousel Modal If Present
+        # v7.2.0's analytics-consent sheet renders a few seconds after Home with a full-screen scrim
+        # that eats the more_button tap, so the options sheet never opens and account_options_header
+        # never appears — the exact RK-01..RK-14 failure on bs://c433df55. Decline it here too.
+        Run Keyword And Ignore Error    common.Dismiss Analytics Consent If Present
+        Run Keyword And Ignore Error    common.Dismiss Blocking Overlays
         Wait Until Page Contains Element    ${ACC_MORE_BUTTON}    timeout=40s
         common.Click If Present    ${ACC_MORE_BUTTON}
         ${opened}=    Run Keyword And Return Status
@@ -370,7 +427,7 @@ Add Account To Wallet
     ...                suite's wallet happened to be created — it worked for the rekey suite and
     ...                timed out for the accounts suite on the very same screen.
     Open Account Switcher
-    Click Element    ${ACC_MENU_ADD_BUTTON}
+    Tap Add Account Until Options Open
     ${has_add}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${ACC_ADD_ADD_BUTTON}    timeout=15s
     IF    ${has_add}
@@ -392,38 +449,51 @@ Add Account To Wallet
     Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
     Wait Until Page Contains Element    ${ACC_SELECTION_BUTTON}    timeout=60s
 
-Close Account Switcher
-    [Documentation]    Dismiss the account switcher, which is a DRAWER, not a bottom sheet.
+Dismiss Account Switcher Drawer
+    [Documentation]    Dismiss the drawer by TAPPING its gesture-surface sliver, asserting the sliver
+    ...                leaves the tree. NO relaunch (that is Close Account Switcher's job): a case
+    ...                whose claim is "the drawer dismisses" must see a real dismissal, not a recovery.
     ...
-    ...                It has no close control and the bottom-sheet backdrop does not dismiss it —
-    ...                the app dismisses it by swiping it away. Callers that tapped the backdrop
-    ...                were left with the drawer still over Home, and every later tap landed on it.
+    ...                The switcher is a 92%-width EDGE drawer (app PWDrawer, panel [0,0][993,2109]).
+    ...                It has no close control and a pointerEvents=none scrim, so the only dismiss is
+    ...                a tap on pw_drawer_gesture_surface — the 87px sliver right of the panel, which
+    ...                carries a Gesture.Tap -> onClose while open. The app's own green e2e suite does
+    ...                exactly this. A pan on the PANEL cannot close it (react-native-pager-view calls
+    ...                requestDisallowInterceptTouchEvent(true) on ACTION_DOWN, starving the panel's
+    ...                drag ancestor of the touch stream), and a vertical drag is cancelled by
+    ...                failOffsetY([-24,24]) — an earlier "drag-down dismissed it" reading was the
+    ...                top-edge drag pulling the notification shade, not a dismissal.
     ...
-    ...                Do NOT press Back to help it along: on the account home screen Back
-    ...                leaves the app entirely, and the next case then runs against the
-    ...                launcher with the app gone.
-    ${open}=    common.Element Is Present    ${ACC_MENU_ADD_BUTTON}
+    ...                Success is the SLIVER leaving the tree, NOT the add button or pw_drawer_content:
+    ...                the closed panel stays MOUNTED, so those linger whether open or shut.
+    ${open}=    common.Element Is Present    ${ACC_DRAWER_SLIVER}
     Return From Keyword If    not ${open}
-    ${h}=    Get Window Height
-    ${w}=    Get Window Width
-    ${y}=    Evaluate    int(${h} / 2)
     FOR    ${attempt}    IN RANGE    3
-        Run Keyword And Ignore Error
-        ...    Swipe
-        ...    start_x=${{int(${w} * 0.75)}}
-        ...    start_y=${y}
-        ...    end_x=${{int(${w} * 0.05)}}
-        ...    end_y=${y}
-        ...    duration=500
-        Sleep    1s
-        ${gone}=    common.Element Is Absent    ${ACC_MENU_ADD_BUTTON}
-        IF    ${gone}    BREAK
+        common.Click If Present    ${ACC_DRAWER_SLIVER}
+        ${closed}=    Run Keyword And Return Status
+        ...    Wait Until Page Does Not Contain Element    ${ACC_DRAWER_SLIVER}    timeout=8s
+        Return From Keyword If    ${closed}
     END
-    # The swipe does not always take, and a drawer left open covers Home completely — the
-    # next step then times out on a control the drawer is sitting on. Relaunch rather than
-    # carry on against a screen where nothing can be tapped.
-    ${still_open}=    Run Keyword And Return Status
-    ...    Page Should Contain Element    ${ACC_MENU_ADD_BUTTON}
+
+Close Account Switcher
+    [Documentation]    Dismiss the account-switcher drawer (tap its sliver), with a relaunch only as a
+    ...                genuine last resort.
+    ...
+    ...                It is a 92%-width edge drawer with no close control and a pointerEvents=none
+    ...                scrim, so there is no tappable backdrop — the sliver is the only target. Do NOT
+    ...                press Back to help: on Home, Back leaves the app entirely and the next case runs
+    ...                against the launcher.
+    ...
+    ...                Everything keys on the SLIVER, the only honest open-marker. The old version
+    ...                keyed both the "is it open" guard and the relaunch condition on
+    ...                account_menu_add_account_button, which stays MOUNTED when the drawer is closed —
+    ...                so the relaunch fired on EVERY call and bounced callers (SwapForm, Quantum,
+    ...                Rekey) off their screen between actions. That one wrong oracle, not any gesture,
+    ...                was the whole drawer cascade.
+    ${open}=    common.Element Is Present    ${ACC_DRAWER_SLIVER}
+    Return From Keyword If    not ${open}
+    Dismiss Account Switcher Drawer
+    ${still_open}=    common.Element Is Present    ${ACC_DRAWER_SLIVER}
     IF    ${still_open}
         common.Relaunch App
         Run Keyword And Ignore Error
