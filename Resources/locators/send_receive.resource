@@ -78,13 +78,19 @@ ${SR_SEND_CONFIRM_SLIDE}                xpath=//*[@resource-id='send_confirm_but
 # AssetAmount forwards it to CurrencyAmount, which spreads {...rest} onto a PWText in EVERY
 # render branch, never onto the container - so this reads directly with Get Text.
 ${SR_CONFIRM_AMOUNT}                    xpath=//*[@resource-id='send_confirm_amount' or @content-desc='send_confirm_amount']
-# The recipient testID is on the touchable wrapping AddressDisplay, which renders the account
-# name plus the 5...5 truncated address. Same following-sibling read as the amount above, for the
-# same measured reason; UNVERIFIED on device only because this testID postdates the build the
-# suite currently runs against, so there was nothing to read it from yet.
-# Scoped to the recipient on purpose: this suite self-sends, so the sender row shows the SAME
-# address and a page-wide address match would pass even if the destination were wrong.
-${SR_CONFIRM_RECIPIENT_TEXT}            xpath=//*[@resource-id='send_confirm_recipient']/following-sibling::android.widget.TextView[1]
+# The recipient row, and the sheet it opens. DEVICE-MEASURED 2026-11-11: the sibling read that
+# used to be here matched nothing. send_confirm_recipient sits on a PWTouchableOpacity carrying
+# accessibilityRole='button' and an accessibilityHint, which makes it an accessibility LEAF, and
+# AddressDisplay is its CHILD, not its sibling - so neither a following-sibling nor a descendant
+# xpath can reach the text. That locator was built on an assumption, and the device disproved it.
+#
+# The app's own affordance is better than any read of that row: tapping it opens a sheet whose
+# PWText holds the address in FULL (unnamedAddressFormat='full' on the row, and the sheet is what
+# the app's integration spec asserts on). So the recipient is checked by exact equality against
+# the whole 58-character address instead of a 5...5 truncation match - on the screen that decides
+# where the money goes, that difference matters.
+${SR_CONFIRM_RECIPIENT_ROW}             xpath=//*[@resource-id='send_confirm_recipient' or @content-desc='send_confirm_recipient']
+${SR_CONFIRM_RECIPIENT_FULL}            xpath=//*[@resource-id='send_confirm_recipient_full_address' or @content-desc='send_confirm_recipient_full_address']
 ${SR_ARC59_CONFIRM_SLIDE}               xpath=//*[@resource-id='arc59_send_confirm_slide' or @content-desc='arc59_send_confirm_slide']
 ${SR_ARC59_GO_BACK}                     xpath=//*[@resource-id='arc59_go_back_button' or @content-desc='arc59_go_back_button']
 ${SR_CLOSE_ACCOUNT_WARNING}             xpath=//*[@resource-id='close_account_warning' or @content-desc='close_account_warning']

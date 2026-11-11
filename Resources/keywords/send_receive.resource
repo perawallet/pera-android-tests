@@ -397,16 +397,30 @@ Verify Send Confirmation Values
     ...    The confirmation screen shows no readable amount — it reads "${raw}".
     Should Be True    abs($shown - $expected) < 1e-9
     ...    The confirmation screen is about to send ${shown}, not the ${expected_amount} this test entered.
-    # The recipient is shown as a name over the 5...5 truncation of the address, so match the
-    # first and last five characters rather than a longer prefix: the receive screen prints the
-    # address in full and asserts eight, which would fail here.
-    ${head}=    Get Substring    ${SR_RECIPIENT_ADDRESS}    0    5
-    ${tail}=    Get Substring    ${SR_RECIPIENT_ADDRESS}    -5
-    ${to_text}=    Get Text    ${SR_CONFIRM_RECIPIENT_TEXT}
-    Should Contain    ${to_text}    ${head}
-    ...    msg=The confirmation screen's recipient reads "${to_text}", which is not the address this test selected.
-    Should Contain    ${to_text}    ${tail}
-    ...    msg=The confirmation screen's recipient reads "${to_text}", which is not the address this test selected.
+    Confirmation Recipient Must Be The Chosen Address
+
+Confirmation Recipient Must Be The Chosen Address
+    [Documentation]    Opens the recipient sheet and asserts the FULL address, then closes it.
+    ...
+    ...                The row itself cannot be read. send_confirm_recipient sits on a
+    ...                PWTouchableOpacity with accessibilityRole='button' and an accessibilityHint,
+    ...                so it is dumped as an accessibility LEAF and AddressDisplay is its CHILD —
+    ...                device-measured: a following-sibling read matched nothing at all.
+    ...
+    ...                Tapping it is the app's own "view full address" affordance and lands a PWText
+    ...                holding the whole address, so this asserts exact equality over all 58
+    ...                characters rather than matching a 5...5 truncation. A truncation match would
+    ...                accept any address sharing those ten characters, which is not a check worth
+    ...                making on the screen immediately before a signature.
+    Wait Until Page Contains Element    ${SR_CONFIRM_RECIPIENT_ROW}    timeout=15s
+    Click Element    ${SR_CONFIRM_RECIPIENT_ROW}
+    Wait Until Page Contains Element    ${SR_CONFIRM_RECIPIENT_FULL}    timeout=15s
+    ${shown}=    Get Text    ${SR_CONFIRM_RECIPIENT_FULL}
+    Should Be Equal    ${shown}    ${SR_RECIPIENT_ADDRESS}
+    ...    msg=The confirmation screen is about to send to ${shown}, not the address this test selected.
+    # Leave the screen as it was found: the executing case slides to confirm straight after this.
+    common.Robust Back
+    Wait Until Page Contains Element    ${SR_SEND_CONFIRM_SLIDE}    timeout=15s
 
 Execute Send Via Slide
     [Documentation]    Drives the slide-to-confirm (a gesture-handler pan) by swiping the slider from

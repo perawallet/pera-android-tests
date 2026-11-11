@@ -83,7 +83,11 @@ Send Recipient Search Excludes The Sender And Finds The Other Account
     ...
     ...                The exclusion is worth a case of its own: without it the app would offer a
     ...                send to the account the money is leaving.
-    [Tags]    SendReceive    send    regression    p1    severity:major    reliability:unverified    ExcludeFromCI
+    ...
+    ...                DEVICE-VERIFIED on the current-main build (bs://c433df55): the sender is
+    ...                absent from its own destination list and the other account's row is present
+    ...                and tappable by its composed testID.
+    [Tags]    SendReceive    send    regression    p1    severity:major    reliability:stable
     [Setup]    Reach Funded Overview With Recipient Account
     Open Send Flow
     Select First Send Asset
@@ -108,9 +112,13 @@ Send Reaches Confirmation Screen
     ...                Now sends to the wallet's other account, whose row carries a real testID
     ...                (account_result_row_<address>), with no text matching anywhere in the path.
     ...
-    ...                Still reliability:unverified: the rewritten path has not yet run on a
-    ...                device. It needs both mnemonics (`set -a; source .test-secrets.env`).
-    [Tags]    SendReceive    send    regression    p1    severity:major    reliability:unverified    ExcludeFromCI
+    ...                DEVICE-VERIFIED on the current-main build (bs://c433df55), which also
+    ...                disproved the recipient read this case used to end on: the row's testID sits
+    ...                on a touchable carrying accessibilityRole='button', making it an
+    ...                accessibility leaf, so neither a sibling nor a descendant xpath reaches the
+    ...                address. It now opens the app's own full-address sheet and asserts all 58
+    ...                characters. Needs both mnemonics (`set -a; source .test-secrets.env`).
+    [Tags]    SendReceive    send    regression    p1    severity:major    reliability:stable
     [Setup]    Reach Funded Overview With Recipient Account
     Open Send Flow
     Select First Send Asset
