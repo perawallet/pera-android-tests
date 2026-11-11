@@ -253,16 +253,28 @@ Invalid Amount Shows No Swap CTA
     [Documentation]    S-B-02: a non-numeric / malformed pay amount produces no quote, so the Swap CTA
     ...                is not shown (the input is numeric-only; garbage is filtered/ignored).
     ...
-    ...                The claim is that the field FILTERS the garbage, and that is the half that was
-    ...                never checked: an absent CTA is also what an untouched form shows, so this case
-    ...                passed identically whether "abc" was filtered or never delivered.
+    ...                An absent CTA is also what an untouched form shows, so the case has to prove the
+    ...                garbage was actually DELIVERED before the absence means anything.
+    ...
+    ...                It used to prove that by asserting the field FILTERED "abc" — and that assertion
+    ...                was false. The app does not filter, on purpose: normalizeDecimalInput's own
+    ...                comment says "non-numeric input is left untouched so it still fails Decimal
+    ...                parsing downstream", and the field is guarded by keyboardType='decimal-pad', a
+    ...                keyboard with no letters on it. Appium's Input Text bypasses that keyboard, so
+    ...                the suite was typing something no user can type and then calling the result an
+    ...                app defect. Reported as written it would have sent the app team after nothing.
+    ...
+    ...                So the assertion is inverted: the text being RETAINED is what proves it was
+    ...                delivered, and the CTA's absence after that is the real guarantee.
     Navigate To Swap
     Clear Text    ${SWAP_PAY_INPUT}
     Input Text    ${SWAP_PAY_INPUT}    abc
     Sleep    3s
     ${typed}=    Get Text    ${SWAP_PAY_INPUT}
-    Should Not Contain    ${typed}    abc
-    ...    The pay input kept the non-numeric text "${typed}" — a numeric-only amount field must filter it.
+    Should Contain
+    ...    ${typed}
+    ...    abc
+    ...    The pay input never received "abc" (it reads "${typed}"), so an absent Swap CTA proves nothing — the form was simply never given a bad amount.
     Page Should Not Contain Element    ${SWAP_BUTTON}
     ...    message=A Swap CTA is offered for a pay amount of "${typed}".
     Assert No Live Quote Value    a non-numeric pay amount
@@ -417,8 +429,11 @@ Open Swap Configuration Sheet
 Configuration Slippage Preset Applies
     [Documentation]    S-D-02: a slippage preset chip is selectable and Apply closes the sheet.
     Open Swap Configuration Sheet
-    Wait Until Page Contains Element    accessibility_id=swap-config-slippage-chip-1    timeout=10s
-    Click Element    accessibility_id=swap-config-slippage-chip-1
+    Wait Until Page Contains Element
+    ...    xpath=//*[@resource-id='swap-config-slippage-chip-1' or @content-desc='swap-config-slippage-chip-1']
+    ...    timeout=10s
+    Click Element
+    ...    xpath=//*[@resource-id='swap-config-slippage-chip-1' or @content-desc='swap-config-slippage-chip-1']
     Sleep    1s
     Click Element    ${SWAP_CONFIG_APPLY}
     Wait Until Page Contains Element    ${SWAP_PAY_INPUT}    timeout=20s
@@ -440,8 +455,11 @@ Configuration Balance Preset Applies
     ...                as in S-D-07 the value asserted is the one the field holds, not the one it
     ...                computes.
     Open Swap Configuration Sheet
-    Wait Until Page Contains Element    accessibility_id=swap-config-balance-chip-50    timeout=10s
-    Click Element    accessibility_id=swap-config-balance-chip-50
+    Wait Until Page Contains Element
+    ...    xpath=//*[@resource-id='swap-config-balance-chip-50' or @content-desc='swap-config-balance-chip-50']
+    ...    timeout=10s
+    Click Element
+    ...    xpath=//*[@resource-id='swap-config-balance-chip-50' or @content-desc='swap-config-balance-chip-50']
     Sleep    1s
     ${held}=    Get Text    ${SWAP_CONFIG_BALANCE_INPUT}
     ${pct}=    Extract First Number    ${held}
@@ -468,7 +486,9 @@ Configuration Shows Slippage Presets
     [Documentation]    S-D-01: the configuration sheet opens in a valid default state — the slippage
     ...                preset chips and the custom option are present and Apply is available.
     Open Swap Configuration Sheet
-    Wait Until Page Contains Element    accessibility_id=swap-config-slippage-chip-1    timeout=10s
+    Wait Until Page Contains Element
+    ...    xpath=//*[@resource-id='swap-config-slippage-chip-1' or @content-desc='swap-config-slippage-chip-1']
+    ...    timeout=10s
     Page Should Contain Element    ${SWAP_CONFIG_SLIPPAGE_CUSTOM}
     Page Should Contain Element    ${SWAP_CONFIG_APPLY}
     Safe Screenshot
@@ -742,7 +762,13 @@ Invalid Amount Shows Quote Error
     ...    No quote-error surfaced for the large amount on this run (backend returned a quote).
     # Read the message. The element existing only proved an error SLOT rendered: an empty node, or
     # one holding a spinner glyph, shipped the user a blank error and still passed this case.
-    ${err_text}=    Get Text    ${SWAP_QUOTE_ERROR}
+    #
+    # Read the CHILD, not the element itself. SwapQuoteError puts swap_quote_error on a PWView and
+    # the message in a PWText inside it, so Get Text on the container returns "" however good the
+    # message is — device-measured, and this case duly reported "the user is shown a blank error"
+    # about a screen that reads perfectly. PWView uses getContainerTestProps (accessible=false), so
+    # unlike an accessibility leaf its children ARE in the tree and a descendant read works.
+    ${err_text}=    Get Text    ${SWAP_QUOTE_ERROR_TEXT}
     Should Not Be Empty    ${err_text}
     ...    The quote-error element rendered with nothing in it — the user is shown a blank error.
     Should Match Regexp    ${err_text}    [A-Za-z]

@@ -197,40 +197,25 @@ StakeTest.robot:User Can Open Staking Help Sheet And Verify Content
 StakeTest.robot:User Can Open Staking Project Directly After Disclaimer Accepted
 StakeTest.robot:User Can See First Project Card On The Staking Screen
 StakeTest.robot:User Sees Disclaimer On First Project Tap And Accept Requires Scroll
-SwapAssetConfigTest.robot:S-C-01 Pay Asset Selector Opens Picker
 SwapAssetConfigTest.robot:S-C-02 Receive Asset Selector Opens Picker
 SwapAssetConfigTest.robot:S-C-03 Asset Search Filters The List
 SwapAssetConfigTest.robot:S-C-04 Select Receive Asset Updates Form
-SwapAssetConfigTest.robot:S-C-05 Select Pay Asset Updates Form
-SwapAssetConfigTest.robot:S-C-06 Flip Direction Swaps Pay And Receive
 SwapAssetConfigTest.robot:S-C-07 Pay Picker Excludes Unheld Asset
-SwapAssetConfigTest.robot:S-C-08 Asset Search Shows No Matching Assets Empty State
 SwapAssetConfigTest.robot:S-C-09 Receive Picker Lists A Verified Pool Asset
 SwapAssetConfigTest.robot:S-D-01 Configuration Shows Slippage Presets
 SwapAssetConfigTest.robot:S-D-02 Configuration Slippage Preset Applies
-SwapAssetConfigTest.robot:S-D-03 Custom Slippage Out Of Range Shows Error
 SwapAssetConfigTest.robot:S-D-04 Configuration Balance Preset Applies
-SwapAssetConfigTest.robot:S-D-05 Configuration Valid Custom Slippage Is Accepted
-SwapAssetConfigTest.robot:S-D-06 Use Local Currency Toggle Works
-SwapAssetConfigTest.robot:S-D-07 Custom Balance Percentage Applies
 SwapAssetConfigTest.robot:S-D-08 Local Currency Toggle Reverts
 SwapExecutionTest.robot:S-G-01 Execute Real ALGO To USDC Swap On Mainnet
 SwapExecutionTest.robot:S-G-02 Confirmation Sheet Shows Quote Details
-SwapFormTest.robot:S-A-01 Swap Screen Loads With Form
-SwapFormTest.robot:S-A-02 Info Icon Opens Swap Support
-SwapFormTest.robot:S-A-03 Account Dropdown Opens Account List
-SwapFormTest.robot:S-A-04 Selected Asset Balance Is Displayed
 SwapFormTest.robot:S-A-05 Choose An Asset Empty State
 SwapFormTest.robot:S-A-06 Account List Sorted By Balance
 SwapFormTest.robot:S-A-07 Unfunded Asset Shows Swap Empty State
 SwapFormTest.robot:S-B-01 Enter Pay Amount Produces A Quote
 SwapFormTest.robot:S-B-02 Invalid Amount Shows No Swap CTA
-SwapFormTest.robot:S-B-03 Max Button Is Interactive
-SwapFormTest.robot:S-B-04 Zero Amount Shows No Swap CTA
 SwapFormTest.robot:S-B-05 Clearing Amount Clears Quote
 SwapFormTest.robot:S-B-07 Swap Button Appears With Valid Quote
 SwapFormTest.robot:S-B-08 Invalid Amount Shows Quote Error
-SwapFormTest.robot:S-B-09 Receive Amount Renders Decimal Precision
 SwapFundedTest.robot:S-F-01 Swap Button Opens Confirmation Sheet
 SwapFundedTest.robot:S-F-02 High Price Impact Warning For Large Amount
 SwapFundedTest.robot:S-H-01 Recent Pairs Widget Renders
@@ -242,7 +227,6 @@ SwapProviderHistoryTest.robot:S-E-03 Provider Can Be Selected Manually
 SwapProviderHistoryTest.robot:S-E-04 Dismissing Provider Sheet Discards Selection
 SwapProviderHistoryTest.robot:S-E-05 Selected Provider Persists Across Reopen
 SwapProviderHistoryTest.robot:S-E-06 Provider Sheet Lists A Price Per Provider
-SwapProviderHistoryTest.robot:S-H-03 Swap History Pair Strip Is Absent Without Swap History
 TransactionsTest.robot:TX-01 History Tab Shows Empty State
 TransactionsTest.robot:TX-02 Account Tabs Switch Overview And History
 TransactionsTest.robot:TX-03 Notifications Center Opens

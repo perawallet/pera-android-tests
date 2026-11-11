@@ -11,6 +11,70 @@
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-11"
   },
+  "S-A-01 Swap Screen Loads With Form": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-A-02 Info Icon Opens Swap Support": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-A-03 Account Dropdown Opens Account List": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-A-04 Selected Asset Balance Is Displayed": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-B-03 Max Button Is Interactive": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-B-04 Zero Amount Shows No Swap CTA": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-B-09 Receive Amount Renders Decimal Precision": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-C-01 Pay Asset Selector Opens Picker": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-C-05 Select Pay Asset Updates Form": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-C-06 Flip Direction Swaps Pay And Receive": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-C-08 Asset Search Shows No Matching Assets Empty State": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-D-03 Custom Slippage Out Of Range Shows Error": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-D-05 Configuration Valid Custom Slippage Is Accepted": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-D-06 Use Local Currency Toggle Works": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-D-07 Custom Balance Percentage Applies": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "S-H-03 Swap History Pair Strip Is Absent Without Swap History": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
   "Send Amount Entry Reaches Destination": {
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-11"
