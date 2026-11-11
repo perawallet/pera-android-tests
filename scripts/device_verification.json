@@ -1,4 +1,32 @@
 {
+  "Receive Address Can Be Copied": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "Receive Address Can Be Shared": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "Receive Flow Opens QR View": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "Send Amount Entry Reaches Destination": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "Send Asset Selection Opens Amount Entry": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "Send Flow Opens Asset Selection": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
+  "Send Max Button Populates Amount": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-11"
+  },
   "Send Reaches Confirmation Screen": {
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-11"

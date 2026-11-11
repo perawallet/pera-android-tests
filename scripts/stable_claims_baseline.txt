@@ -171,13 +171,6 @@ RekeyTest.robot:RK-11 Rekey Target Sheet Offers The Available Targets
 RekeyTest.robot:RK-12 Rekey To Quantum Intro Opens From The Target Sheet
 RekeyTest.robot:RK-13 Rekey To Quantum Reaches Target Selection
 RekeyTest.robot:RK-14 Rekey To Quantum Is Blocked On An Underfunded Source
-SendReceiveTest.robot:Receive Address Can Be Copied
-SendReceiveTest.robot:Receive Address Can Be Shared
-SendReceiveTest.robot:Receive Flow Opens QR View
-SendReceiveTest.robot:Send Amount Entry Reaches Destination
-SendReceiveTest.robot:Send Asset Selection Opens Amount Entry
-SendReceiveTest.robot:Send Flow Opens Asset Selection
-SendReceiveTest.robot:Send Max Button Populates Amount
 SettingsPart2Test.robot:User Can Expand Advanced Security And Toggle Asset Freeze Support
 SettingsPart2Test.robot:User Can Expand Advanced Security And Toggle Rekey Support
 SettingsPart2Test.robot:User Can Navigate To Passkeys Settings And Verify Screen State
