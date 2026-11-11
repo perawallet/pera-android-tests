@@ -58,6 +58,12 @@ jobs:
       # Click Element on a scrollable row taps the system navigation bar and presses HOME, dropping
       # the app to the launcher. iOS has no such nav bar and no at-risk taps, so this gate is
       # Android-specific. Existing debt is tracked in scripts/tap_safety_baseline.txt.
+      - name: Stable-claim gate (blocking)
+        # reliability:stable must be backed by a recorded device PASS, not by a tag someone
+        # typed. A broken test is loud and cheap; a test that passes while asserting nothing
+        # manufactures confidence in a path nobody covers, and this repo has shipped one.
+        run: python3 scripts/check_stable_claims.py
+
       - name: Tap-safety gate (blocking)
         run: python3 scripts/check_tap_safety.py
 
