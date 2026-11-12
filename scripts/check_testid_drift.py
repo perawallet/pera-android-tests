@@ -164,6 +164,8 @@ def main():
         print("  known   %-40s %s" % (tid, ALLOW[tid]))
     if not drifted:
         print("testid-drift gate OK — no unexplained ids.")
+        print("  tip: scripts/audit_composed_ids.py reviews the composed-id resolutions this gate\n"
+              "       trusts by prefix — a dead id can share a live template's stem and pass here.")
         return 0
     print("\nIds the app does not render, and that are not recorded as known:")
     for tid, uses in drifted.items():
