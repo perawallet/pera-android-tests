@@ -50,6 +50,16 @@ def save(data):
 
 def record(xml_path, build):
     root = ET.parse(xml_path).getroot()
+    # The RUNTIME the evidence came from, taken from the run's own output rather than from
+    # whatever the recorder believes it used. Robot writes it as e.g.
+    # "Rebot 7.4.2 (Python 3.13.6 on darwin)".
+    #
+    # Why it belongs beside the build id: a pass proves "this code, on this build, under THIS
+    # runtime". A Robot major-version difference can hide an unresolved keyword, so a pass under
+    # one version is not automatically a pass under another — and on 2026-11-12 the only
+    # interpreter that could reach the iOS suites carried RF 6.1.1 against a pinned 7.4.2, which
+    # is precisely the case this field makes visible instead of silently averaging away.
+    runtime = root.get("generator") or "unknown"
     data = load()
     seen = {"PASS": 0, "FAIL": 0, "SKIP": 0}
     for test in root.iter("test"):
@@ -66,6 +76,7 @@ def record(xml_path, build):
             continue
         data[name] = {
             "build": build,
+            "runtime": runtime,
             "recorded": datetime.date.today().isoformat(),
         }
     save(data)
@@ -86,7 +97,8 @@ def main():
             return 0
         for name in sorted(data):
             e = data[name]
-            print(f"  PASS  {e['recorded']}  {e['build']}  {name}")
+            print(f"  PASS  {e['recorded']}  {e['build']}")
+            print(f"        {e.get('runtime', '(runtime not recorded)')}  {name}")
         print(f"{len(data)} case(s) with a recorded device PASS")
         return 0
 
