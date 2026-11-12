@@ -114,5 +114,137 @@
   "Send Recipient Search Excludes The Sender And Finds The Other Account": {
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-11"
+  },
+  "User Can Add A New Contact": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Cancel Contact Deletion": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Clear Search And See Full List": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Delete A Contact": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Edit A Contact Name And Save": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Expand Advanced Security And Toggle Asset Freeze Support": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Expand Advanced Security And Toggle Rekey Support": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Navigate To Add Contact Screen From Empty State": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Navigate To Currency Settings And Verify Screen Loads": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Navigate To Developer Settings And Verify All Options": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Navigate To Edit Contact Screen": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Navigate To Node Settings From Developer Settings": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Navigate To Notifications Settings": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Navigate To Passkeys Settings": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Navigate To Passkeys Settings And Verify Screen State": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Navigate To Security Settings And Verify All Options": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Navigate To Settings And Verify All Sections": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Navigate To Theme Settings And Verify All Options": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Navigate To Wallet Connect Settings And Verify Empty State": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Open And Cancel The Remove All Accounts Confirmation": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Open And Dismiss The Rate App Bottom Sheet": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Open QR Sheet From The Contacts List Row": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Open QR Sheet From View Contact Screen": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Open The Privacy Policy Webview": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Open The Terms Of Service Webview": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Open View Contact Screen By Tapping A Row": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Search For A Contact": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Search For A Currency In Currency Settings": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Select A Currency In Currency Settings": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Switch Between Different Themes": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Can Toggle PIN Security On Off": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Should See Empty State When No Contacts Exist": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
+  },
+  "User Should See The Contact In The Contacts List": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-12"
   }
 }

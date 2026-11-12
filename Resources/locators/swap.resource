@@ -14,7 +14,7 @@ ${SWAP_BOTTOM_SHEET_HANDLE}             xpath=//*[@content-desc='Bottom sheet ha
 
 # ── Entry / navigation ───────────────────────────────────────────────────────
 ${SWAP_STAGING_BUNDLE_ID}               %{APP_PACKAGE=com.algorand.perarn.staging}
-${SWAP_TAB}                             accessibility_id=Swap
+${SWAP_TAB}                             xpath=//*[@resource-id='Swap' or @content-desc='Swap']
 ${SWAP_AGE_GATE_CONFIRM}                xpath=//*[@text='I am 18 or older' or @content-desc='I am 18 or older']
 # account_selection_button exposes as a bare resource-id with an EMPTY content-desc on the
 # redesigned Home, so accessibility_id is blind to it - proven on device 2026-11-06: in one run

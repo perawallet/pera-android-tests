@@ -143,9 +143,11 @@ Switch To Testnet Node
     FOR    ${i}    IN RANGE    6
         ${on_home}=    Run Keyword And Return Status    Page Should Contain Element    ${ACCOUNT_SELECTION_BUTTON}
         IF    ${on_home}    BREAK
-        ${home_tab}=    Run Keyword And Return Status    Page Should Contain Element    accessibility_id=Home
+        ${home_tab}=    Run Keyword And Return Status
+        ...    Page Should Contain Element
+        ...    xpath=//*[@resource-id='Home' or @content-desc='Home']
         IF    ${home_tab}
-            Click Element    accessibility_id=Home
+            Click Element    xpath=//*[@resource-id='Home' or @content-desc='Home']
             Sleep    1s
             BREAK
         END

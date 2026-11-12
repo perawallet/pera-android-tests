@@ -197,7 +197,8 @@ Search Currency
 
 Select Currency By ID
     [Arguments]    ${currency_id}
-    ${locator}=    Set Variable    accessibility_id=settings_currency_item_${currency_id}
+    ${locator}=    Set Variable
+    ...    xpath=//*[@resource-id='settings_currency_item_${currency_id}' or @content-desc='settings_currency_item_${currency_id}']
     Wait Until Page Contains Element    ${locator}    timeout=30s
     Click Element    ${locator}
     Safe Screenshot

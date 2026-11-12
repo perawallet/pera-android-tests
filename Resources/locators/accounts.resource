@@ -18,10 +18,10 @@ Library             AppiumLibrary
 # the session setup found Home through this dual xpath while the swap suite's accessibility_id
 # form timed out twice on the same screen.
 ${ACC_SELECTION_BUTTON}             xpath=//*[@resource-id='account_selection_button' or @content-desc='account_selection_button']
-${ACC_HOME_TAB}                     accessibility_id=Home
-${ACC_BUTTON_PANEL}                 accessibility_id=button_panel
-${ACC_SEND_BUTTON}                  accessibility_id=send_button
-${ACC_RECEIVE_BUTTON}               accessibility_id=receive_button
+${ACC_HOME_TAB}                     xpath=//*[@resource-id='Home' or @content-desc='Home']
+${ACC_BUTTON_PANEL}                 xpath=//*[@resource-id='button_panel' or @content-desc='button_panel']
+${ACC_SEND_BUTTON}                  xpath=//*[@resource-id='send_button' or @content-desc='send_button']
+${ACC_RECEIVE_BUTTON}               xpath=//*[@resource-id='receive_button' or @content-desc='receive_button']
 # Receive now opens on a chain picker whenever needsChainSelection holds
 # (options.length > 1 || any option not enabled) - true for a Universal wallet that
 # merely lists an EVM chain. Pinned to Algorand by chain id, never the first row.
@@ -63,7 +63,7 @@ ${ACC_CONSENT_DECLINE_BUTTON}       xpath=//*[@resource-id='analytics_consent_pr
 # (useAddAccountScreen: hasHDWallet && ... / !hasHDWallet && ...). Callers that just want a second
 # account must accept whichever is showing.
 ${ACC_ADD_ADD_BUTTON}               xpath=//*[@resource-id='add_account_add_button' or @content-desc='add_account_add_button']
-${ACC_ADD_CREATE_WALLET_BUTTON}     accessibility_id=add_account_create_universal_wallet_button
+${ACC_ADD_CREATE_WALLET_BUTTON}     xpath=//*[@resource-id='add_account_create_universal_wallet_button' or @content-desc='add_account_create_universal_wallet_button']
 # add_account_add_button stopped creating the account: it pushes an AddAccountOptions step whose
 # first row builds it. add_account_create_universal_wallet_button still creates directly, so only
 # the add_account_add_button branch needs this.
@@ -116,28 +116,28 @@ ${ACC_REMOVE_CONTINUE_LABEL}        xpath=//*[@text='Yes, continue' or @content-
 ${ACC_REMOVE_CANCEL_LABEL}          xpath=//*[@text='No, keep account' or @content-desc='No, keep account' or @text='Cancel' or @content-desc='Cancel']
 # --- Phase-2 (PERA-4686) NEW testIDs: switcher-row select + remove-execute confirmations ---
 ${ACC_SWITCHER_ROW_ANY}             xpath=//*[starts-with(@resource-id,'account_switcher_row_') or starts-with(@content-desc,'account_switcher_row_')]
-${ACC_REMOVE_CANCEL_BUTTON}         accessibility_id=remove_account_cancel_button
+${ACC_REMOVE_CANCEL_BUTTON}         xpath=//*[@resource-id='remove_account_cancel_button' or @content-desc='remove_account_cancel_button']
 ${ACC_REMOVE_BACKUP_CONTINUE}       xpath=//*[@resource-id='remove_account_backup_continue_button' or @content-desc='remove_account_backup_continue_button']
-${ACC_REMOVE_BACKUP_CANCEL}         accessibility_id=remove_account_backup_cancel_button
+${ACC_REMOVE_BACKUP_CANCEL}         xpath=//*[@resource-id='remove_account_backup_cancel_button' or @content-desc='remove_account_backup_cancel_button']
 
 # --- Receive QR (shared with send/receive) ---
 # The receive QR view is a PUSHED screen. Its marker is what tells Home apart from Home with this
 # screen stacked on it: Android keeps the screen underneath in the page source, so more_button is
 # present either way.
 ${ACC_RECEIVE_QR_CODE}              xpath=//*[@resource-id='receive_qr_code' or @content-desc='receive_qr_code']
-${ACC_RECEIVE_COPY_ADDRESS}         accessibility_id=receive_copy_address_button
-${ACC_RECEIVE_SHARE_ADDRESS}        accessibility_id=receive_share_address_button
+${ACC_RECEIVE_COPY_ADDRESS}         xpath=//*[@resource-id='receive_copy_address_button' or @content-desc='receive_copy_address_button']
+${ACC_RECEIVE_SHARE_ADDRESS}        xpath=//*[@resource-id='receive_share_address_button' or @content-desc='receive_share_address_button']
 
 # --- Menu tab ---
 # The Menu tab is the one tab with an explicit tabBarButtonTestID='tab_menu_button' -> on Android the
 # real tappable button is resource-id=tab_menu_button. Tapping content-desc='Menu' (the label) does
 # NOT switch tabs. (Home/Discover/Swap have no testID and navigate via their content-desc label.)
 ${ACC_MENU_TAB}                     xpath=//*[@resource-id='tab_menu_button' or @content-desc='tab_menu_button']
-${ACC_MENU_SCREEN}                  accessibility_id=menu_screen
+${ACC_MENU_SCREEN}                  xpath=//*[@resource-id='menu_screen' or @content-desc='menu_screen']
 ${ACC_MENU_SETTINGS_BUTTON}         xpath=//*[@resource-id='menu_settings_button' or @content-desc='menu_settings_button']
-${ACC_MENU_STAKING_BUTTON}          accessibility_id=menu_staking_button
-${ACC_MENU_CONTACTS_BUTTON}         accessibility_id=menu_contacts_button
-${ACC_SETTINGS_SECURITY_ITEM}       accessibility_id=settings_item_security
+${ACC_MENU_STAKING_BUTTON}          xpath=//*[@resource-id='menu_staking_button' or @content-desc='menu_staking_button']
+${ACC_MENU_CONTACTS_BUTTON}         xpath=//*[@resource-id='menu_contacts_button' or @content-desc='menu_contacts_button']
+${ACC_SETTINGS_SECURITY_ITEM}       xpath=//*[@resource-id='settings_item_security' or @content-desc='settings_item_security']
 
 # --- Bottom-sheet dismissal ---
 ${ACC_BOTTOM_SHEET_BACKDROP}        xpath=//*[@content-desc='Bottom sheet backdrop']

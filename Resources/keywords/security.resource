@@ -62,8 +62,10 @@ Enter Pin Digits
     ...                sixth digit — there is no confirm button to press.
     [Arguments]    ${pin}
     FOR    ${digit}    IN    @{{ list($pin) }}
-        Wait Until Page Contains Element    accessibility_id=numpad_key_${digit}    timeout=15s
-        Click Element    accessibility_id=numpad_key_${digit}
+        Wait Until Page Contains Element
+        ...    xpath=//*[@resource-id='numpad_key_${digit}' or @content-desc='numpad_key_${digit}']
+        ...    timeout=15s
+        Click Element    xpath=//*[@resource-id='numpad_key_${digit}' or @content-desc='numpad_key_${digit}']
         Sleep    0.2s
     END
     Sleep    1s

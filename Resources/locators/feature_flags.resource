@@ -18,7 +18,7 @@ Documentation       Locators for the on-device feature-flag override path (PERA-
 
 
 *** Variables ***
-${FF_DEBUG_TOOLS_ITEM}      accessibility_id=developer_settings_debug_tools_item
+${FF_DEBUG_TOOLS_ITEM}      xpath=//*[@resource-id='developer_settings_debug_tools_item' or @content-desc='developer_settings_debug_tools_item']
 ${FF_DEBUG_TOOLS_SCREEN}    xpath=//*[@resource-id='debug_tools_screen' or @content-desc='debug_tools_screen']
-${FF_FEATURE_FLAGS_ITEM}    accessibility_id=debug_tools_feature_flags_item
+${FF_FEATURE_FLAGS_ITEM}    xpath=//*[@resource-id='debug_tools_feature_flags_item' or @content-desc='debug_tools_feature_flags_item']
 ${FF_CLOUD_BACKUP_KEY}      enable_cloud_backup

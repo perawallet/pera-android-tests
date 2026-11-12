@@ -17,7 +17,7 @@ Documentation       Locators for Cloud Backup (PERA-5849).
 ${CB_SETTINGS_ROW}                      xpath=//*[@text='Cloud Backup']
 ${CB_INTRO_SCREEN}                      xpath=//*[@resource-id='cloud_backup_intro_screen' or @content-desc='cloud_backup_intro_screen']
 ${CB_INTRO_STEPS}                       xpath=//*[@resource-id='cloud_backup_intro_steps' or @content-desc='cloud_backup_intro_steps']
-${CB_INTRO_CONTINUE}                    accessibility_id=cloud_backup_intro_continue_button
+${CB_INTRO_CONTINUE}                    xpath=//*[@resource-id='cloud_backup_intro_continue_button' or @content-desc='cloud_backup_intro_continue_button']
 
 # Choose set-up or restore
 ${CB_SCREEN}                            xpath=//*[@resource-id='cloud_backup_screen' or @content-desc='cloud_backup_screen']

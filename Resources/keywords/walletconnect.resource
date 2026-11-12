@@ -34,9 +34,9 @@ ${WC_GROUP_DETAIL}          xpath=//*[@resource-id='group_detail_screen' or @con
 # --- Settings -> WalletConnect session list (WC-05/06). Existing app testIDs; tolerant resource-id
 #    OR content-desc on Android. Container PWScreens (wallet_connect_screen / _details_screen) are
 #    accessible:false -> anchor on the accessible row/buttons, never the screen container. ---
-${WC_MENU_TAB}              accessibility_id=Menu
-${WC_MENU_SETTINGS}         accessibility_id=menu_settings_button
-${WC_SETTINGS_ITEM}         accessibility_id=settings_item_walletconnect_sessions
+${WC_MENU_TAB}              xpath=//*[@resource-id='Menu' or @content-desc='Menu']
+${WC_MENU_SETTINGS}         xpath=//*[@resource-id='menu_settings_button' or @content-desc='menu_settings_button']
+${WC_SETTINGS_ITEM}         xpath=//*[@resource-id='settings_item_walletconnect_sessions' or @content-desc='settings_item_walletconnect_sessions']
 ${WC_SESSION_ITEM}          xpath=//*[@resource-id='wallet_connect_session_item' or @content-desc='wallet_connect_session_item']
 ${WC_EMPTY_CONNECT}         xpath=//*[@resource-id='wallet_connect_connect_button' or @content-desc='wallet_connect_connect_button']
 ${WC_CLEAR_ALL}             xpath=//*[@resource-id='wallet_connect_clear_all_button' or @content-desc='wallet_connect_clear_all_button']

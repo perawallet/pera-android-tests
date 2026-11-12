@@ -49,19 +49,6 @@ CloudBackupTest.robot:CB-15 The Accounts Row Opens The Account List And Offers T
 CloudBackupTest.robot:CB-16 The Contacts Row Opens The Contact List
 CloudBackupTest.robot:CB-17 The Passkeys Row Opens The Passkey List
 CloudBackupTest.robot:CB-18 The Overview Survives Leaving And Re-Entering The Feature
-ContactsTest.robot:User Can Add A New Contact
-ContactsTest.robot:User Can Cancel Contact Deletion
-ContactsTest.robot:User Can Clear Search And See Full List
-ContactsTest.robot:User Can Delete A Contact
-ContactsTest.robot:User Can Edit A Contact Name And Save
-ContactsTest.robot:User Can Navigate To Add Contact Screen From Empty State
-ContactsTest.robot:User Can Navigate To Edit Contact Screen
-ContactsTest.robot:User Can Open QR Sheet From The Contacts List Row
-ContactsTest.robot:User Can Open QR Sheet From View Contact Screen
-ContactsTest.robot:User Can Open View Contact Screen By Tapping A Row
-ContactsTest.robot:User Can Search For A Contact
-ContactsTest.robot:User Should See Empty State When No Contacts Exist
-ContactsTest.robot:User Should See The Contact In The Contacts List
 DiscoverTest.robot:D-01 Discover Tab Loads Web Content
 DiscoverTest.robot:D-02 Age Gate Declaration Accept
 DiscoverTest.robot:D-03 Discover Reloads After Tab Switch
@@ -171,26 +158,6 @@ RekeyTest.robot:RK-11 Rekey Target Sheet Offers The Available Targets
 RekeyTest.robot:RK-12 Rekey To Quantum Intro Opens From The Target Sheet
 RekeyTest.robot:RK-13 Rekey To Quantum Reaches Target Selection
 RekeyTest.robot:RK-14 Rekey To Quantum Is Blocked On An Underfunded Source
-SettingsPart2Test.robot:User Can Expand Advanced Security And Toggle Asset Freeze Support
-SettingsPart2Test.robot:User Can Expand Advanced Security And Toggle Rekey Support
-SettingsPart2Test.robot:User Can Navigate To Passkeys Settings And Verify Screen State
-SettingsPart2Test.robot:User Can Navigate To Wallet Connect Settings And Verify Empty State
-SettingsPart2Test.robot:User Can Open And Cancel The Remove All Accounts Confirmation
-SettingsPart2Test.robot:User Can Open And Dismiss The Rate App Bottom Sheet
-SettingsPart2Test.robot:User Can Open The Privacy Policy Webview
-SettingsPart2Test.robot:User Can Open The Terms Of Service Webview
-SettingsTest.robot:User Can Navigate To Currency Settings And Verify Screen Loads
-SettingsTest.robot:User Can Navigate To Developer Settings And Verify All Options
-SettingsTest.robot:User Can Navigate To Node Settings From Developer Settings
-SettingsTest.robot:User Can Navigate To Notifications Settings
-SettingsTest.robot:User Can Navigate To Passkeys Settings
-SettingsTest.robot:User Can Navigate To Security Settings And Verify All Options
-SettingsTest.robot:User Can Navigate To Settings And Verify All Sections
-SettingsTest.robot:User Can Navigate To Theme Settings And Verify All Options
-SettingsTest.robot:User Can Search For A Currency In Currency Settings
-SettingsTest.robot:User Can Select A Currency In Currency Settings
-SettingsTest.robot:User Can Switch Between Different Themes
-SettingsTest.robot:User Can Toggle PIN Security On Off
 StakeTest.robot:User Can Accept Staking Disclaimer And Open Project
 StakeTest.robot:User Can Navigate To Staking Screen And Verify All Sections
 StakeTest.robot:User Can Open Staking Help Sheet And Verify Content

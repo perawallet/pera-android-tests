@@ -83,21 +83,27 @@ User Can Add A New Contact
 User Should See The Contact In The Contacts List
     [Tags]    Contacts    ContactList    p2    severity:minor    reliability:stable
     Ensure On Contacts List
-    Wait Until Page Contains Element    accessibility_id=contact_row_${TEST_CONTACT_ADDRESS}    timeout=15s
+    Wait Until Page Contains Element
+    ...    xpath=//*[@resource-id='contact_row_${TEST_CONTACT_ADDRESS}' or @content-desc='contact_row_${TEST_CONTACT_ADDRESS}']
+    ...    timeout=15s
     Safe Screenshot
 
 User Can Search For A Contact
     [Tags]    Contacts    Search    p1    severity:major    reliability:stable
     Ensure On Contacts List
     Search Contacts    ${TEST_CONTACT_NAME}
-    Wait Until Page Contains Element    accessibility_id=contact_row_${TEST_CONTACT_ADDRESS}    timeout=15s
+    Wait Until Page Contains Element
+    ...    xpath=//*[@resource-id='contact_row_${TEST_CONTACT_ADDRESS}' or @content-desc='contact_row_${TEST_CONTACT_ADDRESS}']
+    ...    timeout=15s
     Safe Screenshot
 
 User Can Clear Search And See Full List
     [Tags]    Contacts    Search    p2    severity:minor    reliability:stable
     Ensure On Contacts List
     Clear Contact Search
-    Wait Until Page Contains Element    accessibility_id=contact_row_${TEST_CONTACT_ADDRESS}    timeout=15s
+    Wait Until Page Contains Element
+    ...    xpath=//*[@resource-id='contact_row_${TEST_CONTACT_ADDRESS}' or @content-desc='contact_row_${TEST_CONTACT_ADDRESS}']
+    ...    timeout=15s
     Safe Screenshot
 
 User Can Open View Contact Screen By Tapping A Row

@@ -50,7 +50,8 @@ Tap Contact Row
     [Documentation]    Taps a contact row by full address; waits for the View Contact screen
     ...                (share button, accessible:true).
     [Arguments]    ${address}
-    ${locator}=    Set Variable    accessibility_id=contact_row_${address}
+    ${locator}=    Set Variable
+    ...    xpath=//*[@resource-id='contact_row_${address}' or @content-desc='contact_row_${address}']
     Wait Until Page Contains Element    ${locator}    timeout=15s
     Click Element    ${locator}
     Wait Until Page Contains Element    ${VIEW_CONTACT_SHARE_BUTTON}    timeout=15s
@@ -59,7 +60,8 @@ Tap Contact Row
 Tap Contact QR Button In Row
     [Documentation]    Taps the QR icon on a contact row; waits for the QR sheet copy button.
     [Arguments]    ${address}
-    ${locator}=    Set Variable    accessibility_id=contact_row_qr_button_${address}
+    ${locator}=    Set Variable
+    ...    xpath=//*[@resource-id='contact_row_qr_button_${address}' or @content-desc='contact_row_qr_button_${address}']
     Wait Until Page Contains Element    ${locator}    timeout=15s
     Click Element    ${locator}
     Wait Until Page Contains Element    ${CONTACT_QR_COPY_BUTTON}    timeout=15s

@@ -42,8 +42,10 @@ FF-03 Cloud Backup Flag Exposes An Override Switch
     ...                override row APPEARS rather than assuming the expand tap did something -
     ...                a tap that silently no-ops would otherwise read as success.
     [Tags]    FeatureFlags    p1    severity:major    reliability:stable
-    ${expand}=    Set Variable    accessibility_id=feature_flag_expand_${FF_CLOUD_BACKUP_KEY}
-    ${override}=    Set Variable    accessibility_id=feature_flag_override_${FF_CLOUD_BACKUP_KEY}
+    ${expand}=    Set Variable
+    ...    xpath=//*[@resource-id='feature_flag_expand_${FF_CLOUD_BACKUP_KEY}' or @content-desc='feature_flag_expand_${FF_CLOUD_BACKUP_KEY}']
+    ${override}=    Set Variable
+    ...    xpath=//*[@resource-id='feature_flag_override_${FF_CLOUD_BACKUP_KEY}' or @content-desc='feature_flag_override_${FF_CLOUD_BACKUP_KEY}']
     Page Should Not Contain Element    ${override}
     common.Tap Element Onscreen    ${expand}
     Wait Until Page Contains Element    ${override}    timeout=15s
@@ -53,7 +55,8 @@ FF-04 Cloud Backup Override Reports Its New Value
     ...                helper that flips a control without changing state would let every
     ...                downstream Cloud Backup case fail for an unrelated-looking reason.
     [Tags]    FeatureFlags    p1    severity:blocker    reliability:stable
-    ${override}=    Set Variable    accessibility_id=feature_flag_override_${FF_CLOUD_BACKUP_KEY}
+    ${override}=    Set Variable
+    ...    xpath=//*[@resource-id='feature_flag_override_${FF_CLOUD_BACKUP_KEY}' or @content-desc='feature_flag_override_${FF_CLOUD_BACKUP_KEY}']
     common.Tap Element Onscreen    ${override}
     Sleep    1s
     ${checked}=    Get Element Attribute    ${override}    checked

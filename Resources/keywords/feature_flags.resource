@@ -78,8 +78,10 @@ Enable Feature Flag
     ...                only the first looks like it worked and changes nothing - which is exactly
     ...                the kind of silent no-op a flag test must not have.
     [Arguments]    ${key}
-    ${expand}=    Set Variable    accessibility_id=feature_flag_expand_${key}
-    ${override}=    Set Variable    accessibility_id=feature_flag_override_${key}
+    ${expand}=    Set Variable
+    ...    xpath=//*[@resource-id='feature_flag_expand_${key}' or @content-desc='feature_flag_expand_${key}']
+    ${override}=    Set Variable
+    ...    xpath=//*[@resource-id='feature_flag_override_${key}' or @content-desc='feature_flag_override_${key}']
     common.Tap Element Onscreen    ${expand}
     Wait Until Page Contains Element    ${override}    timeout=15s
     common.Tap Element Onscreen    ${override}

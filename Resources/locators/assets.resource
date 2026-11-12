@@ -36,7 +36,7 @@ ${AST_USDC_RESULT}                  xpath=(//*[starts-with(@resource-id,'asset_r
 # resource-id with NO content-desc on the redesigned build (device-proven) → accessibility_id blind.
 ${AST_OPT_IN_CONFIRM}               xpath=//*[@resource-id='opt_in_confirm' or @content-desc='opt_in_confirm']
 ${AST_OPT_IN_FEE}                   xpath=//*[@resource-id='opt_in_fee' or @content-desc='opt_in_fee']
-${AST_OPT_IN_COPY_ID}               accessibility_id=opt_in_copy_id
+${AST_OPT_IN_COPY_ID}               xpath=//*[@resource-id='opt_in_copy_id' or @content-desc='opt_in_copy_id']
 # Opt-out confirmation (funded/testnet execution): slide + cancel are raw testIDs -> resource-id.
 ${AST_OPT_OUT_CONFIRM}              xpath=//*[@resource-id='opt_out_confirm' or @content-desc='opt_out_confirm']
 ${AST_OPT_OUT_CANCEL}               xpath=//*[@resource-id='opt_out_cancel' or @content-desc='opt_out_cancel']
