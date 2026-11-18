@@ -445,7 +445,11 @@ Add Account To Wallet
         Click Element    ${ACC_ADD_CREATE_WALLET_BUTTON}
     END
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=60s
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    # Not a bare Click: the naming form grew a networks section below the input
+    # (isChoosingNetworks = networkRows.length > 1, true for any multi-chain wallet), so
+    # Finish can sit below the fold. Appium calls a below-viewport element clickable and the
+    # tap lands on the system nav bar, pressing HOME.
+    common.Tap Element Onscreen    ${ACCOUNT_NAME_FINISH_BUTTON}
     Run Keyword And Ignore Error    Dismiss PIN Prompt If Present
     Wait Until Page Contains Element    ${ACC_SELECTION_BUTTON}    timeout=60s
 

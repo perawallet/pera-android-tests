@@ -149,3 +149,57 @@ Two Wallets Make The App Ask Which One To Derive From
     [Tags]    Onboarding    regression    p1    severity:major    reliability:unverified    ExcludeFromCI    needs-seed
     Open HD Wallet Picker With Two Wallets
     Wait Until Page Contains Element    ${SELECT_HD_WALLET_CREATE_NEW}    timeout=60s
+
+# ─── Choose networks while naming an account (app 930a30c23, 2026-11-12) ──────
+
+NET-01 Naming An Account Offers The Networks It Will Use
+    [Documentation]    The naming screen shows a networks section, and Edit opens the chooser with
+    ...                a row per chain.
+    ...
+    ...                PARKED, and not because it fails: the feature landed in app 930a30c23 on
+    ...                2026-11-12 and the build these suites run against is app main 00aa6d037 from
+    ...                2026-11-09. It cannot render here. Recording a result against this build
+    ...                would be the build/code mismatch the evidence ledger exists to stop.
+    ...                Un-park on a build from 2026-11-12 or later.
+    [Tags]    Onboarding    networks    regression    p1    severity:major    reliability:unverified    ExcludeFromCI
+    Open Naming Screen For A Second Account
+    Open The Networks Chooser From The Naming Screen
+    ${n}=    Count Enabled Networks
+    Should Be True
+    ...    ${n} > 1
+    ...    The networks chooser opened with ${n} row(s). Its own render gate is networkRows.length > 1, so reaching it with fewer means the gate and the sheet disagree.
+    Page Should Contain Element
+    ...    ${CHOOSE_NETWORKS_ROW_ALGORAND}
+    ...    message=The chooser lists no Algorand row, so the account's own chain is not among the networks it is being offered.
+
+NET-02 The Last Remaining Network Cannot Be Turned Off
+    [Documentation]    An account can never be left with zero networks.
+    ...
+    ...                This is the guarantee worth holding. useChooseNetworksContent refuses the
+    ...                toggle when the chain is required, OR when it is the only one still selected
+    ...                — `!(isSelected && new Set([...selected, ...required]).size === 1)`. Without
+    ...                it a user could finish setup with an account that has no chain at all.
+    ...
+    ...                PARKED for the same build reason as NET-01, not for failing.
+    [Tags]    Onboarding
+    ...    networks
+    ...    regression
+    ...    p1
+    ...    severity:critical
+    ...    reliability:unverified
+    ...    ExcludeFromCI
+    Open Naming Screen For A Second Account
+    Open The Networks Chooser From The Naming Screen
+    # Turn every optional network off, leaving exactly one on.
+    @{toggles}=    Get Webelements    ${CHOOSE_NETWORKS_TOGGLE_ANY}
+    FOR    ${t}    IN    @{toggles}
+        # Not Element Should Be Enabled: it is deprecated, and Expect Element RAISES rather than
+        # returning a verdict, so it cannot decide a loop. Element State Is is the one-attempt
+        # helper, wrapped because it raises too.
+        ${enabled}=    Run Keyword And Return Status
+        ...    common.Element State Is    ${t}    enabled
+        Run Keyword If    ${enabled}    Call Method    ${t}    click
+        Sleep    0.5s
+    END
+    # Whatever survived must now refuse to switch off.
+    Expect Element    ${CHOOSE_NETWORKS_TOGGLE_ALGORAND}    disabled    timeout=10s    retry_interval=1s

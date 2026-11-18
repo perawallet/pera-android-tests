@@ -31,8 +31,27 @@ User Should Be Able To Create A New Wallet
     Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=30s
     Input Text    ${ACCOUNT_NAME_INPUT}    ${TEST_ACCOUNT_NAME}
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    # Not a bare Click: the naming form grew a networks section below the input
+    # (isChoosingNetworks = networkRows.length > 1, true for any multi-chain wallet), so
+    # Finish can sit below the fold. Appium calls a below-viewport element clickable and the
+    # tap lands on the system nav bar, pressing HOME.
+    common.Tap Element Onscreen    ${ACCOUNT_NAME_FINISH_BUTTON}
     Safe Screenshot
+
+Open The Networks Chooser From The Naming Screen
+    [Documentation]    Opens ChooseNetworksContent from the naming screen's Edit control.
+    ...
+    ...                Fails loudly rather than skipping when the networks section is absent. Its
+    ...                render gate is `networkRows.length > 1`, so absence means the wallet has one
+    ...                chain row — a real condition worth naming, not something to paper over.
+    common.Tap Element Onscreen    ${NAME_EDIT_NETWORKS_BUTTON}
+    Wait Until Page Contains Element    ${CHOOSE_NETWORKS_HEADER}    timeout=20s
+
+Count Enabled Networks
+    [Documentation]    How many chain rows the chooser is currently showing.
+    @{rows}=    Get Webelements    ${CHOOSE_NETWORKS_ROW_ANY}
+    ${n}=    Get Length    ${rows}
+    RETURN    ${n}
 
 Confetti Animation Should Appear
     [Documentation]    Checks for confetti animation after wallet creation or import.
@@ -85,8 +104,34 @@ Pass Rekeyed Addresses Screen If Present
     Dismiss Banners Carousel Modal If Present
     common.Click If Present    ${REKEYED_ITEM_CHECKBOX_ANY}
     Sleep    1s
-    Expect Element    ${REKEYED_CONTINUE_BUTTON}    enabled    timeout=5s    retry_interval=1s
-    Click Element    ${REKEYED_CONTINUE_BUTTON}
+    # This keyword is named "If Present" and is called from Finish Import And Reach Home, which
+    # every import-based case goes through. It used to Expect Continue to be enabled and fail hard
+    # if it was not — a hard assertion inside a tolerant keyword, which makes it a hard dependency
+    # wearing a tolerant name. Device-measured 2026-11-12: it took down seven onboarding cases at
+    # once, including ones that have nothing to do with rekeyed accounts and only pass through the
+    # import flow.
+    #
+    # Continue stays disabled whenever the checkbox tap does not land, which this screen invites —
+    # rc.2 stacks two tap-absorbing overlays over it. The app's own way past is the Skip button, so
+    # take it rather than failing a case that was never asking about rekeyed accounts.
+    #
+    # Cases that DO test this flow assert the screen themselves before reaching here, so a skip
+    # does not hide anything from them: they fail on their own assertion, where the meaning is.
+    # Run Keyword And Return Status, not a bare call: Element State Is wraps Expect Element, which
+    # RAISES when the state does not match rather than returning False. Called directly it would
+    # blow up at exactly the moment the fallback below exists to handle — the button being
+    # disabled — so the Skip path could never be reached. Caught by reading it back, not by a run.
+    ${can_continue}=    Run Keyword And Return Status
+    ...    common.Element State Is    ${REKEYED_CONTINUE_BUTTON}    enabled
+    IF    ${can_continue}
+        Click Element    ${REKEYED_CONTINUE_BUTTON}
+        RETURN
+    END
+    ${can_skip}=    common.Element Is Present    ${REKEYED_SKIP_BUTTON}    3
+    Should Be True
+    ...    ${can_skip}
+    ...    The rekeyed-addresses screen is showing but neither Continue (nothing selectable, or the tap was absorbed) nor Skip is usable, so the import cannot be settled from here.
+    Click Element    ${REKEYED_SKIP_BUTTON}
 
 Finish Import And Reach Home
     [Documentation]    Post-import settle, tolerant to every screen that can appear by import type:
@@ -315,7 +360,11 @@ Add New Account To Existing Wallet
     Click Element    ${ADD_ACCOUNT_ADD_BUTTON}
     Pass Add Account Options Step If Present
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=60s
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    # Not a bare Click: the naming form grew a networks section below the input
+    # (isChoosingNetworks = networkRows.length > 1, true for any multi-chain wallet), so
+    # Finish can sit below the fold. Appium calls a below-viewport element clickable and the
+    # tap lands on the system nav bar, pressing HOME.
+    common.Tap Element Onscreen    ${ACCOUNT_NAME_FINISH_BUTTON}
     Dismiss PIN Prompt If Showing
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s
     Safe Screenshot
@@ -457,9 +506,21 @@ Change Node To Testnet And Restore Mainnet
     Dismiss PIN Prompt If Showing
     Dismiss Banners Carousel Modal If Present
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=30s
-    Click Element    ${ONB_MENU_TAB}
-    Wait Until Page Contains Element    ${ONB_MENU_SETTINGS}    timeout=20s
-    Click Element    ${ONB_MENU_SETTINGS}
+    # Sweep the v7.2.0 analytics-consent sheet before touching the tab bar, and retry the tap
+    # rather than firing it once.
+    #
+    # Device-measured here 2026-11-17: this was the only failure left in the suite, and it is the
+    # known class. That sheet renders a few seconds AFTER Home with a full-screen scrim; the tab
+    # sits above it reporting clickable=true, so Click lands on the scrim, the tab never switches
+    # and Settings never appears — which surfaces 20 seconds later as "menu_settings_button did
+    # not appear" and reads like a missing element rather than an absorbed tap.
+    #
+    # The consent sweep went into the send flow and into the account/rekey/swap entry points when
+    # this was first diagnosed. This entry point was missed, so it kept failing on its own.
+    Run Keyword And Ignore Error    common.Dismiss Analytics Consent If Present
+    Run Keyword And Ignore Error    common.Dismiss Blocking Overlays
+    common.Tap Until Screen Changes    ${ONB_MENU_TAB}    ${ONB_MENU_SETTINGS}
+    common.Tap Element Onscreen    ${ONB_MENU_SETTINGS}
     # Developer Settings sits near the bottom of the settings list — scroll it into view.
     FOR    ${i}    IN RANGE    5
         ${vis}=    Run Keyword And Return Status    Element State Is    ${ONB_SETTINGS_DEVELOPER}    visible
@@ -743,6 +804,10 @@ Name This Account And Finish
     [Arguments]    ${name}
     Type Account Name    ${name}
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=20s
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    # Not a bare Click: the naming form grew a networks section below the input
+    # (isChoosingNetworks = networkRows.length > 1, true for any multi-chain wallet), so
+    # Finish can sit below the fold. Appium calls a below-viewport element clickable and the
+    # tap lands on the system nav bar, pressing HOME.
+    common.Tap Element Onscreen    ${ACCOUNT_NAME_FINISH_BUTTON}
     Settle First-Run Overlays
     Wait Until Page Contains Element    ${ACCOUNT_SELECTION_BUTTON}    timeout=60s

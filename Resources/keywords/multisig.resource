@@ -89,8 +89,15 @@ Dismiss Account Options Sheet If Present
     Run Keyword And Ignore Error    Swipe
     ...    start_x=${cx}    start_y=${{int(${h} * 0.35)}}    end_x=${cx}    end_y=${{int(${h} * 0.95)}}    duration=600
     Sleep    1s
-    Click Element    ${ADD_ACCOUNT_CREATE_MULTISIG_BUTTON}
-    Wait Until Page Contains Element    ${MULTISIG_INTRO_CONTINUE_BUTTON}    timeout=30s
+    # Dismiss ONLY. This used to also tap Create Multisig and wait 30s for the intro screen —
+    # navigation duplicated from its single caller, which already does both after the retry loop
+    # ends ("Restore the create-multisig tap dropped by the earlier rewrite" put it back in the
+    # wrong keyword).
+    #
+    # It cost more than tidiness. The caller invokes this inside a 4-attempt retry, wrapped in
+    # Run Keyword And Ignore Error, so every failed attempt could burn up to 30 seconds here and
+    # the error was swallowed on the way out — a cleanup helper quietly navigating somewhere else
+    # and nobody seeing it. A keyword named "Dismiss X If Present" must not move the app.
     Safe Screenshot
 
 Proceed Through Multisig Introduction Dialog

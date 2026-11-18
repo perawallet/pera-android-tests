@@ -52,7 +52,11 @@ Existing Wallet Indicator Should Show With Add Account Option
     Handle Terms Gate If Present    timeout=30s
     Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=30s
     Input Text    ${ACCOUNT_NAME_INPUT}    ${TEST_ACCOUNT_NAME}
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    # Not a bare Click: the naming form grew a networks section below the input
+    # (isChoosingNetworks = networkRows.length > 1, true for any multi-chain wallet), so
+    # Finish can sit below the fold. Appium calls a below-viewport element clickable and the
+    # tap lands on the system nav bar, pressing HOME.
+    common.Tap Element Onscreen    ${ACCOUNT_NAME_FINISH_BUTTON}
     # Dismiss the PIN prompt (covers Home ~3s after creation) and confirm Home before opening the
     # menu — the add-account button only exists once the account menu is open.
     Dismiss PIN Prompt If Showing

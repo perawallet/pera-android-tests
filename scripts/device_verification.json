@@ -1,4 +1,19 @@
 {
+  "Change Node To Testnet Then Restore Mainnet": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-18",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "Import Universal And Algo25 Accounts Via Passphrases": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-18",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "Import Watch Account Via Direct Address": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-18",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
   "Receive Address Can Be Copied": {
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-12",
@@ -12,6 +27,11 @@
   "Receive Flow Opens QR View": {
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-12",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "Recover Wallet With 24-Word Universal Passphrase": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-18",
     "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
   },
   "S-A-01 Swap Screen Loads With Form": {
@@ -112,6 +132,16 @@
   "S-H-03 Swap History Pair Strip Is Absent Without Swap History": {
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-12",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "Scan For Rekeyed Accounts After Importing An Account": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-18",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "Scan For Rekeyed Accounts When Skipped Earlier": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-18",
     "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
   },
   "Send Amount Entry Reaches Destination": {

@@ -149,7 +149,19 @@ Reject Sign Request
     Click Element    ${WC_SIGN_REJECT}
     # WC v1 doesn't reliably relay a rejection back to the dApp, so assert the WALLET-side outcome:
     # tapping Reject dismisses the signing sheet.
-    Wait Until Page Does Not Contain Element    ${WC_SIGN_SHEET_ANY}    timeout=25s
+    #
+    # Scoped to the sheet ITSELF, not ${WC_SIGN_SHEET_ANY}. That locator is a seven-way OR that
+    # also names signing_transaction_review and signing-confirm-slide — inner screens of
+    # SigningRoutes, which sets detachInactiveScreens={false} and therefore keeps them in the page
+    # source after they stop being current. An absence oracle over those can fail while the sheet
+    # has in fact closed.
+    #
+    # Stated as what it is: REASONED from the navigator, not measured. It may also explain the
+    # ~1/7 BrowserStack-only flake recorded against WC-03/WC-04, but that is a hypothesis and this
+    # change is justified without it — the wide locator is wrong in shape here either way.
+    ${sheet_gone}=    Set Variable
+    ...    xpath=//*[@resource-id='sign-request-view' or @content-desc='sign-request-view' or @resource-id='signing_reject_button' or @content-desc='signing_reject_button']
+    Wait Until Page Does Not Contain Element    ${sheet_gone}    timeout=25s
     Safe Screenshot
 
 Approve Sign Request

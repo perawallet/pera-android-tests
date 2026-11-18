@@ -620,7 +620,11 @@ Create New Test Account
     Wait Until Page Contains Element    ${ACCOUNT_NAME_INPUT}    timeout=30s
     Input Text    ${ACCOUNT_NAME_INPUT}    Test Account
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    # Not a bare Click: the naming form grew a networks section below the input
+    # (isChoosingNetworks = networkRows.length > 1, true for any multi-chain wallet), so
+    # Finish can sit below the fold. Appium calls a below-viewport element clickable and the
+    # tap lands on the system nav bar, pressing HOME.
+    Tap Element Onscreen    ${ACCOUNT_NAME_FINISH_BUTTON}
     Dismiss PIN Prompt If Present
     Dismiss Banners Carousel Modal If Present
     # Not a bare wait any more. On alpha.2 a device probe showed Home rendering four seconds after
@@ -665,7 +669,11 @@ Import Test Account
     Wait Until Page Contains Element    ${IMPORT_BUTTON}    timeout=30s
     Click Element    ${IMPORT_BUTTON}
     Wait Until Page Contains Element    ${ACCOUNT_NAME_FINISH_BUTTON}    timeout=30s
-    Click Element    ${ACCOUNT_NAME_FINISH_BUTTON}
+    # Not a bare Click: the naming form grew a networks section below the input
+    # (isChoosingNetworks = networkRows.length > 1, true for any multi-chain wallet), so
+    # Finish can sit below the fold. Appium calls a below-viewport element clickable and the
+    # tap lands on the system nav bar, pressing HOME.
+    Tap Element Onscreen    ${ACCOUNT_NAME_FINISH_BUTTON}
     Dismiss PIN Prompt If Present
     Dismiss Banners Carousel Modal If Present
     # Not a bare wait any more. On alpha.2 a device probe showed Home rendering four seconds after

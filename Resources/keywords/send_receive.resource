@@ -473,15 +473,25 @@ Pass Recipient Poisoning Warning If Present
     ...                confirmation slide as missing.
     ...
     ...                The acknowledgement has to be ticked first: Continue is
-    ...                isConfirmDisabled={!isAcknowledged}. Tolerant - a self-send to an address
-    ...                the wallet itself owns normally scores no risk and raises no sheet.
+    ...                isConfirmDisabled={!isAcknowledged}. Tolerant — an address the wallet itself
+    ...                owns normally scores no risk and raises no sheet.
+    ...
+    ...                Deliberately does NOT assert the warning disappeared. SendFundsRoutes sets
+    ...                detachInactiveScreens={false}, so a screen left behind stays in the page
+    ...                source and an absence oracle there can never clear — it would fail a case
+    ...                whose acknowledgement worked perfectly. The rule this flow taught twice
+    ...                already: assert ARRIVAL at the next screen, never the ABSENCE of the one you
+    ...                left. The caller does exactly that, waiting on the confirmation slide, so
+    ...                nothing is lost by dropping it.
     ${shown}=    Run Keyword And Return Status
     ...    Wait Until Page Contains Element    ${SR_POISONING_WARNING}    timeout=8s
     Return From Keyword If    not ${shown}
     common.Tap Element Onscreen    ${SR_POISONING_ACKNOWLEDGE}
+    # Hard on purpose, unlike the rekeyed step: an unacknowledged poisoning warning must NOT be
+    # worked around. The app refuses to route, and a suite that tiptoed past it would be claiming
+    # a send path it never walked.
     Expect Element    ${SR_POISONING_CONTINUE}    enabled    timeout=8s    retry_interval=1s
     common.Tap Element Onscreen    ${SR_POISONING_CONTINUE}
-    Wait Until Page Does Not Contain Element    ${SR_POISONING_WARNING}    timeout=10s
 
 Pass Express Send Step If Present
     [Documentation]    A non-native asset going to an account this wallet can sign for routes to

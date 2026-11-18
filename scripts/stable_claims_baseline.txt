@@ -102,16 +102,10 @@ MultisigTest.robot:A-06 Before You Create Proceed Advances To Name
 MultisigTest.robot:A-07 Invalid Address Shows No Add Icon
 MultisigTest.robot:A-09 Shared Account Cannot Be Added As Participant
 MultisigTest.robot:A-11 Edit Participant Opens Edit Name Screen
-OnboardingPart2Test.robot:Change Node To Testnet Then Restore Mainnet
 OnboardingPart2Test.robot:Clear Button Empties The Account Name And Blocks Finish
 OnboardingPart2Test.robot:Duplicate Account Name Is Refused
 OnboardingPart2Test.robot:Duplicate Name Check Ignores Case And Padding
-OnboardingPart2Test.robot:Import Universal And Algo25 Accounts Via Passphrases
-OnboardingPart2Test.robot:Import Watch Account Via Direct Address
-OnboardingPart2Test.robot:Recover Wallet With 24-Word Universal Passphrase
 OnboardingPart2Test.robot:Reimporting A Wallet Already In Pera Says So
-OnboardingPart2Test.robot:Scan For Rekeyed Accounts After Importing An Account
-OnboardingPart2Test.robot:Scan For Rekeyed Accounts When Skipped Earlier
 OnboardingTest.robot:Add New Account To Existing Wallet
 OnboardingTest.robot:All Import Option Buttons Accessible Via TestID
 OnboardingTest.robot:Close AddAccount Screen Returns To Home

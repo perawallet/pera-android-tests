@@ -23,6 +23,21 @@ ${ACCOUNT_NAME_FINISH_BUTTON}               xpath=//*[@resource-id='name_account
 # NameAccountForm renders the clear icon as `value ? <PWTouchableIcon .../> : undefined`, so this
 # element's ABSENCE is the app's own statement that the field is empty - a better oracle than
 # reading the input back, which on Android returns the testID rather than the typed text.
+# ─── Choose-networks step on the naming screen (app 930a30c23, 2026-11-12) ───
+# NameAccountScreen renders a networks section below the name input whenever
+# `isChoosingNetworks = networkRows.length > 1`, i.e. for any wallet with more than one chain
+# row. Edit opens ChooseNetworksContent, a sheet of per-chain rows with an Enable/Disable action.
+#
+# Rows and toggles compose on the CHAIN ID, so they are pinned explicitly rather than matched by
+# position — on a screen that decides which networks an account ends up with, "whichever row is
+# first" is not an acceptable target.
+${NAME_EDIT_NETWORKS_BUTTON}                xpath=//*[@resource-id='name_account_edit_networks_button' or @content-desc='name_account_edit_networks_button']
+${CHOOSE_NETWORKS_HEADER}                   xpath=//*[@resource-id='choose_networks_header' or @content-desc='choose_networks_header']
+${CHOOSE_NETWORKS_ROW_ALGORAND}             xpath=//*[@resource-id='choose_networks_row_algorand' or @content-desc='choose_networks_row_algorand']
+${CHOOSE_NETWORKS_TOGGLE_ALGORAND}          xpath=//*[@resource-id='choose_networks_toggle_algorand' or @content-desc='choose_networks_toggle_algorand']
+${CHOOSE_NETWORKS_ROW_ANY}                  xpath=//*[starts-with(@resource-id,'choose_networks_row_') or starts-with(@content-desc,'choose_networks_row_')]
+${CHOOSE_NETWORKS_TOGGLE_ANY}               xpath=//*[starts-with(@resource-id,'choose_networks_toggle_') or starts-with(@content-desc,'choose_networks_toggle_')]
+
 ${ACCOUNT_NAME_CLEAR_BUTTON}                xpath=//*[@resource-id='name_account_clear_button' or @content-desc='name_account_clear_button']
 # The duplicate-name error has no testID of its own (NameAccountForm passes it to PWInput as
 # errorMessage), so match the sentence. A fragment, not the whole string: the copy is a full
