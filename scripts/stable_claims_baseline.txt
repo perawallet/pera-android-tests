@@ -106,18 +106,6 @@ OnboardingPart2Test.robot:Clear Button Empties The Account Name And Blocks Finis
 OnboardingPart2Test.robot:Duplicate Account Name Is Refused
 OnboardingPart2Test.robot:Duplicate Name Check Ignores Case And Padding
 OnboardingPart2Test.robot:Reimporting A Wallet Already In Pera Says So
-OnboardingTest.robot:Add New Account To Existing Wallet
-OnboardingTest.robot:All Import Option Buttons Accessible Via TestID
-OnboardingTest.robot:Close AddAccount Screen Returns To Home
-OnboardingTest.robot:Confetti Animation Should Appear After Wallet Creation
-OnboardingTest.robot:Confetti Animation Should Appear After Wallet Import
-OnboardingTest.robot:Existing Wallet Indicator Should Show With Add Account Option
-OnboardingTest.robot:Rekeyed Accounts Should Be Detected During Import
-OnboardingTest.robot:See Other Options Reveals Watch Option
-OnboardingTest.robot:UI Should Prompt User To Create Or Import Wallet
-OnboardingTest.robot:User Should Be Able To Create A New Wallet And Name It
-OnboardingTest.robot:User Should Be Able To Recover Wallet With 25-Word Passphrase
-OnboardingTest.robot:User Should See All Import Options
 OnrampTest.robot:ONR-01 Fund Tab Opens The Buy Screen
 OnrampTest.robot:ONR-02 Buy Screen Switches Fund And History Tabs
 OnrampTest.robot:ONR-03 Buy Screen Shows Region Chip

@@ -1,7 +1,37 @@
 {
+  "Add New Account To Existing Wallet": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-26",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "All Import Option Buttons Accessible Via TestID": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-26",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
   "Change Node To Testnet Then Restore Mainnet": {
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-18",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "Close AddAccount Screen Returns To Home": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-26",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "Confetti Animation Should Appear After Wallet Creation": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-26",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "Confetti Animation Should Appear After Wallet Import": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-26",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "Existing Wallet Indicator Should Show With Add Account Option": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-26",
     "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
   },
   "Import Universal And Algo25 Accounts Via Passphrases": {
@@ -32,6 +62,11 @@
   "Recover Wallet With 24-Word Universal Passphrase": {
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-18",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "Rekeyed Accounts Should Be Detected During Import": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-26",
     "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
   },
   "S-A-01 Swap Screen Loads With Form": {
@@ -144,6 +179,11 @@
     "recorded": "2026-11-18",
     "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
   },
+  "See Other Options Reveals Watch Option": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-26",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
   "Send Amount Entry Reaches Destination": {
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-12",
@@ -172,6 +212,11 @@
   "Send Recipient Search Excludes The Sender And Finds The Other Account": {
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-12",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "UI Should Prompt User To Create Or Import Wallet": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-26",
     "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
   },
   "User Can Add A New Contact": {
@@ -327,6 +372,21 @@
   "User Can Toggle PIN Security On Off": {
     "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
     "recorded": "2026-11-12",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "User Should Be Able To Create A New Wallet And Name It": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-26",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "User Should Be Able To Recover Wallet With 25-Word Passphrase": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-26",
+    "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
+  },
+  "User Should See All Import Options": {
+    "build": "bs://c433df5514b5e932c659d6d7e0c0757d51eabd7c",
+    "recorded": "2026-11-26",
     "runtime": "Rebot 7.4.2 (Python 3.13.6 on darwin)"
   },
   "User Should See Empty State When No Contacts Exist": {

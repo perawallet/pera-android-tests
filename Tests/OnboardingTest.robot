@@ -7,6 +7,12 @@ Documentation       Onboarding suite - Android.
 ...                 each process) well under the hour is the reliable remedy:
 ...                 --processtimeout is accepted into pabot's options, but the SDK wrapper
 ...                 still applies its own 3600s default, so passing it does not help.
+...                 SPLIT AGAIN 2026-11-18. Twelve cases took 45m42s, then 1h07m and was
+...                 SIGTERMed with every case reporting a fatal error that was not one.
+...                 Each case here installs and sets up a wallet from scratch — that cost
+...                 cannot be shared between them — so the only lever is fewer cases per
+...                 process. The import and AddAccount-surface cases moved to
+...                 OnboardingPart3Test.
 
 Resource            ../Resources/keywords/common.resource
 Resource            ../Resources/keywords/onboarding.resource
@@ -68,43 +74,6 @@ User Should See All Import Options
     [Documentation]    Import screen shows available wallet recovery methods.
     [Tags]    Onboarding    smoke    p0    severity:blocker    reliability:stable    rc
     User Should See Import Options
-
-User Should Be Able To Recover Wallet With 25-Word Passphrase
-    [Documentation]    User recovers a wallet by entering the 25-word recovery phrase.
-    [Tags]    Onboarding    critical    p0    severity:blocker    reliability:stable
-    Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
-    Click Element    ${IMPORT_WALLET_BUTTON}
-    User Should Be Able To Recover Wallet With 25-Word Passphrase
-
-Rekeyed Accounts Should Be Detected During Import
-    [Documentation]    Rekeyed accounts linked to imported wallet are detected and importable.
-    [Tags]    Onboarding    regression    p1    severity:blocker    reliability:stable
-    Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
-    Click Element    ${IMPORT_WALLET_BUTTON}
-    Rekeyed Accounts Should Be Detected And Importable
-
-Confetti Animation Should Appear After Wallet Import
-    [Documentation]    Confetti animation is shown after successful wallet import.
-    [Tags]    Onboarding    regression    p1    severity:blocker    reliability:stable
-    Wait Until Page Contains Element    ${IMPORT_WALLET_BUTTON}    timeout=30s
-    Click Element    ${IMPORT_WALLET_BUTTON}
-    User Should Be Able To Recover Wallet With 25-Word Passphrase
-    Confetti Animation Should Appear
-
-See Other Options Reveals Watch Option
-    [Documentation]    "See Other Options" on AddAccount reveals the Watch account option.
-    [Tags]    Onboarding    regression    p1    severity:blocker    reliability:stable
-    See Other Options Reveals Watch Option
-
-Close AddAccount Screen Returns To Home
-    [Documentation]    The native back key on AddAccount returns to the home screen.
-    [Tags]    Onboarding    regression    p1    severity:blocker    reliability:stable
-    Close Add Account Screen Returns To Home
-
-All Import Option Buttons Accessible Via TestID
-    [Documentation]    The import recovery-method options are all reachable by testID.
-    [Tags]    Onboarding    smoke    p0    severity:blocker    reliability:stable    rc
-    Verify All Import Account Options Accessible
 
 Add New Account To Existing Wallet
     [Documentation]    An existing user adds a new account to the wallet from AddAccount.
