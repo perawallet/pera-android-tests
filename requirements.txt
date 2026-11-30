@@ -1,5 +1,5 @@
 # --- Core Framework ---
-robotframework==7.4.2
+robotframework==7.5.1
 robotframework-pabot==5.2.2
 
 # --- Libraries ---
