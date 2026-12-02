@@ -95,3 +95,10 @@ results_and_latest
 # never part of the suite. Named so it is impossible to sweep into a commit by accident.
 Tests/ZZProbe*.robot
 results_probe*
+
+# ── Secret-leak hardening (post-audit): never re-commit these ──────────────────
+.env.*
+*.enc
+decrypt_env.sh
+watch_env.sh
+reports/
