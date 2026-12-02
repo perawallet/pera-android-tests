@@ -192,8 +192,8 @@ jobs:
         if: always()
         run: |
           rm -rf gh_publish && mkdir -p gh_publish
-          cp -a results/. gh_publish/ 2>/dev/null || true
-          rm -f gh_publish/output.xml gh_publish/results_rerun/output.xml
+          # summary.json ONLY — the HTML report embeds failure screenshots (can show wallet state);
+          # it is NOT published to the public Pages site and stays in the private artifact below.
           # A few KB of machine-readable result, published BECAUSE output.xml cannot be:
           # it is dropped just above for the 100MB limit and otherwise survives only in a run
           # artifact, which another repository cannot read. Without this there is nowhere for a
@@ -209,7 +209,7 @@ jobs:
       - name: Publish HTML report to gh-pages
         if: always()
         continue-on-error: true
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: gh_publish

@@ -10,7 +10,7 @@
 # it a clean device state instead of inheriting a cascade from chunk 1.
 set -uo pipefail
 cd "$(dirname "$0")"
-set -a; source /Users/anshoo/PeraAlgoWallet/.test-secrets.env 2>/dev/null; set +a
+set -a; source $HOME/PeraAlgoWallet/.test-secrets.env 2>/dev/null; set +a
 for v in MNEMONIC_25_WORD MNEMONIC_24_WORD MNEMONIC_24_REKEYED_ACCOUNT; do
   [ -z "${!v:-}" ] && echo "WARNING: $v empty - import/rekey tests will fail for want of a fixture, not a bug"
 done

@@ -11,7 +11,7 @@
 #      invocation cannot wipe the previous results.
 set -uo pipefail
 cd "$(dirname "$0")"
-set -a; source /Users/anshoo/PeraAlgoWallet/.test-secrets.env 2>/dev/null; set +a
+set -a; source $HOME/PeraAlgoWallet/.test-secrets.env 2>/dev/null; set +a
 for v in MNEMONIC_25_WORD MNEMONIC_24_WORD MNEMONIC_24_REKEYED_ACCOUNT; do
   [ -z "${!v:-}" ] && echo "WARNING: $v is empty - import/rekey tests will fail for want of a fixture, not a bug"
 done

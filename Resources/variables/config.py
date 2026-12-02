@@ -16,7 +16,7 @@ BROWSERSTACK_URL = "https://hub-cloud.browserstack.com/wd/hub"
 # Local Appium session config (overridable via env).
 APPIUM_SERVER_URL = os.getenv("APPIUM_SERVER_URL", "http://127.0.0.1:4723")
 # Metro URL for Expo development-client builds on a connected device (LAN IP:8081).
-EXPO_DEV_SERVER_URL = os.getenv("EXPO_DEV_SERVER_URL", "http://192.168.1.124:8081")
+EXPO_DEV_SERVER_URL = os.getenv("EXPO_DEV_SERVER_URL", "http://127.0.0.1:8081")
 ANDROID_DEVICE_UDID = os.getenv("ANDROID_DEVICE_UDID", "")
 ANDROID_DEVICE_NAME = os.getenv("ANDROID_DEVICE_NAME", "Android Device")
 ANDROID_PLATFORM_VERSION = os.getenv("ANDROID_PLATFORM_VERSION", "")
